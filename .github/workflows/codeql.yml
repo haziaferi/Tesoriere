@@ -1,0 +1,74 @@
+# Advanced CodeQL setup, after Price-compare's codeql.yml. Kotlin needs the code built: the default
+# setup's "none" build mode cannot read Kotlin ("No Java/Kotlin code found"), so java-kotlin builds
+# with Gradle. "actions" scans these workflow files and "python" the publish check in tools/.
+# Works only while the repository's CodeQL default setup is off (Settings -> Code security).
+# Actions are pinned to commit hashes; the comment beside each names its version.
+name: CodeQL
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: java-kotlin
+            build-mode: manual
+          - language: actions
+            build-mode: none
+          - language: python
+            build-mode: none
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - if: matrix.build-mode == 'manual'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - if: matrix.build-mode == 'manual'
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+
+      # Compiling the shared module's two targets is enough for CodeQL; the app modules hold no
+      # sources yet. Without --no-build-cache a restored cache answers the compile tasks FROM-CACHE,
+      # kotlinc never runs, and the analysis sees no code.
+      - name: Build
+        if: matrix.build-mode == 'manual'
+        run: ./gradlew --no-build-cache --no-daemon :shared:compileAndroidMain :shared:compileKotlinDesktop
+
+      - uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        with:
+          category: "/language:${{ matrix.language }}"
+
+      # A green analysis of an empty database proves nothing: fail unless the Kotlin sources are in it.
+      - name: Kotlin sources were extracted
+        if: matrix.language == 'java-kotlin'
+        run: |
+          n=$(unzip -l "$RUNNER_TEMP/codeql_databases/java/src.zip" | grep -c '/src/commonMain/.*\.kt$' || true)
+          echo "Kotlin source files in the database: $n"
+          test "$n" -gt 0
