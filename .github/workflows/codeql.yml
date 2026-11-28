@@ -54,21 +54,34 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
 
-      # Compiling the shared module's two targets is enough for CodeQL; the app modules hold no
-      # sources yet. Without --no-build-cache a restored cache answers the compile tasks FROM-CACHE,
-      # kotlinc never runs, and the analysis sees no code.
+      # Compiling is enough for CodeQL; nothing is packaged. The shared module builds for its two
+      # targets, and the app modules too, so their Kotlin is analysed once they have any (today they
+      # hold none and their compile tasks are skipped). Without --no-build-cache a restored cache
+      # answers the compile tasks FROM-CACHE, kotlinc never runs, and the analysis sees no code.
       - name: Build
         if: matrix.build-mode == 'manual'
-        run: ./gradlew --no-build-cache --no-daemon :shared:compileAndroidMain :shared:compileKotlinDesktop
+        run: >-
+          ./gradlew --no-build-cache --no-daemon
+          :shared:compileAndroidMain :shared:compileKotlinDesktop
+          :androidApp:compileDebugKotlin :desktopApp:compileKotlin
 
       - uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           category: "/language:${{ matrix.language }}"
 
-      # A green analysis of an empty database proves nothing: fail unless the Kotlin sources are in it.
+      # A green analysis of a partial database proves nothing: every Kotlin file of every source
+      # folder must be in it, the encryption, guard and erase code in jvmCommon included. A folder
+      # with no files yet (the app modules today) is listed and passes.
       - name: Kotlin sources were extracted
         if: matrix.language == 'java-kotlin'
         run: |
-          n=$(unzip -l "$RUNNER_TEMP/codeql_databases/java/src.zip" | grep -c '/src/commonMain/.*\.kt$' || true)
-          echo "Kotlin source files in the database: $n"
-          test "$n" -gt 0
+          listing=$(unzip -l "$RUNNER_TEMP/codeql_databases/java/src.zip")
+          missing=0
+          for dir in shared/src/commonMain shared/src/jvmCommon shared/src/androidMain shared/src/desktopMain androidApp/src/main desktopApp/src/main; do
+            here=0
+            [ -d "$dir" ] && here=$(find "$dir" -name '*.kt' | wc -l)
+            found=$(printf '%s\n' "$listing" | grep -c "/$dir/.*\.kt$" || true)
+            echo "$dir: $here Kotlin files, $found in the database"
+            if [ "$found" -lt "$here" ]; then missing=1; fi
+          done
+          test "$missing" -eq 0
