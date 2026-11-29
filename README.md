@@ -10,11 +10,11 @@ A Kotlin Multiplatform build with JDK 21: `shared/` holds the engine, `androidAp
 
     ./gradlew :shared:desktopTest
 
-CI (`.github/workflows/tests.yml`) runs them on every push and pull request, with the build of both apps and the check that the Android app declares no network permission (SPEC R08).
+CI (`.github/workflows/tests.yml`) runs them on every push and pull request, with the build of both apps and the check that the Android app declares no network permission (SPEC R08). CodeQL (`.github/workflows/codeql.yml`) analyses the Kotlin, the workflow files and the Python on every pull request to `main`, on every push to `main`, and weekly. It fails when any Kotlin file is missing from the analysis.
 
 ## How changes land
 
-How changes land: through a pull request whose checks (`publish-check` and CodeQL) pass, merged on the owner's go-ahead; nothing is pushed straight to `main`; no version tags. The merge method is picked per pull request and named in its description:
+How changes land: through a pull request whose required checks pass, merged on the owner's go-ahead. The `main` ruleset requires `scan` (the publish check), `jvm` (the tests and both app builds) and `Analyze (java-kotlin)` (CodeQL). It also blocks a merge while CodeQL reports a security alert of high or critical severity, or any alert of error level. Nothing is pushed straight to `main`, and there are no version tags. The merge method is picked per pull request and named in its description:
 
 - squash, by default, for feature and fix pull requests;
 - rebase-merge when each commit was deliberately kept clean and self-contained;
