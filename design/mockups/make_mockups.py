@@ -88,7 +88,7 @@ def cat_rows(cats=CATS):
 def savings_panel():
     return (f'<section class="panel cut row" data-drawn data-ctx="savings" style="padding:16px">'
             f'<div class="small">{t("Savings", "Risparmi")}</div><div class="fig">{eur(4820)}</div>'
-            f'<div class="small">{t("€610.00 held in 3 goals", "610,00 € messi da parte in 3 obiettivi")} · '
+            f'<div class="small">{t("€610.00 held in 2 goals", "610,00 € messi da parte in 2 obiettivi")} · '
             f'{t("covers about 52 days", "copre circa 52 giorni")}</div></section>')
 
 
@@ -147,7 +147,7 @@ def receipt_card():
     return (f'<section class="receipt cut row" data-drawn data-ctx="receipt" style="padding:16px">'
             f'<div class="small">{t("Saturday 12 December · 18:42", "sabato 12 dicembre · 18:42")}</div>'
             f'<div class="title">Coop · Via Roma</div><div class="fig">{eur(48.70)}</div>'
-            f'<div class="small">{t("8 lines in 3 categories", "8 righe in 3 categorie")}</div></section>')
+            f'<div class="small">{t("8 lines from 3 Chatelaine categories", "8 righe da 3 categorie di Chatelaine")}</div></section>')
 
 
 def review_dock():
@@ -192,15 +192,15 @@ def statement_rows():
             f'<div class="small">{t("Groceries, Household, Pet food", "Spesa, Casa, Cibo animali")}</div>'
             f'<div class="acts"><button class="quiet" data-purpose="pair/reject">{t("Not this", "Non questo")}</button>'
             f'<button class="secondary" data-purpose="pair/accept">{t("Pair", "Abbina")}</button></div></div>')
-    diff = (f'<div class="diff" data-ctx="diff"><div class="line2"><span>{t("Paired with the Esselunga receipt of 9 Dec", "Abbinato allo scontrino Esselunga del 9 dic")}</span></div>'
+    diff = (f'<div class="diff" data-ctx="diff"><div class="line2"><span>{t("Pairs with the Esselunga receipt of 9 Dec, €38.60", "Si abbina allo scontrino Esselunga del 9 dic, 38,60 €")}</span></div>'
             f'<div class="line2" style="margin-top:8px;align-items:center"><span class="small">{t("Difference", "Differenza")} {eur(-0.40)}</span>'
             f'<button class="field" style="width:auto;min-width:168px" data-purpose="diff/file"><span>{t("File under…", "Archivia in…")}</span><span class="caret">▾</span></button></div></div>')
     return "".join([
         bank(False, t("14 Dec", "14 dic"), "COOP VIA ROMA 0412", -48.70, t("Pair suggested", "Abbinamento suggerito"), sugg),
-        bank(False, t("10 Dec", "10 dic"), "ESSELUNGA MI 22", -38.20, t("Paired", "Abbinato"), diff),
+        bank(False, t("10 Dec", "10 dic"), "ESSELUNGA MI 22", -38.20, t("Pair: file the difference to record it", "Abbinamento: archivia la differenza per registrarlo"), diff),
         bank(True, t("9 Dec", "9 dic"), "FARMACIA CENTRALE", -12.00, t("To record", "Da registrare"), pair_hand=True),
         bank(True, t("7 Dec", "7 dic"), "ATM MILANO", -39.00, t("To record", "Da registrare"), pair_hand=True),
-        bank(True, t("5 Dec", "5 dic"), "SALARY ACME SRL", 1850.00, t("Money in, to Savings", "Entrata, nei Risparmi")),
+        bank(True, t("5 Dec", "5 dic"), "BONIFICO DA M. ROSSI", 40.00, t("Money in, to Savings, not income", "Entrata nei Risparmi, non reddito")),
         bank(False, t("1 Dec", "1 dic"), "AFFITTO DICEMBRE", -650.00, t("Recorded already", "Già registrato")),
     ])
 
@@ -208,7 +208,7 @@ def statement_rows():
 def statement_import():
     head = phone_head(t("Bank statement", "Estratto conto"), t("ING · 1–14 December · 6 rows", "ING · 1–14 dicembre · 6 righe"),
                       left=(t("Close", "Chiudi"), "close/import"))
-    conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 3 rows", "Registra 3 righe")}</button>'
+    conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 3 rows: €51.00 out, €40.00 in", "Registra 3 righe: 51,00 € in uscita, 40,00 € in entrata")}</button>'
     phone = f'<div class="phone">{head}<main class="list">{statement_rows()}</main><div class="dock rule-t" data-ctx="dock">{conf}</div></div>'
     pc = (f'{rail("this")}<main>{pc_top(t("Bank statement", "Estratto conto"), t("ING · 1–14 December · 6 rows", "ING · 1–14 dicembre · 6 righe"), conf)}'
           f'<div class="cols" style="grid-template-columns:minmax(0,760px)"><div class="col list" style="background:var(--surface)">{statement_rows()}</div></div></main>')
@@ -235,7 +235,7 @@ def split_card():
 
 
 def split_editor():
-    save = f'<button class="primary cut" data-drawn data-purpose="split/save">{t("Save, €20.00 not assigned", "Salva, 20,00 € non assegnati")}</button>'
+    save = f'<button class="primary cut" data-drawn data-purpose="split/save">{t("Save, €20.00 uncategorised", "Salva, 20,00 € senza categoria")}</button>'
     head = phone_head(t("Split the payment", "Dividi il pagamento"), None, left=(t("Close", "Chiudi"), "close/split"))
     sec = f'<div class="sec"><span>{t("Parts", "Parti")}</span><span>{t("must add up to", "devono fare")} {eur(120)}</span></div>'
     phone = f'<div class="phone">{head}<main class="list">{split_card()}{sec}{split_parts()}</main><div class="dock rule-t" data-ctx="dock">{save}</div></div>'
@@ -269,12 +269,13 @@ def ledger_rows(pick=False):
             ("Coop · Via Roma", t("Groceries, Household, Pet food · receipt", "Spesa, Casa, Cibo animali · scontrino"), -48.70),
             (t("To goal: Holiday", "All’obiettivo: Vacanze"), t("Moved from Savings", "Spostati dai Risparmi"), -100.00)]),
         (t("Friday 11 December", "venerdì 11 dicembre"), [
-            ("Ikea San Giuliano", t("Household, Gifts · €20.00 not assigned", "Casa, Regali · 20,00 € non assegnati"), -120.00)]),
+            ("Ikea San Giuliano", t("Household, Gifts, Uncategorised", "Casa, Regali, Senza categoria"), -120.00)]),
         (t("Thursday 10 December", "giovedì 10 dicembre"), [
-            ("Esselunga", t("Groceries · paired with the bank", "Spesa · abbinato alla banca"), -38.20),
             ("Trattoria Da Gino", t("Eating out", "Ristoranti"), -42.00)]),
+        (t("Wednesday 9 December", "mercoledì 9 dicembre"), [
+            ("Esselunga", t("Groceries, difference · receipt and bank", "Spesa, differenza · scontrino e banca"), -38.20)]),
         (t("Saturday 5 December", "sabato 5 dicembre"), [
-            ("Acme Srl", t("Salary, to Savings", "Stipendio, nei Risparmi"), 1850.00)]),
+            ("Acme Srl", t("Income: salary, logged by hand", "Entrata: stipendio, inserita a mano"), 1850.00)]),
     ]
     out = []
     for d, rows in days:
@@ -293,7 +294,7 @@ def ledger():
     detail = (f'{split_card()}<div class="sec"><span>{t("Parts", "Parti")}</span></div>'
               f'<div class="row rule-b line2"><span>{t("Household", "Casa")}</span><span class="num">{eur(70)}</span></div>'
               f'<div class="row rule-b line2"><span>{t("Gifts", "Regali")}</span><span class="num">{eur(30)}</span></div>'
-              f'<div class="row rule-b line2"><span class="strong">{t("Not assigned yet", "Non ancora assegnati")}</span><span class="num">{eur(20)}</span></div>'
+              f'<div class="row rule-b line2"><span class="strong">{t("Uncategorised", "Senza categoria")}</span><span class="num">{eur(20)}</span></div>'
               f'<div class="row" style="display:flex;gap:8px"><button class="secondary" data-purpose="entry/split">{t("Split", "Dividi")}</button>'
               f'<button class="secondary" data-purpose="entry/edit">{t("Edit", "Modifica")}</button></div>')
     pc = (f'{rail("ledger")}<main>{pc_top(t("Ledger", "Registro"), MONTH(), ADD())}'
