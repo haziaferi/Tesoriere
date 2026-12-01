@@ -79,12 +79,9 @@ def bar(spent, plan):
 def cat_rows(cats=CATS):
     out = []
     for en, it, s, p in cats:
-        note = (f'{eur(s - p)} {t("past the plan", "oltre il piano")}' if s > p
-                else f'{eur(p - s)} {t("still in the plan", "ancora nel piano")}')
         out.append(f'<div class="row tap rule-b" role="button" data-row data-purpose="category/open">'
                    f'<div class="line2"><span class="strong">{t(en, it)}</span><span class="num">{eur(s)} '
-                   f'<span class="small">{t("of", "di")} {eur(p)}</span></span></div>{bar(s, p)}'
-                   f'<div class="small" style="margin-top:4px">{note}</div></div>')
+                   f'<span class="small">{t("of", "di")} {eur(p)}</span></span></div>{bar(s, p)}</div>')
     return "".join(out)
 
 

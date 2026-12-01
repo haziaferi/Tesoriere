@@ -360,7 +360,7 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 |---|---|---|
 | What opens first | This month: Savings, a line naming the receipts waiting, each category's spent against its plan | R01 |
 | Navigation | four fixed places, This month, Ledger, Plan (categories with their plans, goals, recurring expenses, new month) and Reports: a bottom bar on the phone, a side rail on the PC; receipts and statements open from This month; Settings from a corner | R01 |
-| Look | a sibling of Chatelaine's look: the system font, its type sizes (14, 16, 20) and 4 dp spacing grid, 6 dp corners on controls, rules between rows; Tesoriere adds a large size for headline figures and its own palette (R149) and icon | R14 |
+| Look | a sibling of Chatelaine's look: the system font, its type sizes (14, 16, 20) and 4 dp spacing grid, 6 dp corners on controls, rules between rows; Tesoriere adds a large size for headline figures, its own palette (R149) and icon, and a 12 dp cut on the top-right corner of the money surfaces (Savings, the receipt, the payment), the primary action and the selected place | R14 |
 | Receipt review | one receipt per page: store, date and total, then the lines grouped by category with a subtotal each; tapping a line moves it to another category; a Chatelaine category with no link heads its group with the choice to add it or link it (R32); source and Confirm, which names the total, at the bottom; the next receipt follows; closing with changes shows R33's warning as a dialog | R31, R32, R33 |
 | Statement import | one list of bank rows; a suggested receipt sits under its row with Pair and Not this; a row with none offers Record and Pair by hand; a difference is its own line to file | R37, R38, R39, R40 |
 | Split editor | the payment's parts as rows of category and amount, with a remainder row for what is not yet assigned; Save names any remainder and still saves | R12, R23, R24 |
@@ -368,6 +368,8 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 | Pieces outside the four places | Plan gains Income, Credit and Loan Accounts and the overtime calculator when each is switched on; the settings hold Trash, backup and automatic copies, app lock, Profiles and the Science topics switch; the Profiles switcher sits in This month's header only while Profiles is on | R18 |
 | Chatelaine receipts setup | a section of the settings: the receipt folder, the pick-up choice, and the list of category links, each of which can be changed | R28, R29, R34 |
 | Charts | every bar in the one bar colour (R149), each labelled with its category and amount, sorted by size, with no legend | R10, R149 |
+| Spent against plan | each category shows its spent and planned figures and one bar; the part past the plan is hatched in the same bar colour; no words for under or over the plan | R10, R11 |
+| Close on a review | top-left on the phone, top-right on the PC; the two need not match | R31, R107 |
 | Themes | light and dark, following the device, with an override in the settings | R10 |
 | Tap targets | at least 40 dp on phone and PC, Chatelaine's floor | R14 |
 | Text contrast | at least 7:1, 4.5:1 for large text (WCAG AAA), in both themes | R10 |
@@ -376,13 +378,13 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 | App icon | a placeholder monogram until the refinement pass | R03 |
 | Wording | drafted in English and Italian in the mockups and reviewed by the owner with the screens | R07, R11, R12 |
 
-**Evidence:** Owner answers of 2026-12-01 in the design interview. Scoring axes for the mockups: `design/axis-recommendations-2026-12-01.md`, scored with `tools/borrowed_axes.py`.
+**Evidence:** Owner answers of 2026-12-01 in the design interview. Scoring axes for the mockups: `design/axis-recommendations-2026-12-01.md`, scored with `tools/borrowed_axes.py`. Mockups of every screen, phone and PC, English and Italian: `design/mockups/make_mockups.py`, passing `tools/check_screens.py` on 2026-12-02; the owner saw them and ruled the cut corner, figures only and the Close placement the same day.
 
 **Acceptance:** Each screen's mockup passes `tools/check_screens.py` (text contrast, tap targets, size consistency, look-alikes) in both themes; it is checked by hand at 200% text, where the renderer has no text-scale mode, and for valence colour and grading words (R10, R11); and the owner has seen it before it is built.
 
 **Not:** A ranked set of variants per screen in the first version: the owner set a quick first version, refined afterwards.
 
-**Since:** 2026-12-01 · owner · agreed rewording
+**Since:** 2026-12-02 · owner · agreed rewording
 
 ### D-R149 · Palette
 
