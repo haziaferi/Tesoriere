@@ -365,16 +365,19 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 | Statement import | one list of bank rows; a suggested receipt sits under its row with Pair and Not this; a row with none offers Record and Pair by hand; a difference is its own line to file | R37, R38, R39, R40 |
 | Split editor | the payment's parts as rows of category and amount, with a remainder row for what is not yet assigned; Save names any remainder and still saves | R12, R23, R24 |
 | First run | one screen: start empty or import a Sci-Fin backup, then This month; the language follows the device | R07, R19 |
+| Pieces outside the four places | Plan gains Income, Credit and Loan Accounts and the overtime calculator when each is switched on; the settings hold Trash, backup and automatic copies, app lock, Profiles and the Science topics switch; the Profiles switcher sits in This month's header only while Profiles is on | R18 |
+| Charts | every bar in the one bar colour (R149), each labelled with its category and amount, sorted by size, with no legend | R10, R149 |
 | Themes | light and dark, following the device, with an override in the settings | R10 |
 | Tap targets | at least 40 dp on phone and PC, Chatelaine's floor | R14 |
 | Text contrast | at least 7:1, 4.5:1 for large text (WCAG AAA), in both themes | R10 |
+| Text size | follows the device's text size up to 200%; rows wrap and nothing is clipped or overlaps | R07 |
 | Motion | under 200 ms, only where something moves or changes; none when the device asks for reduced motion | R14 |
 | App icon | a placeholder monogram until the refinement pass | R03 |
 | Wording | drafted in English and Italian in the mockups and reviewed by the owner with the screens | R07, R11, R12 |
 
 **Evidence:** Owner answers of 2026-12-01 in the design interview. Scoring axes for the mockups: `design/axis-recommendations-2026-12-01.md`, scored with `tools/borrowed_axes.py`.
 
-**Acceptance:** Each screen's mockup passes the gates in `design/axis-recommendations-2026-12-01.md` (text contrast, tap targets, no valence colour, no grading word) in both themes, and the owner has seen it before it is built.
+**Acceptance:** Each screen's mockup passes `tools/check_screens.py` (text contrast, tap targets, size consistency, look-alikes) in both themes; it is checked by hand at 200% text, where the renderer has no text-scale mode, and for valence colour and grading words (R10, R11); and the owner has seen it before it is built.
 
 **Not:** A ranked set of variants per screen in the first version: the owner set a quick first version, refined afterwards.
 
@@ -382,7 +385,7 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 
 ### D-R149 · Palette
 
-**Rule:** Tesoriere's colours are cold blue-greys with one accent the user picks in the settings, Steel or Mauve; nothing else changes with the pick. The accent marks only the one primary action, the focus ring and the selected place in the navigation, and every bar of spent against plan is drawn in the one bar colour, over or under plan (R10).
+**Rule:** Tesoriere's colours are cold blue-greys with one accent the user picks in the settings, Steel or Mauve, Steel on a fresh install; nothing else changes with the pick. The accent marks only the one primary action, the focus ring and the selected place in the navigation, and every bar of spent against plan is drawn in the one bar colour, over or under plan (R10).
 
 **Why:** The owner asked for quiet cold tones everywhere, with no red, green or gold-ish tone, and a warm accent only as agreed: Mauve is that agreed warm option.
 
@@ -401,8 +404,12 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 | accent, Steel | `#21518f` | `#77aaee` |
 | accent, Mauve | `#704260` | `#cc98b8` |
 | label on the accent | the page colour | the page colour |
+| selected row or place | `#dee3e8` | `#1d2229` |
+| accent while pressed, Steel | `#1c457a` | `#8bb7f1` |
+| accent while pressed, Mauve | `#5f3852` | `#d4a7c3` |
+| scrim under a sheet | ink at 32% | `#000000` at 60% |
 
-**Evidence:** Fitted 2026-12-01 with design-optimization's colour engine (`dk fit`, lightness only, each source's hue and chroma kept): text and labels at 7:1 or more on every ground they sit on, the accent at 7:1 on the page, bars and edges at 3:1. Not checked: which accent a fresh install starts with is the builder's proposal, Steel, until the owner confirms it.
+**Evidence:** Fitted 2026-12-01 with design-optimization's colour engine (`dk fit`, lightness only, each source's hue and chroma kept): text and labels at 7:1 or more on every ground they sit on, the accent at 7:1 on the page, bars and edges at 3:1. Selected, pressed and scrim are derived by the builder (selected: page mixed 7% toward ink; pressed: the accent 15% toward black in light, toward white in dark; scrim: Chatelaine's) and checked: secondary text on selected 7.4:1 light, 9.0:1 dark; the label on a pressed accent 8.6:1 or more.
 
 **Acceptance:** Every text and label pair in the table clears 7:1 and every bar, track and edge pair 3:1, in both themes and with either accent; switching the accent changes no other colour.
 
@@ -2791,7 +2798,7 @@ The words the user types to confirm the erase are the design pass's (R13, R16); 
 - R11 · No grading, no streaks: No screen or notification shows a score, badge, streak count, or a pass or fail word.
 - R12 · Inform, never block: Every feasibility note sits beside an action that stays available; no such check disables a save.
 - R14 · No stock look: The design pass (R16) scores each candidate on a boldness axis of its own, beside the layout axes.
-- R16 · Visible design: Each screen's mockup passes the gates in `design/axis-recommendations-2026-12-01.md` (text contrast, tap targets, no valence colour, no grading word) in both themes, and the owner has seen it before it is built.
+- R16 · Visible design: Each screen's mockup passes `tools/check_screens.py` (text contrast, tap targets, size consistency, look-alikes) in both themes; it is checked by hand at 200% text, where the renderer has no text-scale mode, and for valence colour and grading words (R10, R11); and the owner has seen it before it is built.
 - R149 · Palette: Every text and label pair in the table clears 7:1 and every bar, track and edge pair 3:1, in both themes and with either accent; switching the accent changes no other colour.
 - R17 · Port source: Each ported piece has its own rules in this spec before its code is merged, and its tests cite them as `SPEC:Rnn`.
 - R18 · Ported pieces: On a fresh install the pieces marked off show no screen, row or notification until switched on; Profiles off means one Profile and no switcher.

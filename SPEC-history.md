@@ -413,3 +413,5 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-01 · R16 · kind · Q → D · owner
 - 2026-12-01 · R16 · changed · first-version design decisions from the owner interview, refined once the app works · owner
 - 2026-12-01 · R149 · added · palette: cold blue-greys, Steel or Mauve accent picked by the user · owner
+- 2026-12-01 · R16 · changed · gap fixes: placement of the pieces outside the four places, charts, text size up to 200%, gates through check_screens · owner
+- 2026-12-01 · R149 · changed · Steel on a fresh install; selected, pressed and scrim roles derived and checked · owner
