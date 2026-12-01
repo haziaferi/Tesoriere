@@ -24,7 +24,8 @@ Kinds: O owner rule · D decided · I inherited · A assumed · Q open.
 | O-R12 | Inform, never block | 3. Owner rules and visible design |
 | O-R13 | Visible decisions are the owner's | 3. Owner rules and visible design |
 | O-R14 | No stock look | 3. Owner rules and visible design |
-| Q-R16 | Visible design | 3. Owner rules and visible design |
+| D-R16 | Visible design | 3. Owner rules and visible design |
+| D-R149 | Palette | 3. Owner rules and visible design |
 | D-R17 | Port source | 4. The port from Sci-Fin |
 | D-R18 | Ported pieces | 4. The port from Sci-Fin |
 | D-R19 | Sci-Fin backup import | 4. The port from Sci-Fin |
@@ -347,31 +348,75 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 
 **Since:** 2026-11-24 · owner · agreed rewording
 
-### Q-R16 · Visible design
+### D-R16 · Visible design
 
-**Rule:** How do Tesoriere's screens look and work? Each row below is decided with the owner in a design pass before any screen is built (R13).
+**Rule:** Tesoriere's screens look and work as the rows below say. Every row is a first version, chosen quickly to reach a working app, and is refined once the app works.
 
-**Default:** none proposed: the design pass decides every row with the owner and the dedicated design skills, from the jobs and their frequency (R01), with no rule set beforehand beyond the owner rules R10 to R14. Sci-Fin's values, accessibility included, are not carried over as a starting point.
-
-**Why:** No Sci-Fin UI is inherited (R04), so every screen is open.
+**Why:** No Sci-Fin UI is inherited (R04), so every screen was open; the owner set the first-version pace so the app reaches its functional stage first.
 
 **Values:**
 
-| Decision | Bears on |
-|---|---|
-| Navigation and what opens first | R01 |
-| Screen for each job | R01 |
-| Receipt review layout and its closing warning | R31, R32, R33 |
-| Pairing in the statement review | R37, R38 |
-| Split editor | R24 |
-| Palette and themes | R10, R14 |
-| Type and spacing | R14 |
-| Accessibility values: touch targets, text size, motion, low distraction | R10, R14 |
-| First run, including the Sci-Fin import offer | R19 |
-| App icon | R03 |
-| Wording of every visible string | R07 |
+| Decision | First version | Bears on |
+|---|---|---|
+| What opens first | This month: Savings, a line naming the receipts waiting, each category's spent against its plan | R01 |
+| Navigation | four fixed places, This month, Ledger, Plan (categories with their plans, goals, recurring expenses, new month) and Reports: a bottom bar on the phone, a side rail on the PC; receipts and statements open from This month; Settings from a corner | R01 |
+| Look | a sibling of Chatelaine's look: the system font, its type sizes (14, 16, 20) and 4 dp spacing grid, 6 dp corners on controls, rules between rows; Tesoriere adds a large size for headline figures and its own palette (R149) and icon | R14 |
+| Receipt review | one receipt per page: store, date and total, then the lines grouped by category with a subtotal each; tapping a line moves it to another category; a Chatelaine category with no link heads its group with the choice to add it or link it (R32); source and Confirm, which names the total, at the bottom; the next receipt follows; closing with changes shows R33's warning as a dialog | R31, R32, R33 |
+| Statement import | one list of bank rows; a suggested receipt sits under its row with Pair and Not this; a row with none offers Record and Pair by hand; a difference is its own line to file | R37, R38, R39, R40 |
+| Split editor | the payment's parts as rows of category and amount, with a remainder row for what is not yet assigned; Save names any remainder and still saves | R12, R23, R24 |
+| First run | one screen: start empty or import a Sci-Fin backup, then This month; the language follows the device, with an override in the settings | R07, R19 |
+| Pieces outside the four places | Plan gains Income, Credit and Loan Accounts and the overtime calculator when each is switched on; the settings hold Trash, backup and automatic copies, app lock, Profiles and the Science topics switch; the Profiles switcher sits in This month's header only while Profiles is on | R18 |
+| Chatelaine receipts setup | a section of the settings: the receipt folder, the pick-up choice, and the list of category links, each of which can be changed | R28, R29, R34 |
+| Charts | every bar in the one bar colour (R149), each labelled with its category and amount, sorted by size, with no legend | R10, R149 |
+| Themes | light and dark, following the device, with an override in the settings | R10 |
+| Tap targets | at least 40 dp on phone and PC, Chatelaine's floor | R14 |
+| Text contrast | at least 7:1, 4.5:1 for large text (WCAG AAA), in both themes | R10 |
+| Text size | follows the device's text size up to 200%; rows wrap and nothing is clipped or overlaps | R07 |
+| Motion | under 200 ms, only where something moves or changes; none when the device asks for reduced motion | R14 |
+| App icon | a placeholder monogram until the refinement pass | R03 |
+| Wording | drafted in English and Italian in the mockups and reviewed by the owner with the screens | R07, R11, R12 |
 
-**Since:** 2026-11-24 · owner · agreed rewording
+**Evidence:** Owner answers of 2026-12-01 in the design interview. Scoring axes for the mockups: `design/axis-recommendations-2026-12-01.md`, scored with `tools/borrowed_axes.py`.
+
+**Acceptance:** Each screen's mockup passes `tools/check_screens.py` (text contrast, tap targets, size consistency, look-alikes) in both themes; it is checked by hand at 200% text, where the renderer has no text-scale mode, and for valence colour and grading words (R10, R11); and the owner has seen it before it is built.
+
+**Not:** A ranked set of variants per screen in the first version: the owner set a quick first version, refined afterwards.
+
+**Since:** 2026-12-01 · owner · agreed rewording
+
+### D-R149 · Palette
+
+**Rule:** Tesoriere's colours are cold blue-greys with one accent the user picks in the settings, Steel or Mauve, Steel on a fresh install; nothing else changes with the pick. The accent marks only the one primary action, the focus ring and the selected place in the navigation, and every bar of spent against plan is drawn in the one bar colour, over or under plan (R10).
+
+**Why:** The owner asked for quiet cold tones everywhere, with no red, green or gold-ish tone, and a warm accent only as agreed: Mauve is that agreed warm option.
+
+**Values:**
+
+| Role | Light | Dark |
+|---|---|---|
+| page | `#eef2f6` | `#0f141b` |
+| raised surface | `#fafcfd` | `#171d26` |
+| ink | `#10182a` | `#d8dee7` |
+| secondary text | `#3a4658` | `#b9c3d1` |
+| control edge | `#7a8696` | `#74808f` |
+| rule between rows | `#cfd3d9` | `#2b3038` |
+| bar | `#345377` | `#8fb0d6` |
+| bar track | `#dadee4` | `#21262d` |
+| accent, Steel | `#21518f` | `#77aaee` |
+| accent, Mauve | `#704260` | `#cc98b8` |
+| label on the accent | the page colour | the page colour |
+| selected row or place | `#dee3e8` | `#1d2229` |
+| accent while pressed, Steel | `#1c457a` | `#8bb7f1` |
+| accent while pressed, Mauve | `#5f3852` | `#d4a7c3` |
+| scrim under a sheet | ink at 32% | `#000000` at 60% |
+
+**Evidence:** Fitted 2026-12-01 with design-optimization's colour engine (`dk fit`, lightness only, each source's hue and chroma kept): text and labels at 7:1 or more on every ground they sit on, the accent at 7:1 on the page, bars and edges at 3:1. Selected, pressed and scrim are derived by the builder (selected: page mixed 7% toward ink; pressed: the accent 15% toward black in light, toward white in dark; scrim: Chatelaine's) and checked: secondary text on selected 7.4:1 light, 9.0:1 dark; the label on a pressed accent 8.6:1 or more.
+
+**Acceptance:** Every text and label pair in the table clears 7:1 and every bar, track and edge pair 3:1, in both themes and with either accent; switching the accent changes no other colour.
+
+**Not:** Ink and brass, warm earth, and slate with a vivid accent (2026-12-01): the owner ruled out red, green and gold-ish tones and asked for cold tones. Indigo and glacier accents: not chosen.
+
+**Since:** 2026-12-01 · owner · agreed rewording
 
 ## 4. The port from Sci-Fin
 
@@ -2754,6 +2799,8 @@ The words the user types to confirm the erase are the design pass's (R13, R16); 
 - R11 · No grading, no streaks: No screen or notification shows a score, badge, streak count, or a pass or fail word.
 - R12 · Inform, never block: Every feasibility note sits beside an action that stays available; no such check disables a save.
 - R14 · No stock look: The design pass (R16) scores each candidate on a boldness axis of its own, beside the layout axes.
+- R16 · Visible design: Each screen's mockup passes `tools/check_screens.py` (text contrast, tap targets, size consistency, look-alikes) in both themes; it is checked by hand at 200% text, where the renderer has no text-scale mode, and for valence colour and grading words (R10, R11); and the owner has seen it before it is built.
+- R149 · Palette: Every text and label pair in the table clears 7:1 and every bar, track and edge pair 3:1, in both themes and with either accent; switching the accent changes no other colour.
 - R17 · Port source: Each ported piece has its own rules in this spec before its code is merged, and its tests cite them as `SPEC:Rnn`.
 - R18 · Ported pieces: On a fresh install the pieces marked off show no screen, row or notification until switched on; Profiles off means one Profile and no switcher.
 - R19 · Sci-Fin backup import: Importing a Sci-Fin schema-10 backup yields one new Tesoriere Profile per Sci-Fin Profile, with the same Savings, Goals, Categories, Recurring expenses, Accounts and ledger counts the review showed; a schema-11 file is refused and nothing is written.

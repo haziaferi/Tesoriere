@@ -410,3 +410,9 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-11-27 · R120 · changed · the Granvolta wording confirmed · owner
 - 2026-11-28 · R148 · changed · records left out count as lacking (RECORDS_LEFT_OUT); stale deletes only after a whole copy; the folder grows while copies lack records · builder
 - 2026-11-28 · R144 · changed · the guard runs once per process; NOT_MOVED after a failed open in the same process is expected · builder
+- 2026-12-01 · R16 · kind · Q → D · owner
+- 2026-12-01 · R16 · changed · first-version design decisions from the owner interview, refined once the app works · owner
+- 2026-12-01 · R149 · added · palette: cold blue-greys, Steel or Mauve accent picked by the user · owner
+- 2026-12-01 · R16 · changed · gap fixes: placement of the pieces outside the four places, charts, text size up to 200%, gates through check_screens · owner
+- 2026-12-01 · R149 · changed · Steel on a fresh install; selected, pressed and scrim roles derived and checked · owner
+- 2026-12-01 · R16 · changed · second gap check: categories in Plan, Chatelaine receipts setup in the settings, the unlinked-category choice and R33's dialog in the review, a language override · owner
