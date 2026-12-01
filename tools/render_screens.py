@@ -1,0 +1,116 @@
+"""Renders design-pass mockups: a PNG and a DOM probe per page and theme, for check_screens.py (SPEC R16).
+
+Ported 2026-12-01 unchanged, but for this docstring, from Chatelaine's tools/render_screens.py (its SPEC R96).
+
+    python tools/render_screens.py SRC_DIR OUT_DIR [--themes light,dark]
+
+Every *.html in SRC_DIR is drawn at its viewport: a name holding "phone" at 412 x 915, one holding "windows" at
+1280 x 800, or 1920 x 1080 when it also holds "wide". The theme is set with data-theme on <html>. A page whose text
+and local stylesheets are unchanged since its last render is skipped, so a stopped run resumes.
+
+Markup the probe reads: data-purpose="<family>/<action>" on what the user acts on, data-row on list rows,
+data-ctx on regions (a bar, a dialog), class "list" on the scrolling list, and role="button" (or checkbox, tab,
+switch, link) on anything tapped that is not a native control.
+
+One browser stays open for the whole run (~/.claude/tools/headless_browser.py).
+"""
+import hashlib, json, os, re, sys
+from pathlib import Path
+
+sys.path.insert(0, os.path.expanduser("~/.claude/tools"))
+import headless_browser as hb  # noqa: E402
+
+PHONE, WINDOWS, WIDE = (412, 915), (1280, 800), (1920, 1080)
+
+PROBE = r"""(()=>{const out=[],rows=[...document.querySelectorAll('[data-row]')];
+const roles=['button','checkbox','tab','switch','link','menuitem','option'];
+for(const el of [document.body,...document.body.querySelectorAll('*')]){const r=el.getBoundingClientRect();if(r.width<1||r.height<1)continue;
+ const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none')continue;
+ const tag=el.tagName.toLowerCase(),cls=typeof el.className==='string'?el.className:'';
+ if(['script','style','link','meta'].includes(tag))continue;
+ const own=[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join(' ').trim();
+ const row=el.closest('[data-row]'),cx=el.parentElement&&el.parentElement.closest('[data-ctx]');
+ const native=['button','input','textarea','select','a'].includes(tag);
+ out.push({tag,cls,id:el.id||'',purpose:el.dataset.purpose||'',x:r.x,y:r.y,w:r.width,h:r.height,
+  control:native||roles.includes(el.getAttribute('role')),
+  text:own||(['input','textarea'].includes(tag)?(el.value||el.placeholder||''):''),
+  fs:parseFloat(cs.fontSize),fw:cs.fontWeight,lh:parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.2,
+  color:cs.color,bg:cs.backgroundColor,bc:cs.borderTopColor,bw:parseFloat(cs.borderTopWidth),bs:cs.borderTopStyle,
+  radius:cs.borderTopLeftRadius,row:row?rows.indexOf(row):-1,inList:!!el.closest('.list'),
+  ctx:cx?cx.dataset.ctx:'',words:undefined})}
+return {viewport:[innerWidth,innerHeight],elements:out}})()"""
+
+
+def viewport(name):
+    n = name.lower()
+    if "phone" in n:
+        return PHONE
+    if "windows" in n:
+        return WIDE if "wide" in n else WINDOWS
+    raise SystemExit("no viewport for %s: its name must hold 'phone' or 'windows'" % name)
+
+
+def stylesheets(src, folder):
+    """Local stylesheets the page links, so a changed tokens.css renders the page again."""
+    for href in re.findall(r"""<link[^>]+href=["']([^"':]+\.css)["']""", src):
+        p = (folder / href).resolve()
+        if p.is_file():
+            yield p
+
+
+def fingerprint(page):
+    src = page.read_text(encoding="utf-8")
+    h = hashlib.sha256(src.encode("utf-8"))
+    for css in sorted(stylesheets(src, page.parent)):
+        h.update(css.read_bytes())
+    return src, h.hexdigest()
+
+
+def themed(src, folder, theme):
+    """The page with data-theme on <html> and a <base> at its own folder, so its links still resolve from the cache."""
+    base = '<base href="%s/">' % folder.resolve().as_uri()
+    src = re.sub(r"<html\b", '<html data-theme="%s"' % theme, src, count=1) if "<html" in src \
+        else '<html data-theme="%s">%s</html>' % (theme, src)
+    return re.sub(r"<head>", "<head>" + base, src, count=1) if "<head>" in src else base + src
+
+
+def render(src_dir, out_dir, themes=("light", "dark")):
+    """Renders every page of src_dir into out_dir; returns the names rendered (skipped ones left out)."""
+    src_dir, out_dir = Path(src_dir), Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    seen_file = out_dir / "rendered.json"
+    seen = json.loads(seen_file.read_text(encoding="utf-8")) if seen_file.exists() else {}
+    done = []
+    for page in sorted(src_dir.glob("*.html")):
+        w, h = viewport(page.stem)
+        src, digest = fingerprint(page)
+        for theme in themes:
+            name = "%s-%s" % (page.stem, theme)
+            if seen.get(name) == digest and (out_dir / (name + ".png")).exists() and (out_dir / (name + ".json")).exists():
+                continue
+            html = themed(src, page.parent, theme)
+            hb.screenshot(html, str(out_dir / (name + ".png")), w, h)
+            probe = hb.evaluate(html, PROBE, w, h)
+            probe["page"], probe["theme"] = page.name, theme
+            (out_dir / (name + ".json")).write_text(json.dumps(probe), encoding="utf-8")
+            seen[name] = digest
+            seen_file.write_text(json.dumps(seen, indent=1, sort_keys=True), encoding="utf-8")  # saved per page: a stop resumes
+            done.append(name)
+    return done
+
+
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    themes = ("light", "dark")
+    for a in sys.argv[1:]:
+        if a.startswith("--themes="):
+            themes = tuple(a.split("=", 1)[1].split(","))
+    if "--themes" in sys.argv:
+        i = sys.argv.index("--themes")
+        themes = tuple(sys.argv[i + 1].split(","))
+        args = [a for a in args if a != sys.argv[i + 1]]
+    if len(args) != 2:
+        print(__doc__)
+        sys.exit(2)
+    names = render(args[0], args[1], themes)
+    print("rendered %d page(s) into %s" % (len(names), args[1]))

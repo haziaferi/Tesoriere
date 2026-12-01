@@ -1,0 +1,105 @@
+"""SPEC R16's gates over rendered design-pass mockups (probes written by render_screens.py).
+
+Ported 2026-12-01 from Chatelaine's tools/check_screens.py (its SPEC R96). Changed for Tesoriere (R16): text contrast
+at borrowed_axes.TEXT_FLOOR (7:1, 4.5:1 for large text), and the 40 dp target floor on the Windows probes as well as
+the phone's. No valence colour and no grading word (R10, R11) are checked by hand.
+
+    python tools/check_screens.py RENDERS_DIR
+    python tools/check_screens.py --selftest
+
+Per probe: look-alikes (borrowed_axes.look_alikes) and text contrast (text_contrast_fails), in every theme; on phone
+probes, targets under 40 dp. Over each platform's probes (phone with phone, Windows with Windows, light theme only,
+as sizes do not change with the theme): size outliers (size_outliers). Prints one line per finding, then
+"look-alikes N, size outliers N, contrast fails N, phone targets under 40 dp N"; exits 1 when any N > 0.
+"""
+import json, shutil, sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import borrowed_axes as ba  # noqa: E402
+
+SUMMARY = "look-alikes {}, size outliers {}, contrast fails {}, targets under 40 dp {}"
+
+
+def platform(name):
+    return "phone" if "phone" in name.lower() else "windows"
+
+
+def small_targets(probe, floor=ba.FLOOR_DP):
+    """Targets whose hit box is under the floor on its shorter side."""
+    return [e for e in probe["elements"] if ba.is_target(e) and ba.on_screen(probe, e) and min(e["w"], e["h"]) < floor - 1e-6]
+
+
+def check(renders_dir, out=print):
+    """Runs the checks; returns the four counts (look-alikes, size outliers, contrast fails, small targets)."""
+    probes = {p.relative_to(renders_dir).with_suffix("").as_posix(): json.loads(p.read_text(encoding="utf-8"))
+              for p in sorted(Path(renders_dir).rglob("*.json")) if p.name != "rendered.json"}
+    looks = contrast = small = 0
+    for name, probe in probes.items():
+        for kind, a, b in ba.look_alikes(probe):
+            out("look-alike (%s) on %s: %s / %s" % (kind, name, a, b))
+            looks += 1
+        for text, ratio, need in ba.text_contrast_fails(probe, floor=ba.TEXT_FLOOR):
+            out("contrast on %s: %r %.2f:1, needs %.1f:1" % (name, text, ratio, need))
+            contrast += 1
+        if probe.get("theme", "light") == "light":
+            for e in small_targets(probe):
+                out("target under %d dp on %s: %s %.0fx%.0f" % (ba.FLOOR_DP, name, e.get("id") or e["tag"], e["w"], e["h"]))
+                small += 1
+    sizes = 0
+    for plat in ("phone", "windows"):
+        names = [n for n, p in probes.items() if platform(n) == plat and p.get("theme", "light") == "light"]
+        for line in ba.size_outliers([probes[n] for n in names], names):
+            out("size: " + line)
+            sizes += 1
+    out(SUMMARY.format(looks, sizes, contrast, small))
+    return looks, sizes, contrast, small
+
+
+PAGE = """<!doctype html><html><head><style>
+body{margin:0;background:#fff;color:#111;font:16px sans-serif}
+button{font:16px sans-serif;color:#111;background:#e8e8e8;border:0;border-radius:8px;height:48px;min-width:64px;margin:8px}
+</style></head><body>%s</body></html>"""
+
+FIXTURES = {
+    # two purposes in one bar with the same chrome: one look-alike
+    "alike": '<div data-ctx="bar"><button data-purpose="search/clear">Clear</button>'
+             '<button data-purpose="tag/add">Tag</button></div>',
+    # one purpose at 48, 48 and 44 px: the 44 px one is off the median
+    "sizes": '<div data-ctx="a"><button data-purpose="tag/add">Tag</button></div>'
+             '<div data-ctx="b"><button data-purpose="tag/add">Tag</button></div>'
+             '<div data-ctx="c"><button data-purpose="tag/add" style="height:44px">Tag</button></div>',
+    "clean": '<div data-ctx="bar"><button data-purpose="tag/add">Tag</button></div>'
+             '<p>Fabric scissors</p>',
+}
+EXPECTED = {"alike": (1, 0, 0, 0), "sizes": (0, 1, 0, 0), "clean": (0, 0, 0, 0)}
+
+
+def selftest():
+    import render_screens as rs
+    root = Path(__file__).resolve().parent.parent / "design" / "renders" / ".selftest"
+    shutil.rmtree(root, ignore_errors=True)
+    ok = True
+    try:
+        for key, body in FIXTURES.items():
+            src = root / "src" / key
+            src.mkdir(parents=True)
+            (src / ("phone-%s.html" % key)).write_text(PAGE % body, encoding="utf-8")
+            rs.render(src, root / "out" / key, themes=("light",))
+            got = check(root / "out" / key, out=lambda s: None)
+            good = got == EXPECTED[key]
+            ok &= good
+            print(("ok  " if good else "FAIL"), key, got, "expected", EXPECTED[key])
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    print("selftest passed" if ok else "selftest FAILED")
+    return ok
+
+
+if __name__ == "__main__":
+    if "--selftest" in sys.argv:
+        sys.exit(0 if selftest() else 1)
+    if len(sys.argv) != 2:
+        print(__doc__)
+        sys.exit(2)
+    sys.exit(1 if any(check(Path(sys.argv[1]))) else 0)

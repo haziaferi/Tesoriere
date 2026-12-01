@@ -52,3 +52,6 @@ build-logs/
 # Session scratch folders (<project>/_<task>-<date>/) and review caches
 /_*/
 .fresh-eyes-cache/
+
+# Mockup renders (PNG and probe per page and theme), rebuilt by tools/render_screens.py
+design/renders/

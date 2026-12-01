@@ -1,13 +1,15 @@
 """Screen axes for scoring Tesoriere's mockups in the design pass (SPEC R16, R14).
 
 Ported 2026-12-01 from Chatelaine's tools/borrowed_axes.py, a sibling app (same type family, shapes and spacing
-rhythm), unchanged but for this header and not_stock() at the end, from SisyphusFit's vl_run.py. The axis catalogue
-these were chosen from stays outside the repository; design/axis-recommendations-2026-12-01.md lists the choice.
-Chatelaine's rule numbers in the comments (R96) are
-Chatelaine's, not Tesoriere's. purpose(), TARGET_CLS and TARGET_CTX name Chatelaine's mockup classes: a Tesoriere
-mockup states each control's purpose in markup (data-purpose="family/action"), which purpose() reads first.
+rhythm). Changed from the source: this header, a floor parameter on text_contrast_fails with Tesoriere's TEXT_FLOOR
+(R16: 7:1, 4.5:1 for large text), and not_stock() at the end, from SisyphusFit's vl_run.py. The axis catalogue these
+were chosen from stays outside the repository; design/axis-recommendations-2026-12-01.md lists the choice.
+Chatelaine's rule numbers in the comments (R96) are Chatelaine's, not Tesoriere's. purpose(), tier(), TARGET_CLS and
+TARGET_CTX name Chatelaine's mockup classes: a Tesoriere mockup states each control's purpose in markup
+(data-purpose="family/action"), which purpose() reads first, and marks controls with role="button" where they are not
+native; tier() then gives every target tier 2 (hit box only).
 
-Inputs: a PNG render and a DOM probe JSON per screen, as written by a mockup renderer: a viewport
+Inputs: a PNG render and a DOM probe JSON per screen, as written by tools/render_screens.py: a viewport
 and elements with tag, cls, x, y, w, h, control, text, fs (font px), fw, color, bg, bc, bw, bs, radius, row, inList,
 ctx (the part of the screen it belongs to), and for text boxes lh (line height) and words.
 A private catalogue outside the repository records where each axis function comes from. Constants are the source's
@@ -875,6 +877,12 @@ def selftest():
     page = _el(tag="div", control=False, w=400, h=400, bg="rgb(255, 255, 255)")
     check("contrast black passes", len(text_contrast_fails(P([page, _el(control=False, text="a", color="rgb(0, 0, 0)")]))), 0)
     check("contrast #777 fails", len(text_contrast_fails(P([page, _el(control=False, text="a", color="rgb(119, 119, 119)")]))), 1)
+    # Tesoriere's floor: #595959 on white is 7.0:1 (passes 7), #5a5a5a is 6.9:1 (fails 7, passes 4.5)
+    check("contrast 7:1 #595959 passes", len(text_contrast_fails(P([page, _el(control=False, text="a", color="rgb(89, 89, 89)")]),
+                                                                 floor=TEXT_FLOOR)), 0)
+    check("contrast 7:1 #5a5a5a fails", len(text_contrast_fails(P([page, _el(control=False, text="a", color="rgb(90, 90, 90)")]),
+                                                                floor=TEXT_FLOOR)), 1)
+    check("contrast 4.5:1 #5a5a5a passes", len(text_contrast_fails(P([page, _el(control=False, text="a", color="rgb(90, 90, 90)")]))), 0)
     # dE2000: Sharma, Wu & Dalal (2005) test pair 1 is 2.0425
     check("dE2000 Sharma pair 1", delta_e_2000((50, 2.6772, -79.7751), (50, 0, -82.7485)), 2.0425)
     # look-alikes: 'about' and a word chip with the same fill in one line -> one chrome pair; a fill 10+ apart -> none
