@@ -2,15 +2,17 @@
 
 Ported 2026-12-01 from Chatelaine's tools/check_screens.py (its SPEC R96). Changed for Tesoriere (R16): text contrast
 at borrowed_axes.TEXT_FLOOR (7:1, 4.5:1 for large text), and the 40 dp target floor on the Windows probes as well as
-the phone's. No valence colour and no grading word (R10, R11) are checked by hand.
+the phone's; and R14's not-stock score per screen, reported and never a gate. No valence colour and no grading word
+(R10, R11) are checked by hand.
 
     python tools/check_screens.py RENDERS_DIR
     python tools/check_screens.py --selftest
 
-Per probe: look-alikes (borrowed_axes.look_alikes) and text contrast (text_contrast_fails), in every theme; on phone
-probes, targets under 40 dp. Over each platform's probes (phone with phone, Windows with Windows, light theme only,
-as sizes do not change with the theme): size outliers (size_outliers). Prints one line per finding, then
-"look-alikes N, size outliers N, contrast fails N, phone targets under 40 dp N"; exits 1 when any N > 0.
+Per probe: look-alikes (borrowed_axes.look_alikes) and text contrast (text_contrast_fails), in every theme; targets
+under 40 dp and the not-stock score, light theme only. Over each platform's probes (phone with phone, Windows with
+Windows, light theme only, as sizes do not change with the theme): size outliers (size_outliers). Prints one line per
+finding and one not-stock line per screen, then "look-alikes N, size outliers N, contrast fails N, targets under 40 dp
+N"; exits 1 when any N > 0.
 """
 import json, shutil, sys
 from pathlib import Path
@@ -46,6 +48,9 @@ def check(renders_dir, out=print):
             for e in small_targets(probe):
                 out("target under %d dp on %s: %s %.0fx%.0f" % (ba.FLOOR_DP, name, e.get("id") or e["tag"], e["w"], e["h"]))
                 small += 1
+            drawn = probe.get("stock") or []
+            out("not-stock on %s: %s" % (name, "%.2f over %d drawn shapes" % (ba.not_stock(drawn), len(drawn)) if drawn
+                                         else "none marked data-drawn"))
     sizes = 0
     for plat in ("phone", "windows"):
         names = [n for n, p in probes.items() if platform(n) == plat and p.get("theme", "light") == "light"]

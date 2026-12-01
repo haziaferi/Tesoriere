@@ -10,7 +10,9 @@ A Kotlin Multiplatform build with JDK 21: `shared/` holds the engine, `androidAp
 
     ./gradlew :shared:desktopTest
 
-CI (`.github/workflows/tests.yml`) runs them on every push and pull request, with the build of both apps and the check that the Android app declares no network permission (SPEC R08). CodeQL (`.github/workflows/codeql.yml`) analyses the Kotlin, the workflow files and the Python on every pull request to `main`, on every push to `main`, and weekly. It fails when any Kotlin file is missing from the analysis.
+CI (`.github/workflows/tests.yml`) runs them on every push and pull request, with the build of both apps, the check that the Android app declares no network permission (SPEC R08) and the self-test of the mockup scorers.
+
+Mockups of the screens are checked against SPEC R16's gates before a screen is built: `python tools/render_screens.py SRC_DIR OUT_DIR` draws each page in light and dark (it needs Edge or Chrome and `~/.claude/tools/headless_browser.py`), then `python tools/check_screens.py OUT_DIR` reports contrast, target size, size consistency, look-alikes and the not-stock score. `design/axis-recommendations-2026-12-01.md` lists the axes. CodeQL (`.github/workflows/codeql.yml`) analyses the Kotlin, the workflow files and the Python on every pull request to `main`, on every push to `main`, and weekly. It fails when any Kotlin file is missing from the analysis.
 
 ## How changes land
 

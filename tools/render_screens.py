@@ -1,6 +1,8 @@
 """Renders design-pass mockups: a PNG and a DOM probe per page and theme, for check_screens.py (SPEC R16).
 
-Ported 2026-12-01 unchanged, but for this docstring, from Chatelaine's tools/render_screens.py (its SPEC R96).
+Ported 2026-12-01 from Chatelaine's tools/render_screens.py (its SPEC R96). Changed for Tesoriere: each probe also
+holds "stock", the shapes of the elements marked data-drawn (cards, rows, buttons, bars), for the not-stock score
+of R14 (borrowed_axes.not_stock).
 
     python tools/render_screens.py SRC_DIR OUT_DIR [--themes light,dark]
 
@@ -9,8 +11,9 @@ Every *.html in SRC_DIR is drawn at its viewport: a name holding "phone" at 412 
 and local stylesheets are unchanged since its last render is skipped, so a stopped run resumes.
 
 Markup the probe reads: data-purpose="<family>/<action>" on what the user acts on, data-row on list rows,
-data-ctx on regions (a bar, a dialog), class "list" on the scrolling list, and role="button" (or checkbox, tab,
-switch, link) on anything tapped that is not a native control.
+data-ctx on regions (a bar, a dialog), class "list" on the scrolling list, role="button" (or checkbox, tab,
+switch, link) on anything tapped that is not a native control, and data-drawn on every drawn shape that carries the
+look (not the page itself).
 
 One browser stays open for the whole run (~/.claude/tools/headless_browser.py).
 """
@@ -19,6 +22,9 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.expanduser("~/.claude/tools"))
 import headless_browser as hb  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import borrowed_axes as ba  # noqa: E402
 
 PHONE, WINDOWS, WIDE = (412, 915), (1280, 800), (1920, 1080)
 
@@ -92,6 +98,7 @@ def render(src_dir, out_dir, themes=("light", "dark")):
             hb.screenshot(html, str(out_dir / (name + ".png")), w, h)
             probe = hb.evaluate(html, PROBE, w, h)
             probe["page"], probe["theme"] = page.name, theme
+            probe["stock"] = hb.evaluate(html, ba.STOCK_JS % json.dumps("[data-drawn]"), w, h)
             (out_dir / (name + ".json")).write_text(json.dumps(probe), encoding="utf-8")
             seen[name] = digest
             seen_file.write_text(json.dumps(seen, indent=1, sort_keys=True), encoding="utf-8")  # saved per page: a stop resumes
