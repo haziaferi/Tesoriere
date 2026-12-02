@@ -426,3 +426,4 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-02 · R16 · changed · phone header in three rows: buttons, title, its line · owner
 - 2026-12-02 · R43 · changed · UI tests on the JVM added as a level; CI runs six levels · owner
 - 2026-12-02 · R16 · changed · the selected place has an 8 dp cut, as the mockups; 12 dp stays on money surfaces and the primary action · owner
+- 2026-12-02 · R16 · changed · Orientation row: the phone runs in portrait only (v1) · owner

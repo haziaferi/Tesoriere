@@ -377,6 +377,7 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 | Text contrast | at least 7:1, 4.5:1 for large text (WCAG AAA), in both themes | R10 |
 | Text size | follows the device's text size up to 200%; rows wrap and nothing is clipped or overlaps; the place names in the bottom bar and side rail and the large headline figures keep their size, as Android itself enlarges large text far less than body text | R07 |
 | Logging a payment or income | one screen opened by Add payment: Payment or Income, the amount large, then payee, date, category and source, a way into the split editor, and Save naming the amount at the bottom; on the PC the category's spent against plan sits beside it | R01, R21, R24 |
+| Orientation | the phone runs in portrait only | R14 |
 | Motion | under 200 ms, only where something moves or changes; none when the device asks for reduced motion | R14 |
 | App icon | a placeholder monogram until the refinement pass | R03 |
 | Wording | drafted in English and Italian in the mockups and reviewed by the owner with the screens | R07, R11, R12 |
