@@ -1,6 +1,10 @@
 package com.hazia.tesoriere.ui.screens
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -22,6 +26,14 @@ data class PlaceNav(val onPlace: (Place) -> Unit, val onSettings: () -> Unit) {
         val NONE = PlaceNav({}, {})
     }
 }
+
+/** The PC's columns under the header (mockup.css `.cols`): 32 dp apart and from the sides, 24 dp from the foot. */
+@Composable
+fun PcCols(content: @Composable RowScope.() -> Unit) = Row(
+    Modifier.fillMaxSize().padding(start = 32.dp, end = 32.dp, bottom = 24.dp),
+    horizontalArrangement = Arrangement.spacedBy(32.dp),
+    content = content,
+)
 
 /** A row that opens nothing: a name and a figure at the end, a rule below (the mockups' `row rule-b line2`). */
 @Composable

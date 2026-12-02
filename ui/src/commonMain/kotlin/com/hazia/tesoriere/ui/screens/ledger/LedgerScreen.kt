@@ -27,6 +27,7 @@ import com.hazia.tesoriere.ui.frame.PcFrame
 import com.hazia.tesoriere.ui.frame.PhoneFrame
 import com.hazia.tesoriere.ui.frame.Place
 import com.hazia.tesoriere.ui.screens.FigureRow
+import com.hazia.tesoriere.ui.screens.PcCols
 import com.hazia.tesoriere.ui.screens.PlaceNav
 import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
@@ -63,11 +64,11 @@ fun LedgerScreen(d: ProfileData, lines: List<LedgerLine>, selected: String?, tod
         }
     } else {
         PcFrame(s.ledger, month, { add() }, Place.LEDGER, on.nav.onPlace, on.nav.onSettings) {
-            Row(Modifier.fillMaxSize()) {
+            PcCols {
                 Column(Modifier.weight(1f).fillMaxHeight().background(LocalPalette.current.surface)) {
                     Entries(d, lines, selected, today, lang, on.open)
                 }
-                Column(Modifier.width(400.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = 16.dp)) {
+                Column(Modifier.width(400.dp).fillMaxHeight().verticalScroll(rememberScrollState())) {
                     selected?.let { id -> d.payments.firstOrNull { it.id == id } }?.let { p ->
                         val source = if (p.source == PaymentSource.Savings) s.dot(DateText.dayLong(p.date, lang, today.year), s.fromSavingsSource)
                         else DateText.dayLong(p.date, lang, today.year)

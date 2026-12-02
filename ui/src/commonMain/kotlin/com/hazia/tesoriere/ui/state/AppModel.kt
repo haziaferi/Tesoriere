@@ -4,6 +4,7 @@ import com.hazia.tesoriere.data.ProfileRepository
 import com.hazia.tesoriere.data.Update
 import com.hazia.tesoriere.engine.Clock
 import com.hazia.tesoriere.engine.NewMonth
+import com.hazia.tesoriere.engine.Trash
 import com.hazia.tesoriere.model.Accent
 import com.hazia.tesoriere.model.AppState
 import com.hazia.tesoriere.model.LanguageChoice
@@ -50,6 +51,8 @@ data class AppUi(
     val storeOpen: Boolean,
     val loading: Boolean,
     val today: LocalDate,
+    /** The open Profile's categories in the Trash, by id, for Spending's own bars (SPEC R124). */
+    val trashed: Map<String, String> = emptyMap(),
 )
 
 /**
@@ -72,24 +75,31 @@ class AppModel(
 
     init {
         scope.launch { open() }
-        scope.launch { platform.deviceDark.collect { _ -> _state.update { compose(it.profile, it.app, it.choices, it.notices, it.loading) } } }
+        scope.launch { platform.deviceDark.collect { _ -> _state.update { compose(it.profile, it.app, it.choices, it.notices, it.loading, it.trashed) } } }
     }
 
-    private fun compose(profile: ProfileData?, app: AppState?, choices: LookChoices, notices: List<StartNotice>, loading: Boolean): AppUi {
+    private fun compose(
+        profile: ProfileData?, app: AppState?, choices: LookChoices, notices: List<StartNotice>, loading: Boolean,
+        trashed: Map<String, String> = emptyMap(),
+    ): AppUi {
         val dark = when (choices.theme) {
             ThemeChoice.DEVICE -> platform.deviceDark.value
             ThemeChoice.LIGHT -> false
             ThemeChoice.DARK -> true
         }
         val lang = resolve(choices.language, platform.deviceLanguage)
-        return AppUi(profile, app, Look(dark, choices.accent), strings(lang), lang, notices, choices, repo != null, loading, clock.today())
+        return AppUi(profile, app, Look(dark, choices.accent), strings(lang), lang, notices, choices, repo != null, loading, clock.today(), trashed)
     }
 
     private fun choicesOf(app: AppState?, fallback: LookChoices) =
         app?.let { LookChoices(it.theme, it.accent, it.language) } ?: fallback
 
-    private fun show(profile: ProfileData?, app: AppState?) = _state.update {
-        compose(profile, app, choicesOf(app, it.choices), it.notices, loading = false)
+    private suspend fun show(profile: ProfileData?, app: AppState?) {
+        val trashed = profile?.let { d ->
+            repo?.trash().orEmpty().filter { it.profileId == d.profileId }
+                .flatMap { Trash.decode(it.payload)?.categories.orEmpty() }.associate { it.id to it.name }
+        }.orEmpty()
+        _state.update { compose(profile, app, choicesOf(app, it.choices), it.notices, loading = false, trashed = trashed) }
     }
 
     private suspend fun open() = writes.withLock {
@@ -141,7 +151,7 @@ class AppModel(
     private fun choose(change: (LookChoices) -> LookChoices) {
         val now = _state.value
         if (now.profile == null) {
-            _state.update { compose(it.profile, it.app, change(it.choices), it.notices, it.loading) }
+            _state.update { compose(it.profile, it.app, change(it.choices), it.notices, it.loading, it.trashed) }
             return
         }
         updateWithApp { app, d ->

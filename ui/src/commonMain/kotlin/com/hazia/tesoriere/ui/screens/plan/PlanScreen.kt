@@ -29,6 +29,7 @@ import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.frame.PcFrame
 import com.hazia.tesoriere.ui.frame.PhoneFrame
 import com.hazia.tesoriere.ui.frame.Place
+import com.hazia.tesoriere.ui.screens.PcCols
 import com.hazia.tesoriere.ui.screens.PlaceNav
 import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
@@ -75,9 +76,8 @@ fun PlanScreen(s: PlanState, today: LocalDate, phone: Boolean, lang: Lang, on: P
     } else {
         PcFrame(w.plan, month, { start?.invoke() }, Place.PLAN, on.nav.onPlace, on.nav.onSettings) {
             val surface = LocalPalette.current.surface
-            Row(Modifier.fillMaxSize()) {
+            PcCols {
                 Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) { Categories(s, lang, on) }
-                Box(Modifier.padding(start = 1.dp))
                 Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) {
                     Goals(s, today, lang, on)
                     Recurring(s, lang, on)

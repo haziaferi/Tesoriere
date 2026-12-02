@@ -29,6 +29,7 @@ import com.hazia.tesoriere.ui.frame.HeaderAction
 import com.hazia.tesoriere.ui.frame.PcFrame
 import com.hazia.tesoriere.ui.frame.PhoneFrame
 import com.hazia.tesoriere.ui.frame.Place
+import com.hazia.tesoriere.ui.screens.PcCols
 import com.hazia.tesoriere.ui.screens.PlaceNav
 import com.hazia.tesoriere.ui.screens.ledger.LedgerLine
 import com.hazia.tesoriere.ui.screens.ledger.ledgerTitle
@@ -69,7 +70,7 @@ fun ThisMonthScreen(s: ThisMonthState, phone: Boolean, lang: Lang, on: ThisMonth
         }
     } else {
         PcFrame(w.thisMonth, month, { add() }, Place.THIS_MONTH, on.nav.onPlace, on.nav.onSettings) {
-            Row(Modifier.fillMaxSize()) {
+            PcCols {
                 Column(Modifier.width(400.dp).fillMaxHeight().verticalScroll(rememberScrollState())) {
                     Savings(s, lang)
                     Inbox(s, lang, on)

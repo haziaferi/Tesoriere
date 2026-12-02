@@ -22,6 +22,9 @@ import com.hazia.tesoriere.ui.screens.ledger.ledgerLines
 import com.hazia.tesoriere.ui.screens.plan.PlanActions
 import com.hazia.tesoriere.ui.screens.plan.PlanScreen
 import com.hazia.tesoriere.ui.screens.plan.planState
+import com.hazia.tesoriere.ui.screens.reports.ReportsActions
+import com.hazia.tesoriere.ui.screens.reports.ReportsScreen
+import com.hazia.tesoriere.ui.screens.reports.reportsState
 import com.hazia.tesoriere.ui.screens.thismonth.ThisMonthActions
 import com.hazia.tesoriere.ui.screens.thismonth.ThisMonthScreen
 import com.hazia.tesoriere.ui.screens.thismonth.thisMonthState
@@ -89,6 +92,11 @@ private fun Screens(ui: AppUi, d: ProfileData, screen: Screen, phone: Boolean, m
             // built, and the same months are processed at the next open anyway (SPEC R70)
             PlanActions(category = { LATER() }, goal = { LATER() }, recurring = { LATER() }, addCategory = LATER, addGoal = LATER,
                 addRecurring = LATER, nav = places, startMonth = model::startMonth),
+        )
+        Screen.AtPlace(Place.REPORTS) -> ReportsScreen(
+            // this month's reports: the month picker that changes it waits for the second set of mockups (Task 5)
+            reportsState(d, ui.today.ymKey(), ui.today, ui.trashed), ui.today, phone, ui.lang,
+            ReportsActions(changeMonth = LATER, nav = places),
         )
         // the screens of PRs D and E
         else -> Unit
