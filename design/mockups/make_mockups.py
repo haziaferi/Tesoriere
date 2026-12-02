@@ -61,7 +61,7 @@ def phone_head(title, sub=None, left=None, right=None):
     r = (f'<button class="quiet" data-purpose="{right[1]}">{right[0]}</button>') if right else ""
     # one header shape on every screen (owner, 2026-12-02): the title row and the line under it are always there, so
     # the header keeps one height and the title one place whether or not a screen has a subtitle or a Close
-    return (f'<header class="bar-top rule-b" data-ctx="top"><span class="hl">{l}</span><h1 class="title">{title}</h1>'
+    return (f'<header class="bar-top three rule-b" data-ctx="top"><span class="hl">{l}</span><h1 class="title">{title}</h1>'
             f'<span class="hr">{r}</span><div class="small hsub">{sub or ""}</div></header>')
 
 
