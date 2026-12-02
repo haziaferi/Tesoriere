@@ -249,3 +249,10 @@ nav.bottom { min-height: 64px; align-items: center; padding: 4px; }
 .cal .day.pad { visibility: hidden; }
 .sys-kbd { height: 280px; flex: none; display: flex; align-items: center; justify-content: center; background: var(--track);
            color: var(--sub); font-size: 12px; }
+
+/* PC: a picker or editor opens as a panel beside the screen it came from (owner, 2026-12-02: density and fit first) */
+.col.side { background: var(--surface); box-shadow: inset 1px 0 0 var(--rule); }
+.side-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px; border-bottom: 1px solid var(--rule); }
+.side-body { flex: 1 1 0; min-height: 0; }
+.side-act { padding: 16px; border-top: 1px solid var(--rule); }
+.side-act .primary { width: 100%; }

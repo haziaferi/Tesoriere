@@ -504,11 +504,14 @@ def add_payment():
 # second set (phase 2 plan, Task 5): the pickers and steps the first set's buttons lead to ---------------------------
 
 CLOSE = lambda p: (t("Close", "Chiudi"), p)
+LAST = {}  # the last task screen's pieces, for its PC version beside the screen it came from
 
 
 def task(title, line, body, action="", strip=None, rail="this", pc_body=None, left=True, right=None, close="close/task"):
     """A task screen: on the phone the one frame with Close, the strip and the action spot; on the PC the rail and
     the header, with Close and the action at the top right, as the first set's task screens."""
+    LAST.clear()
+    LAST.update(title=title, line=line, body=pc_body if pc_body is not None else body, action=action, close=close)
     phone = phone_frame(phone_head(title, line, left=CLOSE(close) if left else None, right=right), body, action,
                         strip=strip)
     acts = f'<button class="quiet" data-purpose="{close}">{t("Close", "Chiudi")}</button>' if left else ""
@@ -549,7 +552,7 @@ def pick_category():
 
 
 def move_line():
-    note = (f'<div class="row rule-b small">{t("Moves this line on this receipt only. Pet food from Chatelaine keeps its link.", "Sposta la riga solo in questo scontrino. Cibo animali di Chatelaine resta collegata come prima.")}</div>')
+    note = (f'<div class="row rule-b small">{t("Moves this line on this receipt only. Groceries from Chatelaine keeps its link.", "Sposta la riga solo in questo scontrino. Spesa di Chatelaine resta collegata come prima.")}</div>')
     return task(t("Move a line", "Sposta una riga"), t("Parmesan · €6.90 · now in Groceries", "Parmigiano · 6,90 € · ora in Spesa"),
                 note + new_category_row() + cat_options("Groceries"))
 
@@ -934,6 +937,214 @@ def pick_cadence():
     return task(t("Every", "Ogni"), t("How often Car insurance is due", "Ogni quanto scade Assicurazione auto"), body, rail="plan")
 
 
+# PC versions of the second set (owner, 2026-12-02): on Windows, density and fit to the screen come first and the
+# layout need not mirror the phone. A picker or an editor opens as a panel beside the screen it came from, which stays
+# in view; the panel's own action, when it has one, is the screen's one primary action for as long as it is open.
+
+def side(title=None, line=None, body=None, action=None, close=None):
+    """The panel beside a PC screen, from the last task screen's pieces unless given."""
+    title = title or LAST["title"]
+    line = LAST["line"] if line is None else line
+    body = LAST["body"] if body is None else body
+    action = LAST["action"] if action is None else action
+    close = close or LAST["close"]
+    act = f'<div class="side-act" data-ctx="dock">{action}</div>' if action else ""
+    return (f'<div class="col side" data-ctx="panel"><div class="side-head"><div><div class="title">{title}</div>'
+            f'<div class="small">{line or ""}</div></div><button class="quiet" data-purpose="{close}">{t("Close", "Chiudi")}</button></div>'
+            f'<div class="list side-body">{body}</div>{act}</div>')
+
+
+def has_action():
+    return bool(LAST["action"])
+
+
+def pc_split(panel):
+    save = f'<button class="primary cut" data-drawn data-purpose="split/save">{t("Save, €20.00 uncategorised", "Salva, 20,00 € senza categoria")}</button>'
+    sec = f'<div class="sec"><span>{t("Parts", "Parti")}</span><span>{eur(120)} {t("in all", "in tutto")}</span></div>'
+    return (f'{rail("ledger")}<main>{pc_top(t("Split the payment", "Dividi il pagamento"), None, f"""<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/split">{t("Close", "Chiudi")}</button>{"" if has_action() else save}</div>""")}'
+            f'<div class="cols" style="grid-template-columns:300px minmax(0,1fr) 380px"><div class="col list">{split_card()}{pay_fields()}</div>'
+            f'<div class="col list" style="background:var(--surface)">{sec}{split_parts()}</div>{panel}</div></main>')
+
+
+def pc_receipt(panel, asking=False):
+    """[asking]: the panel is the open answer to the unlinked category's ask, so the ask's two choices step aside."""
+    _, conf, _ = review_dock()
+    lines = receipt_lines()
+    if asking:
+        lines = re.sub(r'<div class="acts"><button class="secondary" data-purpose="link/add">.*?</div>', '', lines, count=1)
+    top = (f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/review">{t("Close", "Chiudi")}</button>'
+           f'<button class="quiet" data-purpose="close/later">{t("Later", "Dopo")}</button>{"" if has_action() else conf}</div>')
+    return (f'{rail("this")}<main>{pc_top(t("Receipt 1 of 3", "Scontrino 1 di 3"), t("From Chatelaine", "Da Chatelaine"), top)}'
+            f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 420px">'
+            f'<div class="col list" style="background:var(--surface)">{receipt_card()}{lines}</div>{panel}</div></main>')
+
+
+def pc_statement(panel):
+    conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 3 rows: €51.00 out, €40.00 in", "Registra 3 righe: 51,00 € escono, 40,00 € entrano")}</button>'
+    return (f'{rail("this")}<main>{pc_top(t("Bank statement", "Estratto conto"), t("ING · 1–14 December · 6 rows", "ING · 1–14 dicembre · 6 righe"), "" if has_action() else conf)}'
+            f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 440px"><div class="col list" style="background:var(--surface)">{statement_rows()}</div>'
+            f'{panel}</div></main>')
+
+
+def pc_add_payment(panel):
+    save = f'<button class="primary cut" data-purpose="entry/save">{t("Save payment, €23.40", "Salva pagamento, 23,40 €")}</button>'
+    top = f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/entry">{t("Close", "Chiudi")}</button>{"" if has_action() else save}</div>'
+    return (f'{rail("this")}<main>{pc_top(t("New payment", "Nuovo pagamento"), None, top)}'
+            f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 420px">'
+            f'<div class="col list" style="background:var(--surface)">{entry_fields()}</div>{panel}</div></main>')
+
+
+def pc_settings(panel):
+    look, rec, rest = settings_parts()
+    return (f'{rail("")}<main>{pc_top(t("Settings", "Impostazioni"))}'
+            f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 440px"><div class="col list" style="background:var(--surface)">{look}{rec}{rest}</div>'
+            f'{panel}</div></main>')
+
+
+def pc_reports(panel):
+    figs, spend, ie = reports_parts()
+    return (f'{rail("reports")}<main>{pc_top(t("Reports", "Resoconti"), MONTH())}'
+            f'<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 340px;align-items:start">'
+            f'<div class="col" style="background:var(--surface)">{spend}</div><div class="col">{figs}{ie}</div>{panel}</div></main>')
+
+
+def pc_plan(panel, recurring=None):
+    c, g, r = plan_parts()
+    new = f'<button class="primary cut" data-purpose="month/new">{t("Start January", "Inizia gennaio")}</button>'
+    return (f'{rail("plan")}<main>{pc_top(t("Plan", "Piano"), MONTH(), "" if has_action() else new)}'
+            f'<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 400px">'
+            f'<div class="col list" style="background:var(--surface)">{c}</div>'
+            f'<div class="col list" style="background:var(--surface)">{g}{recurring or r}</div>{panel}</div></main>')
+
+
+def pc_this_month(panel):
+    total = (f'<div class="sec"><span>{t("Spent against plan", "Speso rispetto al piano")}</span>'
+             f'<span>{eur(420)} {t("of", "di")} {eur(560)}</span></div>')
+    return (f'{rail("this")}<main>{pc_top(t("This month", "Questo mese"), MONTH(), "" if has_action() else ADD())}'
+            f'<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 400px">'
+            f'<div class="col list">{savings_panel()}{inbox()}</div>'
+            f'<div class="col list" style="background:var(--surface)">{total}{cat_rows()}</div>{panel}</div></main>')
+
+
+def beside(fn, caller):
+    """A second-set screen: its phone version as written, its PC version as [caller] with the panel beside it."""
+    def make():
+        phone, _ = fn()
+        return phone, caller(side())
+    return make
+
+
+def pc_ledger_search():
+    phone, _ = ledger_search()
+    search = (f'<div class="row"><div class="field" data-drawn><span>coop</span></div></div>'
+              f'<div class="sec"><span>{t("2 found, in every month", "2 trovati, in tutti i mesi")}</span></div>')
+    rows = "".join(f'<div class="row tap rule-b" role="button" data-row data-purpose="entry/open"{" style=background:var(--selected)" if i == 0 else ""}>'
+                   f'<div class="line2"><span class="strong">{p}</span><span class="num">{eur(v, True)}</span></div><div class="small">{d}</div></div>'
+                   for i, (p, d, v) in enumerate([("Coop · Via Roma", t("12 Dec · receipt", "12 dic · scontrino"), -48.70),
+                                                  ("Coop · Via Roma", t("28 Nov · receipt and bank", "28 nov · scontrino e banca"), -61.15)]))
+    detail = (f'<section class="receipt cut row" data-drawn style="padding:16px"><div class="small">{t("Saturday 12 December · 18:42", "sabato 12 dicembre · 18:42")}</div>'
+              f'<div class="title">Coop · Via Roma</div><div class="fig" data-text-scale="fixed">{eur(48.70)}</div></section>'
+              f'<div class="sec"><span>{t("Parts", "Parti")}</span></div>'
+              + "".join(f'<div class="row rule-b line2"><span>{a}</span><span class="num">{eur(v)}</span></div>'
+                        for a, v in [(t("Groceries", "Spesa"), 11.58), (t("Household", "Casa"), 5.35), (t("Pet food", "Cibo animali"), 31.77)]))
+    pc = (f'{rail("ledger")}<main>{pc_top(t("Search", "Cerca"), t("Payee, category or amount", "Beneficiario, categoria o importo"), f"""<button class="quiet" data-purpose="close/task">{t("Close", "Chiudi")}</button>""")}'
+           f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 400px"><div class="col list" style="background:var(--surface)">{search}{rows}</div>'
+           f'<div class="col" data-ctx="detail">{detail}</div></div></main>')
+    return phone, pc
+
+
+def pc_entry_detail():
+    phone, _ = entry_detail()
+    _, pc = ledger()
+    trash = f'<div class="row"><button class="quiet" data-purpose="trash/move">{t("Move to the Trash", "Sposta nel Cestino")}</button></div>'
+    return phone, pc.replace('</div></div></main>', trash + '</div></div></main>', 1) if pc.endswith('</div></div></main>') else pc
+
+
+def pc_category_detail():
+    phone, _ = category_detail()
+    body = LAST["body"]
+    pc = (f'{rail("this")}<main>{pc_top(t("Groceries", "Spesa"), MONTH(), f"""<button class="quiet" data-purpose="close/task">{t("Close", "Chiudi")}</button>""")}'
+          f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 440px">'
+          f'<div class="col list" style="background:var(--surface)"><div class="sec"><span>{t("Spent against plan", "Speso rispetto al piano")}</span>'
+          f'<span>{eur(420)} {t("of", "di")} {eur(560)}</span></div>{cat_rows()}</div>'
+          f'<div class="col list" data-ctx="detail" style="background:var(--surface)">{body}</div></div></main>')
+    return phone, pc
+
+
+def pc_two(fn, rail_on, left, right_extra=""):
+    """A task screen whose PC version is two columns: [left] beside the screen's own body."""
+    def make():
+        phone, _ = fn()
+        acts = f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="{LAST["close"]}">{t("Close", "Chiudi")}</button>{LAST["action"]}</div>'
+        pc = (f'{rail_nav(rail_on)}<main>{pc_top(LAST["title"], LAST["line"], acts)}'
+              f'<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="col list" style="background:var(--surface)">{left()}</div>'
+              f'<div class="col list" style="background:var(--surface)">{LAST["body"]}{right_extra}</div></div></main>')
+        return phone, pc
+    return make
+
+
+def over_first_run(fn, info=True):
+    """A Sci-Fin step on the PC: a dialog over the first-run screen it was opened from, sized to its content."""
+    def make():
+        phone, _ = fn()
+        _, pc = first_run()
+        action = LAST["action"].replace('class="secondary"', 'class="primary cut" data-drawn')
+        acts = (f'<div class="acts">{action}'
+                f'<button class="quiet" style="align-self:flex-start" data-purpose="{LAST["close"]}">{t("Close", "Chiudi")}</button></div>')
+        d = (f'<div class="scrim" data-ctx="dialog"><div class="dialog cut" data-drawn role="dialog" aria-modal="true" style="max-width:520px">'
+             f'<h2 class="title">{LAST["title"]}</h2><div class="small" style="overflow-wrap:anywhere">{LAST["line"]}</div>'
+             f'{backup_brings() if info else ""}{LAST["body"]}{acts}</div></div>')
+        return phone, pc + d
+    return make
+
+
+def backup_brings():
+    rows = [(t("Exported", "Esportato"), t("1 December 2026", "1° dicembre 2026")),
+            (t("Encrypted", "Cifrato"), t("yes, with a password", "sì, con una password"))]
+    return (f'<div class="sec"><span>{t("The backup", "Il backup")}</span></div>'
+            + "".join(f'<div class="row rule-b line2"><span>{a}</span><span class="num" style="overflow-wrap:anywhere">{b}</span></div>' for a, b in rows)
+            + f'<div class="row small">{t("Each Sci-Fin Profile in it arrives as a new Profile here; nothing is merged into this one.", "Ogni Profilo di Sci-Fin nel file arriva qui come nuovo Profilo; non viene unito nulla a questo.")}</div>')
+
+
+def scifin_expenses_left():
+    return LAST["body"].split(f'<div class="sec"><span>{t("A category for each recurring expense", "Una categoria per ogni spesa ricorrente")}</span></div>')[0]
+
+
+def pc_scifin_review():
+    phone, _ = scifin_review()
+    head = scifin_expenses_left()
+    rest = LAST["body"][len(head):]
+    acts = (f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/task">{t("Close", "Chiudi")}</button>'
+            f'<button class="primary off" aria-disabled="true" data-purpose="scifin/confirm">{t("Import 1 Profile", "Importa 1 Profilo")}</button></div>')
+    note = f'<div class="row small">{t("Car insurance needs a category before this can be imported.", "Assicurazione auto ha bisogno di una categoria prima di importare.")}</div>'
+    pc = (f'{rail("")}<main>{pc_top(LAST["title"], LAST["line"], acts)}'
+          f'<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="col list" style="background:var(--surface)">{head}</div>'
+          f'<div class="col list" style="background:var(--surface)">{rest}{note}</div></div></main>')
+    return phone, pc
+
+
+def pc_ledger_labels():
+    phone, _ = ledger_labels()
+    rows = [f'<div class="row rule-b line2" data-row><span class="strong">{t(en, it)}</span><span class="small">{t("written by the app", "scritto dall’app")}</span></div>'
+            for en, it in LABELS]
+    half = (len(rows) + 1) // 2
+    pc = (f'{rail("ledger")}<main>{pc_top(t("Ledger", "Registro"), t("Rows the app writes itself", "Righe che l’app scrive da sé"))}'
+          f'<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="col list" style="background:var(--surface)">{"".join(rows[:half])}</div>'
+          f'<div class="col list" style="background:var(--surface)">{"".join(rows[half:])}</div></div></main>')
+    return phone, pc
+
+
+def pc_plan_cadences():
+    phone, _ = plan_cadences()
+    c, g, _ = plan_parts()
+    body = phone.split('<main class="list">')[1].split('</main>')[0]
+    new = f'<button class="primary cut" data-purpose="month/new">{t("Start January", "Inizia gennaio")}</button>'
+    pc = (f'{rail("plan")}<main>{pc_top(t("Plan", "Piano"), MONTH(), new)}'
+          f'<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">'
+          f'<div class="col list" style="background:var(--surface)">{c}{g}</div><div class="col list" style="background:var(--surface)">{body}</div></div></main>')
+    return phone, pc
+
+
 LABELS = [  # StoredLabels (shared/.../model/StoredLabels.kt): stored in English, shown in the active language (R07)
     ("Correction", "Correzione"), ("Starting balance", "Saldo iniziale"), ("Auto-deposit", "Deposito automatico"),
     ("Payday", "Giorno di paga"), ("Savings", "Risparmi"), ("Goal deleted — returned to Savings", "Obiettivo eliminato — restituito ai Risparmi"),
@@ -959,19 +1170,25 @@ SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "receipt-close": lambda: receipt_review(dialog=True), "statement-import": statement_import,
            "split-editor": split_editor, "add-payment": add_payment, "first-run": first_run, "ledger": ledger, "plan": plan, "reports": reports,
            "settings": settings,
-           # second set (Task 5)
-           "pick-category": pick_category, "move-line": move_line, "link-category": link_category,
-           "add-chatelaine-category": add_chatelaine_category, "file-difference": file_difference, "pick-source": pick_source,
-           "pick-date": pick_date, "payee": payee, "add-payment-typing": typing, "pair-by-hand": pair_by_hand,
-           "scifin-password": scifin_password, "scifin-review": scifin_review, "scifin-refused": scifin_refused,
-           "pick-language": pick_language, "pick-theme": pick_theme, "pick-month": pick_month,
-           "category-detail": category_detail, "entry-detail": entry_detail, "ledger-search": ledger_search,
-           "edit-category": edit_category, "edit-goal": edit_goal, "edit-recurring": edit_recurring, "set-savings": set_savings,
-           "this-month-empty": this_month_empty, "folder-unreachable": folder_unreachable, "receipts-refused": receipts_refused,
-           "category-links": category_links, "receipt-close-many": close_many, "new-month": new_month,
-           "ledger-labels": ledger_labels,
-           "this-month-quiet": this_month_quiet, "reports-early": reports_early, "plan-cadences": plan_cadences,
-           "pick-cadence": pick_cadence,
+           # second set (Task 5); on the PC each opens beside the screen it came from (owner, 2026-12-02)
+           "pick-category": beside(pick_category, pc_split), "move-line": beside(move_line, pc_receipt),
+           "link-category": beside(link_category, lambda panel: pc_receipt(panel, asking=True)), "add-chatelaine-category": beside(add_chatelaine_category, lambda panel: pc_receipt(panel, asking=True)),
+           "file-difference": beside(file_difference, pc_statement), "pick-source": beside(pick_source, pc_receipt),
+           "pick-date": beside(pick_date, pc_add_payment), "payee": beside(payee, pc_add_payment), "add-payment-typing": typing,
+           "pair-by-hand": beside(pair_by_hand, pc_statement),
+           "scifin-password": over_first_run(scifin_password), "scifin-review": pc_scifin_review,
+           "scifin-refused": over_first_run(scifin_refused, info=False),
+           "pick-language": beside(pick_language, pc_settings), "pick-theme": beside(pick_theme, pc_settings),
+           "pick-month": beside(pick_month, pc_reports),
+           "category-detail": pc_category_detail, "entry-detail": pc_entry_detail, "ledger-search": pc_ledger_search,
+           "edit-category": beside(edit_category, pc_plan), "edit-goal": beside(edit_goal, pc_plan),
+           "edit-recurring": beside(edit_recurring, pc_plan), "set-savings": beside(set_savings, pc_this_month),
+           "this-month-empty": this_month_empty, "folder-unreachable": folder_unreachable,
+           "receipts-refused": beside(receipts_refused, pc_this_month),
+           "category-links": beside(category_links, pc_settings), "receipt-close-many": close_many, "new-month": new_month,
+           "ledger-labels": pc_ledger_labels,
+           "this-month-quiet": this_month_quiet, "reports-early": reports_early, "plan-cadences": pc_plan_cadences,
+           "pick-cadence": beside(pick_cadence, pc_plan),
            **{f"notice-{k}": (lambda k=k: notice(k)) for k in NOTICES}}
 
 
