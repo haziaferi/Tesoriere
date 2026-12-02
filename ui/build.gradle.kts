@@ -25,9 +25,9 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":shared"))
-            api(compose.runtime)
-            api(compose.foundation)
-            api(compose.ui)
+            api(libs.compose.runtime)
+            api(libs.compose.foundation)
+            api(libs.compose.ui)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
@@ -43,9 +43,9 @@ kotlin {
                 implementation(kotlin("test"))
                 implementation(libs.junit)
                 implementation(compose.desktop.currentOs)
-                @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
-                implementation(compose.uiTest)
+                implementation(libs.compose.ui.test)
                 implementation(libs.kotlinx.coroutines.test)
+                implementation(kotlin("reflect"))
             }
         }
     }
