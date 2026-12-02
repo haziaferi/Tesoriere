@@ -865,6 +865,75 @@ def notice(key):
     return phone, pc
 
 
+def this_month_quiet():
+    """This month with the folder chosen and nothing waiting, and coverage not known yet."""
+    panel = (f'<section class="panel cut row" data-drawn data-ctx="savings" style="padding:16px">'
+             f'<div class="small">{t("Savings", "Risparmi")}</div><div class="fig" data-text-scale="fixed">{eur(4820)}</div>'
+             f'<div class="small">{t("€610.00 held in 2 goals", "610,00 € messi da parte in 2 obiettivi")}</div></section>')
+    inbox_ = (f'<div data-ctx="inbox"><div class="row rule-b head"><div><div class="strong">{t("No receipts waiting", "Nessuno scontrino in attesa")}</div>'
+              f'<div class="small">{t("From Chatelaine, last on 12 December", "Da Chatelaine, l’ultimo del 12 dicembre")}</div></div></div>'
+              f'<div class="row rule-b head"><div><div class="strong">{t("Bank statement", "Estratto conto")}</div>'
+              f'<div class="small">{t("Last imported for November", "Ultimo importato: novembre")}</div></div>'
+              f'<button class="secondary" data-purpose="inbox/statement">{t("Import", "Importa")}</button></div></div>')
+    total = (f'<div class="sec"><span>{t("Spent against plan", "Speso rispetto al piano")}</span>'
+             f'<span>{eur(420)} {t("of", "di")} {eur(560)}</span></div>')
+    phone = phone_frame(phone_head(t("This month", "Questo mese"), MONTH(), right=(t("Settings", "Impostazioni"), "settings/open")),
+                        panel + inbox_ + total + cat_rows(), ADD(), place="this")
+    pc = (f'{rail("this")}<main>{pc_top(t("This month", "Questo mese"), MONTH(), ADD())}'
+          f'<div class="cols" style="grid-template-columns:400px minmax(0,1fr)"><div class="col list">{panel}{inbox_}{recent()}</div>'
+          f'<div class="col list" style="background:var(--surface)">{total}{cat_rows()}</div></div></main>')
+    return phone, pc
+
+
+def reports_early():
+    """Reports before there is spending enough to tell coverage."""
+    figs = (f'<div class="row" style="display:flex;gap:16px" data-ctx="figs">'
+            f'<div class="panel" data-drawn style="flex:1;padding:12px"><div class="small">{t("Coverage", "Copertura")}</div>'
+            f'<div class="title">{t("Not yet", "Non ancora")}</div><div class="small">{t("shown once there is spending to compare Savings with", "compare quando c’è una spesa con cui confrontare i Risparmi")}</div></div>'
+            f'<div class="panel" data-drawn style="flex:1;padding:12px"><div class="small">{t("Age of money", "Età del denaro")}</div>'
+            f'<div class="title">{t("3 days", "3 giorni")}</div><div class="small">{t("days a euro waits before it is spent", "giorni prima che un euro venga speso")}</div></div></div>')
+    spend = (f'<div class="sec"><span>{t("Spending in December", "Spese di dicembre")}</span><span>{eur(12)}</span></div>'
+             f'<div class="row" data-row style="padding:8px 16px"><div class="line2"><span>{t("Health", "Salute")}</span><span class="num">{eur(12)}</span></div>'
+             f'<div class="track" style="background:transparent;margin-top:4px"><div class="bar" style="width:100%;height:16px"></div></div></div>')
+    month = f'<button class="quiet" data-purpose="report/month">{t("Change month", "Cambia mese")}</button>'
+    phone = phone_frame(phone_head(t("Reports", "Resoconti"), MONTH(), right=(t("Change month", "Cambia mese"), "report/month")),
+                        figs + spend, "", place="reports")
+    pc = (f'{rail("reports")}<main>{pc_top(t("Reports", "Resoconti"), MONTH(), month)}'
+          f'<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start"><div class="col" style="background:var(--surface)">{spend}</div>'
+          f'<div class="col">{figs}</div></div></main>')
+    return phone, pc
+
+
+def plan_cadences():
+    """Plan's recurring expenses, one per cadence, so each due line is worded (R60, R62)."""
+    rows = [(t("Cleaner", "Pulizie"), t("due Friday 18 December · weekly", "scade venerdì 18 dicembre · settimanale"), 40),
+            (t("Swimming", "Piscina"), t("due Monday 21 December · every 2 weeks", "scade lunedì 21 dicembre · ogni 2 settimane"), 25),
+            (t("Allowance", "Paghetta"), t("due 15 December · on the 1st and the 15th", "scade il 15 dicembre · il 1° e il 15"), 20),
+            (t("Rent", "Affitto"), t("due 1 January · monthly", "scade il 1° gennaio · mensile"), 650),
+            (t("Streaming", "Streaming"), t("due 28 December · every 30 days", "scade il 28 dicembre · ogni 30 giorni"), 9),
+            (t("Water bill", "Bolletta dell’acqua"), t("due 10 February · every 2 months, €21.00 a month", "scade il 10 febbraio · ogni 2 mesi, 21,00 € al mese"), 42),
+            (t("Car insurance", "Assicurazione auto"), t("due 3 March · yearly, €38.50 a month", "scade il 3 marzo · annuale, 38,50 € al mese"), 462)]
+    rec = "".join(f'<div class="row tap rule-b line2" role="button" data-row data-purpose="recurring/open"><span><span class="strong">{n}</span><br>'
+                  f'<span class="small">{d}</span></span><span class="num">{eur(v)}</span></div>' for n, d, v in rows)
+    body = (f'<div class="sec" style="align-items:center"><span>{t("Recurring expenses", "Spese ricorrenti")}</span>'
+            f'<button class="quiet" data-purpose="add/recurring">{t("Add", "Aggiungi")}</button></div>' + rec)
+    new = f'<button class="primary cut" data-purpose="month/new">{t("Start January", "Inizia gennaio")}</button>'
+    phone = phone_frame(phone_head(t("Plan", "Piano"), MONTH()), body, new, place="plan")
+    pc = (f'{rail("plan")}<main>{pc_top(t("Plan", "Piano"), MONTH(), new)}'
+          f'<div class="cols" style="grid-template-columns:minmax(0,1fr)"><div class="col list" style="background:var(--surface)">{body}</div></div></main>')
+    return phone, pc
+
+
+def pick_cadence():
+    opts = [(t("Every week", "Ogni settimana"), None), (t("Every 2 weeks", "Ogni 2 settimane"), None),
+            (t("Twice a month, on two days you pick", "Due volte al mese, in due giorni che scegli"), None),
+            (t("Every month, on the same date", "Ogni mese, alla stessa data"), None), (t("Every 30 days", "Ogni 30 giorni"), None),
+            (t("Every 2 months, on the same date", "Ogni 2 mesi, alla stessa data"), None), (t("Every 60 days", "Ogni 60 giorni"), None),
+            (t("Every year, on the same date", "Ogni anno, alla stessa data"), None), (t("Every 365 days", "Ogni 365 giorni"), None)]
+    body = "".join(opt(o, s, on=(i == 7), purpose="pick/cadence") for i, (o, s) in enumerate(opts))
+    return task(t("Every", "Ogni"), t("How often Car insurance is due", "Ogni quanto scade Assicurazione auto"), body, rail="plan")
+
+
 LABELS = [  # StoredLabels (shared/.../model/StoredLabels.kt): stored in English, shown in the active language (R07)
     ("Correction", "Correzione"), ("Starting balance", "Saldo iniziale"), ("Auto-deposit", "Deposito automatico"),
     ("Payday", "Giorno di paga"), ("Savings", "Risparmi"), ("Goal deleted — returned to Savings", "Obiettivo eliminato — restituito ai Risparmi"),
@@ -901,6 +970,8 @@ SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "this-month-empty": this_month_empty, "folder-unreachable": folder_unreachable, "receipts-refused": receipts_refused,
            "category-links": category_links, "receipt-close-many": close_many, "new-month": new_month,
            "ledger-labels": ledger_labels,
+           "this-month-quiet": this_month_quiet, "reports-early": reports_early, "plan-cadences": plan_cadences,
+           "pick-cadence": pick_cadence,
            **{f"notice-{k}": (lambda k=k: notice(k)) for k in NOTICES}}
 
 

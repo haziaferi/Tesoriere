@@ -459,6 +459,19 @@ phone-payee	Health · last on 9 December	Salute · l’ultimo il 9 dicembre
 phone-payee	Farmacia Sant’Ambrogio	Farmacia Sant’Ambrogio
 phone-payee	Health · last on 2 November	Salute · l’ultimo il 2 novembre
 phone-payee	Use “Farm”	Usa “Farm”
+phone-pick-cadence	12:30	12:30
+phone-pick-cadence	Close	Chiudi
+phone-pick-cadence	Every	Ogni
+phone-pick-cadence	How often Car insurance is due	Ogni quanto scade Assicurazione auto
+phone-pick-cadence	Every week	Ogni settimana
+phone-pick-cadence	Every 2 weeks	Ogni 2 settimane
+phone-pick-cadence	Twice a month, on two days you pick	Due volte al mese, in due giorni che scegli
+phone-pick-cadence	Every month, on the same date	Ogni mese, alla stessa data
+phone-pick-cadence	Every 30 days	Ogni 30 giorni
+phone-pick-cadence	Every 2 months, on the same date	Ogni 2 mesi, alla stessa data
+phone-pick-cadence	Every 60 days	Ogni 60 giorni
+phone-pick-cadence	Every year, on the same date	Ogni anno, alla stessa data
+phone-pick-cadence	Every 365 days	Ogni 365 giorni
 phone-pick-category	12:30	12:30
 phone-pick-category	Close	Chiudi
 phone-pick-category	Category	Categoria
@@ -559,6 +572,37 @@ phone-pick-theme	Light or dark	Chiaro o scuro
 phone-pick-theme	As the device	Come il dispositivo
 phone-pick-theme	Light	Chiaro
 phone-pick-theme	Dark	Scuro
+phone-plan-cadences	12:30	12:30
+phone-plan-cadences	Plan	Piano
+phone-plan-cadences	December 2026	dicembre 2026
+phone-plan-cadences	Recurring expenses	Spese ricorrenti
+phone-plan-cadences	Add	Aggiungi
+phone-plan-cadences	Cleaner	Pulizie
+phone-plan-cadences	due Friday 18 December · weekly	scade venerdì 18 dicembre · settimanale
+phone-plan-cadences	€40.00	40,00 €
+phone-plan-cadences	Swimming	Piscina
+phone-plan-cadences	due Monday 21 December · every 2 weeks	scade lunedì 21 dicembre · ogni 2 settimane
+phone-plan-cadences	€25.00	25,00 €
+phone-plan-cadences	Allowance	Paghetta
+phone-plan-cadences	due 15 December · on the 1st and the 15th	scade il 15 dicembre · il 1° e il 15
+phone-plan-cadences	€20.00	20,00 €
+phone-plan-cadences	Rent	Affitto
+phone-plan-cadences	due 1 January · monthly	scade il 1° gennaio · mensile
+phone-plan-cadences	€650.00	650,00 €
+phone-plan-cadences	Streaming	Streaming
+phone-plan-cadences	due 28 December · every 30 days	scade il 28 dicembre · ogni 30 giorni
+phone-plan-cadences	€9.00	9,00 €
+phone-plan-cadences	Water bill	Bolletta dell’acqua
+phone-plan-cadences	due 10 February · every 2 months, €21.00 a month	scade il 10 febbraio · ogni 2 mesi, 21,00 € al mese
+phone-plan-cadences	€42.00	42,00 €
+phone-plan-cadences	Car insurance	Assicurazione auto
+phone-plan-cadences	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, 38,50 € al mese
+phone-plan-cadences	€462.00	462,00 €
+phone-plan-cadences	This month	Questo mese
+phone-plan-cadences	Ledger	Registro
+phone-plan-cadences	Plan	Piano
+phone-plan-cadences	Reports	Resoconti
+phone-plan-cadences	Start January	Inizia gennaio
 phone-plan	12:30	12:30
 phone-plan	Plan	Piano
 phone-plan	December 2026	dicembre 2026
@@ -771,6 +815,24 @@ phone-receipts-refused	chatelaine-receipt-rc-32.json	chatelaine-receipt-rc-32.js
 phone-receipts-refused	In USD; this Profile is in EUR	In USD; questo Profilo è in EUR
 phone-receipts-refused	note.json	note.json
 phone-receipts-refused	Cannot be read	Non si può leggere
+phone-reports-early	12:30	12:30
+phone-reports-early	Reports	Resoconti
+phone-reports-early	Change month	Cambia mese
+phone-reports-early	December 2026	dicembre 2026
+phone-reports-early	Coverage	Copertura
+phone-reports-early	Not yet	Non ancora
+phone-reports-early	shown once there is spending to compare Savings with	compare quando c’è una spesa con cui confrontare i Risparmi
+phone-reports-early	Age of money	Età del denaro
+phone-reports-early	3 days	3 giorni
+phone-reports-early	days a euro waits before it is spent	giorni prima che un euro venga speso
+phone-reports-early	Spending in December	Spese di dicembre
+phone-reports-early	€12.00	12,00 €
+phone-reports-early	Health	Salute
+phone-reports-early	€12.00	12,00 €
+phone-reports-early	This month	Questo mese
+phone-reports-early	Ledger	Registro
+phone-reports-early	Plan	Piano
+phone-reports-early	Reports	Resoconti
 phone-reports	12:30	12:30
 phone-reports	Reports	Resoconti
 phone-reports	Change month	Cambia mese
@@ -967,6 +1029,43 @@ phone-this-month-empty	Ledger	Registro
 phone-this-month-empty	Plan	Piano
 phone-this-month-empty	Reports	Resoconti
 phone-this-month-empty	Add payment	Aggiungi pagamento
+phone-this-month-quiet	12:30	12:30
+phone-this-month-quiet	This month	Questo mese
+phone-this-month-quiet	Settings	Impostazioni
+phone-this-month-quiet	December 2026	dicembre 2026
+phone-this-month-quiet	Savings	Risparmi
+phone-this-month-quiet	€4,820.00	4.820,00 €
+phone-this-month-quiet	€610.00 held in 2 goals	610,00 € messi da parte in 2 obiettivi
+phone-this-month-quiet	No receipts waiting	Nessuno scontrino in attesa
+phone-this-month-quiet	From Chatelaine, last on 12 December	Da Chatelaine, l’ultimo del 12 dicembre
+phone-this-month-quiet	Bank statement	Estratto conto
+phone-this-month-quiet	Last imported for November	Ultimo importato: novembre
+phone-this-month-quiet	Import	Importa
+phone-this-month-quiet	Spent against plan	Speso rispetto al piano
+phone-this-month-quiet	€420.00 of €560.00	420,00 € di 560,00 €
+phone-this-month-quiet	Groceries	Spesa
+phone-this-month-quiet	€212.40	212,40 €
+phone-this-month-quiet	of €300.00	di 300,00 €
+phone-this-month-quiet	Household	Casa
+phone-this-month-quiet	€96.10	96,10 €
+phone-this-month-quiet	of €80.00	di 80,00 €
+phone-this-month-quiet	Eating out	Ristoranti
+phone-this-month-quiet	€58.50	58,50 €
+phone-this-month-quiet	of €50.00	di 50,00 €
+phone-this-month-quiet	Transport	Trasporti
+phone-this-month-quiet	€41.00	41,00 €
+phone-this-month-quiet	of €60.00	di 60,00 €
+phone-this-month-quiet	Health	Salute
+phone-this-month-quiet	€12.00	12,00 €
+phone-this-month-quiet	of €40.00	di 40,00 €
+phone-this-month-quiet	Gifts	Regali
+phone-this-month-quiet	€0.00	0,00 €
+phone-this-month-quiet	of €30.00	di 30,00 €
+phone-this-month-quiet	This month	Questo mese
+phone-this-month-quiet	Ledger	Registro
+phone-this-month-quiet	Plan	Piano
+phone-this-month-quiet	Reports	Resoconti
+phone-this-month-quiet	Add payment	Aggiungi pagamento
 phone-this-month	12:30	12:30
 phone-this-month	This month	Questo mese
 phone-this-month	Settings	Impostazioni
@@ -1579,6 +1678,24 @@ windows-payee	Farmacia Centrale	Farmacia Centrale
 windows-payee	Health · last on 9 December	Salute · l’ultimo il 9 dicembre
 windows-payee	Farmacia Sant’Ambrogio	Farmacia Sant’Ambrogio
 windows-payee	Health · last on 2 November	Salute · l’ultimo il 2 novembre
+windows-pick-cadence	T	T
+windows-pick-cadence	This month	Questo mese
+windows-pick-cadence	Ledger	Registro
+windows-pick-cadence	Plan	Piano
+windows-pick-cadence	Reports	Resoconti
+windows-pick-cadence	Settings	Impostazioni
+windows-pick-cadence	Every	Ogni
+windows-pick-cadence	How often Car insurance is due	Ogni quanto scade Assicurazione auto
+windows-pick-cadence	Close	Chiudi
+windows-pick-cadence	Every week	Ogni settimana
+windows-pick-cadence	Every 2 weeks	Ogni 2 settimane
+windows-pick-cadence	Twice a month, on two days you pick	Due volte al mese, in due giorni che scegli
+windows-pick-cadence	Every month, on the same date	Ogni mese, alla stessa data
+windows-pick-cadence	Every 30 days	Ogni 30 giorni
+windows-pick-cadence	Every 2 months, on the same date	Ogni 2 mesi, alla stessa data
+windows-pick-cadence	Every 60 days	Ogni 60 giorni
+windows-pick-cadence	Every year, on the same date	Ogni anno, alla stessa data
+windows-pick-cadence	Every 365 days	Ogni 365 giorni
 windows-pick-category	T	T
 windows-pick-category	This month	Questo mese
 windows-pick-category	Ledger	Registro
@@ -1709,6 +1826,38 @@ windows-pick-theme	Close	Chiudi
 windows-pick-theme	As the device	Come il dispositivo
 windows-pick-theme	Light	Chiaro
 windows-pick-theme	Dark	Scuro
+windows-plan-cadences	T	T
+windows-plan-cadences	This month	Questo mese
+windows-plan-cadences	Ledger	Registro
+windows-plan-cadences	Plan	Piano
+windows-plan-cadences	Reports	Resoconti
+windows-plan-cadences	Settings	Impostazioni
+windows-plan-cadences	Plan	Piano
+windows-plan-cadences	December 2026	dicembre 2026
+windows-plan-cadences	Start January	Inizia gennaio
+windows-plan-cadences	Recurring expenses	Spese ricorrenti
+windows-plan-cadences	Add	Aggiungi
+windows-plan-cadences	Cleaner	Pulizie
+windows-plan-cadences	due Friday 18 December · weekly	scade venerdì 18 dicembre · settimanale
+windows-plan-cadences	€40.00	40,00 €
+windows-plan-cadences	Swimming	Piscina
+windows-plan-cadences	due Monday 21 December · every 2 weeks	scade lunedì 21 dicembre · ogni 2 settimane
+windows-plan-cadences	€25.00	25,00 €
+windows-plan-cadences	Allowance	Paghetta
+windows-plan-cadences	due 15 December · on the 1st and the 15th	scade il 15 dicembre · il 1° e il 15
+windows-plan-cadences	€20.00	20,00 €
+windows-plan-cadences	Rent	Affitto
+windows-plan-cadences	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-plan-cadences	€650.00	650,00 €
+windows-plan-cadences	Streaming	Streaming
+windows-plan-cadences	due 28 December · every 30 days	scade il 28 dicembre · ogni 30 giorni
+windows-plan-cadences	€9.00	9,00 €
+windows-plan-cadences	Water bill	Bolletta dell’acqua
+windows-plan-cadences	due 10 February · every 2 months, €21.00 a month	scade il 10 febbraio · ogni 2 mesi, 21,00 € al mese
+windows-plan-cadences	€42.00	42,00 €
+windows-plan-cadences	Car insurance	Assicurazione auto
+windows-plan-cadences	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, 38,50 € al mese
+windows-plan-cadences	€462.00	462,00 €
 windows-plan	T	T
 windows-plan	This month	Questo mese
 windows-plan	Ledger	Registro
@@ -1966,6 +2115,25 @@ windows-receipts-refused	chatelaine-receipt-rc-32.json	chatelaine-receipt-rc-32.
 windows-receipts-refused	In USD; this Profile is in EUR	In USD; questo Profilo è in EUR
 windows-receipts-refused	note.json	note.json
 windows-receipts-refused	Cannot be read	Non si può leggere
+windows-reports-early	T	T
+windows-reports-early	This month	Questo mese
+windows-reports-early	Ledger	Registro
+windows-reports-early	Plan	Piano
+windows-reports-early	Reports	Resoconti
+windows-reports-early	Settings	Impostazioni
+windows-reports-early	Reports	Resoconti
+windows-reports-early	December 2026	dicembre 2026
+windows-reports-early	Change month	Cambia mese
+windows-reports-early	Spending in December	Spese di dicembre
+windows-reports-early	€12.00	12,00 €
+windows-reports-early	Health	Salute
+windows-reports-early	€12.00	12,00 €
+windows-reports-early	Coverage	Copertura
+windows-reports-early	Not yet	Non ancora
+windows-reports-early	shown once there is spending to compare Savings with	compare quando c’è una spesa con cui confrontare i Risparmi
+windows-reports-early	Age of money	Età del denaro
+windows-reports-early	3 days	3 giorni
+windows-reports-early	days a euro waits before it is spent	giorni prima che un euro venga speso
 windows-reports	T	T
 windows-reports	This month	Questo mese
 windows-reports	Ledger	Registro
@@ -2233,6 +2401,56 @@ windows-this-month-empty	No receipt folder chosen	Nessuna cartella scontrini sce
 windows-this-month-empty	Choose	Scegli
 windows-this-month-empty	Spent against plan	Speso rispetto al piano
 windows-this-month-empty	No categories yet: add them in Plan.	Ancora nessuna categoria: aggiungile in Piano.
+windows-this-month-quiet	T	T
+windows-this-month-quiet	This month	Questo mese
+windows-this-month-quiet	Ledger	Registro
+windows-this-month-quiet	Plan	Piano
+windows-this-month-quiet	Reports	Resoconti
+windows-this-month-quiet	Settings	Impostazioni
+windows-this-month-quiet	This month	Questo mese
+windows-this-month-quiet	December 2026	dicembre 2026
+windows-this-month-quiet	Add payment	Aggiungi pagamento
+windows-this-month-quiet	Savings	Risparmi
+windows-this-month-quiet	€4,820.00	4.820,00 €
+windows-this-month-quiet	€610.00 held in 2 goals	610,00 € messi da parte in 2 obiettivi
+windows-this-month-quiet	No receipts waiting	Nessuno scontrino in attesa
+windows-this-month-quiet	From Chatelaine, last on 12 December	Da Chatelaine, l’ultimo del 12 dicembre
+windows-this-month-quiet	Bank statement	Estratto conto
+windows-this-month-quiet	Last imported for November	Ultimo importato: novembre
+windows-this-month-quiet	Import	Importa
+windows-this-month-quiet	Latest in the ledger	Ultimi nel registro
+windows-this-month-quiet	Coop · Via Roma	Coop · Via Roma
+windows-this-month-quiet	−€48.70	−48,70 €
+windows-this-month-quiet	12 Dec · receipt	12 dic · scontrino
+windows-this-month-quiet	Ikea San Giuliano	Ikea San Giuliano
+windows-this-month-quiet	−€120.00	−120,00 €
+windows-this-month-quiet	11 Dec	11 dic
+windows-this-month-quiet	Trattoria Da Gino	Trattoria Da Gino
+windows-this-month-quiet	−€42.00	−42,00 €
+windows-this-month-quiet	10 Dec	10 dic
+windows-this-month-quiet	Esselunga	Esselunga
+windows-this-month-quiet	−€38.20	−38,20 €
+windows-this-month-quiet	9 Dec · receipt and bank	9 dic · scontrino e banca
+windows-this-month-quiet	Spent against plan	Speso rispetto al piano
+windows-this-month-quiet	€420.00 of €560.00	420,00 € di 560,00 €
+windows-this-month-quiet	Groceries	Spesa
+windows-this-month-quiet	€212.40	212,40 €
+windows-this-month-quiet	of €300.00	di 300,00 €
+windows-this-month-quiet	Household	Casa
+windows-this-month-quiet	€96.10	96,10 €
+windows-this-month-quiet	of €80.00	di 80,00 €
+windows-this-month-quiet	Eating out	Ristoranti
+windows-this-month-quiet	€58.50	58,50 €
+windows-this-month-quiet	of €50.00	di 50,00 €
+windows-this-month-quiet	Transport	Trasporti
+windows-this-month-quiet	€41.00	41,00 €
+windows-this-month-quiet	of €60.00	di 60,00 €
+windows-this-month-quiet	Health	Salute
+windows-this-month-quiet	€12.00	12,00 €
+windows-this-month-quiet	of €40.00	di 40,00 €
+windows-this-month-quiet	Gifts	Regali
+windows-this-month-quiet	€0.00	0,00 €
+windows-this-month-quiet	of €30.00	di 30,00 €
 windows-this-month	T	T
 windows-this-month	This month	Questo mese
 windows-this-month	Ledger	Registro
