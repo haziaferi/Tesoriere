@@ -215,3 +215,13 @@ nav.bottom a, nav.rail a { overflow-wrap: normal; }
 .pc .top { grid-template-rows: minmax(32px, auto) minmax(20px, auto); }
 .bar-top .quiet { white-space: normal; max-width: 124px; text-align: center; }
 .bar-top .title { min-width: 0; overflow-wrap: break-word; }
+
+/* system bands (owner, 2026-12-02): room for the status bar at the top and the gesture bar at the bottom; nothing
+   tappable sits in either. 32 dp and 24 dp are the common Android sizes; a 3-button bar takes 48 dp, a camera cut-out
+   can take more, so the app reads the real insets. */
+.sys-top { height: 32px; flex: none; display: flex; align-items: center; padding: 0 20px; font-size: 12px; color: var(--sub); }
+.sys-bottom { height: 24px; flex: none; display: flex; align-items: center; justify-content: center; }
+.sys-bottom i { width: 108px; height: 4px; border-radius: 2px; background: var(--edge); }
+.phone .fixed-dock { min-height: 80px; padding: 12px 16px; }
+.phone .strip { min-height: 64px; }
+nav.bottom { min-height: 64px; align-items: center; padding: 4px; }
