@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "54604285aec61a22304f6511028870a5",
+    "identityHash": "0894f3bd201d3e08f001999ecddeddfe",
     "entities": [
       {
         "tableName": "profiles",
@@ -1024,7 +1024,7 @@
       },
       {
         "tableName": "app_state",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `schemaVersion` INTEGER NOT NULL, `activeProfileId` TEXT NOT NULL, `profilesEnabled` INTEGER NOT NULL, `lastBackupExportDate` TEXT, `lastBackupImportDate` TEXT, `receiptProfileId` TEXT, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `schemaVersion` INTEGER NOT NULL, `activeProfileId` TEXT NOT NULL, `profilesEnabled` INTEGER NOT NULL, `lastBackupExportDate` TEXT, `lastBackupImportDate` TEXT, `receiptProfileId` TEXT, `theme` TEXT NOT NULL, `accent` TEXT NOT NULL, `language` TEXT NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -1064,6 +1064,24 @@
             "fieldPath": "receiptProfileId",
             "columnName": "receiptProfileId",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "theme",
+            "columnName": "theme",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accent",
+            "columnName": "accent",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "language",
+            "columnName": "language",
+            "affinity": "TEXT",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -1260,7 +1278,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '54604285aec61a22304f6511028870a5')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0894f3bd201d3e08f001999ecddeddfe')"
     ]
   }
 }

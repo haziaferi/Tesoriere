@@ -1,0 +1,60 @@
+package com.hazia.tesoriere.desktop
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+import com.hazia.tesoriere.data.ProfileRepository
+import com.hazia.tesoriere.data.StoreOpening
+import com.hazia.tesoriere.data.openTesoriereDatabase
+import com.hazia.tesoriere.engine.SystemClock
+import com.hazia.tesoriere.ui.TesoriereApp
+import com.hazia.tesoriere.ui.state.AppModel
+import com.hazia.tesoriere.ui.state.Nav
+import com.hazia.tesoriere.ui.state.StartNotice
+import com.hazia.tesoriere.ui.state.startNotices
+import com.hazia.tesoriere.ui.text.En
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.swing.Swing
+import java.awt.Dimension
+import java.io.File
+import java.util.UUID
+
+/** Where the store lives: `%LOCALAPPDATA%\Tesoriere\tesoriere.db` (phase 2 plan, provisional choices). */
+fun dataDir(): File = File(System.getenv("LOCALAPPDATA") ?: System.getProperty("user.home"), "Tesoriere")
+
+/**
+ * The Windows host (SPEC R06, R16): one instance at a time, the store opened through the guard
+ * (SPEC R144, R145) before the window, which opens at 1280 x 800 dp and no smaller than
+ * 1024 x 700, with Windows' text size as the font scale, up to 200 %.
+ */
+fun main() {
+    val dir = dataDir()
+    val alone = SingleInstance.acquire(dir)
+    val ids = { UUID.randomUUID().toString() }
+    // a second instance opens no store: the first holds it
+    val opening = if (alone) runBlocking { openTesoriereDatabase(File(dir, "tesoriere.db")) } else null
+    val repo = (opening as? StoreOpening.Opened)?.let { ProfileRepository(it.store, SystemClock, ids) }
+    val notices = opening?.let(::startNotices) ?: listOf(StartNotice.AlreadyOpen)
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Swing)
+    val model = AppModel(repo, SystemClock, ids, DesktopPlatform(), scope, notices)
+    val nav = Nav()
+    val fontScale = TextScale.read()
+    application {
+        val state = rememberWindowState(size = DpSize(1280.dp, 800.dp))
+        Window(onCloseRequest = ::exitApplication, state = state, title = En.appName) {
+            window.minimumSize = Dimension(1024, 700)
+            val d = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(d.density, fontScale)) {
+                TesoriereApp(model, nav)
+            }
+        }
+    }
+}

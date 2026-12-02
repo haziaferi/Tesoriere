@@ -55,8 +55,7 @@ jobs:
           build-mode: ${{ matrix.build-mode }}
 
       # Compiling is enough for CodeQL; nothing is packaged. The shared and ui modules build for their
-      # two targets, and the app modules too, so their Kotlin is analysed once they have any (until the
-      # hosts land they hold none and their compile tasks are skipped). Without --no-build-cache a restored cache
+      # two targets, and the app modules too, so the hosts' Kotlin is analysed. Without --no-build-cache a restored cache
       # answers the compile tasks FROM-CACHE, kotlinc never runs, and the analysis sees no code.
       - name: Build
         if: matrix.build-mode == 'manual'
@@ -72,7 +71,7 @@ jobs:
 
       # A green analysis of a partial database proves nothing: every Kotlin file of every source
       # folder must be in it, the encryption, guard and erase code in jvmCommon included. A folder
-      # with no files yet (the app modules today) is listed and passes.
+      # with no files yet is listed and passes.
       - name: Kotlin sources were extracted
         if: matrix.language == 'java-kotlin'
         run: |

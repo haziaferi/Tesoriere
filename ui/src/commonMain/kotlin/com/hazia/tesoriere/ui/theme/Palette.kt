@@ -3,11 +3,11 @@ package com.hazia.tesoriere.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
-/** The accent the user picks in the settings; Steel on a fresh install (SPEC R149). */
-enum class Accent { STEEL, MAUVE }
+/** The accent the user picks in the settings; Steel on a fresh install (SPEC R149). Stored in the app state. */
+typealias Accent = com.hazia.tesoriere.model.Accent
 
-/** Light, dark, or as the device (SPEC R16 Themes). */
-enum class ThemeChoice { DEVICE, LIGHT, DARK }
+/** Light, dark, or as the device (SPEC R16 Themes). Stored in the app state. */
+typealias ThemeChoice = com.hazia.tesoriere.model.ThemeChoice
 
 /**
  * Every colour a screen may use (SPEC R149): cold blue-greys and one accent. There is one [bar]

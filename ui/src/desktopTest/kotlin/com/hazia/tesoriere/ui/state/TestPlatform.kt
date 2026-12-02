@@ -1,0 +1,37 @@
+package com.hazia.tesoriere.ui.state
+
+import com.hazia.tesoriere.TestClock
+import com.hazia.tesoriere.data.ProfileRepository
+import com.hazia.tesoriere.data.StoreOpening
+import com.hazia.tesoriere.data.TesoriereDatabase
+import com.hazia.tesoriere.data.openTesoriereDatabase
+import com.hazia.tesoriere.receipts.FileReceiptFolder
+import com.hazia.tesoriere.receipts.ReceiptFolder
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.LocalDate
+import java.io.File
+import java.nio.file.Files
+
+/** A device for the tests: its language and theme set by hand, no pickers. */
+class TestPlatform(override val deviceLanguage: String = "en", dark: Boolean = false) : Platform {
+    override val deviceDark = MutableStateFlow(dark)
+    override val reducedMotion = false
+    override suspend fun pickFolder(): String? = null
+    override fun receiptFolder(ref: String): ReceiptFolder? = FileReceiptFolder(File(ref))
+    override suspend fun openFile(kind: FileKind): OpenedFile? = null
+}
+
+/** A store on a fresh temporary file, opened through the guard as the app opens it. */
+suspend fun freshStore(today: LocalDate = LocalDate(2026, 12, 12)): Pair<ProfileRepository, TestClock> {
+    val dir = Files.createTempDirectory("tesoriere-ui-test").toFile().apply { deleteOnExit() }
+    val opening = openTesoriereDatabase(File(dir, "tesoriere.db"), today, "test")
+    val db = (opening as StoreOpening.Opened<TesoriereDatabase>).store
+    val clock = TestClock(today)
+    var n = 0
+    return ProfileRepository(db, clock) { "id-${++n}" } to clock
+}
+
+/** The model's state once [ready] holds, within five seconds. */
+suspend fun AppModel.settled(ready: (AppUi) -> Boolean): AppUi = withTimeout(5_000) { state.first { !it.loading && ready(it) } }
