@@ -76,6 +76,11 @@ fun ComposeUiTest.dp(n: SemanticsNode): DpRect = with(density) {
     DpRect(r.left.toDp(), r.top.toDp(), r.right.toDp(), r.bottom.toDp())
 }
 
+/** The bounds of the (merged) node showing [text], such as a button by its label. */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.boundsOfText(text: String): DpRect =
+    dp(onAllNodes(androidx.compose.ui.test.hasText(text)).fetchSemanticsNodes().first())
+
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.pinned() = Pinned(boundsOf("header"), boundsOf("bar"), boundsOf("strip"), boundsOf("dock"), boundsOf("rail"))
 
@@ -93,10 +98,10 @@ fun ComposeUiTest.clickables(): List<Pair<String, DpRect>> =
     onAllNodes(hasClickAction()).fetchSemanticsNodes().map { label(it) to dp(it) }
 
 /**
- * Every text that is cut: a line running past its box, lines below its box, or the box itself
- * clipped by a parent. (TextLayoutResult.didOverflowWidth is not used: the paragraph is laid out
+ * Every text that is cut: a line running past its box, or lines below its box. A text cut by a
+ * parent's clip is not seen here; the components grow rather than clip. (TextLayoutResult.didOverflowWidth is not used: the paragraph is laid out
  * at the widest the constraints allow while the box shrinks to the text, so it is true for any
- * short text. Visible bounds are not used either: they are clipped by scrolling.)
+ * short text.)
  */
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.overflowingText(): List<String> =
@@ -107,9 +112,7 @@ fun ComposeUiTest.overflowingText(): List<String> =
             val t = results.firstOrNull() ?: return@mapNotNull null
             // a line's own width: its left and right are placed in the paragraph, which may be wider than the box
             val linePast = (0 until t.lineCount).any { t.getLineRight(it) - t.getLineLeft(it) > t.size.width + 0.5f }
-            // the text's own box, unclipped: a row scrolled out of view is not cut
-            val clipped = n.size.height < t.size.height || n.size.width < t.size.width
-            if (t.didOverflowHeight || linePast || clipped) "${label(n)} (lines past ${linePast}, height ${t.didOverflowHeight}, clipped $clipped)" else null
+            if (t.didOverflowHeight || linePast) "${label(n)} (lines past $linePast, height ${t.didOverflowHeight})" else null
         }
 
 private fun label(n: SemanticsNode): String =

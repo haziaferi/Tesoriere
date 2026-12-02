@@ -1,6 +1,8 @@
 package com.hazia.tesoriere.ui.theme
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -16,7 +18,8 @@ fun TesoriereTheme(dark: Boolean, accent: Accent, content: @Composable () -> Uni
     val p = Palettes.of(dark, accent)
     CompositionLocalProvider(
         LocalPalette provides p,
-        LocalTextSelectionColors provides TextSelectionColors(handleColor = p.accent, backgroundColor = p.selected),
+        LocalTextSelectionColors provides TextSelectionColors(handleColor = p.ink, backgroundColor = p.selected),
+        LocalIndication provides FocusRingIndication(p.accent),
         content = content,
     )
 }

@@ -1,5 +1,6 @@
 package com.hazia.tesoriere.ui.components
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -41,13 +42,6 @@ import com.hazia.tesoriere.ui.theme.TesoriereType
 fun Txt(text: String, style: TextStyle = TesoriereType.body, color: Color = LocalPalette.current.ink, modifier: Modifier = Modifier, align: TextAlign? = null) =
     BasicText(text, modifier, style.copy(color = color, textAlign = align ?: style.textAlign))
 
-/** The focus ring: 3 dp of the accent around a focused control (SPEC R149). */
-@Composable
-internal fun Modifier.focusRing(source: MutableInteractionSource, shape: Shape): Modifier {
-    val focused by source.collectIsFocusedAsState()
-    return if (focused) border(3.dp, LocalPalette.current.accent, shape) else this
-}
-
 /**
  * How wide the primary action stands where it is placed: the full width in the phone's bottom
  * spot and in a dialog, at least 344 dp in the PC header, as the mockups (SPEC R16).
@@ -74,9 +68,10 @@ fun PrimaryAction(label: String, enabled: Boolean, modifier: Modifier = Modifier
         }
     }
     Box(
-        modifier.then(LocalPrimaryWidth.current).heightIn(min = 56.dp).focusRing(source, shape).then(look)
-            .clickable(source, null, enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        // clickable before the clip, so the focus ring is drawn outside the cut shape
+        modifier.then(LocalPrimaryWidth.current).heightIn(min = 56.dp)
+            .clickable(source, LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
+            .then(look).padding(horizontal = 16.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Txt(label, TesoriereType.body.copy(fontWeight = if (enabled) FontWeight.Bold else FontWeight.SemiBold, lineHeight = TesoriereType.small.lineHeight),
@@ -91,8 +86,8 @@ fun SecondaryButton(label: String, modifier: Modifier = Modifier, onClick: () ->
     val source = remember { MutableInteractionSource() }
     val shape = TesoriereShapes.control
     Box(
-        modifier.heightIn(min = 48.dp).focusRing(source, shape).border(1.dp, p.edge, shape).clip(shape)
-            .clickable(source, null, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier.heightIn(min = 48.dp).clickable(source, LocalIndication.current, role = Role.Button, onClick = onClick)
+            .border(1.dp, p.edge, shape).clip(shape).padding(horizontal = 16.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) { Txt(label, TesoriereType.strong) }
 }
@@ -101,10 +96,9 @@ fun SecondaryButton(label: String, modifier: Modifier = Modifier, onClick: () ->
 @Composable
 fun QuietButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
-    val shape = TesoriereShapes.control
     Box(
-        modifier.sizeIn(minWidth = 40.dp, minHeight = 40.dp).focusRing(source, shape)
-            .clickable(source, null, role = Role.Button, onClick = onClick).padding(horizontal = 8.dp, vertical = 8.dp),
+        modifier.sizeIn(minWidth = 40.dp, minHeight = 40.dp)
+            .clickable(source, LocalIndication.current, role = Role.Button, onClick = onClick).padding(horizontal = 8.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) { Txt(label, TesoriereType.strong.copy(textDecoration = TextDecoration.Underline), align = TextAlign.Center) }
 }

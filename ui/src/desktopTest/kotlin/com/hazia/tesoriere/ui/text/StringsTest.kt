@@ -26,8 +26,6 @@ class StringsTest {
                 listOf(en to it) + if (a.size == b.size && a.size > 1) a.zip(b) else emptyList()
             }.toSet()
     }
-    private val en: Set<String> by lazy { rows.map { it.first }.toSet() }
-    private val it: Set<String> by lazy { rows.map { it.second }.toSet() }
 
     private fun bare(s: String) = s.removeSuffix("›").removePrefix("→").trim()
 
@@ -44,69 +42,68 @@ class StringsTest {
         assertTrue(missing.isEmpty(), "not in design/mockups/strings.tsv:\n" + missing.joinToString("\n"))
     }
 
-    private fun e(s: String) = assertTrue(s in en, "English not in the mockups: $s")
-    private fun i(s: String) = assertTrue(s in it, "Italian not in the mockups: $s")
+    /** The English and the Italian text stand together on one row of the mockups' strings. */
+    private fun both(en: String, it: String) = assertTrue((en to it) in rows, "not a pair in the mockups: $en | $it")
     private fun m(c: Long, l: Lang) = MoneyText.format(c, l)
 
     // SPEC:R07 SPEC:R16
     @Test
     fun `strings with figures on This month and the receipt read as the mockups`() {
-        e(En.receiptsWaiting(3)); i(It.receiptsWaiting(3))
-        e(En.fromChatelaineLast("12 December")); i(It.fromChatelaineLast("12 dicembre"))
-        e(En.lastImportedFor("November")); i(It.lastImportedFor("novembre"))
-        e(En.savingsLine(m(61000, Lang.EN), 2, 52)); i(It.savingsLine(m(61000, Lang.IT), 2, 52))
-        e(En.of(m(30000, Lang.EN))); i(It.of(m(30000, Lang.IT)))
-        e(En.amountOf(m(42000, Lang.EN), m(56000, Lang.EN))); i(It.amountOf(m(42000, Lang.IT), m(56000, Lang.IT)))
-        e(En.receiptOf(1, 3)); i(It.receiptOf(1, 3))
-        e(En.fromChatelaineMoreWaiting(2)); i(It.fromChatelaineMoreWaiting(2))
-        e(En.linesFrom(8, 3)); i(It.linesFrom(8, 3))
-        e(En.unlinkedNote(2)); i(It.unlinkedNote(2))
-        e(En.needsCategory("Pet food")); i(It.needsCategory("Cibo animali"))
-        e(En.record(m(4870, Lang.EN))); i(It.record(m(4870, Lang.IT)))
-        e(En.noCategoryYet("Pet food")); i(It.noCategoryYet("Cibo animali"))
-        e(En.closeReceiptBody(1)); i(It.closeReceiptBody(1))
+        both(En.receiptsWaiting(3), It.receiptsWaiting(3))
+        both(En.fromChatelaineLast("12 December"), It.fromChatelaineLast("12 dicembre"))
+        both(En.lastImportedFor("November"), It.lastImportedFor("novembre"))
+        both(En.savingsLine(m(61000, Lang.EN), 2, 52), It.savingsLine(m(61000, Lang.IT), 2, 52))
+        both(En.of(m(30000, Lang.EN)), It.of(m(30000, Lang.IT)))
+        both(En.amountOf(m(42000, Lang.EN), m(56000, Lang.EN)), It.amountOf(m(42000, Lang.IT), m(56000, Lang.IT)))
+        both(En.receiptOf(1, 3), It.receiptOf(1, 3))
+        both(En.fromChatelaineMoreWaiting(2), It.fromChatelaineMoreWaiting(2))
+        both(En.linesFrom(8, 3), It.linesFrom(8, 3))
+        both(En.unlinkedNote(2), It.unlinkedNote(2))
+        both(En.needsCategory("Pet food"), It.needsCategory("Cibo animali"))
+        both(En.record(m(4870, Lang.EN)), It.record(m(4870, Lang.IT)))
+        both(En.noCategoryYet("Pet food"), It.noCategoryYet("Cibo animali"))
+        both(En.closeReceiptBody(1), It.closeReceiptBody(1))
     }
 
     // SPEC:R07 SPEC:R16
     @Test
     fun `strings with figures on the statement and the payment screens read as the mockups`() {
-        e(En.statementLine("ING", "1–14 December", 6)); i(It.statementLine("ING", "1–14 dicembre", 6))
-        e(En.recordRows(3, m(5100, Lang.EN), m(4000, Lang.EN))); i(It.recordRows(3, m(5100, Lang.IT), m(4000, Lang.IT)))
-        e(En.statementStrip(3, 2, 1)); i(It.statementStrip(3, 2, 1))
-        e(En.pairsWithReceipt("Esselunga", "9 Dec", m(3860, Lang.EN))); i(It.pairsWithReceipt("Esselunga", "9 dic", m(3860, Lang.IT)))
-        e(En.difference(MoneyText.format(-40, Lang.EN, true))); i(It.difference(MoneyText.format(-40, Lang.IT, true)))
-        e(En.suggestionLine(listOf("Groceries", "Household", "Pet food"))); i(It.suggestionLine(listOf("Spesa", "Casa", "Cibo animali")))
-        e(En.inAll(m(12000, Lang.EN))); i(It.inAll(m(12000, Lang.IT)))
-        e(En.savePayment(m(2340, Lang.EN))); i(It.savePayment(m(2340, Lang.IT)))
-        e(En.saveUncategorised(m(2000, Lang.EN))); i(It.saveUncategorised(m(2000, Lang.IT)))
-        e(En.splitStrip(m(10000, Lang.EN), m(2000, Lang.EN))); i(It.splitStrip(m(10000, Lang.IT), m(2000, Lang.IT)))
-        e(En.loggedByHandInto("December")); i(It.loggedByHandInto("dicembre"))
-        e(En.categoryWithPayment("Health", m(3540, Lang.EN), m(4000, Lang.EN)))
-        i(It.categoryWithPayment("Salute", m(3540, Lang.IT), m(4000, Lang.IT)))
-        e(En.categoryThisMonth("Health")); i(It.categoryThisMonth("Salute"))
-        e(En.today("Wednesday 2 December")); i(It.today("mercoledì 2 dicembre"))
+        both(En.statementLine("ING", "1–14 December", 6), It.statementLine("ING", "1–14 dicembre", 6))
+        both(En.recordRows(3, m(5100, Lang.EN), m(4000, Lang.EN)), It.recordRows(3, m(5100, Lang.IT), m(4000, Lang.IT)))
+        both(En.statementStrip(3, 2, 1), It.statementStrip(3, 2, 1))
+        both(En.pairsWithReceipt("Esselunga", "9 Dec", m(3860, Lang.EN)), It.pairsWithReceipt("Esselunga", "9 dic", m(3860, Lang.IT)))
+        both(En.difference(MoneyText.format(-40, Lang.EN, true)), It.difference(MoneyText.format(-40, Lang.IT, true)))
+        both(En.suggestionLine(listOf("Groceries", "Household", "Pet food")), It.suggestionLine(listOf("Spesa", "Casa", "Cibo animali")))
+        both(En.inAll(m(12000, Lang.EN)), It.inAll(m(12000, Lang.IT)))
+        both(En.savePayment(m(2340, Lang.EN)), It.savePayment(m(2340, Lang.IT)))
+        both(En.saveUncategorised(m(2000, Lang.EN)), It.saveUncategorised(m(2000, Lang.IT)))
+        both(En.splitStrip(m(10000, Lang.EN), m(2000, Lang.EN)), It.splitStrip(m(10000, Lang.IT), m(2000, Lang.IT)))
+        both(En.loggedByHandInto("December"), It.loggedByHandInto("dicembre"))
+        both(En.categoryWithPayment("Health", m(3540, Lang.EN), m(4000, Lang.EN)), It.categoryWithPayment("Salute", m(3540, Lang.IT), m(4000, Lang.IT)))
+        both(En.categoryThisMonth("Health"), It.categoryThisMonth("Salute"))
+        both(En.today("Wednesday 2 December"), It.today("mercoledì 2 dicembre"))
     }
 
     // SPEC:R07 SPEC:R16
     @Test
     fun `strings with figures on Plan, Reports, Settings and the Ledger read as the mockups`() {
-        e(En.monthlyUntil(m(10000, Lang.EN), "August")); i(It.monthlyUntil(m(10000, Lang.IT), "agosto"))
-        e(En.monthlyUntil(m(6000, Lang.EN), "April 2028")); i(It.monthlyUntil(m(6000, Lang.IT), "aprile 2028"))
-        e(En.dueMonthly("1 January")); i(It.dueMonthly("1 gennaio"))
-        e(En.dueYearly("3 March", m(3850, Lang.EN))); i(It.dueYearly("3 marzo", m(3850, Lang.IT)))
-        e(En.spendingIn("December")); i(It.spendingIn("dicembre"))
-        e(En.monthSoFar("December")); i(It.monthSoFar("dicembre"))
-        e(En.days(52)); i(It.days(52))
-        e(En.ageOfMoneyLine(29)); i(It.ageOfMoneyLine(29))
-        e(En.items(3)); i(It.items(3))
-        e(En.linked(8)); i(It.linked(8))
-        e(En.weeklyLastOn("7 Dec")); i(It.weeklyLastOn("7 dic"))
-        e(En.languageValue(Lang.EN)); i(It.languageValue(Lang.IT))
-        e(En.languageLine(Lang.EN)); i(It.languageLine(Lang.IT))
-        e(En.toGoal("Holiday")); i(It.toGoal("Vacanze"))
-        e(En.dot("12 Dec", En.receiptWord)); i(It.dot("12 dic", It.receiptWord))
-        e(En.dot("9 Dec", En.receiptAndBank)); i(It.dot("9 dic", It.receiptAndBank))
-        e(En.startMonth("January")); i(It.startMonth("gennaio"))
+        both(En.monthlyUntil(m(10000, Lang.EN), "August"), It.monthlyUntil(m(10000, Lang.IT), "agosto"))
+        both(En.monthlyUntil(m(6000, Lang.EN), "April 2028"), It.monthlyUntil(m(6000, Lang.IT), "aprile 2028"))
+        both(En.dueMonthly("1 January"), It.dueMonthly("1 gennaio"))
+        both(En.dueYearly("3 March", m(3850, Lang.EN)), It.dueYearly("3 marzo", m(3850, Lang.IT)))
+        both(En.spendingIn("December"), It.spendingIn("dicembre"))
+        both(En.monthSoFar("December"), It.monthSoFar("dicembre"))
+        both(En.days(52), It.days(52))
+        both(En.ageOfMoneyLine(29), It.ageOfMoneyLine(29))
+        both(En.items(3), It.items(3))
+        both(En.linked(8), It.linked(8))
+        both(En.weeklyLastOn("7 Dec"), It.weeklyLastOn("7 dic"))
+        both(En.languageValue(Lang.EN), It.languageValue(Lang.IT))
+        both(En.languageLine(Lang.EN), It.languageLine(Lang.IT))
+        both(En.toGoal("Holiday"), It.toGoal("Vacanze"))
+        both(En.dot("12 Dec", En.receiptWord), It.dot("12 dic", It.receiptWord))
+        both(En.dot("9 Dec", En.receiptAndBank), It.dot("9 dic", It.receiptAndBank))
+        both(En.startMonth("January"), It.startMonth("gennaio"))
     }
 
     // SPEC:R07

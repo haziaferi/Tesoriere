@@ -47,6 +47,6 @@ object TesoriereShapes {
     val cutControl = ChamferShape(12.dp, 6.dp)
     /** The selected place in the bottom bar and the side rail. */
     val cutSmall = ChamferShape(8.dp)
-    /** The placeholder monogram (SPEC R16 App icon). */
-    val mark = ChamferShape(12.dp)
+    /** The large placeholder monogram on first run (SPEC R16 App icon); the rail's 40 dp one takes [cutSmall], as the mockups. */
+    val mark = ChamferShape(16.dp)
 }

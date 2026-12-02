@@ -2,8 +2,7 @@ package com.hazia.tesoriere.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,10 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.dialog
 import androidx.compose.ui.semantics.semantics
@@ -47,7 +46,7 @@ fun MoneyPanel(label: String, figure: String, line: String?, modifier: Modifier 
 @Composable
 fun Monogram(size: Dp = 40.dp, modifier: Modifier = Modifier) {
     val p = LocalPalette.current
-    Box(modifier.size(size).clip(TesoriereShapes.mark).background(p.ink), contentAlignment = Alignment.Center) {
+    Box(modifier.size(size).clip(if (size > 48.dp) TesoriereShapes.mark else TesoriereShapes.cutSmall).background(p.ink), contentAlignment = Alignment.Center) {
         FixedTextSize { Txt("T", TesoriereType.title.copy(fontSize = (size.value / 2).sp, lineHeight = (size.value / 2).sp), p.page) }
     }
 }
@@ -61,7 +60,8 @@ fun ConfirmDialog(title: String, body: String, stay: String, leave: String, onSt
     val p = LocalPalette.current
     Box(
         Modifier.fillMaxSize().background(p.scrim)
-            .clickable(remember { MutableInteractionSource() }, null, onClick = {})
+            // the scrim takes touches so nothing under it reacts, and is no control of its own
+            .pointerInput(Unit) { detectTapGestures {} }
             .padding(24.dp),
         contentAlignment = Alignment.Center,
     ) {

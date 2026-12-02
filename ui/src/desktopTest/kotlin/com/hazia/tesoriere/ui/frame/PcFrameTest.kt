@@ -54,5 +54,9 @@ class PcFrameTest {
         val px = onRoot().captureToImage().toPixelMap()
         val y = ((b.top + b.bottom) / 2).value.toInt()
         assertEquals(Palettes.of(false, Accent.MAUVE).accent, px[b.left.value.toInt() + 1, y])
+        // the 8 dp cut: a point 2 dp inside the top-right corner shows the page, one 2 dp below the cut the selected colour
+        val pal = Palettes.of(false, Accent.MAUVE)
+        assertEquals(pal.page, px[b.right.value.toInt() - 3, b.top.value.toInt() + 2])
+        assertEquals(pal.selected, px[b.right.value.toInt() - 3, b.top.value.toInt() + 12])
     }
 }

@@ -25,3 +25,6 @@ jobs:
       - run: ./gradlew :shared:desktopTest :ui:desktopTest :androidApp:verifyNoNetworkPermissionDebug :androidApp:assembleDebug :desktopApp:jar --no-daemon
       # SPEC R16: the mockup scorers' hand cases (standard library only; check_screens needs a browser and runs locally)
       - run: python3 -I tools/borrowed_axes.py --selftest
+      # the app's words are checked against this file, so it must match the mockups as committed
+      - run: python3 -I tools/mockup_strings.py --selftest
+      - run: python3 -I design/mockups/make_mockups.py && python3 -I tools/mockup_strings.py && git diff --exit-code design/mockups

@@ -14,7 +14,11 @@ import com.hazia.tesoriere.ui.overflowingText
 import com.hazia.tesoriere.ui.phoneTest
 import com.hazia.tesoriere.ui.pinned
 import com.hazia.tesoriere.ui.show
+import com.hazia.tesoriere.ui.components.SettingRow
+import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.text.Lang
+import com.hazia.tesoriere.ui.text.MoneyText
+import com.hazia.tesoriere.ui.text.strings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -26,16 +30,21 @@ class TextSizeTest {
 
     private fun at(scale: Float, lang: Lang = Lang.EN, check: (Seen, List<String>) -> Unit) = phoneTest {
         show(fontScale = scale, lang = lang) {
+            // every word in the language under test, the longest the mockups have for each piece
+            val s = strings(lang)
+            val m = { c: Long -> MoneyText.format(c, lang) }
             PhoneFrame(
-                "Receipt 1 of 3 from a store with a long name", "From Chatelaine · 2 more waiting",
-                HeaderAction("Close", "close") {}, listOf(HeaderAction("Later", "later") {}),
-                Place.THIS_MONTH, {}, null, { PrimaryAction("Record 3 rows: €51.00 out, €40.00 in", true) {} },
+                s.receiptOf(1, 3) + " · " + s.closeThisReceipt, s.fromChatelaineMoreWaiting(2),
+                HeaderAction(s.close, "close") {}, listOf(HeaderAction(s.later, "later") {}),
+                Place.THIS_MONTH, {}, null, { PrimaryAction(s.recordRows(3, m(5100), m(4000)), true) {} },
             ) {
                 androidx.compose.foundation.layout.Column(
                     androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
                 ) {
-                    MoneyPanel("Savings", "€4,820.00", "€610.00 held in 2 goals · covers about 52 days")
-                    SpentRow("Household and cleaning products", 9610, 8000, Lang.EN) {}
+                    MoneyPanel(s.savings, m(482000), s.savingsLine(m(61000), 2, 52))
+                    SpentRow(s.splitAcrossCategories, 9610, 8000, lang) {}
+                    SettingRow(s.backupAndCopies, s.weeklyLastOn("7 Dec")) {}
+                    Txt(s.closeReceiptBody(2))
                 }
             }
         }

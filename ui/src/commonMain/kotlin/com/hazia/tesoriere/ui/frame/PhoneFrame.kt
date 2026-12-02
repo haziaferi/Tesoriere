@@ -110,10 +110,10 @@ private fun BottomBar(selected: Place, onPlace: (Place) -> Unit) {
             val on = place == selected
             Box(
                 Modifier.weight(1f).heightIn(min = 48.dp).testTag("place-$place")
+                    .selectable(on, role = Role.Tab) { onPlace(place) }
                     .then(if (on) Modifier.clip(TesoriereShapes.cutSmall).background(p.selected).drawBehind {
                         drawRect(p.accent, size = size.copy(height = 3.dp.toPx()))
                     } else Modifier)
-                    .selectable(on, role = Role.Tab) { onPlace(place) }
                     .padding(horizontal = 2.dp, vertical = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {

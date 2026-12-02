@@ -1,5 +1,6 @@
 package com.hazia.tesoriere.ui.components
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,9 +45,10 @@ fun Field(value: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val shape = TesoriereShapes.field
     Row(
-        modifier.fillMaxWidth().heightIn(min = 48.dp).focusRing(source, shape).clip(shape).background(p.surface)
+        modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(source, LocalIndication.current, role = Role.Button, onClick = onClick)
+            .clip(shape).background(p.surface)
             .drawBehind { val w = 2.dp.toPx(); drawRect(p.ink, Offset(0f, size.height - w), size.copy(height = w)) }
-            .clickable(source, null, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -71,7 +73,7 @@ fun Seg(options: List<String>, selected: Int, modifier: Modifier = Modifier, onS
                     .selectable(on, role = Role.RadioButton) { onSelect(i) }
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
-            ) { Txt(label, TesoriereType.small.copy(fontWeight = TesoriereType.strong.fontWeight), if (on) p.ink else p.secondary) }
+            ) { Txt(label, TesoriereType.small.copy(fontWeight = TesoriereType.strong.fontWeight), p.ink) }
         }
     }
 }

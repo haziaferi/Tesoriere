@@ -15,6 +15,7 @@ import com.hazia.tesoriere.ui.theme.Accent
 import com.hazia.tesoriere.ui.theme.Palettes
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class CategoryBarTest {
@@ -51,7 +52,16 @@ class CategoryBarTest {
             val under = onNodeWithTag("under").captureToImage().toPixelMap()
             assertEquals(bar, over[20, over.height - 4], "over, solid part, dark=$dark")
             assertEquals(bar, under[20, under.height - 4], "under, dark=$dark")
-            assertEquals(Palettes.of(dark, Accent.STEEL).track, under[190, under.height - 4], "under, past the spent, dark=$dark")
+            val track = Palettes.of(dark, Accent.STEEL).track
+            assertEquals(track, under[190, under.height - 4], "under, past the spent, dark=$dark")
+            // past the plan (8000 of 9610 is 166 of 200 dp): the hatch, every pixel the bar, the
+            // track, or an edge between the two, and some of each
+            val y = over.height - 4
+            val hatch = (172 until 200).map { over[it, y] }
+            fun between(c: androidx.compose.ui.graphics.Color) = listOf(c.red to (bar.red to track.red), c.green to (bar.green to track.green), c.blue to (bar.blue to track.blue))
+                .all { (v, ends) -> v in minOf(ends.first, ends.second) - 0.01f..maxOf(ends.first, ends.second) + 0.01f }
+            assertTrue(hatch.all(::between), "hatch has a colour that is neither bar nor track, dark=$dark: $hatch")
+            assertTrue(bar in hatch && track in hatch, "hatch is not striped, dark=$dark")
         }
     }
 }

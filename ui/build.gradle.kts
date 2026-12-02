@@ -54,6 +54,8 @@ kotlin {
 // Tests pass the same on any machine, whatever its language; the repository root lets tests read
 // the mockups' strings (design/mockups/strings.tsv).
 tasks.withType<Test>().configureEach {
+    // StringsTest reads it: a change to the mockups' words must re-run the tests, never come from the cache
+    inputs.file(rootProject.file("design/mockups/strings.tsv")).withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty("user.language", "en")
     systemProperty("user.country", "US")
     systemProperty("tesoriere.root", rootProject.projectDir.absolutePath)
