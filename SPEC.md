@@ -361,7 +361,7 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 | What opens first | This month: Savings, a line naming the receipts waiting, each category's spent against its plan | R01 |
 | Navigation | four fixed places, This month, Ledger, Plan (categories with their plans, goals, recurring expenses, new month) and Reports: a bottom bar on the phone, a side rail on the PC; receipts and statements open from This month; Settings from a corner | R01 |
 | Look | a sibling of Chatelaine's look: the system font, its type sizes (14, 16, 20) and 4 dp spacing grid, 6 dp corners on controls, rules between rows; Tesoriere adds a large size for headline figures, its own palette (R149) and icon, and a 12 dp cut on the top-right corner of the money surfaces (Savings, the receipt, the payment), the primary action and the selected place | R14 |
-| Receipt review | one receipt per page: store, date and total, then the lines grouped by category with a subtotal each; tapping a line moves it to another category; a Chatelaine category with no link heads its group with the choice to add it or link it (R32); source and Confirm, which names the total, at the bottom; the next receipt follows; closing with changes shows R33's warning as a dialog | R31, R32, R33 |
+| Receipt review | one receipt per page: store, date and total, then the lines grouped by category with a subtotal each; tapping a line moves it to another category; a Chatelaine category with no link heads its group with the choice to add it or link it (R32); source and Confirm, which names the total, at the bottom; the next receipt follows; Later, beside Close, moves to the next receipt and leaves this one waiting, and like Close shows R33's warning first when the review holds changes; closing with changes shows R33's warning as a dialog | R31, R32, R33 |
 | Statement import | one list of bank rows; a suggested receipt sits under its row with Pair and Not this; a row with none offers Record and Pair by hand; a difference is its own line to file | R37, R38, R39, R40 |
 | Split editor | the payment's parts as rows of category and amount, with a remainder row for what is not yet assigned; Save stays on, names any remainder and files it as a part with no category (Uncategorised, R99), so the parts add up (R23) | R12, R21, R23, R24, R99 |
 | First run | one screen: start empty or import a Sci-Fin backup, then This month; the language follows the device, with an override in the settings | R07, R19 |
@@ -373,7 +373,8 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 | Themes | light and dark, following the device, with an override in the settings | R10 |
 | Tap targets | at least 40 dp on phone and PC, Chatelaine's floor | R14 |
 | Text contrast | at least 7:1, 4.5:1 for large text (WCAG AAA), in both themes | R10 |
-| Text size | follows the device's text size up to 200%; rows wrap and nothing is clipped or overlaps | R07 |
+| Text size | follows the device's text size up to 200%; rows wrap and nothing is clipped or overlaps; the place names in the bottom bar and side rail and the large headline figures keep their size, as Android itself enlarges large text far less than body text | R07 |
+| Logging a payment or income | one screen opened by Add payment: Payment or Income, the amount large, then payee, date, category and source, a way into the split editor, and Save naming the amount at the bottom; on the PC the category's spent against plan sits beside it | R01, R21, R24 |
 | Motion | under 200 ms, only where something moves or changes; none when the device asks for reduced motion | R14 |
 | App icon | a placeholder monogram until the refinement pass | R03 |
 | Wording | drafted in English and Italian in the mockups and reviewed by the owner with the screens | R07, R11, R12 |
@@ -402,7 +403,7 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 | secondary text | `#3a4658` | `#b9c3d1` |
 | control edge | `#7a8696` | `#74808f` |
 | rule between rows | `#cfd3d9` | `#2b3038` |
-| bar | `#345377` | `#8fb0d6` |
+| bar | `#576f8b` | `#6886a9` |
 | bar track | `#dadee4` | `#21262d` |
 | accent, Steel | `#21518f` | `#77aaee` |
 | accent, Mauve | `#704260` | `#cc98b8` |
@@ -412,13 +413,13 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 | accent while pressed, Mauve | `#5f3852` | `#d4a7c3` |
 | scrim under a sheet | ink at 32% | `#000000` at 60% |
 
-**Evidence:** Fitted 2026-12-01 with design-optimization's colour engine (`dk fit`, lightness only, each source's hue and chroma kept): text and labels at 7:1 or more on every ground they sit on, the accent at 7:1 on the page, bars and edges at 3:1. Selected, pressed and scrim are derived by the builder (selected: page mixed 7% toward ink; pressed: the accent 15% toward black in light, toward white in dark; scrim: Chatelaine's) and checked: secondary text on selected 7.4:1 light, 9.0:1 dark; the label on a pressed accent 8.6:1 or more.
+**Evidence:** Fitted 2026-12-01 with design-optimization's colour engine (`dk fit`, lightness only, each source's hue and chroma kept): text and labels at 7:1 or more on every ground they sit on, the accent at 7:1 on the page, bars and edges at 3:1. Selected, pressed and scrim are derived by the builder (selected: page mixed 7% toward ink; pressed: the accent 15% toward black in light, toward white in dark; scrim: Chatelaine's) and checked: secondary text on selected 7.4:1 light, 9.0:1 dark; the label on a pressed accent 8.6:1 or more. The bar was refitted 2026-12-02 with the same engine (OKLCh hue kept, lightness and chroma moved, least drift) to stand at least 12 CIEDE2000 from both accents, also under deutan and protan simulation: light 12.1 from Steel and 12.3 from Mauve, 3.84:1 on its track; dark 13.0 and 12.1, 4.04:1 on its track.
 
-**Acceptance:** Every text and label pair in the table clears 7:1 and every bar, track and edge pair 3:1, in both themes and with either accent; switching the accent changes no other colour.
+**Acceptance:** Every text and label pair in the table clears 7:1 and every bar, track and edge pair 3:1, in both themes and with either accent; the bar stands at least 10 CIEDE2000 from either accent; switching the accent changes no other colour.
 
 **Not:** Ink and brass, warm earth, and slate with a vivid accent (2026-12-01): the owner ruled out red, green and gold-ish tones and asked for cold tones. Indigo and glacier accents: not chosen.
 
-**Since:** 2026-12-01 · owner · agreed rewording
+**Since:** 2026-12-02 · owner · agreed rewording
 
 ## 4. The port from Sci-Fin
 
@@ -2802,7 +2803,7 @@ The words the user types to confirm the erase are the design pass's (R13, R16); 
 - R12 · Inform, never block: Every feasibility note sits beside an action that stays available; no such check disables a save.
 - R14 · No stock look: The design pass (R16) scores each candidate on a boldness axis of its own, beside the layout axes.
 - R16 · Visible design: Each screen's mockup passes `tools/check_screens.py` (text contrast, tap targets, size consistency, look-alikes) in both themes; it is checked by hand at 200% text, where the renderer has no text-scale mode, and for valence colour and grading words (R10, R11); and the owner has seen it before it is built.
-- R149 · Palette: Every text and label pair in the table clears 7:1 and every bar, track and edge pair 3:1, in both themes and with either accent; switching the accent changes no other colour.
+- R149 · Palette: Every text and label pair in the table clears 7:1 and every bar, track and edge pair 3:1, in both themes and with either accent; the bar stands at least 10 CIEDE2000 from either accent; switching the accent changes no other colour.
 - R17 · Port source: Each ported piece has its own rules in this spec before its code is merged, and its tests cite them as `SPEC:Rnn`.
 - R18 · Ported pieces: On a fresh install the pieces marked off show no screen, row or notification until switched on; Profiles off means one Profile and no switcher.
 - R19 · Sci-Fin backup import: Importing a Sci-Fin schema-10 backup yields one new Tesoriere Profile per Sci-Fin Profile, with the same Savings, Goals, Categories, Recurring expenses, Accounts and ledger counts the review showed; a schema-11 file is refused and nothing is written.

@@ -418,3 +418,5 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-01 · R16 · changed · second gap check: categories in Plan, Chatelaine receipts setup in the settings, the unlinked-category choice and R33's dialog in the review, a language override · owner
 - 2026-12-02 · R16 · changed · cut-corner signature, figures-only plan bars, Close placement per platform · owner
 - 2026-12-02 · R16 · changed · split Save files the remainder as an uncategorised part, matching R23 · owner
+- 2026-12-02 · R16 · changed · text-size cap on bar names and headline figures; Later on receipt review; payment entry screen · owner
+- 2026-12-02 · R149 · changed · bar refitted apart from the accents: #576f8b light, #6886a9 dark · owner

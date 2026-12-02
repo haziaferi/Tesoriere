@@ -3,12 +3,12 @@
    money surfaces, the primary action and the selected place: the proposed signature, provisional. */
 :root, :root[data-theme="light"] {
   --page: #eef2f6; --surface: #fafcfd; --ink: #10182a; --sub: #3a4658; --edge: #7a8696; --rule: #cfd3d9;
-  --bar: #345377; --track: #dadee4; --accent: #21518f; --on-accent: #eef2f6; --selected: #dee3e8;
+  --bar: #576f8b; --track: #dadee4; --accent: #21518f; --on-accent: #eef2f6; --selected: #dee3e8;
   --pressed: #1c457a; --scrim: rgba(16, 24, 42, .32);
 }
 :root[data-theme="dark"] {
   --page: #0f141b; --surface: #171d26; --ink: #d8dee7; --sub: #b9c3d1; --edge: #74808f; --rule: #2b3038;
-  --bar: #8fb0d6; --track: #21262d; --accent: #77aaee; --on-accent: #0f141b; --selected: #1d2229;
+  --bar: #6886a9; --track: #21262d; --accent: #77aaee; --on-accent: #0f141b; --selected: #1d2229;
   --pressed: #8bb7f1; --scrim: rgba(0, 0, 0, .6);
 }
 :root[data-accent="mauve"] { --accent: #704260; --pressed: #5f3852; }
@@ -176,3 +176,21 @@ nav.bottom a, nav.rail a { overflow-wrap: normal; }
 .caret { color: var(--sub); font-weight: 400; }
 .pc .top { min-height: 96px; align-items: center; }
 .pc .top .primary { min-width: 344px; }
+
+/* bottom-action variants (make_variants.py) */
+.fixed-dock { min-height: 80px; display: flex; flex-direction: column; justify-content: flex-end; }
+.strip { min-height: 64px; display: flex; align-items: center; padding: 8px 16px; background: var(--page); }
+.strip > * { flex: 1; }
+.strip-nav { min-height: 64px; align-items: center; }
+.v3bar { display: grid; grid-template-columns: 1fr 1fr 168px 1fr 1fr; align-items: center; gap: 4px; padding: 8px 4px 12px;
+         border-top: 1px solid var(--rule); background: var(--page); min-height: 80px; }
+.v3bar a { display: flex; align-items: center; justify-content: center; min-height: 48px; font-size: 14px; color: var(--sub);
+           text-decoration: none; font-weight: 600; text-align: center; line-height: 1.2; position: relative; }
+.v3bar a.on { background: var(--selected); color: var(--ink); font-weight: 700; }
+.v3bar a.on::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--accent); }
+.v3bar .centre .primary { width: 100%; padding: 0 8px; font-size: 14px; }
+.v3bar .slot { grid-column: span 2; }
+.v3bar .slot .field { min-height: 48px; }
+.v3bar { height: 80px; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(112px, 152px) repeat(2, minmax(0, 1fr)); }
+.v3bar .slot .field { padding: 0 8px; font-size: 14px; }
+.v3bar .strip-text { font-size: 12px; line-height: 16px; }

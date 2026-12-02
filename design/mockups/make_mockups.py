@@ -181,11 +181,11 @@ def files_by_cat():
 
 def receipt_review(dialog=False):
     src, conf, note = review_dock()
-    head = phone_head(t("Receipt 1 of 3", "Scontrino 1 di 3"), None, left=(t("Close", "Chiudi"), "close/review"))
+    head = phone_head(t("Receipt 1 of 3", "Scontrino 1 di 3"), None, left=(t("Close", "Chiudi"), "close/review"), right=(t("Later", "Dopo"), "close/later"))
     phone = (f'<div class="phone">{head}<main class="list">{receipt_card()}{receipt_lines()}</main>'
              f'<div class="dock rule-t" data-ctx="dock">{note}<div class="stack"><div>{src}</div>'
              f'<div>{conf}</div></div></div></div>')
-    pc = (f'{rail("this")}<main>{pc_top(t("Receipt 1 of 3", "Scontrino 1 di 3"), t("From Chatelaine", "Da Chatelaine"), f"""<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/review">{t("Close", "Chiudi")}</button>{conf}</div>""")}'
+    pc = (f'{rail("this")}<main>{pc_top(t("Receipt 1 of 3", "Scontrino 1 di 3"), t("From Chatelaine", "Da Chatelaine"), f"""<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/review">{t("Close", "Chiudi")}</button><button class="quiet" data-purpose="close/later">{t("Later", "Dopo")}</button>{conf}</div>""")}'
           f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 360px">'
           f'<div class="col list" style="background:var(--surface)">{receipt_card()}{receipt_lines()}</div>'
           f'<div class="col" data-ctx="dock" style="gap:16px;overflow:hidden"><div class="list" style="flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:16px">{src}{files_by_cat()}</div>{note}</div></div></main>')
