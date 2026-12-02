@@ -146,3 +146,33 @@ nav.rail .gap { flex: 1; }
 /* first run */
 .choice { display: block; width: 100%; text-align: left; padding: 16px; min-height: 88px; background: var(--surface); border: 1px solid var(--edge); border-radius: 6px; }
 .dock > .primary, .dock .primary { width: 100%; }
+
+/* Reflow (R16: text up to 200%, nothing clipped): lists scroll, rows wrap, nav labels may take two lines */
+.list { overflow-y: auto; }
+.line2, .head, .set, .sec, .group, .dock.split, .sugg .acts, .ask .acts { flex-wrap: wrap; }
+.line2 > :last-child:not(:first-child), .set > :last-child:not(:first-child) { margin-left: auto; text-align: right; }
+.num { white-space: normal; }
+.fig { overflow-wrap: anywhere; }
+nav.bottom a, nav.rail a { text-align: center; line-height: 1.2; padding: 4px 2px; overflow-wrap: anywhere; }
+.set { height: auto; }
+.row { height: auto; }
+.dock .stack { display: flex; gap: 12px; flex-wrap: wrap; }
+.dock .stack > * { flex: 1 1 160px; }
+/* rows keep their own height inside a column (no shrinking under each other) */
+.col > *, .list > * { flex-shrink: 0; }
+nav.bottom a, nav.rail a { overflow-wrap: normal; }
+.cols { grid-template-rows: minmax(0, 1fr); }
+.col { overflow-y: auto; }
+
+/* critique pass, 2026-12-02 */
+.primary.off { box-shadow: none; border: 2px dashed var(--edge); cursor: not-allowed; }
+.tick.on i { background: var(--ink); border-color: var(--ink); }
+.tick.on i::after { border-color: var(--page); }
+.tick.dup i { border-style: dashed; }
+.tick.none { visibility: hidden; }
+.seg span.on { box-shadow: inset 0 -3px 0 var(--ink); }
+.set.open { background: var(--selected); }
+.dialog { border: 1px solid var(--edge); }
+.caret { color: var(--sub); font-weight: 400; }
+.pc .top { min-height: 96px; align-items: center; }
+.pc .top .primary { min-width: 344px; }

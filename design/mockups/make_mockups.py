@@ -36,7 +36,8 @@ PLACES = [("this", "This month", "Questo mese"), ("ledger", "Ledger", "Registro"
 
 def doc(body, cls=""):
     body = re.sub(r'class="(%s)([ "])' % DRAWN, r'data-drawn class="\1\2', body)
-    return (f'<!doctype html><html lang="{LANG}"><head><meta charset="utf-8">'
+    body = body.replace('class="primary', 'data-primary class="primary')  # the screen's declared primary action
+    return (f'<!doctype html><html lang="{LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<link rel="stylesheet" href="../mockup.css"></head><body class="{cls}">{body}</body></html>')
 
 
@@ -45,13 +46,13 @@ def doc(body, cls=""):
 def bottom_nav(on):
     links = "".join(f'<a class="{"on cut-s" if k == on else ""}" href="#" data-purpose="place/{k}"'
                     f'{" data-drawn" if k == on else ""}>{t(en, it)}</a>' for k, en, it in PLACES)
-    return f'<nav class="bottom" data-ctx="nav">{links}</nav>'
+    return f'<nav class="bottom" data-ctx="nav" data-text-scale="fixed">{links}</nav>'
 
 
 def rail(on):
     links = "".join(f'<a class="{"on cut-s" if k == on else ""}" href="#" data-purpose="place/{k}"'
                     f'{" data-drawn" if k == on else ""}>{t(en, it)}</a>' for k, en, it in PLACES)
-    return (f'<nav class="rail" data-ctx="nav"><div class="mono"><div class="mark cut-s" data-drawn>T</div></div>{links}'
+    return (f'<nav class="rail" data-ctx="nav" data-text-scale="fixed"><div class="mono"><div class="mark cut-s" data-drawn>T</div></div>{links}'
             f'<div class="gap"></div><a class="corner" href="#" data-purpose="settings/open">{t("Settings", "Impostazioni")}</a></nav>')
 
 
@@ -59,12 +60,12 @@ def phone_head(title, sub=None, left=None, right=None):
     l = (f'<button class="quiet" data-purpose="{left[1]}">{left[0]}</button>') if left else ""
     r = (f'<button class="quiet" data-purpose="{right[1]}">{right[0]}</button>') if right else ""
     s = f'<div class="small">{sub}</div>' if sub else ""
-    return f'<header class="head rule-b" data-ctx="top">{l}<div style="flex:1">{s}<h1 class="title">{title}</h1></div>{r}</header>'
+    return f'<header class="head rule-b" data-ctx="top">{l}<div style="flex:1"><h1 class="title">{title}</h1>{s}</div>{r}</header>'
 
 
 def pc_top(title, sub=None, right=""):
     s = f'<div class="small">{sub}</div>' if sub else ""
-    return f'<div class="top" data-ctx="top"><div>{s}<h1 class="title">{title}</h1></div>{right}</div>'
+    return f'<div class="top" data-ctx="top"><div><h1 class="title">{title}</h1>{s}</div>{right}</div>'
 
 
 def bar(spent, plan):
@@ -87,7 +88,7 @@ def cat_rows(cats=CATS):
 
 def savings_panel():
     return (f'<section class="panel cut row" data-drawn data-ctx="savings" style="padding:16px">'
-            f'<div class="small">{t("Savings", "Risparmi")}</div><div class="fig">{eur(4820)}</div>'
+            f'<div class="small">{t("Savings", "Risparmi")}</div><div class="fig" data-text-scale="fixed">{eur(4820)}</div>'
             f'<div class="small">{t("€610.00 held in 2 goals", "610,00 € messi da parte in 2 obiettivi")} · '
             f'{t("covers about 52 days", "copre circa 52 giorni")}</div></section>')
 
@@ -96,10 +97,10 @@ def inbox():
     return (f'<div data-ctx="inbox">'
             f'<div class="row rule-b head"><div><div class="strong">{t("3 receipts waiting", "3 scontrini in attesa")}</div>'
             f'<div class="small">{t("From Chatelaine, last on 12 December", "Da Chatelaine, l’ultimo del 12 dicembre")}</div></div>'
-            f'<button class="secondary" data-purpose="receipts/review">{t("Review", "Rivedi")}</button></div>'
+            f'<button class="secondary" data-purpose="inbox/receipts">{t("Review", "Rivedi")}</button></div>'
             f'<div class="row rule-b head"><div><div class="strong">{t("Bank statement", "Estratto conto")}</div>'
             f'<div class="small">{t("Last imported for November", "Ultimo importato: novembre")}</div></div>'
-            f'<button class="quiet" data-purpose="statement/import">{t("Import", "Importa")}</button></div></div>')
+            f'<button class="secondary" data-purpose="inbox/statement">{t("Import", "Importa")}</button></div></div>')
 
 
 ADD = lambda: f'<button class="primary cut" data-drawn data-purpose="payment/add">{t("Add payment", "Aggiungi pagamento")}</button>'
@@ -107,15 +108,26 @@ ADD = lambda: f'<button class="primary cut" data-drawn data-purpose="payment/add
 
 # screens: each returns (phone body, pc body) -------------------------------------------------------------------------
 
+def recent():
+    rows = [("Coop · Via Roma", t("12 Dec · receipt", "12 dic · scontrino"), -48.70),
+            ("Ikea San Giuliano", t("11 Dec", "11 dic"), -120.00),
+            ("Trattoria Da Gino", t("10 Dec", "10 dic"), -42.00),
+            ("Esselunga", t("9 Dec · receipt and bank", "9 dic · scontrino e banca"), -38.20)]
+    return (f'<div class="sec"><span>{t("Latest in the ledger", "Ultimi nel registro")}</span></div>'
+            + "".join(f'<div class="row tap rule-b" role="button" data-row data-purpose="entry/open"><div class="line2">'
+                      f'<span class="strong">{p}</span><span class="num">{eur(v, True)}</span></div><div class="small">{d}</div></div>'
+                      for p, d, v in rows))
+
+
 def this_month():
     total = (f'<div class="sec"><span>{t("Spent against plan", "Speso rispetto al piano")}</span>'
              f'<span>{eur(420)} {t("of", "di")} {eur(560)}</span></div>')
     phone = (f'<div class="phone">{phone_head(t("This month", "Questo mese"), MONTH(), right=(t("Settings", "Impostazioni"), "settings/open"))}'
              f'<main class="list">{savings_panel()}{inbox()}{total}{cat_rows()}</main>'
-             f'<div class="dock" data-ctx="dock">{ADD()}</div>{bottom_nav("this")}</div>')
+             f'<div class="dock rule-t" data-ctx="dock">{ADD()}</div>{bottom_nav("this")}</div>')
     pc = (f'{rail("this")}<main>{pc_top(t("This month", "Questo mese"), MONTH(), ADD())}'
-          f'<div class="cols" style="grid-template-columns:400px minmax(0,640px)">'
-          f'<div class="col">{savings_panel()}{inbox()}</div>'
+          f'<div class="cols" style="grid-template-columns:400px minmax(0,1fr)">'
+          f'<div class="col list">{savings_panel()}{inbox()}{recent()}</div>'
           f'<div class="col list" style="background:var(--surface)">{total}{cat_rows()}</div></div></main>')
     return phone, pc
 
@@ -130,48 +142,57 @@ def receipt_lines():
     for name, lines in groups:
         out.append(f'<div class="group rule-t"><span>{name}</span><span class="num">{eur(sum(v for _, v in lines))}</span></div>')
         for i, (n, v) in enumerate(lines):
-            out.append(f'<div class="row line2" role="button" data-row data-purpose="line/move" style="min-height:44px;padding:10px 16px">'
-                       f'<span>{n}</span><span class="num">{eur(v)}</span></div>')
+            out.append(f'<div class="row line2" role="button" data-row data-purpose="line/move" style="min-height:44px;padding:12px 16px">'
+                       f'<span>{n}</span><span class="num">{eur(v)} <span class="caret">›</span></span></div>')
     out.append(
         f'<div class="ask" data-ctx="ask"><div class="strong">{t("Pet food", "Cibo animali")} · {eur(31.77)}</div>'
         f'<div class="small">{t("New in Chatelaine, with no category of this name here. Its 2 lines are in no category yet.", "Nuova in Chatelaine, qui non c’è una categoria con questo nome. Le sue 2 righe non hanno ancora categoria.")}</div>'
         f'<div class="acts"><button class="secondary" data-purpose="link/add">{t("Add as a category", "Aggiungi come categoria")}</button>'
         f'<button class="secondary" data-purpose="link/existing">{t("Link to a category", "Collega a una categoria")}</button></div></div>')
     for n, v in [(t("Dry food, 2 kg", "Crocchette, 2 kg"), 24.90), (t("Treats", "Snack"), 6.87)]:
-        out.append(f'<div class="row line2" role="button" data-row data-purpose="line/move" style="min-height:44px;padding:10px 16px">'
-                   f'<span>{n}</span><span class="num">{eur(v)}</span></div>')
+        out.append(f'<div class="row line2" role="button" data-row data-purpose="line/move" style="min-height:44px;padding:12px 16px">'
+                   f'<span>{n}</span><span class="num">{eur(v)} <span class="caret">›</span></span></div>')
     return "".join(out)
 
 
 def receipt_card():
     return (f'<section class="receipt cut row" data-drawn data-ctx="receipt" style="padding:16px">'
             f'<div class="small">{t("Saturday 12 December · 18:42", "sabato 12 dicembre · 18:42")}</div>'
-            f'<div class="title">Coop · Via Roma</div><div class="fig">{eur(48.70)}</div>'
+            f'<div class="title">Coop · Via Roma</div><div class="fig" data-text-scale="fixed">{eur(48.70)}</div>'
             f'<div class="small">{t("8 lines from 3 Chatelaine categories", "8 righe da 3 categorie di Chatelaine")}</div></section>')
 
 
 def review_dock():
     src = (f'<button class="field" data-purpose="source/pick"><span><span class="small">{t("From", "Da")}</span><br>'
            f'{t("Savings", "Risparmi")}</span><span class="caret">▾</span></button>')
-    conf = f'<button class="primary off" data-purpose="receipt/confirm">{t("Record", "Registra")} {eur(48.70)}</button>'
+    conf = f'<button class="primary off" aria-disabled="true" data-purpose="receipt/confirm">{t("Record", "Registra")} {eur(48.70)}</button>'
     note = f'<div class="small" style="margin-bottom:8px">{t("Pet food needs a category before this can be recorded.", "Cibo animali ha bisogno di una categoria prima di registrare.")}</div>'
     return src, conf, note
+
+
+def files_by_cat():
+    rows = [(t("Groceries", "Spesa"), 11.58), (t("Household", "Casa"), 5.35),
+            (t("Pet food: no category yet", "Cibo animali: ancora senza categoria"), 31.77)]
+    return (f'<div style="background:var(--surface)"><div class="sec"><span>{t("Records as", "Si registra come")}</span>'
+            f'<span>{eur(48.70)}</span></div>'
+            + "".join(f'<div class="row rule-b line2"><span>{n}</span><span class="num">{eur(v)}</span></div>' for n, v in rows)
+            + '</div>')
 
 
 def receipt_review(dialog=False):
     src, conf, note = review_dock()
     head = phone_head(t("Receipt 1 of 3", "Scontrino 1 di 3"), None, left=(t("Close", "Chiudi"), "close/review"))
     phone = (f'<div class="phone">{head}<main class="list">{receipt_card()}{receipt_lines()}</main>'
-             f'<div class="dock rule-t" data-ctx="dock">{note}<div style="display:flex;gap:12px"><div style="flex:1">{src}</div>'
-             f'<div style="flex:1.2">{conf}</div></div></div></div>')
-    pc = (f'{rail("this")}<main>{pc_top(t("Receipt 1 of 3", "Scontrino 1 di 3"), t("From Chatelaine", "Da Chatelaine"), f"""<button class="quiet" data-purpose="close/review">{t("Close", "Chiudi")}</button>""")}'
-          f'<div class="cols" style="grid-template-columns:minmax(0,600px) 320px">'
+             f'<div class="dock rule-t" data-ctx="dock">{note}<div class="stack"><div>{src}</div>'
+             f'<div>{conf}</div></div></div></div>')
+    pc = (f'{rail("this")}<main>{pc_top(t("Receipt 1 of 3", "Scontrino 1 di 3"), t("From Chatelaine", "Da Chatelaine"), f"""<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/review">{t("Close", "Chiudi")}</button>{conf}</div>""")}'
+          f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 360px">'
           f'<div class="col list" style="background:var(--surface)">{receipt_card()}{receipt_lines()}</div>'
-          f'<div class="col" data-ctx="dock" style="gap:16px">{src}<div style="flex:1"></div>{note}{conf}</div></div></main>')
+          f'<div class="col" data-ctx="dock" style="gap:16px;overflow:hidden"><div class="list" style="flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:16px">{src}{files_by_cat()}</div>{note}</div></div></main>')
     if dialog:
-        d = (f'<div class="scrim" data-ctx="dialog"><div class="dialog cut" data-drawn role="dialog">'
+        d = (f'<div class="scrim" data-ctx="dialog"><div class="dialog cut" data-drawn role="dialog" aria-modal="true">'
              f'<h2 class="title">{t("Close this receipt?", "Chiudere questo scontrino?")}</h2>'
-             f'<p style="margin-top:8px">{t("Your changes here will be lost: 1 line moved, Pet food added as a category. The receipt stays waiting.", "Le modifiche andranno perse: 1 riga spostata, Cibo animali aggiunta come categoria. Lo scontrino resta in attesa.")}</p>'
+             f'<p style="margin-top:8px">{t("Your change here will be lost: 1 line moved to another category. The receipt stays waiting.", "La modifica andrà persa: 1 riga spostata in un’altra categoria. Lo scontrino resta in attesa.")}</p>'
              f'<div class="acts"><button class="primary cut" data-drawn data-purpose="dialog/stay">{t("Stay in the review", "Resta nella revisione")}</button>'
              f'<button class="quiet" style="align-self:flex-start" data-purpose="close/discard">{t("Close and lose the changes", "Chiudi e perdi le modifiche")}</button></div></div></div>')
         phone, pc = phone + d, pc + d
@@ -179,8 +200,12 @@ def receipt_review(dialog=False):
 
 
 def statement_rows():
-    def bank(on, date, payee, amt, status, extra="", pair_hand=False):
-        tk = f'<span class="tick{" on" if on else ""}" role="checkbox" data-purpose="row/tick"><i></i></span>'
+    def bank(on, date, payee, amt, status, extra="", pair_hand=False, kind=""):
+        if kind == "pair":  # a suggested or pending pair: nothing to tick until the suggestion is turned down (R107)
+            tk = '<span class="tick none" aria-hidden="true"></span>'
+        else:
+            tk = (f'<span class="tick{" on" if on else ""}{" dup" if kind == "dup" else ""}" role="checkbox" '
+                  f'data-purpose="row/tick"><i></i></span>')
         ph = (f'<button class="quiet" data-purpose="pair/hand">{t("Pair by hand", "Abbina a mano")}</button>'
               if pair_hand else "")
         return (f'<div class="rule-b" data-row><div class="bank">{tk}<div class="body">'
@@ -189,20 +214,28 @@ def statement_rows():
 
     sugg = (f'<div class="sugg" data-ctx="sugg"><div class="small">{t("Suggested receipt", "Scontrino suggerito")}</div>'
             f'<div class="line2"><span class="strong">Coop · Via Roma, {t("12 Dec", "12 dic")}</span><span class="num">{eur(-48.70)}</span></div>'
-            f'<div class="small">{t("Groceries, Household, Pet food", "Spesa, Casa, Cibo animali")}</div>'
+            f'<div class="small">{t("Groceries, Household, Pet food · pairing records it now, as one payment", "Spesa, Casa, Cibo animali · abbinare lo registra subito, come un solo pagamento")}</div>'
             f'<div class="acts"><button class="quiet" data-purpose="pair/reject">{t("Not this", "Non questo")}</button>'
             f'<button class="secondary" data-purpose="pair/accept">{t("Pair", "Abbina")}</button></div></div>')
-    diff = (f'<div class="diff" data-ctx="diff"><div class="line2"><span>{t("Pairs with the Esselunga receipt of 9 Dec, €38.60", "Si abbina allo scontrino Esselunga del 9 dic, 38,60 €")}</span></div>'
+    diff = (f'<div class="diff" data-ctx="diff"><div><span>{t("Pairs with the Esselunga receipt of 9 Dec, €38.60", "Si abbina allo scontrino Esselunga del 9 dic, 38,60 €")}</span></div>'
             f'<div class="line2" style="margin-top:8px;align-items:center"><span class="small">{t("Difference", "Differenza")} {eur(-0.40)}</span>'
             f'<button class="field" style="width:auto;min-width:168px" data-purpose="diff/file"><span>{t("File under…", "Archivia in…")}</span><span class="caret">▾</span></button></div></div>')
     return "".join([
-        bank(False, t("14 Dec", "14 dic"), "COOP VIA ROMA 0412", -48.70, t("Pair suggested", "Abbinamento suggerito"), sugg),
-        bank(False, t("10 Dec", "10 dic"), "ESSELUNGA MI 22", -38.20, t("Pair: file the difference to record it", "Abbinamento: archivia la differenza per registrarlo"), diff),
+        bank(False, t("14 Dec", "14 dic"), "COOP VIA ROMA 0412", -48.70, t("Pair suggested", "Abbinamento suggerito"), sugg, kind="pair"),
+        bank(False, t("10 Dec", "10 dic"), "ESSELUNGA MI 22", -38.20, t("Pair: file the difference to record it", "Abbinamento: archivia la differenza per registrarlo"), diff, kind="pair"),
         bank(True, t("9 Dec", "9 dic"), "FARMACIA CENTRALE", -12.00, t("To record", "Da registrare"), pair_hand=True),
         bank(True, t("7 Dec", "7 dic"), "ATM MILANO", -39.00, t("To record", "Da registrare"), pair_hand=True),
         bank(True, t("5 Dec", "5 dic"), "BONIFICO DA M. ROSSI", 40.00, t("Money in, to Savings, not income", "Entrata nei Risparmi, non reddito")),
-        bank(False, t("1 Dec", "1 dic"), "AFFITTO DICEMBRE", -650.00, t("Recorded already", "Già registrato")),
+        bank(False, t("1 Dec", "1 dic"), "AFFITTO DICEMBRE", -650.00, t("Recorded already: tick only to record it again", "Già registrato: spunta solo per registrarlo di nuovo"), kind="dup"),
     ])
+
+
+def import_summary():
+    rows = [(t("To record, ticked", "Da registrare, spuntate"), "3"), (t("Money out", "In uscita"), eur(51.00)),
+            (t("Money in, to Savings", "In entrata, nei Risparmi"), eur(40.00)),
+            (t("Pairs waiting for you", "Abbinamenti in attesa"), "2"), (t("Recorded already", "Già registrate"), "1")]
+    return (f'<div class="sec"><span>{t("This statement", "Questo estratto")}</span></div>'
+            + "".join(f'<div class="row rule-b line2"><span>{a}</span><span class="num">{b}</span></div>' for a, b in rows))
 
 
 def statement_import():
@@ -211,7 +244,8 @@ def statement_import():
     conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 3 rows: €51.00 out, €40.00 in", "Registra 3 righe: 51,00 € in uscita, 40,00 € in entrata")}</button>'
     phone = f'<div class="phone">{head}<main class="list">{statement_rows()}</main><div class="dock rule-t" data-ctx="dock">{conf}</div></div>'
     pc = (f'{rail("this")}<main>{pc_top(t("Bank statement", "Estratto conto"), t("ING · 1–14 December · 6 rows", "ING · 1–14 dicembre · 6 righe"), conf)}'
-          f'<div class="cols" style="grid-template-columns:minmax(0,760px)"><div class="col list" style="background:var(--surface)">{statement_rows()}</div></div></main>')
+          f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 360px"><div class="col list" style="background:var(--surface)">{statement_rows()}</div>'
+          f'<div class="col" style="background:var(--surface);align-self:start">{import_summary()}</div></div></main>')
     return phone, pc
 
 
@@ -222,7 +256,7 @@ def split_parts():
         f'<button class="field" style="flex:1" data-purpose="part/category"><span>{c}</span><span class="caret">▾</span></button>'
         f'<button class="field" style="width:128px;justify-content:flex-end" data-purpose="part/amount"><span class="num">{eur(v)}</span></button></div>'
         for c, v in parts)
-    rem = (f'<div class="row rule-b line2" data-row><span class="strong">{t("Not assigned yet", "Non ancora assegnati")}</span>'
+    rem = (f'<div class="row rule-b line2" data-row><span class="strong">{t("Uncategorised for now", "Per ora senza categoria")}</span>'
            f'<span class="num">{eur(20.00)}</span></div>')
     add = f'<div class="row"><button class="secondary" data-purpose="part/add">{t("Add a part", "Aggiungi una parte")}</button></div>'
     return rows + rem + add
@@ -231,24 +265,38 @@ def split_parts():
 def split_card():
     return (f'<section class="panel cut row" data-drawn data-ctx="payment" style="padding:16px">'
             f'<div class="small">{t("Friday 11 December · from Savings", "venerdì 11 dicembre · dai Risparmi")}</div>'
-            f'<div class="title">Ikea San Giuliano</div><div class="fig">{eur(120.00)}</div></section>')
+            f'<div class="title">Ikea San Giuliano</div><div class="fig" data-text-scale="fixed">{eur(120.00)}</div></section>')
+
+
+def pay_fields():
+    rows = [(t("Date", "Data"), t("Friday 11 December", "venerdì 11 dicembre"), "pay/date"),
+            (t("Payee", "Beneficiario"), "Ikea San Giuliano", "pay/payee"),
+            (t("From", "Da"), t("Savings", "Risparmi"), "pay/source"),
+            (t("Bank row", "Riga bancaria"), t("none, entered by hand", "nessuna, inserito a mano"), "")]
+    out = []
+    for lbl, val, pur in rows:
+        if pur:
+            out.append(f'<div class="row rule-b"><div class="small">{lbl}</div><button class="field" data-purpose="{pur}">'
+                       f'<span>{val}</span><span class="caret">▾</span></button></div>')
+        else:
+            out.append(f'<div class="row rule-b"><div class="small">{lbl}</div><div>{val}</div></div>')
+    return "".join(out)
 
 
 def split_editor():
     save = f'<button class="primary cut" data-drawn data-purpose="split/save">{t("Save, €20.00 uncategorised", "Salva, 20,00 € senza categoria")}</button>'
     head = phone_head(t("Split the payment", "Dividi il pagamento"), None, left=(t("Close", "Chiudi"), "close/split"))
-    sec = f'<div class="sec"><span>{t("Parts", "Parti")}</span><span>{t("must add up to", "devono fare")} {eur(120)}</span></div>'
+    sec = f'<div class="sec"><span>{t("Parts", "Parti")}</span><span>{eur(120)} {t("in all", "in tutto")}</span></div>'
     phone = f'<div class="phone">{head}<main class="list">{split_card()}{sec}{split_parts()}</main><div class="dock rule-t" data-ctx="dock">{save}</div></div>'
-    pc = (f'{rail("ledger")}<main>{pc_top(t("Split the payment", "Dividi il pagamento"), None, f"""<button class="quiet" data-purpose="close/split">{t("Close", "Chiudi")}</button>""")}'
-          f'<div class="cols" style="grid-template-columns:360px minmax(0,520px)"><div class="col">{split_card()}</div>'
-          f'<div class="col" style="background:var(--surface)">{sec}{split_parts()}<div style="flex:1"></div>'
-          f'<div class="row" data-ctx="dock" style="display:flex;justify-content:flex-end">{save}</div></div></div></main>')
+    pc = (f'{rail("ledger")}<main>{pc_top(t("Split the payment", "Dividi il pagamento"), None, f"""<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/split">{t("Close", "Chiudi")}</button>{save}</div>""")}'
+          f'<div class="cols" style="grid-template-columns:360px minmax(0,1fr)"><div class="col">{split_card()}{pay_fields()}</div>'
+          f'<div class="col" style="background:var(--surface)">{sec}{split_parts()}</div></div></main>')
     return phone, pc
 
 
 def first_run():
     body = (f'<div class="mark big cut" data-drawn>T</div>'
-            f'<h1 class="fig" style="margin-top:24px">Tesoriere</h1>'
+            f'<h1 class="fig" data-text-scale="fixed" style="margin-top:24px">Tesoriere</h1>'
             f'<p style="margin-top:8px;max-width:34em">{t("Savings, categories and the receipts Chatelaine sends, kept on this device.", "Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo.")}</p>'
             f'<div style="display:flex;flex-direction:column;gap:16px;margin-top:32px" data-ctx="choices">'
             f'<button class="choice" data-purpose="start/empty"><span class="strong">{t("Start empty", "Inizia da zero")}</span><br>'
@@ -258,7 +306,7 @@ def first_run():
             f'<div class="line2" style="margin-top:32px;align-items:center" data-ctx="lang"><span class="small">'
             f'{t("Language: English, as the device", "Lingua: italiano, come il dispositivo")}</span>'
             f'<button class="quiet" data-purpose="language/change">{t("Change", "Cambia")}</button></div>')
-    phone = f'<div style="padding:96px 24px 24px">{body}</div>'
+    phone = f'<div style="padding:72px 16px 24px;height:100%;display:flex;flex-direction:column;justify-content:flex-end">{body}</div>'
     pc = f'<div style="display:flex;justify-content:center;padding-top:96px"><div style="width:480px">{body}</div></div>'
     return phone, pc
 
@@ -290,22 +338,22 @@ def ledger_rows(pick=False):
 
 def ledger():
     phone = (f'<div class="phone">{phone_head(t("Ledger", "Registro"), MONTH(), right=(t("Search", "Cerca"), "ledger/search"))}'
-             f'<main class="list">{ledger_rows()}</main><div class="dock" data-ctx="dock">{ADD()}</div>{bottom_nav("ledger")}</div>')
+             f'<main class="list">{ledger_rows()}</main><div class="dock rule-t" data-ctx="dock">{ADD()}</div>{bottom_nav("ledger")}</div>')
     detail = (f'{split_card()}<div class="sec"><span>{t("Parts", "Parti")}</span></div>'
               f'<div class="row rule-b line2"><span>{t("Household", "Casa")}</span><span class="num">{eur(70)}</span></div>'
               f'<div class="row rule-b line2"><span>{t("Gifts", "Regali")}</span><span class="num">{eur(30)}</span></div>'
               f'<div class="row rule-b line2"><span class="strong">{t("Uncategorised", "Senza categoria")}</span><span class="num">{eur(20)}</span></div>'
               f'<div class="row" style="display:flex;gap:8px"><button class="secondary" data-purpose="entry/split">{t("Split", "Dividi")}</button>'
               f'<button class="secondary" data-purpose="entry/edit">{t("Edit", "Modifica")}</button></div>')
-    pc = (f'{rail("ledger")}<main>{pc_top(t("Ledger", "Registro"), MONTH(), ADD())}'
-          f'<div class="cols" style="grid-template-columns:minmax(0,560px) 400px"><div class="col list" style="background:var(--surface)">{ledger_rows(True)}</div>'
+    pc = (f'{rail("ledger")}<main>{pc_top(t("Ledger", "Registro"), MONTH(), f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="ledger/search">{t("Search", "Cerca")}</button>{ADD()}</div>')}'
+          f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 400px"><div class="col list" style="background:var(--surface)">{ledger_rows(True)}</div>'
           f'<div class="col" data-ctx="detail">{detail}</div></div></main>')
     return phone, pc
 
 
 def plan_parts():
-    cats = "".join(f'<div class="row tap rule-b line2" role="button" data-row data-purpose="category/edit"><span class="strong">{t(en, it)}</span>'
-                   f'<span class="num">{eur(p)}<span class="small"> /{t("month", "mese")}</span></span></div>' for en, it, _, p in CATS[:5])
+    cats = "".join(f'<div class="row rule-b line2" role="button" data-row data-purpose="category/edit" style="min-height:48px"><span class="strong">{t(en, it)}</span>'
+                   f'<span class="num">{eur(p)}<span class="small"> /{t("month", "mese")}</span> <span class="caret">›</span></span></div>' for en, it, _, p in CATS)
     goals = "".join(f'<div class="row tap rule-b" role="button" data-row data-purpose="goal/open"><div class="line2"><span class="strong">{n}</span>'
                     f'<span class="num">{eur(s)} <span class="small">{t("of", "di")} {eur(g)}</span></span></div>{bar(s, g)}'
                     f'<div class="small" style="margin-top:4px">{w}</div></div>'
@@ -325,22 +373,22 @@ def plan_parts():
 
 def plan():
     c, g, r = plan_parts()
-    new = f'<button class="secondary" data-purpose="month/new">{t("Start January", "Inizia gennaio")}</button>'
+    new = f'<button class="primary cut" data-purpose="month/new">{t("Start January", "Inizia gennaio")}</button>'
     phone = (f'<div class="phone">{phone_head(t("Plan", "Piano"), MONTH())}'
-             f'<main class="list">{c}{g}{r}</main><div class="dock" data-ctx="dock" style="display:flex;justify-content:flex-end">{new}</div>{bottom_nav("plan")}</div>')
+             f'<main class="list">{c}{g}{r}</main><div class="dock rule-t" data-ctx="dock">{new}</div>{bottom_nav("plan")}</div>')
     pc = (f'{rail("plan")}<main>{pc_top(t("Plan", "Piano"), MONTH(), new)}'
-          f'<div class="cols" style="grid-template-columns:repeat(3,minmax(0,1fr))">'
-          f'<div class="col list" style="background:var(--surface)">{c}</div><div class="col list" style="background:var(--surface)">{g}</div>'
-          f'<div class="col list" style="background:var(--surface)">{r}</div></div></main>')
+          f'<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">'
+          f'<div class="col list" style="background:var(--surface)">{c}</div>'
+          f'<div class="col list" style="background:var(--surface)">{g}{r}</div></div></main>')
     return phone, pc
 
 
 def reports_parts():
     figs = (f'<div class="row" style="display:flex;gap:16px" data-ctx="figs">'
-            f'<div class="panel cut" data-drawn style="flex:1;padding:12px"><div class="small">{t("Coverage", "Copertura")}</div>'
+            f'<div class="panel" data-drawn style="flex:1;padding:12px"><div class="small">{t("Coverage", "Copertura")}</div>'
             f'<div class="title">{t("52 days", "52 giorni")}</div><div class="small">{t("of Savings at recent spending", "di Risparmi alla spesa recente")}</div></div>'
-            f'<div class="panel cut" data-drawn style="flex:1;padding:12px"><div class="small">{t("Age of money", "Età del denaro")}</div>'
-            f'<div class="title">{t("34 days", "34 giorni")}</div><div class="small">{t("three months ago: 29", "tre mesi fa: 29")}</div></div></div>')
+            f'<div class="panel" data-drawn style="flex:1;padding:12px"><div class="small">{t("Age of money", "Età del denaro")}</div>'
+            f'<div class="title">{t("34 days", "34 giorni")}</div><div class="small">{t("days a euro waits before it is spent; 29 three months ago", "giorni prima che un euro venga speso; 29 tre mesi fa")}</div></div></div>')
     srt = sorted(CATS, key=lambda c: -c[2])
     top = srt[0][2]
     bars = "".join(f'<div class="row" data-row style="padding:8px 16px"><div class="line2"><span>{t(en, it)}</span><span class="num">{eur(s)}</span></div>'
@@ -350,17 +398,18 @@ def reports_parts():
     ie = (f'<div class="sec"><span>{t("Income and expenses", "Entrate e uscite")}</span></div>'
           + "".join(f'<div class="row rule-b line2"><span>{m}</span><span class="num">{eur(i, True)} / {eur(-e)}</span></div>'
                     for m, i, e in [(t("December, so far", "dicembre, finora"), 1850, 420), (t("November", "novembre"), 1850, 1512),
-                                    (t("October", "ottobre"), 1850, 1630)]))
+                                    (t("October", "ottobre"), 1850, 1630), (t("September", "settembre"), 1850, 1488),
+                                    (t("August", "agosto"), 1850, 1702), (t("July", "luglio"), 1850, 1395)]))
     return figs, spend, ie
 
 
 def reports():
     figs, spend, ie = reports_parts()
     month = f'<button class="quiet" data-purpose="report/month">{t("Change month", "Cambia mese")}</button>'
-    phone = (f'<div class="phone">{phone_head(t("Reports", "Resoconti"), MONTH(), right=(t("Month", "Mese"), "report/month"))}'
+    phone = (f'<div class="phone">{phone_head(t("Reports", "Resoconti"), MONTH(), right=(t("Change month", "Cambia mese"), "report/month"))}'
              f'<main class="list">{figs}{spend}{ie}</main>{bottom_nav("reports")}</div>')
     pc = (f'{rail("reports")}<main>{pc_top(t("Reports", "Resoconti"), MONTH(), month)}'
-          f'<div class="cols" style="grid-template-columns:minmax(0,560px) minmax(0,440px)"><div class="col" style="background:var(--surface)">{spend}</div>'
+          f'<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start"><div class="col" style="background:var(--surface)">{spend}</div>'
           f'<div class="col">{figs}{ie}</div></div></main>')
     return phone, pc
 
@@ -378,7 +427,7 @@ def settings_parts():
     rec = (f'<div class="sec">{t("Chatelaine receipts", "Scontrini di Chatelaine")}</div>'
            + s(t("Receipt folder", "Cartella scontrini"), "Documents/Chatelaine", "receipts/folder")
            + s(t("Pick up receipts", "Raccogli scontrini"), t("When the app opens", "All’apertura dell’app"), "receipts/pickup")
-           + s(t("Category links", "Collegamenti categorie"), t("8 linked", "8 collegate"), "receipts/links"))
+           + s(t("Category links", "Collegamenti categorie"), t("8 linked", "8 collegate"), "receipts/links").replace('class="set rule-b"', 'class="set rule-b open"'))
     rest = (f'<div class="sec">{t("Your data", "I tuoi dati")}</div>'
             + s(t("Backup and automatic copies", "Backup e copie automatiche"), t("Weekly, last on 7 Dec", "Settimanale, l’ultimo il 7 dic"), "backup/open")
             + s(t("App lock", "Blocco app"), t("Off", "No"), "lock/open")
@@ -392,18 +441,56 @@ def settings():
     look, rec, rest = settings_parts()
     phone = (f'<div class="phone">{phone_head(t("Settings", "Impostazioni"), None, left=(t("Back", "Indietro"), "settings/back"))}'
              f'<main class="list">{look}{rec}{rest}</main></div>')
-    links = "".join(f'<div class="row rule-b line2" data-row><span>{a}</span><span class="small">→ {b}</span></div>'
+    links = "".join(f'<div class="row rule-b line2" role="button" data-row data-purpose="link/change"><span>{a}</span><span class="small">→ {b} ›</span></div>'
                     for a, b in [(t("Groceries", "Spesa"), t("Groceries", "Spesa")), (t("Cleaning", "Pulizie"), t("Household", "Casa")),
-                                 (t("Pet food", "Cibo animali"), t("Pet food", "Cibo animali"))])
+                                 (t("Pet food", "Cibo animali"), t("Pet food", "Cibo animali")),
+                                 (t("Cleaning products", "Detersivi"), t("Household", "Casa")), (t("Pharmacy", "Farmacia"), t("Health", "Salute")),
+                                 (t("Presents", "Regali"), t("Gifts", "Regali")), (t("Fruit and veg", "Frutta e verdura"), t("Groceries", "Spesa")),
+                                 (t("Bakery", "Panetteria"), t("Groceries", "Spesa"))])
     pc = (f'{rail("")}<main>{pc_top(t("Settings", "Impostazioni"))}'
-          f'<div class="cols" style="grid-template-columns:minmax(0,480px) minmax(0,440px)"><div class="col list" style="background:var(--surface)">{look}{rec}{rest}</div>'
+          f'<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="col list" style="background:var(--surface)">{look}{rec}{rest}</div>'
           f'<div class="col" style="background:var(--surface)" data-ctx="links"><div class="sec">{t("Category links: Chatelaine → Tesoriere", "Collegamenti: Chatelaine → Tesoriere")}</div>{links}</div></div></main>')
+    return phone, pc
+
+
+def entry_fields():
+    kind = (f'<div class="row" data-ctx="kind"><span class="seg" role="radiogroup">'
+            f'<span class="on" role="radio" data-purpose="kind/payment">{t("Payment", "Pagamento")}</span>'
+            f'<span role="radio" data-purpose="kind/income">{t("Income", "Entrata")}</span></span></div>')
+    amount = (f'<div class="row"><div class="small">{t("Amount", "Importo")}</div>'
+              f'<div class="fig" data-text-scale="fixed" style="border-bottom:2px solid var(--ink);padding-bottom:4px">{eur(23.40)}</div></div>')
+    rows = [(t("Payee", "Beneficiario"), "Farmacia Centrale", "entry/payee"),
+            (t("Date", "Data"), t("Today, Wednesday 2 December", "Oggi, mercoledì 2 dicembre"), "entry/date"),
+            (t("Category", "Categoria"), t("Health", "Salute"), "entry/category"),
+            (t("From", "Da"), t("Savings", "Risparmi"), "entry/source")]
+    fields = "".join(f'<div class="row"><div class="small">{lbl}</div><button class="field" data-purpose="{pur}">'
+                     f'<span>{val}</span><span class="caret">▾</span></button></div>' for lbl, val, pur in rows)
+    split = (f'<div class="row"><button class="secondary" data-purpose="entry/split">'
+             f'{t("Split across categories", "Dividi tra più categorie")}</button></div>')
+    return kind + amount + fields + split
+
+
+def add_payment():
+    save = f'<button class="primary cut" data-purpose="entry/save">{t("Save payment, €23.40", "Salva pagamento, 23,40 €")}</button>'
+    head = phone_head(t("New payment", "Nuovo pagamento"), None, left=(t("Close", "Chiudi"), "close/entry"))
+    phone = (f'<div class="phone">{head}<main class="list">{entry_fields()}</main>'
+             f'<div class="dock rule-t" data-ctx="dock">{save}</div></div>')
+    top = (f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/entry">'
+           f'{t("Close", "Chiudi")}</button>{save}</div>')
+    pc = (f'{rail("this")}<main>{pc_top(t("New payment", "Nuovo pagamento"), None, top)}'
+          f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 400px">'
+          f'<div class="col list" style="background:var(--surface)">{entry_fields()}</div>'
+          f'<div class="col" style="background:var(--surface);align-self:start"><div class="sec"><span>'
+          f'{t("Health this month", "Salute questo mese")}</span></div>'
+          f'<div class="row line2"><span>{t("Spent, with this payment", "Speso, con questo pagamento")}</span>'
+          f'<span class="num">{eur(35.40)} <span class="small">{t("of", "di")} {eur(40)}</span></span></div>'
+          f'<div class="row">{bar(35.40, 40)}</div></div></div></main>')
     return phone, pc
 
 
 SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "receipt-close": lambda: receipt_review(dialog=True), "statement-import": statement_import,
-           "split-editor": split_editor, "first-run": first_run, "ledger": ledger, "plan": plan, "reports": reports,
+           "split-editor": split_editor, "add-payment": add_payment, "first-run": first_run, "ledger": ledger, "plan": plan, "reports": reports,
            "settings": settings}
 
 
