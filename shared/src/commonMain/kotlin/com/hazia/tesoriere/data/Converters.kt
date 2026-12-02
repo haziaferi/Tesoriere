@@ -3,8 +3,11 @@
 package com.hazia.tesoriere.data
 
 import androidx.room.TypeConverter
+import com.hazia.tesoriere.model.Accent
 import com.hazia.tesoriere.model.AccountType
 import com.hazia.tesoriere.model.Cadence
+import com.hazia.tesoriere.model.LanguageChoice
+import com.hazia.tesoriere.model.ThemeChoice
 import com.hazia.tesoriere.model.DateMode
 import com.hazia.tesoriere.model.GoalMode
 import com.hazia.tesoriere.model.IncomeCadence
@@ -37,7 +40,9 @@ import kotlin.time.Instant
  *   TesoriereDao catch to leave that one record out. Sci-Fin threw whatever the parser threw.
  * - Tesoriere's own columns: a payment's source as `PaymentSource.stored`, its parts, receipt lines
  *   and bank keys as JSON (SPEC R21, R39, R26), the receipt settings' pickup mode, lists and maps
- *   (SPEC R112). Sci-Fin's appearance enums are not ported (SPEC R16).
+ *   (SPEC R112), and the look settings of the app state (theme, accent, language; SPEC R16, R149,
+ *   R07), each read as the fresh install's choice when its token is not one. Sci-Fin's appearance
+ *   enums are not ported (SPEC R16).
  * - Section references are replaced by SPEC rule numbers.
  */
 
@@ -67,6 +72,15 @@ class Converters {
     @TypeConverter fun toAccountType(s: String): AccountType = AccountType.of(s) ?: unreadable("account type", s)
     @TypeConverter fun fromPickupMode(p: PickupMode): String = p.token
     @TypeConverter fun toPickupMode(s: String): PickupMode = PickupMode.entries.firstOrNull { it.token == s } ?: unreadable("pickup mode", s)
+
+    // the look settings (app state): a token that is not one reads as the fresh install's choice, so a
+    // damaged look never costs the row that names the open Profile
+    @TypeConverter fun fromTheme(t: ThemeChoice): String = t.token
+    @TypeConverter fun toTheme(s: String): ThemeChoice = ThemeChoice.of(s) ?: ThemeChoice.DEVICE
+    @TypeConverter fun fromAccent(a: Accent): String = a.token
+    @TypeConverter fun toAccent(s: String): Accent = Accent.of(s) ?: Accent.STEEL
+    @TypeConverter fun fromLanguage(l: LanguageChoice): String = l.token
+    @TypeConverter fun toLanguage(s: String): LanguageChoice = LanguageChoice.of(s) ?: LanguageChoice.DEVICE
 
     // fields that may hold nothing: a token that is not one reads as nothing
     @TypeConverter fun fromDateMode(d: DateMode?): String? = d?.token

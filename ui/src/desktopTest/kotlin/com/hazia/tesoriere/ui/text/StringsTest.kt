@@ -105,6 +105,8 @@ class StringsTest {
         both(En.dot("12 Dec", En.receiptWord), It.dot("12 dic", It.receiptWord))
         both(En.dot("9 Dec", En.receiptAndBank), It.dot("9 dic", It.receiptAndBank))
         both(En.startMonth("January"), It.startMonth("gennaio"))
+        both(En.categoryList(listOf("Household", "Gifts", En.uncategorised), false), It.categoryList(listOf("Casa", "Regali", It.uncategorised), false))
+        both(En.categoryList(listOf("Groceries"), true), It.categoryList(listOf("Spesa"), true))
     }
 
     // SPEC:R07

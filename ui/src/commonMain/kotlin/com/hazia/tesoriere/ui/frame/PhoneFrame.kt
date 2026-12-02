@@ -66,7 +66,7 @@ fun PhoneFrame(
 ) {
     val p = LocalPalette.current
     val bands = LocalSystemBands.current
-    Column(Modifier.fillMaxSize().background(p.page)) {
+    Column(Modifier.fillMaxSize().background(p.page).padding(start = bands.start, end = bands.end)) {
         Spacer(Modifier.height(bands.top))
         PhoneHeader(title, line, left, right)
         Box(Modifier.weight(1f).fillMaxWidth()) { content() }
