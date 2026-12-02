@@ -60,5 +60,26 @@ enum class RateType(val token: String) {
     companion object { fun of(token: String) = entries.firstOrNull { it.token == token } }
 }
 
+/** Light, dark, or as the device (SPEC R16 Themes). Tesoriere's own, stored in [AppState]. */
+@Serializable
+enum class ThemeChoice(val token: String) {
+    @SerialName("device") DEVICE("device"), @SerialName("light") LIGHT("light"), @SerialName("dark") DARK("dark");
+    companion object { fun of(token: String) = entries.firstOrNull { it.token == token } }
+}
+
+/** The accent the user picks in the settings; Steel on a fresh install (SPEC R149). Tesoriere's own. */
+@Serializable
+enum class Accent(val token: String) {
+    @SerialName("steel") STEEL("steel"), @SerialName("mauve") MAUVE("mauve");
+    companion object { fun of(token: String) = entries.firstOrNull { it.token == token } }
+}
+
+/** The language setting: as the device, with an override (SPEC R07, R16 First run). Tesoriere's own. */
+@Serializable
+enum class LanguageChoice(val token: String) {
+    @SerialName("device") DEVICE("device"), @SerialName("en") EN("en"), @SerialName("it") IT("it");
+    companion object { fun of(token: String) = entries.firstOrNull { it.token == token } }
+}
+
 /** The only lead times a due-date reminder may carry. */
 val REMINDER_LEAD_DAYS: List<Int> = listOf(1, 3, 7, 14)

@@ -311,6 +311,15 @@ data class AppState(
      * own; part of schema 1, still edited in place.
      */
     val receiptProfileId: String? = null,
+    /**
+     * How the app looks and speaks, for the whole device (owner, 2026-12-02: app-wide in v1): the
+     * theme (SPEC R16 Themes), the accent, Steel on a fresh install (SPEC R149), and the language
+     * (SPEC R07). Device-only: a backup carries none of them (SPEC R130). Part of schema 1, edited
+     * in place until the first install (phase 2 plan, Task 6).
+     */
+    val lookTheme: ThemeChoice = ThemeChoice.DEVICE,
+    val lookAccent: Accent = Accent.STEEL,
+    val lookLanguage: LanguageChoice = LanguageChoice.DEVICE,
 )
 
 /**

@@ -1,6 +1,6 @@
-// :androidApp -- the Android host over :ui's screens (SPEC R16). No activity, label or icon yet: they
-// come with the hosts (phase 2 plan, Tasks 6 and 18). AGP 9 compiles Kotlin itself, so no Kotlin
-// Android plugin is applied.
+// :androidApp -- the Android host over :ui's screens (SPEC R16): the Application that holds the store
+// and the app's state, and one edge-to-edge Activity. No icon yet: it comes with phase 2's Task 18.
+// AGP 9 compiles Kotlin itself, so no Kotlin Android plugin is applied.
 import com.android.build.api.artifact.SingleArtifact
 
 plugins {
@@ -28,6 +28,7 @@ android {
 
 dependencies {
     implementation(project(":ui"))
+    implementation(libs.androidx.activity.compose)
 }
 
 /**

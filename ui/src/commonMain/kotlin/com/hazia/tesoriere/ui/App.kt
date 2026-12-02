@@ -1,0 +1,114 @@
+package com.hazia.tesoriere.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.hazia.tesoriere.engine.ymKey
+import com.hazia.tesoriere.model.ProfileData
+import com.hazia.tesoriere.ui.frame.Place
+import com.hazia.tesoriere.ui.screens.PlaceNav
+import com.hazia.tesoriere.ui.screens.ledger.LedgerActions
+import com.hazia.tesoriere.ui.screens.ledger.LedgerScreen
+import com.hazia.tesoriere.ui.screens.ledger.ledgerLines
+import com.hazia.tesoriere.ui.screens.plan.PlanActions
+import com.hazia.tesoriere.ui.screens.plan.PlanScreen
+import com.hazia.tesoriere.ui.screens.plan.planState
+import com.hazia.tesoriere.ui.screens.reports.ReportsActions
+import com.hazia.tesoriere.ui.screens.reports.ReportsScreen
+import com.hazia.tesoriere.ui.screens.reports.reportsState
+import com.hazia.tesoriere.ui.screens.settings.SettingsActions
+import com.hazia.tesoriere.ui.screens.settings.SettingsScreen
+import com.hazia.tesoriere.ui.screens.settings.settingsState
+import com.hazia.tesoriere.ui.screens.thismonth.ThisMonthActions
+import com.hazia.tesoriere.ui.screens.thismonth.ThisMonthScreen
+import com.hazia.tesoriere.ui.screens.thismonth.thisMonthState
+import com.hazia.tesoriere.ui.state.AppModel
+import com.hazia.tesoriere.ui.state.AppUi
+import com.hazia.tesoriere.ui.state.Nav
+import com.hazia.tesoriere.ui.state.Screen
+import com.hazia.tesoriere.ui.text.LocalStrings
+import com.hazia.tesoriere.ui.theme.LocalPalette
+import com.hazia.tesoriere.ui.theme.TesoriereTheme
+
+/** Below this width the phone's layout is used, at or above it the PC's (SPEC R16: phone and Windows). */
+val PHONE_MAX_WIDTH = 600.dp
+
+/**
+ * The whole app (SPEC R16): the theme and words in force, then the screen on top of [nav]'s stack,
+ * in the phone's layout or the PC's by the window's width. While the store is read, and when it
+ * could not be opened, only the page shows: how the start-up notices read is the second set of
+ * mockups' (phase 2 plan, Task 5). With no Profile the app is on first run (Task 13).
+ */
+@Composable
+fun TesoriereApp(model: AppModel, nav: Nav) {
+    val ui by model.state.collectAsState()
+    val stack by nav.stack.collectAsState()
+    TesoriereTheme(ui.look.dark, ui.look.accent) {
+        CompositionLocalProvider(LocalStrings provides ui.strings) {
+            BoxWithConstraints(Modifier.fillMaxSize().background(LocalPalette.current.page)) {
+                val phone = maxWidth < PHONE_MAX_WIDTH
+                val d = ui.profile
+                if (!ui.loading && ui.storeOpen && d != null) Screens(ui, d, stack.last(), phone, model, nav)
+            }
+        }
+    }
+}
+
+/**
+ * A button whose screen comes with a later part of phase 2 (Add payment and the split editor in
+ * PR D, the receipt review and the statement import in PR E) or waits for the second set of
+ * mockups (Task 5): it does nothing yet.
+ */
+private val LATER: () -> Unit = {}
+
+@Composable
+private fun Screens(ui: AppUi, d: ProfileData, screen: Screen, phone: Boolean, model: AppModel, nav: Nav) {
+    val places = PlaceNav(onPlace = nav::toPlace, onSettings = { nav.go(Screen.Settings) })
+    when (screen) {
+        Screen.AtPlace(Place.THIS_MONTH) -> ThisMonthScreen(
+            // the receipt folder is read from phase 2's Task 15: until then none is counted
+            thisMonthState(d, waiting = 0, lastReceipt = null, today = ui.today), phone, ui.lang,
+            // a category's detail on the phone waits for the second set of mockups (Task 5)
+            ThisMonthActions(review = LATER, import = LATER, add = LATER, settings = { nav.go(Screen.Settings) }, category = { LATER() }, nav = places),
+        )
+        Screen.AtPlace(Place.LEDGER) -> {
+            val lines = ledgerLines(d, ui.today.ymKey())
+            var picked by remember { mutableStateOf<String?>(null) }
+            // on the PC the newest payment shows until another entry is picked
+            val selected = picked ?: lines.firstOrNull { l -> d.payments.any { it.id == l.id } }?.id
+            LedgerScreen(d, lines, selected, ui.today, phone, ui.lang,
+                LedgerActions(add = LATER, open = { if (!phone) picked = it }, split = { LATER() }, edit = { LATER() }, nav = places))
+        }
+        Screen.AtPlace(Place.PLAN) -> PlanScreen(
+            planState(d, ui.today), ui.today, phone, ui.lang,
+            // editing and adding categories, goals and recurring expenses are not in the mockups:
+            // they open nothing yet. Start month runs at once: the confirmation Task 5 mocks is not
+            // built, and the same months are processed at the next open anyway (SPEC R70)
+            PlanActions(category = { LATER() }, goal = { LATER() }, recurring = { LATER() }, addCategory = LATER, addGoal = LATER,
+                addRecurring = LATER, nav = places, startMonth = model::startMonth),
+        )
+        Screen.AtPlace(Place.REPORTS) -> ReportsScreen(
+            // this month's reports: the month picker that changes it waits for the second set of mockups (Task 5)
+            reportsState(d, ui.today.ymKey(), ui.today, ui.trashed), ui.today, phone, ui.lang,
+            ReportsActions(changeMonth = LATER, nav = places),
+        )
+        Screen.Settings -> SettingsScreen(
+            settingsState(d, ui.app, ui.choices, ui.deviceLang, ui.device), phone, ui.lang,
+            // the theme, language and folder steps, the links on the phone and a link's change
+            // wait for the second set of mockups (Task 5); the data rows for phase 2b
+            SettingsActions(theme = LATER, accent = model::setAccent, language = LATER, folder = LATER, links = LATER,
+                link = { LATER() }, data = { LATER() }, nav = places),
+        )
+        // the screens of PRs D and E
+        else -> Unit
+    }
+}

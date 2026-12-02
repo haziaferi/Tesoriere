@@ -1,0 +1,195 @@
+package com.hazia.tesoriere.ui.state
+
+import com.hazia.tesoriere.data.ProfileRepository
+import com.hazia.tesoriere.data.Update
+import com.hazia.tesoriere.engine.Clock
+import com.hazia.tesoriere.engine.LockState
+import com.hazia.tesoriere.engine.NewMonth
+import com.hazia.tesoriere.engine.Trash
+import com.hazia.tesoriere.model.Accent
+import com.hazia.tesoriere.model.AppState
+import com.hazia.tesoriere.model.CopySchedule
+import com.hazia.tesoriere.model.LanguageChoice
+import com.hazia.tesoriere.model.ProfileData
+import com.hazia.tesoriere.model.ThemeChoice
+import com.hazia.tesoriere.ui.text.Lang
+import com.hazia.tesoriere.ui.text.Strings
+import com.hazia.tesoriere.ui.text.resolve
+import com.hazia.tesoriere.ui.text.strings
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.datetime.LocalDate
+
+/** The colours in force: dark or light, and the accent (SPEC R16 Themes, R149). */
+data class Look(val dark: Boolean, val accent: Accent)
+
+/** What the user chose for the look and the language; a fresh install's choices by default (SPEC R16, R149, R07). */
+data class LookChoices(
+    val theme: ThemeChoice = ThemeChoice.DEVICE,
+    val accent: Accent = Accent.STEEL,
+    val language: LanguageChoice = LanguageChoice.DEVICE,
+)
+
+/**
+ * Everything the screens show, immutable: the open Profile (null on first run), the app's state,
+ * the look and words in force, the start-up notices, and [today] from the injected clock (SPEC R20).
+ * [loading] holds until the store has been read once; [storeOpen] is false when the store could
+ * not be opened, so nothing is shown as if it were empty (SPEC R144, R145).
+ */
+data class AppUi(
+    val profile: ProfileData?,
+    val app: AppState?,
+    val look: Look,
+    val strings: Strings,
+    val lang: Lang,
+    val notices: List<StartNotice>,
+    val choices: LookChoices,
+    val storeOpen: Boolean,
+    val loading: Boolean,
+    val today: LocalDate,
+    /** The open Profile's categories in the Trash, by id, for Spending's own bars (SPEC R124). */
+    val trashed: Map<String, String> = emptyMap(),
+    /** The device's own settings Settings shows the state of (SPEC R16): copies, lock, the Trash. */
+    val device: DeviceState = DeviceState(),
+    /** The device's language as the app reads it, for `English, as the device` (SPEC R07). */
+    val deviceLang: Lang = Lang.EN,
+    /**
+     * The last read or write of the store failed (SPEC R141, R145): nothing was written, and the screens
+     * show what is stored. A code: how it reads waits for the second set of mockups (Task 5).
+     */
+    val storeError: Boolean = false,
+)
+
+/** The automatic copy's schedule (SPEC R18), whether the app lock is set, and the open Profile's items in the Trash. */
+data class DeviceState(val copies: CopySchedule? = null, val lock: LockState = LockState.OFF, val trashItems: Int = 0)
+
+/**
+ * The app above its screens (SPEC R16): it reads the store once at start, runs the month cycle on
+ * that open (SPEC R70), and writes every change through the repository, the Profile read as stored
+ * and written whole in one transaction (SPEC R141). [repo] is null when the store was not opened:
+ * the app still opens, with [notices] and no data. Writes run one at a time on [scope].
+ */
+class AppModel(
+    private val repo: ProfileRepository?,
+    private val clock: Clock,
+    private val ids: () -> String,
+    private val platform: Platform,
+    private val scope: CoroutineScope,
+    notices: List<StartNotice> = emptyList(),
+) {
+    private val writes = Mutex()
+    private val _state = MutableStateFlow(compose(null, null, LookChoices(), notices, loading = true))
+    val state: StateFlow<AppUi> = _state.asStateFlow()
+
+    init {
+        scope.launch { open() }
+        scope.launch { platform.deviceDark.collect { _ -> _state.update { compose(it.profile, it.app, it.choices, it.notices, it.loading, it.trashed, it.device) } } }
+    }
+
+    private fun compose(
+        profile: ProfileData?, app: AppState?, choices: LookChoices, notices: List<StartNotice>, loading: Boolean,
+        trashed: Map<String, String> = emptyMap(),
+        device: DeviceState = DeviceState(),
+    ): AppUi {
+        val dark = when (choices.theme) {
+            ThemeChoice.DEVICE -> platform.deviceDark.value
+            ThemeChoice.LIGHT -> false
+            ThemeChoice.DARK -> true
+        }
+        val lang = resolve(choices.language, platform.deviceLanguage)
+        return AppUi(profile, app, Look(dark, choices.accent), strings(lang), lang, notices, choices, repo != null, loading, clock.today(), trashed, device,
+            resolve(LanguageChoice.DEVICE, platform.deviceLanguage))
+    }
+
+    private fun choicesOf(app: AppState?, fallback: LookChoices) =
+        app?.let { LookChoices(it.lookTheme, it.lookAccent, it.lookLanguage) } ?: fallback
+
+    private suspend fun show(profile: ProfileData?, app: AppState?) {
+        val r = repo
+        val items = if (r != null && profile != null) r.trash().filter { it.profileId == profile.profileId } else emptyList()
+        val trashed = items.flatMap { Trash.decode(it.payload)?.categories.orEmpty() }.associate { it.id to it.name }
+        val device = if (r != null) DeviceState(r.copySchedule(), r.lock().state, items.size) else DeviceState()
+        _state.update { compose(profile, app, choicesOf(app, it.choices), it.notices, loading = false, trashed = trashed, device = device) }
+    }
+
+    /**
+     * Runs [block] alone among the store's reads and writes. A store that fails (disk full, busy,
+     * damaged: SPEC R141, R145) rolls its transaction back; the failure is kept as [AppUi.storeError]
+     * and the screens show what is stored, so it never ends the app or leaves it blank.
+     */
+    private suspend fun guarded(block: suspend (ProfileRepository) -> Unit) = writes.withLock {
+        val r = repo ?: return@withLock _state.update { it.copy(loading = false) }
+        try {
+            block(r)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            val stored = runCatching { r.open() to r.appState() }.getOrNull()
+            if (stored != null) runCatching { show(stored.first, stored.second) }
+            _state.update { it.copy(loading = false, storeError = true) }
+        }
+    }
+
+    private suspend fun open() = guarded { r ->
+        val opened = r.open()
+        // SPEC R70: each open processes the months since the last one processed
+        val d = opened?.let { o -> (r.update(o.profileId) { NewMonth.runCatchUp(it, clock, ids).first } as? Update.Saved)?.data ?: o }
+        show(d, r.appState())
+    }
+
+    /** Reads the store again, and the day: after a write made elsewhere, or when the app comes back to the front. */
+    fun reload() {
+        scope.launch { guarded { r -> show(r.open(), r.appState()) } }
+    }
+
+    /**
+     * Runs [step] on the open Profile as stored and writes it (SPEC R141); the screens then show what
+     * was written. Nothing happens on first run, with no Profile.
+     */
+    fun update(step: (ProfileData) -> ProfileData) = write { r, id -> r.update(id, step) }
+
+    /** [update] for a step that changes the app's state too (SPEC R141). */
+    fun updateWithApp(step: (AppState, ProfileData) -> Pair<AppState, ProfileData>) = write { r, id -> r.updateWithApp(id, step) }
+
+    private fun write(op: suspend (ProfileRepository, String) -> Update) {
+        scope.launch {
+            guarded { r ->
+                val id = _state.value.profile?.profileId ?: return@guarded
+                when (val u = op(r, id)) {
+                    is Update.Saved -> show(u.data, r.appState())
+                    is Update.Refused -> show(r.open(), r.appState())
+                }
+            }
+        }
+    }
+
+    /** The new month started by hand while the app stayed open across the 1st (SPEC R70). */
+    fun startMonth() = update { NewMonth.runCatchUp(it, clock, ids).first }
+
+    fun setTheme(c: ThemeChoice) = choose { it.copy(theme = c) }
+    fun setAccent(a: Accent) = choose { it.copy(accent = a) }
+    fun setLanguage(c: LanguageChoice) = choose { it.copy(language = c) }
+
+    /**
+     * A look or language choice, for the whole device (owner, 2026-12-02): stored in the app state
+     * with the open Profile; on first run, before there is one, held here until it is created.
+     */
+    private fun choose(change: (LookChoices) -> LookChoices) {
+        val now = _state.value
+        if (now.profile == null) {
+            _state.update { compose(it.profile, it.app, change(it.choices), it.notices, it.loading, it.trashed, it.device) }
+            return
+        }
+        updateWithApp { app, d ->
+            val c = change(choicesOf(app, now.choices))
+            app.copy(lookTheme = c.theme, lookAccent = c.accent, lookLanguage = c.language) to d
+        }
+    }
+}

@@ -33,9 +33,11 @@ enum class Place { THIS_MONTH, LEDGER, PLAN, REPORTS }
 
 /**
  * The system bars' bands the app keeps clear (SPEC R16): the status bar at the top and the gesture
- * or 3-button bar at the bottom, read from the device on Android, none on Windows.
+ * or 3-button bar at the bottom, read from the device on Android, none on Windows. [start] and
+ * [end] are a navigation bar or a camera cutout at the side: none on a phone, which runs in
+ * portrait (owner, 2026-12-02), but a tablet or an unfolded foldable in landscape has them.
  */
-data class SystemBands(val top: Dp, val bottom: Dp)
+data class SystemBands(val top: Dp, val bottom: Dp, val start: Dp = 0.dp, val end: Dp = 0.dp)
 
 val LocalSystemBands: ProvidableCompositionLocal<SystemBands> = staticCompositionLocalOf { SystemBands(0.dp, 0.dp) }
 

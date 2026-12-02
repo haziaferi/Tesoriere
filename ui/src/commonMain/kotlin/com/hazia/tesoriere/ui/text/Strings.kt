@@ -111,6 +111,10 @@ interface Strings {
     fun categoryThisMonth(category: String): String
     fun today(day: String): String
     fun toGoal(name: String): String
+    val incomeSalaryByHand: String
+    val fromSavingsSource: String
+    /** A payment's categories in the ledger, with the word for a pair's difference after them (SPEC R39). */
+    fun categoryList(names: List<String>, difference: Boolean): String
 
     // Plan
     val categories: String

@@ -54,7 +54,10 @@ fun PcFrame(
     content: @Composable () -> Unit,
 ) {
     val p = LocalPalette.current
-    Row(Modifier.fillMaxSize().background(p.page)) {
+    // none on Windows; on a large Android screen, which gets this layout, the system bars' bands
+    // stay clear on every side (SPEC R16)
+    val bands = LocalSystemBands.current
+    Row(Modifier.fillMaxSize().background(p.page).padding(start = bands.start, end = bands.end, top = bands.top, bottom = bands.bottom)) {
         Rail(place, onPlace, onSettings)
         Column(Modifier.weight(1f).fillMaxHeight()) {
             Row(
