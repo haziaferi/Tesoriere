@@ -1,0 +1,183 @@
+package com.hazia.tesoriere.ui.text
+
+/** Italian, as the mockups word it (SPEC R07, R16). */
+object It : Strings {
+    private fun n(count: Int, one: String, many: String) = "$count ${if (count == 1) one else many}"
+
+    /** `a dicembre`, `ad agosto`: "a" becomes "ad" before a vowel. */
+    private fun a(word: String) = if (word.firstOrNull()?.lowercaseChar()?.let { it in "aeiou" } == true) "ad $word" else "a $word"
+
+    /** `del 9 dic`, `dell’8 dic`, `dell’11 dic`: the article elides before 8 and 11, read with a vowel. */
+    private fun del(day: String) = if (elides(day)) "dell’$day" else "del $day"
+
+    /** `il 18 dicembre`, `l’8 marzo`. */
+    private fun il(day: String) = if (elides(day)) "l’$day" else "il $day"
+
+    private fun elides(day: String) = day.startsWith("8") || day.startsWith("11 ") || day == "11"
+
+    override val appName = "Tesoriere"
+
+    override val thisMonth = "Questo mese"
+    override val ledger = "Registro"
+    override val plan = "Piano"
+    override val reports = "Resoconti"
+    override val settings = "Impostazioni"
+
+    override val savings = "Risparmi"
+    override val review = "Rivedi"
+    override val import = "Importa"
+    override val bankStatement = "Estratto conto"
+    override val addPayment = "Aggiungi pagamento"
+    override val spentAgainstPlan = "Speso rispetto al piano"
+    override val latestInLedger = "Ultimi nel registro"
+    override fun receiptsWaiting(n: Int) = "${n(n, "scontrino", "scontrini")} in attesa"
+    override fun fromChatelaineLast(day: String) = "Da Chatelaine, l’ultimo ${del(day)}"
+    override fun lastImportedFor(month: String) = "Ultimo importato: $month"
+    override fun savingsLine(held: String, goals: Int, coverageDays: Int?) = listOfNotNull(
+        if (goals > 0) "$held messi da parte in ${n(goals, "obiettivo", "obiettivi")}" else null,
+        coverageDays?.let { "copre circa ${days(it)}" },
+    ).joinToString(" · ")
+    override fun of(plan: String) = "di $plan"
+    override fun amountOf(spent: String, plan: String) = "$spent di $plan"
+
+    override val close = "Chiudi"
+    override val later = "Dopo"
+    override val from = "Da"
+    override val fromChatelaine = "Da Chatelaine"
+    override val addAsCategory = "Aggiungi come categoria"
+    override val linkToCategory = "Collega a una categoria"
+    override val recordsAs = "Si registra come"
+    override val closeThisReceipt = "Chiudere questo scontrino?"
+    override val stayInReview = "Resta nella revisione"
+    override val closeAndLose = "Chiudi e perdi le modifiche"
+    override val receiptWord = "scontrino"
+    override val receiptAndBank = "scontrino e banca"
+    override fun receiptOf(i: Int, n: Int) = "Scontrino $i di $n"
+    override fun fromChatelaineMoreWaiting(n: Int) = when (n) {
+        0 -> fromChatelaine
+        1 -> "Da Chatelaine · altro 1 in attesa"
+        else -> "Da Chatelaine · altri $n in attesa"
+    }
+    override fun linesFrom(lines: Int, categories: Int) =
+        "${n(lines, "riga", "righe")} da ${n(categories, "categoria", "categorie")} di Chatelaine"
+    override fun unlinkedNote(lines: Int) = "Nuova in Chatelaine, qui non c’è una categoria con questo nome. " +
+        if (lines == 1) "La sua riga non ha ancora categoria." else "Le sue $lines righe non hanno ancora categoria."
+    override fun needsCategory(name: String) = "$name ha bisogno di una categoria prima di registrare."
+    override fun record(total: String) = "Registra $total"
+    override fun noCategoryYet(name: String) = "$name: ancora senza categoria"
+    override fun closeReceiptBody(linesMoved: Int) =
+        if (linesMoved == 1) "La modifica andrà persa: 1 riga spostata in un’altra categoria. Lo scontrino resta in attesa."
+        else "Le modifiche andranno perse: $linesMoved righe spostate in un’altra categoria. Lo scontrino resta in attesa."
+
+    override val suggestedReceipt = "Scontrino suggerito"
+    override val pair = "Abbina"
+    override val notThis = "Non questo"
+    override val pairByHand = "Abbina a mano"
+    override val fileUnder = "Archivia in…"
+    override val thisStatement = "Questo estratto"
+    override val toRecordTicked = "Da registrare, spuntate"
+    override val moneyOut = "In uscita"
+    override val moneyInToSavings = "In entrata, nei Risparmi"
+    override val pairsWaiting = "Abbinamenti in attesa"
+    override val recordedAlready = "Già registrate"
+    override val statusPairSuggested = "Abbinamento suggerito"
+    override val statusFileDifference = "Abbinamento: archivia la differenza per registrarlo"
+    override val statusToRecord = "Da registrare"
+    override val statusMoneyIn = "Entrata nei Risparmi, non reddito"
+    override val statusRecordedAlready = "Già registrato: spunta solo per registrarlo di nuovo"
+    override fun statementLine(bank: String, range: String, rows: Int) = "$bank · $range · ${n(rows, "riga", "righe")}"
+    override fun recordRows(n: Int, out: String, inn: String) = "Registra ${n(n, "riga", "righe")}: $out escono, $inn entrano"
+    override fun statementStrip(ticked: Int, pairs: Int, recorded: Int) =
+        "${n(ticked, "spuntata", "spuntate")} · ${n(pairs, "abbinamento", "abbinamenti")} in attesa · " +
+            n(recorded, "già registrata", "già registrate")
+    override fun pairsWithReceipt(store: String, day: String, total: String) = "Si abbina allo scontrino $store ${del(day)}, $total"
+    override fun difference(amount: String) = "Differenza $amount"
+    override fun suggestionLine(categories: List<String>) =
+        "${categories.joinToString(", ")} · abbinare lo registra subito, come un solo pagamento"
+
+    override val newPayment = "Nuovo pagamento"
+    override val payment = "Pagamento"
+    override val income = "Entrata"
+    override val amount = "Importo"
+    override val category = "Categoria"
+    override val splitAcrossCategories = "Dividi tra più categorie"
+    override val spentWithThisPayment = "Speso, con questo pagamento"
+    override val splitThePayment = "Dividi il pagamento"
+    override val parts = "Parti"
+    override val uncategorisedForNow = "Per ora senza categoria"
+    override val uncategorised = "Senza categoria"
+    override val addAPart = "Aggiungi una parte"
+    override val date = "Data"
+    override val payee = "Beneficiario"
+    override val bankRow = "Riga bancaria"
+    override val noneEnteredByHand = "nessuna, inserito a mano"
+    override val split = "Dividi"
+    override val edit = "Modifica"
+    override val search = "Cerca"
+    override val movedFromSavings = "Spostati dai Risparmi"
+    override fun inAll(total: String) = "$total in tutto"
+    override fun savePayment(amount: String) = "Salva pagamento, $amount"
+    override fun saveUncategorised(remainder: String) = "Salva, $remainder senza categoria"
+    override fun splitStrip(inCategories: String, uncategorised: String) =
+        "$inCategories in categorie · $uncategorised per ora senza categoria"
+    override fun loggedByHandInto(month: String) = "Inserito a mano, ${a(month)}"
+    override fun categoryWithPayment(category: String, spent: String, plan: String) =
+        "$category questo mese, con questo pagamento: $spent di $plan"
+    override fun categoryThisMonth(category: String) = "$category questo mese"
+    override fun today(day: String) = "Oggi, $day"
+    override fun toGoal(name: String) = "All’obiettivo: $name"
+
+    override val categories = "Categorie"
+    override val goals = "Obiettivi"
+    override val recurringExpenses = "Spese ricorrenti"
+    override val add = "Aggiungi"
+    override val perMonth = "/mese"
+    override fun monthlyUntil(amount: String, month: String) = "$amount al mese, fino ${a(month)}"
+    override fun dueMonthly(day: String) = "scade ${il(day)} · mensile"
+    override fun dueYearly(day: String, share: String) = "scade ${il(day)} · annuale, $share al mese"
+    override fun startMonth(month: String) = "Inizia $month"
+
+    override val coverage = "Copertura"
+    override val ofSavingsAtRecentSpending = "di Risparmi alla spesa recente"
+    override val ageOfMoney = "Età del denaro"
+    override val incomeAndExpenses = "Entrate e uscite"
+    override val changeMonth = "Cambia mese"
+    override fun spendingIn(month: String) = "Spese di $month"
+    override fun monthSoFar(month: String) = "$month, finora"
+    override fun days(n: Int) = n(n, "giorno", "giorni")
+    override fun ageOfMoneyLine(threeMonthsAgo: Int?) = "giorni prima che un euro venga speso" +
+        (threeMonthsAgo?.let { "; $it tre mesi fa" } ?: "")
+
+    override val lookAndLanguage = "Aspetto e lingua"
+    override val theme = "Tema"
+    override val accent = "Colore"
+    override val steel = "Acciaio"
+    override val mauve = "Malva"
+    override val language = "Lingua"
+    override val asTheDevice = "Come il dispositivo"
+    override val chatelaineReceipts = "Scontrini di Chatelaine"
+    override val receiptFolder = "Cartella scontrini"
+    override val pickUpReceipts = "Raccogli scontrini"
+    override val whenTheAppOpens = "All’apertura dell’app"
+    override val categoryLinks = "Collegamenti categorie"
+    override val categoryLinksHeader = "Collegamenti: Chatelaine → Tesoriere"
+    override val yourData = "I tuoi dati"
+    override val backupAndCopies = "Backup e copie automatiche"
+    override val appLock = "Blocco app"
+    override val profiles = "Profili"
+    override val trash = "Cestino"
+    override val scienceTopics = "Argomenti scientifici"
+    override val off = "No"
+    override fun items(n: Int) = n(n, "elemento", "elementi")
+    override fun linked(n: Int) = n(n, "collegata", "collegate")
+    override fun weeklyLastOn(day: String) = "Settimanale, l’ultimo ${il(day)}"
+    override fun languageValue(device: Lang) = "${if (device == Lang.IT) "Italiano" else "Inglese"}, come il dispositivo"
+    override fun languageLine(device: Lang) = "Lingua: ${languageValue(device).replaceFirstChar { it.lowercaseChar() }}"
+
+    override val startEmpty = "Inizia da zero"
+    override val startEmptyLine = "Imposta a mano Risparmi e categorie."
+    override val importSciFin = "Importa un backup di Sci-Fin"
+    override val importSciFinLine = "Porta registro, categorie, obiettivi e impostazioni."
+    override val tagline = "Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo."
+    override val change = "Cambia"
+}

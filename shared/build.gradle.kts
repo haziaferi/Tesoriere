@@ -50,10 +50,15 @@ kotlin {
         }
         // The engine's tests run on the desktop JVM (SPEC R43): it is pure Kotlin, and the bundled
         // SQLite driver gives Room a real database without a device.
-        getByName("desktopTest").dependencies {
-            implementation(kotlin("test"))
-            implementation(libs.junit)
-            implementation(libs.androidx.sqlite.bundled)
+        getByName("desktopTest") {
+            // The synthetic Profiles and the test clock, shared with :ui's tests (which add the
+            // same folder to their own sources).
+            kotlin.srcDir("src/desktopTestFixtures/kotlin")
+            dependencies {
+                implementation(kotlin("test"))
+                implementation(libs.junit)
+                implementation(libs.androidx.sqlite.bundled)
+            }
         }
     }
 }

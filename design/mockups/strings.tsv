@@ -1,0 +1,865 @@
+page	en	it
+phone-add-payment	12:30	12:30
+phone-add-payment	Close	Chiudi
+phone-add-payment	New payment	Nuovo pagamento
+phone-add-payment	Logged by hand, into December	Inserito a mano, a dicembre
+phone-add-payment	Payment	Pagamento
+phone-add-payment	Income	Entrata
+phone-add-payment	Amount	Importo
+phone-add-payment	€23.40	23,40 €
+phone-add-payment	Payee	Beneficiario
+phone-add-payment	Farmacia Centrale	Farmacia Centrale
+phone-add-payment	▾	▾
+phone-add-payment	Date	Data
+phone-add-payment	Today, Wednesday 2 December	Oggi, mercoledì 2 dicembre
+phone-add-payment	▾	▾
+phone-add-payment	Category	Categoria
+phone-add-payment	Health	Salute
+phone-add-payment	▾	▾
+phone-add-payment	From	Da
+phone-add-payment	Savings	Risparmi
+phone-add-payment	▾	▾
+phone-add-payment	Split across categories	Dividi tra più categorie
+phone-add-payment	Health this month, with this payment: €35.40 of €40.00	Salute questo mese, con questo pagamento: 35,40 € di 40,00 €
+phone-add-payment	Save payment, €23.40	Salva pagamento, 23,40 €
+phone-first-run	12:30	12:30
+phone-first-run	T	T
+phone-first-run	Tesoriere	Tesoriere
+phone-first-run	Savings, categories and the receipts Chatelaine sends, kept on this device.	Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo.
+phone-first-run	Start empty	Inizia da zero
+phone-first-run	Set your Savings and categories by hand.	Imposta a mano Risparmi e categorie.
+phone-first-run	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+phone-first-run	Brings over your ledger, categories, goals and settings.	Porta registro, categorie, obiettivi e impostazioni.
+phone-first-run	Language: English, as the device	Lingua: italiano, come il dispositivo
+phone-first-run	Change	Cambia
+phone-ledger	12:30	12:30
+phone-ledger	Ledger	Registro
+phone-ledger	Search	Cerca
+phone-ledger	December 2026	dicembre 2026
+phone-ledger	Saturday 12 December	sabato 12 dicembre
+phone-ledger	Coop · Via Roma	Coop · Via Roma
+phone-ledger	−€48.70	−48,70 €
+phone-ledger	Groceries, Household, Pet food · receipt	Spesa, Casa, Cibo animali · scontrino
+phone-ledger	To goal: Holiday	All’obiettivo: Vacanze
+phone-ledger	−€100.00	−100,00 €
+phone-ledger	Moved from Savings	Spostati dai Risparmi
+phone-ledger	Friday 11 December	venerdì 11 dicembre
+phone-ledger	Ikea San Giuliano	Ikea San Giuliano
+phone-ledger	−€120.00	−120,00 €
+phone-ledger	Household, Gifts, Uncategorised	Casa, Regali, Senza categoria
+phone-ledger	Thursday 10 December	giovedì 10 dicembre
+phone-ledger	Trattoria Da Gino	Trattoria Da Gino
+phone-ledger	−€42.00	−42,00 €
+phone-ledger	Eating out	Ristoranti
+phone-ledger	Wednesday 9 December	mercoledì 9 dicembre
+phone-ledger	Esselunga	Esselunga
+phone-ledger	−€38.20	−38,20 €
+phone-ledger	Groceries, difference · receipt and bank	Spesa, differenza · scontrino e banca
+phone-ledger	Saturday 5 December	sabato 5 dicembre
+phone-ledger	Acme Srl	Acme Srl
+phone-ledger	+€1,850.00	+1.850,00 €
+phone-ledger	Income: salary, logged by hand	Entrata: stipendio, inserita a mano
+phone-ledger	This month	Questo mese
+phone-ledger	Ledger	Registro
+phone-ledger	Plan	Piano
+phone-ledger	Reports	Resoconti
+phone-ledger	Add payment	Aggiungi pagamento
+phone-plan	12:30	12:30
+phone-plan	Plan	Piano
+phone-plan	December 2026	dicembre 2026
+phone-plan	Categories	Categorie
+phone-plan	Add	Aggiungi
+phone-plan	Groceries	Spesa
+phone-plan	€300.00	300,00 €
+phone-plan	/month	/mese
+phone-plan	›	›
+phone-plan	Household	Casa
+phone-plan	€80.00	80,00 €
+phone-plan	/month	/mese
+phone-plan	›	›
+phone-plan	Eating out	Ristoranti
+phone-plan	€50.00	50,00 €
+phone-plan	/month	/mese
+phone-plan	›	›
+phone-plan	Transport	Trasporti
+phone-plan	€60.00	60,00 €
+phone-plan	/month	/mese
+phone-plan	›	›
+phone-plan	Health	Salute
+phone-plan	€40.00	40,00 €
+phone-plan	/month	/mese
+phone-plan	›	›
+phone-plan	Gifts	Regali
+phone-plan	€30.00	30,00 €
+phone-plan	/month	/mese
+phone-plan	›	›
+phone-plan	Goals	Obiettivi
+phone-plan	Add	Aggiungi
+phone-plan	Holiday	Vacanze
+phone-plan	€400.00	400,00 €
+phone-plan	of €1,200.00	di 1.200,00 €
+phone-plan	€100.00 a month, until August	100,00 € al mese, fino ad agosto
+phone-plan	New laptop	Portatile nuovo
+phone-plan	€210.00	210,00 €
+phone-plan	of €900.00	di 900,00 €
+phone-plan	€60.00 a month, until April 2028	60,00 € al mese, fino ad aprile 2028
+phone-plan	Recurring expenses	Spese ricorrenti
+phone-plan	Add	Aggiungi
+phone-plan	Rent	Affitto
+phone-plan	due 1 January · monthly	scade il 1 gennaio · mensile
+phone-plan	€650.00	650,00 €
+phone-plan	Phone	Telefono
+phone-plan	due 18 December · monthly	scade il 18 dicembre · mensile
+phone-plan	€12.00	12,00 €
+phone-plan	Car insurance	Assicurazione auto
+phone-plan	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, 38,50 € al mese
+phone-plan	€462.00	462,00 €
+phone-plan	This month	Questo mese
+phone-plan	Ledger	Registro
+phone-plan	Plan	Piano
+phone-plan	Reports	Resoconti
+phone-plan	Start January	Inizia gennaio
+phone-receipt-close	12:30	12:30
+phone-receipt-close	Close	Chiudi
+phone-receipt-close	Receipt 1 of 3	Scontrino 1 di 3
+phone-receipt-close	Later	Dopo
+phone-receipt-close	From Chatelaine · 2 more waiting	Da Chatelaine · altri 2 in attesa
+phone-receipt-close	Saturday 12 December · 18:42	sabato 12 dicembre · 18:42
+phone-receipt-close	Coop · Via Roma	Coop · Via Roma
+phone-receipt-close	€48.70	48,70 €
+phone-receipt-close	8 lines from 3 Chatelaine categories	8 righe da 3 categorie di Chatelaine
+phone-receipt-close	Groceries	Spesa
+phone-receipt-close	€11.58	11,58 €
+phone-receipt-close	Milk, 1 l	Latte, 1 l
+phone-receipt-close	€1.29	1,29 €
+phone-receipt-close	›	›
+phone-receipt-close	Pasta, 500 g	Pasta, 500 g
+phone-receipt-close	€0.99	0,99 €
+phone-receipt-close	›	›
+phone-receipt-close	Tomatoes	Pomodori
+phone-receipt-close	€2.40	2,40 €
+phone-receipt-close	›	›
+phone-receipt-close	Parmesan	Parmigiano
+phone-receipt-close	€6.90	6,90 €
+phone-receipt-close	›	›
+phone-receipt-close	Household	Casa
+phone-receipt-close	€5.35	5,35 €
+phone-receipt-close	Washing-up liquid	Detersivo piatti
+phone-receipt-close	€2.15	2,15 €
+phone-receipt-close	›	›
+phone-receipt-close	Bin bags	Sacchi
+phone-receipt-close	€3.20	3,20 €
+phone-receipt-close	›	›
+phone-receipt-close	Pet food · €31.77	Cibo animali · 31,77 €
+phone-receipt-close	New in Chatelaine, with no category of this name here. Its 2 lines are in no category yet.	Nuova in Chatelaine, qui non c’è una categoria con questo nome. Le sue 2 righe non hanno ancora categoria.
+phone-receipt-close	Add as a category	Aggiungi come categoria
+phone-receipt-close	Link to a category	Collega a una categoria
+phone-receipt-close	Dry food, 2 kg	Crocchette, 2 kg
+phone-receipt-close	€24.90	24,90 €
+phone-receipt-close	›	›
+phone-receipt-close	Treats	Snack
+phone-receipt-close	€6.87	6,87 €
+phone-receipt-close	›	›
+phone-receipt-close	From	Da
+phone-receipt-close	Savings	Risparmi
+phone-receipt-close	▾	▾
+phone-receipt-close	Pet food needs a category before this can be recorded.	Cibo animali ha bisogno di una categoria prima di registrare.
+phone-receipt-close	Record €48.70	Registra 48,70 €
+phone-receipt-close	Close this receipt?	Chiudere questo scontrino?
+phone-receipt-close	Your change here will be lost: 1 line moved to another category. The receipt stays waiting.	La modifica andrà persa: 1 riga spostata in un’altra categoria. Lo scontrino resta in attesa.
+phone-receipt-close	Stay in the review	Resta nella revisione
+phone-receipt-close	Close and lose the changes	Chiudi e perdi le modifiche
+phone-receipt-review	12:30	12:30
+phone-receipt-review	Close	Chiudi
+phone-receipt-review	Receipt 1 of 3	Scontrino 1 di 3
+phone-receipt-review	Later	Dopo
+phone-receipt-review	From Chatelaine · 2 more waiting	Da Chatelaine · altri 2 in attesa
+phone-receipt-review	Saturday 12 December · 18:42	sabato 12 dicembre · 18:42
+phone-receipt-review	Coop · Via Roma	Coop · Via Roma
+phone-receipt-review	€48.70	48,70 €
+phone-receipt-review	8 lines from 3 Chatelaine categories	8 righe da 3 categorie di Chatelaine
+phone-receipt-review	Groceries	Spesa
+phone-receipt-review	€11.58	11,58 €
+phone-receipt-review	Milk, 1 l	Latte, 1 l
+phone-receipt-review	€1.29	1,29 €
+phone-receipt-review	›	›
+phone-receipt-review	Pasta, 500 g	Pasta, 500 g
+phone-receipt-review	€0.99	0,99 €
+phone-receipt-review	›	›
+phone-receipt-review	Tomatoes	Pomodori
+phone-receipt-review	€2.40	2,40 €
+phone-receipt-review	›	›
+phone-receipt-review	Parmesan	Parmigiano
+phone-receipt-review	€6.90	6,90 €
+phone-receipt-review	›	›
+phone-receipt-review	Household	Casa
+phone-receipt-review	€5.35	5,35 €
+phone-receipt-review	Washing-up liquid	Detersivo piatti
+phone-receipt-review	€2.15	2,15 €
+phone-receipt-review	›	›
+phone-receipt-review	Bin bags	Sacchi
+phone-receipt-review	€3.20	3,20 €
+phone-receipt-review	›	›
+phone-receipt-review	Pet food · €31.77	Cibo animali · 31,77 €
+phone-receipt-review	New in Chatelaine, with no category of this name here. Its 2 lines are in no category yet.	Nuova in Chatelaine, qui non c’è una categoria con questo nome. Le sue 2 righe non hanno ancora categoria.
+phone-receipt-review	Add as a category	Aggiungi come categoria
+phone-receipt-review	Link to a category	Collega a una categoria
+phone-receipt-review	Dry food, 2 kg	Crocchette, 2 kg
+phone-receipt-review	€24.90	24,90 €
+phone-receipt-review	›	›
+phone-receipt-review	Treats	Snack
+phone-receipt-review	€6.87	6,87 €
+phone-receipt-review	›	›
+phone-receipt-review	From	Da
+phone-receipt-review	Savings	Risparmi
+phone-receipt-review	▾	▾
+phone-receipt-review	Pet food needs a category before this can be recorded.	Cibo animali ha bisogno di una categoria prima di registrare.
+phone-receipt-review	Record €48.70	Registra 48,70 €
+phone-reports	12:30	12:30
+phone-reports	Reports	Resoconti
+phone-reports	Change month	Cambia mese
+phone-reports	December 2026	dicembre 2026
+phone-reports	Coverage	Copertura
+phone-reports	52 days	52 giorni
+phone-reports	of Savings at recent spending	di Risparmi alla spesa recente
+phone-reports	Age of money	Età del denaro
+phone-reports	34 days	34 giorni
+phone-reports	days a euro waits before it is spent; 29 three months ago	giorni prima che un euro venga speso; 29 tre mesi fa
+phone-reports	Spending in December	Spese di dicembre
+phone-reports	€420.00	420,00 €
+phone-reports	Groceries	Spesa
+phone-reports	€212.40	212,40 €
+phone-reports	Household	Casa
+phone-reports	€96.10	96,10 €
+phone-reports	Eating out	Ristoranti
+phone-reports	€58.50	58,50 €
+phone-reports	Transport	Trasporti
+phone-reports	€41.00	41,00 €
+phone-reports	Health	Salute
+phone-reports	€12.00	12,00 €
+phone-reports	Income and expenses	Entrate e uscite
+phone-reports	December, so far	dicembre, finora
+phone-reports	+€1,850.00 / −€420.00	+1.850,00 € / −420,00 €
+phone-reports	November	novembre
+phone-reports	+€1,850.00 / −€1,512.00	+1.850,00 € / −1.512,00 €
+phone-reports	October	ottobre
+phone-reports	+€1,850.00 / −€1,630.00	+1.850,00 € / −1.630,00 €
+phone-reports	September	settembre
+phone-reports	+€1,850.00 / −€1,488.00	+1.850,00 € / −1.488,00 €
+phone-reports	August	agosto
+phone-reports	+€1,850.00 / −€1,702.00	+1.850,00 € / −1.702,00 €
+phone-reports	July	luglio
+phone-reports	+€1,850.00 / −€1,395.00	+1.850,00 € / −1.395,00 €
+phone-reports	This month	Questo mese
+phone-reports	Ledger	Registro
+phone-reports	Plan	Piano
+phone-reports	Reports	Resoconti
+phone-settings	12:30	12:30
+phone-settings	Settings	Impostazioni
+phone-settings	Look and language	Aspetto e lingua
+phone-settings	Theme	Tema
+phone-settings	As the device ›	Come il dispositivo ›
+phone-settings	Accent	Colore
+phone-settings	Steel	Acciaio
+phone-settings	Mauve	Malva
+phone-settings	Language	Lingua
+phone-settings	English, as the device ›	Italiano, come il dispositivo ›
+phone-settings	Chatelaine receipts	Scontrini di Chatelaine
+phone-settings	Receipt folder	Cartella scontrini
+phone-settings	Documents/Chatelaine ›	Documents/Chatelaine ›
+phone-settings	Pick up receipts	Raccogli scontrini
+phone-settings	When the app opens ›	All’apertura dell’app ›
+phone-settings	Category links	Collegamenti categorie
+phone-settings	8 linked ›	8 collegate ›
+phone-settings	Your data	I tuoi dati
+phone-settings	Backup and automatic copies	Backup e copie automatiche
+phone-settings	Weekly, last on 7 Dec ›	Settimanale, l’ultimo il 7 dic ›
+phone-settings	App lock	Blocco app
+phone-settings	Off ›	No ›
+phone-settings	Profiles	Profili
+phone-settings	Off ›	No ›
+phone-settings	Trash	Cestino
+phone-settings	3 items ›	3 elementi ›
+phone-settings	Science topics	Argomenti scientifici
+phone-settings	Off ›	No ›
+phone-split-editor	12:30	12:30
+phone-split-editor	Close	Chiudi
+phone-split-editor	Split the payment	Dividi il pagamento
+phone-split-editor	Ikea San Giuliano · 11 December	Ikea San Giuliano · 11 dicembre
+phone-split-editor	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
+phone-split-editor	Ikea San Giuliano	Ikea San Giuliano
+phone-split-editor	€120.00	120,00 €
+phone-split-editor	Parts	Parti
+phone-split-editor	€120.00 in all	120,00 € in tutto
+phone-split-editor	Household	Casa
+phone-split-editor	▾	▾
+phone-split-editor	€70.00	70,00 €
+phone-split-editor	Gifts	Regali
+phone-split-editor	▾	▾
+phone-split-editor	€30.00	30,00 €
+phone-split-editor	Uncategorised for now	Per ora senza categoria
+phone-split-editor	€20.00	20,00 €
+phone-split-editor	Add a part	Aggiungi una parte
+phone-split-editor	€100.00 in categories · €20.00 uncategorised for now	100,00 € in categorie · 20,00 € per ora senza categoria
+phone-split-editor	Save, €20.00 uncategorised	Salva, 20,00 € senza categoria
+phone-statement-import	12:30	12:30
+phone-statement-import	Close	Chiudi
+phone-statement-import	Bank statement	Estratto conto
+phone-statement-import	ING · 1–14 December · 6 rows	ING · 1–14 dicembre · 6 righe
+phone-statement-import	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+phone-statement-import	−€48.70	−48,70 €
+phone-statement-import	14 Dec · Pair suggested	14 dic · Abbinamento suggerito
+phone-statement-import	Suggested receipt	Scontrino suggerito
+phone-statement-import	Coop · Via Roma, 12 Dec	Coop · Via Roma, 12 dic
+phone-statement-import	−€48.70	−48,70 €
+phone-statement-import	Groceries, Household, Pet food · pairing records it now, as one payment	Spesa, Casa, Cibo animali · abbinare lo registra subito, come un solo pagamento
+phone-statement-import	Not this	Non questo
+phone-statement-import	Pair	Abbina
+phone-statement-import	ESSELUNGA MI 22	ESSELUNGA MI 22
+phone-statement-import	−€38.20	−38,20 €
+phone-statement-import	10 Dec · Pair: file the difference to record it	10 dic · Abbinamento: archivia la differenza per registrarlo
+phone-statement-import	Pairs with the Esselunga receipt of 9 Dec, €38.60	Si abbina allo scontrino Esselunga del 9 dic, 38,60 €
+phone-statement-import	Difference −€0.40	Differenza −0,40 €
+phone-statement-import	File under…	Archivia in…
+phone-statement-import	▾	▾
+phone-statement-import	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-import	−€12.00	−12,00 €
+phone-statement-import	9 Dec · To record	9 dic · Da registrare
+phone-statement-import	Pair by hand	Abbina a mano
+phone-statement-import	ATM MILANO	ATM MILANO
+phone-statement-import	−€39.00	−39,00 €
+phone-statement-import	7 Dec · To record	7 dic · Da registrare
+phone-statement-import	Pair by hand	Abbina a mano
+phone-statement-import	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-import	+€40.00	+40,00 €
+phone-statement-import	5 Dec · Money in, to Savings, not income	5 dic · Entrata nei Risparmi, non reddito
+phone-statement-import	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+phone-statement-import	−€650.00	−650,00 €
+phone-statement-import	1 Dec · Recorded already: tick only to record it again	1 dic · Già registrato: spunta solo per registrarlo di nuovo
+phone-statement-import	3 ticked · 2 pairs waiting for you · 1 recorded already	3 spuntate · 2 abbinamenti in attesa · 1 già registrata
+phone-statement-import	Record 3 rows: €51.00 out, €40.00 in	Registra 3 righe: 51,00 € escono, 40,00 € entrano
+phone-this-month	12:30	12:30
+phone-this-month	This month	Questo mese
+phone-this-month	Settings	Impostazioni
+phone-this-month	December 2026	dicembre 2026
+phone-this-month	Savings	Risparmi
+phone-this-month	€4,820.00	4.820,00 €
+phone-this-month	€610.00 held in 2 goals · covers about 52 days	610,00 € messi da parte in 2 obiettivi · copre circa 52 giorni
+phone-this-month	3 receipts waiting	3 scontrini in attesa
+phone-this-month	From Chatelaine, last on 12 December	Da Chatelaine, l’ultimo del 12 dicembre
+phone-this-month	Review	Rivedi
+phone-this-month	Bank statement	Estratto conto
+phone-this-month	Last imported for November	Ultimo importato: novembre
+phone-this-month	Import	Importa
+phone-this-month	Spent against plan	Speso rispetto al piano
+phone-this-month	€420.00 of €560.00	420,00 € di 560,00 €
+phone-this-month	Groceries	Spesa
+phone-this-month	€212.40	212,40 €
+phone-this-month	of €300.00	di 300,00 €
+phone-this-month	Household	Casa
+phone-this-month	€96.10	96,10 €
+phone-this-month	of €80.00	di 80,00 €
+phone-this-month	Eating out	Ristoranti
+phone-this-month	€58.50	58,50 €
+phone-this-month	of €50.00	di 50,00 €
+phone-this-month	Transport	Trasporti
+phone-this-month	€41.00	41,00 €
+phone-this-month	of €60.00	di 60,00 €
+phone-this-month	Health	Salute
+phone-this-month	€12.00	12,00 €
+phone-this-month	of €40.00	di 40,00 €
+phone-this-month	Gifts	Regali
+phone-this-month	€0.00	0,00 €
+phone-this-month	of €30.00	di 30,00 €
+phone-this-month	This month	Questo mese
+phone-this-month	Ledger	Registro
+phone-this-month	Plan	Piano
+phone-this-month	Reports	Resoconti
+phone-this-month	Add payment	Aggiungi pagamento
+windows-add-payment	T	T
+windows-add-payment	This month	Questo mese
+windows-add-payment	Ledger	Registro
+windows-add-payment	Plan	Piano
+windows-add-payment	Reports	Resoconti
+windows-add-payment	Settings	Impostazioni
+windows-add-payment	New payment	Nuovo pagamento
+windows-add-payment	Close	Chiudi
+windows-add-payment	Save payment, €23.40	Salva pagamento, 23,40 €
+windows-add-payment	Payment	Pagamento
+windows-add-payment	Income	Entrata
+windows-add-payment	Amount	Importo
+windows-add-payment	€23.40	23,40 €
+windows-add-payment	Payee	Beneficiario
+windows-add-payment	Farmacia Centrale	Farmacia Centrale
+windows-add-payment	▾	▾
+windows-add-payment	Date	Data
+windows-add-payment	Today, Wednesday 2 December	Oggi, mercoledì 2 dicembre
+windows-add-payment	▾	▾
+windows-add-payment	Category	Categoria
+windows-add-payment	Health	Salute
+windows-add-payment	▾	▾
+windows-add-payment	From	Da
+windows-add-payment	Savings	Risparmi
+windows-add-payment	▾	▾
+windows-add-payment	Split across categories	Dividi tra più categorie
+windows-add-payment	Health this month	Salute questo mese
+windows-add-payment	Spent, with this payment	Speso, con questo pagamento
+windows-add-payment	€35.40	35,40 €
+windows-add-payment	of €40.00	di 40,00 €
+windows-first-run	T	T
+windows-first-run	Tesoriere	Tesoriere
+windows-first-run	Savings, categories and the receipts Chatelaine sends, kept on this device.	Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo.
+windows-first-run	Start empty	Inizia da zero
+windows-first-run	Set your Savings and categories by hand.	Imposta a mano Risparmi e categorie.
+windows-first-run	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-first-run	Brings over your ledger, categories, goals and settings.	Porta registro, categorie, obiettivi e impostazioni.
+windows-first-run	Language: English, as the device	Lingua: italiano, come il dispositivo
+windows-first-run	Change	Cambia
+windows-ledger	T	T
+windows-ledger	This month	Questo mese
+windows-ledger	Ledger	Registro
+windows-ledger	Plan	Piano
+windows-ledger	Reports	Resoconti
+windows-ledger	Settings	Impostazioni
+windows-ledger	Ledger	Registro
+windows-ledger	December 2026	dicembre 2026
+windows-ledger	Search	Cerca
+windows-ledger	Add payment	Aggiungi pagamento
+windows-ledger	Saturday 12 December	sabato 12 dicembre
+windows-ledger	Coop · Via Roma	Coop · Via Roma
+windows-ledger	−€48.70	−48,70 €
+windows-ledger	Groceries, Household, Pet food · receipt	Spesa, Casa, Cibo animali · scontrino
+windows-ledger	To goal: Holiday	All’obiettivo: Vacanze
+windows-ledger	−€100.00	−100,00 €
+windows-ledger	Moved from Savings	Spostati dai Risparmi
+windows-ledger	Friday 11 December	venerdì 11 dicembre
+windows-ledger	Ikea San Giuliano	Ikea San Giuliano
+windows-ledger	−€120.00	−120,00 €
+windows-ledger	Household, Gifts, Uncategorised	Casa, Regali, Senza categoria
+windows-ledger	Thursday 10 December	giovedì 10 dicembre
+windows-ledger	Trattoria Da Gino	Trattoria Da Gino
+windows-ledger	−€42.00	−42,00 €
+windows-ledger	Eating out	Ristoranti
+windows-ledger	Wednesday 9 December	mercoledì 9 dicembre
+windows-ledger	Esselunga	Esselunga
+windows-ledger	−€38.20	−38,20 €
+windows-ledger	Groceries, difference · receipt and bank	Spesa, differenza · scontrino e banca
+windows-ledger	Saturday 5 December	sabato 5 dicembre
+windows-ledger	Acme Srl	Acme Srl
+windows-ledger	+€1,850.00	+1.850,00 €
+windows-ledger	Income: salary, logged by hand	Entrata: stipendio, inserita a mano
+windows-ledger	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
+windows-ledger	Ikea San Giuliano	Ikea San Giuliano
+windows-ledger	€120.00	120,00 €
+windows-ledger	Parts	Parti
+windows-ledger	Household	Casa
+windows-ledger	€70.00	70,00 €
+windows-ledger	Gifts	Regali
+windows-ledger	€30.00	30,00 €
+windows-ledger	Uncategorised	Senza categoria
+windows-ledger	€20.00	20,00 €
+windows-ledger	Split	Dividi
+windows-ledger	Edit	Modifica
+windows-plan	T	T
+windows-plan	This month	Questo mese
+windows-plan	Ledger	Registro
+windows-plan	Plan	Piano
+windows-plan	Reports	Resoconti
+windows-plan	Settings	Impostazioni
+windows-plan	Plan	Piano
+windows-plan	December 2026	dicembre 2026
+windows-plan	Start January	Inizia gennaio
+windows-plan	Categories	Categorie
+windows-plan	Add	Aggiungi
+windows-plan	Groceries	Spesa
+windows-plan	€300.00	300,00 €
+windows-plan	/month	/mese
+windows-plan	›	›
+windows-plan	Household	Casa
+windows-plan	€80.00	80,00 €
+windows-plan	/month	/mese
+windows-plan	›	›
+windows-plan	Eating out	Ristoranti
+windows-plan	€50.00	50,00 €
+windows-plan	/month	/mese
+windows-plan	›	›
+windows-plan	Transport	Trasporti
+windows-plan	€60.00	60,00 €
+windows-plan	/month	/mese
+windows-plan	›	›
+windows-plan	Health	Salute
+windows-plan	€40.00	40,00 €
+windows-plan	/month	/mese
+windows-plan	›	›
+windows-plan	Gifts	Regali
+windows-plan	€30.00	30,00 €
+windows-plan	/month	/mese
+windows-plan	›	›
+windows-plan	Goals	Obiettivi
+windows-plan	Add	Aggiungi
+windows-plan	Holiday	Vacanze
+windows-plan	€400.00	400,00 €
+windows-plan	of €1,200.00	di 1.200,00 €
+windows-plan	€100.00 a month, until August	100,00 € al mese, fino ad agosto
+windows-plan	New laptop	Portatile nuovo
+windows-plan	€210.00	210,00 €
+windows-plan	of €900.00	di 900,00 €
+windows-plan	€60.00 a month, until April 2028	60,00 € al mese, fino ad aprile 2028
+windows-plan	Recurring expenses	Spese ricorrenti
+windows-plan	Add	Aggiungi
+windows-plan	Rent	Affitto
+windows-plan	due 1 January · monthly	scade il 1 gennaio · mensile
+windows-plan	€650.00	650,00 €
+windows-plan	Phone	Telefono
+windows-plan	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-plan	€12.00	12,00 €
+windows-plan	Car insurance	Assicurazione auto
+windows-plan	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, 38,50 € al mese
+windows-plan	€462.00	462,00 €
+windows-receipt-close	T	T
+windows-receipt-close	This month	Questo mese
+windows-receipt-close	Ledger	Registro
+windows-receipt-close	Plan	Piano
+windows-receipt-close	Reports	Resoconti
+windows-receipt-close	Settings	Impostazioni
+windows-receipt-close	Receipt 1 of 3	Scontrino 1 di 3
+windows-receipt-close	From Chatelaine	Da Chatelaine
+windows-receipt-close	Close	Chiudi
+windows-receipt-close	Later	Dopo
+windows-receipt-close	Record €48.70	Registra 48,70 €
+windows-receipt-close	Saturday 12 December · 18:42	sabato 12 dicembre · 18:42
+windows-receipt-close	Coop · Via Roma	Coop · Via Roma
+windows-receipt-close	€48.70	48,70 €
+windows-receipt-close	8 lines from 3 Chatelaine categories	8 righe da 3 categorie di Chatelaine
+windows-receipt-close	Groceries	Spesa
+windows-receipt-close	€11.58	11,58 €
+windows-receipt-close	Milk, 1 l	Latte, 1 l
+windows-receipt-close	€1.29	1,29 €
+windows-receipt-close	›	›
+windows-receipt-close	Pasta, 500 g	Pasta, 500 g
+windows-receipt-close	€0.99	0,99 €
+windows-receipt-close	›	›
+windows-receipt-close	Tomatoes	Pomodori
+windows-receipt-close	€2.40	2,40 €
+windows-receipt-close	›	›
+windows-receipt-close	Parmesan	Parmigiano
+windows-receipt-close	€6.90	6,90 €
+windows-receipt-close	›	›
+windows-receipt-close	Household	Casa
+windows-receipt-close	€5.35	5,35 €
+windows-receipt-close	Washing-up liquid	Detersivo piatti
+windows-receipt-close	€2.15	2,15 €
+windows-receipt-close	›	›
+windows-receipt-close	Bin bags	Sacchi
+windows-receipt-close	€3.20	3,20 €
+windows-receipt-close	›	›
+windows-receipt-close	Pet food · €31.77	Cibo animali · 31,77 €
+windows-receipt-close	New in Chatelaine, with no category of this name here. Its 2 lines are in no category yet.	Nuova in Chatelaine, qui non c’è una categoria con questo nome. Le sue 2 righe non hanno ancora categoria.
+windows-receipt-close	Add as a category	Aggiungi come categoria
+windows-receipt-close	Link to a category	Collega a una categoria
+windows-receipt-close	Dry food, 2 kg	Crocchette, 2 kg
+windows-receipt-close	€24.90	24,90 €
+windows-receipt-close	›	›
+windows-receipt-close	Treats	Snack
+windows-receipt-close	€6.87	6,87 €
+windows-receipt-close	›	›
+windows-receipt-close	From	Da
+windows-receipt-close	Savings	Risparmi
+windows-receipt-close	▾	▾
+windows-receipt-close	Records as	Si registra come
+windows-receipt-close	€48.70	48,70 €
+windows-receipt-close	Groceries	Spesa
+windows-receipt-close	€11.58	11,58 €
+windows-receipt-close	Household	Casa
+windows-receipt-close	€5.35	5,35 €
+windows-receipt-close	Pet food: no category yet	Cibo animali: ancora senza categoria
+windows-receipt-close	€31.77	31,77 €
+windows-receipt-close	Pet food needs a category before this can be recorded.	Cibo animali ha bisogno di una categoria prima di registrare.
+windows-receipt-close	Close this receipt?	Chiudere questo scontrino?
+windows-receipt-close	Your change here will be lost: 1 line moved to another category. The receipt stays waiting.	La modifica andrà persa: 1 riga spostata in un’altra categoria. Lo scontrino resta in attesa.
+windows-receipt-close	Stay in the review	Resta nella revisione
+windows-receipt-close	Close and lose the changes	Chiudi e perdi le modifiche
+windows-receipt-review	T	T
+windows-receipt-review	This month	Questo mese
+windows-receipt-review	Ledger	Registro
+windows-receipt-review	Plan	Piano
+windows-receipt-review	Reports	Resoconti
+windows-receipt-review	Settings	Impostazioni
+windows-receipt-review	Receipt 1 of 3	Scontrino 1 di 3
+windows-receipt-review	From Chatelaine	Da Chatelaine
+windows-receipt-review	Close	Chiudi
+windows-receipt-review	Later	Dopo
+windows-receipt-review	Record €48.70	Registra 48,70 €
+windows-receipt-review	Saturday 12 December · 18:42	sabato 12 dicembre · 18:42
+windows-receipt-review	Coop · Via Roma	Coop · Via Roma
+windows-receipt-review	€48.70	48,70 €
+windows-receipt-review	8 lines from 3 Chatelaine categories	8 righe da 3 categorie di Chatelaine
+windows-receipt-review	Groceries	Spesa
+windows-receipt-review	€11.58	11,58 €
+windows-receipt-review	Milk, 1 l	Latte, 1 l
+windows-receipt-review	€1.29	1,29 €
+windows-receipt-review	›	›
+windows-receipt-review	Pasta, 500 g	Pasta, 500 g
+windows-receipt-review	€0.99	0,99 €
+windows-receipt-review	›	›
+windows-receipt-review	Tomatoes	Pomodori
+windows-receipt-review	€2.40	2,40 €
+windows-receipt-review	›	›
+windows-receipt-review	Parmesan	Parmigiano
+windows-receipt-review	€6.90	6,90 €
+windows-receipt-review	›	›
+windows-receipt-review	Household	Casa
+windows-receipt-review	€5.35	5,35 €
+windows-receipt-review	Washing-up liquid	Detersivo piatti
+windows-receipt-review	€2.15	2,15 €
+windows-receipt-review	›	›
+windows-receipt-review	Bin bags	Sacchi
+windows-receipt-review	€3.20	3,20 €
+windows-receipt-review	›	›
+windows-receipt-review	Pet food · €31.77	Cibo animali · 31,77 €
+windows-receipt-review	New in Chatelaine, with no category of this name here. Its 2 lines are in no category yet.	Nuova in Chatelaine, qui non c’è una categoria con questo nome. Le sue 2 righe non hanno ancora categoria.
+windows-receipt-review	Add as a category	Aggiungi come categoria
+windows-receipt-review	Link to a category	Collega a una categoria
+windows-receipt-review	Dry food, 2 kg	Crocchette, 2 kg
+windows-receipt-review	€24.90	24,90 €
+windows-receipt-review	›	›
+windows-receipt-review	Treats	Snack
+windows-receipt-review	€6.87	6,87 €
+windows-receipt-review	›	›
+windows-receipt-review	From	Da
+windows-receipt-review	Savings	Risparmi
+windows-receipt-review	▾	▾
+windows-receipt-review	Records as	Si registra come
+windows-receipt-review	€48.70	48,70 €
+windows-receipt-review	Groceries	Spesa
+windows-receipt-review	€11.58	11,58 €
+windows-receipt-review	Household	Casa
+windows-receipt-review	€5.35	5,35 €
+windows-receipt-review	Pet food: no category yet	Cibo animali: ancora senza categoria
+windows-receipt-review	€31.77	31,77 €
+windows-receipt-review	Pet food needs a category before this can be recorded.	Cibo animali ha bisogno di una categoria prima di registrare.
+windows-reports	T	T
+windows-reports	This month	Questo mese
+windows-reports	Ledger	Registro
+windows-reports	Plan	Piano
+windows-reports	Reports	Resoconti
+windows-reports	Settings	Impostazioni
+windows-reports	Reports	Resoconti
+windows-reports	December 2026	dicembre 2026
+windows-reports	Change month	Cambia mese
+windows-reports	Spending in December	Spese di dicembre
+windows-reports	€420.00	420,00 €
+windows-reports	Groceries	Spesa
+windows-reports	€212.40	212,40 €
+windows-reports	Household	Casa
+windows-reports	€96.10	96,10 €
+windows-reports	Eating out	Ristoranti
+windows-reports	€58.50	58,50 €
+windows-reports	Transport	Trasporti
+windows-reports	€41.00	41,00 €
+windows-reports	Health	Salute
+windows-reports	€12.00	12,00 €
+windows-reports	Coverage	Copertura
+windows-reports	52 days	52 giorni
+windows-reports	of Savings at recent spending	di Risparmi alla spesa recente
+windows-reports	Age of money	Età del denaro
+windows-reports	34 days	34 giorni
+windows-reports	days a euro waits before it is spent; 29 three months ago	giorni prima che un euro venga speso; 29 tre mesi fa
+windows-reports	Income and expenses	Entrate e uscite
+windows-reports	December, so far	dicembre, finora
+windows-reports	+€1,850.00 / −€420.00	+1.850,00 € / −420,00 €
+windows-reports	November	novembre
+windows-reports	+€1,850.00 / −€1,512.00	+1.850,00 € / −1.512,00 €
+windows-reports	October	ottobre
+windows-reports	+€1,850.00 / −€1,630.00	+1.850,00 € / −1.630,00 €
+windows-reports	September	settembre
+windows-reports	+€1,850.00 / −€1,488.00	+1.850,00 € / −1.488,00 €
+windows-reports	August	agosto
+windows-reports	+€1,850.00 / −€1,702.00	+1.850,00 € / −1.702,00 €
+windows-reports	July	luglio
+windows-reports	+€1,850.00 / −€1,395.00	+1.850,00 € / −1.395,00 €
+windows-settings	T	T
+windows-settings	This month	Questo mese
+windows-settings	Ledger	Registro
+windows-settings	Plan	Piano
+windows-settings	Reports	Resoconti
+windows-settings	Settings	Impostazioni
+windows-settings	Settings	Impostazioni
+windows-settings	Look and language	Aspetto e lingua
+windows-settings	Theme	Tema
+windows-settings	As the device ›	Come il dispositivo ›
+windows-settings	Accent	Colore
+windows-settings	Steel	Acciaio
+windows-settings	Mauve	Malva
+windows-settings	Language	Lingua
+windows-settings	English, as the device ›	Italiano, come il dispositivo ›
+windows-settings	Chatelaine receipts	Scontrini di Chatelaine
+windows-settings	Receipt folder	Cartella scontrini
+windows-settings	Documents/Chatelaine ›	Documents/Chatelaine ›
+windows-settings	Pick up receipts	Raccogli scontrini
+windows-settings	When the app opens ›	All’apertura dell’app ›
+windows-settings	Category links	Collegamenti categorie
+windows-settings	8 linked ›	8 collegate ›
+windows-settings	Your data	I tuoi dati
+windows-settings	Backup and automatic copies	Backup e copie automatiche
+windows-settings	Weekly, last on 7 Dec ›	Settimanale, l’ultimo il 7 dic ›
+windows-settings	App lock	Blocco app
+windows-settings	Off ›	No ›
+windows-settings	Profiles	Profili
+windows-settings	Off ›	No ›
+windows-settings	Trash	Cestino
+windows-settings	3 items ›	3 elementi ›
+windows-settings	Science topics	Argomenti scientifici
+windows-settings	Off ›	No ›
+windows-settings	Category links: Chatelaine → Tesoriere	Collegamenti: Chatelaine → Tesoriere
+windows-settings	Groceries	Spesa
+windows-settings	→ Groceries ›	→ Spesa ›
+windows-settings	Cleaning	Pulizie
+windows-settings	→ Household ›	→ Casa ›
+windows-settings	Pet food	Cibo animali
+windows-settings	→ Pet food ›	→ Cibo animali ›
+windows-settings	Cleaning products	Detersivi
+windows-settings	→ Household ›	→ Casa ›
+windows-settings	Pharmacy	Farmacia
+windows-settings	→ Health ›	→ Salute ›
+windows-settings	Presents	Regali
+windows-settings	→ Gifts ›	→ Regali ›
+windows-settings	Fruit and veg	Frutta e verdura
+windows-settings	→ Groceries ›	→ Spesa ›
+windows-settings	Bakery	Panetteria
+windows-settings	→ Groceries ›	→ Spesa ›
+windows-split-editor	T	T
+windows-split-editor	This month	Questo mese
+windows-split-editor	Ledger	Registro
+windows-split-editor	Plan	Piano
+windows-split-editor	Reports	Resoconti
+windows-split-editor	Settings	Impostazioni
+windows-split-editor	Split the payment	Dividi il pagamento
+windows-split-editor	Close	Chiudi
+windows-split-editor	Save, €20.00 uncategorised	Salva, 20,00 € senza categoria
+windows-split-editor	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
+windows-split-editor	Ikea San Giuliano	Ikea San Giuliano
+windows-split-editor	€120.00	120,00 €
+windows-split-editor	Date	Data
+windows-split-editor	Friday 11 December	venerdì 11 dicembre
+windows-split-editor	▾	▾
+windows-split-editor	Payee	Beneficiario
+windows-split-editor	Ikea San Giuliano	Ikea San Giuliano
+windows-split-editor	▾	▾
+windows-split-editor	From	Da
+windows-split-editor	Savings	Risparmi
+windows-split-editor	▾	▾
+windows-split-editor	Bank row	Riga bancaria
+windows-split-editor	none, entered by hand	nessuna, inserito a mano
+windows-split-editor	Parts	Parti
+windows-split-editor	€120.00 in all	120,00 € in tutto
+windows-split-editor	Household	Casa
+windows-split-editor	▾	▾
+windows-split-editor	€70.00	70,00 €
+windows-split-editor	Gifts	Regali
+windows-split-editor	▾	▾
+windows-split-editor	€30.00	30,00 €
+windows-split-editor	Uncategorised for now	Per ora senza categoria
+windows-split-editor	€20.00	20,00 €
+windows-split-editor	Add a part	Aggiungi una parte
+windows-statement-import	T	T
+windows-statement-import	This month	Questo mese
+windows-statement-import	Ledger	Registro
+windows-statement-import	Plan	Piano
+windows-statement-import	Reports	Resoconti
+windows-statement-import	Settings	Impostazioni
+windows-statement-import	Bank statement	Estratto conto
+windows-statement-import	ING · 1–14 December · 6 rows	ING · 1–14 dicembre · 6 righe
+windows-statement-import	Record 3 rows: €51.00 out, €40.00 in	Registra 3 righe: 51,00 € escono, 40,00 € entrano
+windows-statement-import	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-import	−€48.70	−48,70 €
+windows-statement-import	14 Dec · Pair suggested	14 dic · Abbinamento suggerito
+windows-statement-import	Suggested receipt	Scontrino suggerito
+windows-statement-import	Coop · Via Roma, 12 Dec	Coop · Via Roma, 12 dic
+windows-statement-import	−€48.70	−48,70 €
+windows-statement-import	Groceries, Household, Pet food · pairing records it now, as one payment	Spesa, Casa, Cibo animali · abbinare lo registra subito, come un solo pagamento
+windows-statement-import	Not this	Non questo
+windows-statement-import	Pair	Abbina
+windows-statement-import	ESSELUNGA MI 22	ESSELUNGA MI 22
+windows-statement-import	−€38.20	−38,20 €
+windows-statement-import	10 Dec · Pair: file the difference to record it	10 dic · Abbinamento: archivia la differenza per registrarlo
+windows-statement-import	Pairs with the Esselunga receipt of 9 Dec, €38.60	Si abbina allo scontrino Esselunga del 9 dic, 38,60 €
+windows-statement-import	Difference −€0.40	Differenza −0,40 €
+windows-statement-import	File under…	Archivia in…
+windows-statement-import	▾	▾
+windows-statement-import	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-import	−€12.00	−12,00 €
+windows-statement-import	9 Dec · To record	9 dic · Da registrare
+windows-statement-import	Pair by hand	Abbina a mano
+windows-statement-import	ATM MILANO	ATM MILANO
+windows-statement-import	−€39.00	−39,00 €
+windows-statement-import	7 Dec · To record	7 dic · Da registrare
+windows-statement-import	Pair by hand	Abbina a mano
+windows-statement-import	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-import	+€40.00	+40,00 €
+windows-statement-import	5 Dec · Money in, to Savings, not income	5 dic · Entrata nei Risparmi, non reddito
+windows-statement-import	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+windows-statement-import	−€650.00	−650,00 €
+windows-statement-import	1 Dec · Recorded already: tick only to record it again	1 dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-statement-import	This statement	Questo estratto
+windows-statement-import	To record, ticked	Da registrare, spuntate
+windows-statement-import	3	3
+windows-statement-import	Money out	In uscita
+windows-statement-import	€51.00	51,00 €
+windows-statement-import	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-import	€40.00	40,00 €
+windows-statement-import	Pairs waiting for you	Abbinamenti in attesa
+windows-statement-import	2	2
+windows-statement-import	Recorded already	Già registrate
+windows-statement-import	1	1
+windows-this-month	T	T
+windows-this-month	This month	Questo mese
+windows-this-month	Ledger	Registro
+windows-this-month	Plan	Piano
+windows-this-month	Reports	Resoconti
+windows-this-month	Settings	Impostazioni
+windows-this-month	This month	Questo mese
+windows-this-month	December 2026	dicembre 2026
+windows-this-month	Add payment	Aggiungi pagamento
+windows-this-month	Savings	Risparmi
+windows-this-month	€4,820.00	4.820,00 €
+windows-this-month	€610.00 held in 2 goals · covers about 52 days	610,00 € messi da parte in 2 obiettivi · copre circa 52 giorni
+windows-this-month	3 receipts waiting	3 scontrini in attesa
+windows-this-month	From Chatelaine, last on 12 December	Da Chatelaine, l’ultimo del 12 dicembre
+windows-this-month	Review	Rivedi
+windows-this-month	Bank statement	Estratto conto
+windows-this-month	Last imported for November	Ultimo importato: novembre
+windows-this-month	Import	Importa
+windows-this-month	Latest in the ledger	Ultimi nel registro
+windows-this-month	Coop · Via Roma	Coop · Via Roma
+windows-this-month	−€48.70	−48,70 €
+windows-this-month	12 Dec · receipt	12 dic · scontrino
+windows-this-month	Ikea San Giuliano	Ikea San Giuliano
+windows-this-month	−€120.00	−120,00 €
+windows-this-month	11 Dec	11 dic
+windows-this-month	Trattoria Da Gino	Trattoria Da Gino
+windows-this-month	−€42.00	−42,00 €
+windows-this-month	10 Dec	10 dic
+windows-this-month	Esselunga	Esselunga
+windows-this-month	−€38.20	−38,20 €
+windows-this-month	9 Dec · receipt and bank	9 dic · scontrino e banca
+windows-this-month	Spent against plan	Speso rispetto al piano
+windows-this-month	€420.00 of €560.00	420,00 € di 560,00 €
+windows-this-month	Groceries	Spesa
+windows-this-month	€212.40	212,40 €
+windows-this-month	of €300.00	di 300,00 €
+windows-this-month	Household	Casa
+windows-this-month	€96.10	96,10 €
+windows-this-month	of €80.00	di 80,00 €
+windows-this-month	Eating out	Ristoranti
+windows-this-month	€58.50	58,50 €
+windows-this-month	of €50.00	di 50,00 €
+windows-this-month	Transport	Trasporti
+windows-this-month	€41.00	41,00 €
+windows-this-month	of €60.00	di 60,00 €
+windows-this-month	Health	Salute
+windows-this-month	€12.00	12,00 €
+windows-this-month	of €40.00	di 40,00 €
+windows-this-month	Gifts	Regali
+windows-this-month	€0.00	0,00 €
+windows-this-month	of €30.00	di 30,00 €

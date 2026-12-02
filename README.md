@@ -6,13 +6,13 @@ A personal savings and budgeting app for Android and Windows, offline first. It 
 
 ## Build and test
 
-A Kotlin Multiplatform build with JDK 21: `shared/` holds the engine, `androidApp/` and `desktopApp/` the two hosts, which have no screens until the design pass (SPEC R16). The engine's tests run on the JVM:
+A Kotlin Multiplatform build with JDK 21: `shared/` holds the engine, with no Compose; `ui/` the screens in Compose Multiplatform, built to SPEC R16 and R149; `androidApp/` and `desktopApp/` the two hosts. The engine's tests and the UI tests run on the JVM; the UI tests are headless desktop Compose tests that hold the pinned elements' sizes, the 40 dp targets, text at 200 %, the palette and the words (SPEC R43):
 
-    ./gradlew :shared:desktopTest
+    ./gradlew :shared:desktopTest :ui:desktopTest
 
-CI (`.github/workflows/tests.yml`) runs them on every push and pull request, with the build of both apps, the check that the Android app declares no network permission (SPEC R08) and the self-test of the mockup scorers.
+CI (`.github/workflows/tests.yml`) runs them on every push and pull request, with the build of both apps, the check that the Android app declares no network permission (SPEC R08), the self-test of the mockup scorers, and a check that the committed mockups and `design/mockups/strings.tsv` are what `make_mockups.py` and `tools/mockup_strings.py` write.
 
-The screen mockups are written by `python design/mockups/make_mockups.py` (English and Italian, phone and PC, over `design/mockups/mockup.css`) and checked against SPEC R16's gates before a screen is built: `python tools/render_screens.py SRC_DIR OUT_DIR` draws each page in light and dark (it needs Edge or Chrome and `~/.claude/tools/headless_browser.py`), then `python tools/check_screens.py OUT_DIR` reports contrast, target size, size consistency, look-alikes and the not-stock score. `design/axis-recommendations-2026-12-01.md` lists the axes. CodeQL (`.github/workflows/codeql.yml`) analyses the Kotlin, the workflow files and the Python on every pull request to `main`, on every push to `main`, and weekly. It fails when any Kotlin file is missing from the analysis.
+The screen mockups are written by `python design/mockups/make_mockups.py` (English and Italian, phone and PC, over `design/mockups/mockup.css`) and checked against SPEC R16's gates before a screen is built: `python tools/render_screens.py SRC_DIR OUT_DIR` draws each page in light and dark (it needs Edge or Chrome and `~/.claude/tools/headless_browser.py`), then `python tools/check_screens.py OUT_DIR` reports contrast, target size, size consistency, look-alikes and the not-stock score. `python tools/mockup_strings.py` lists every visible text of the mockups, English beside Italian, into `design/mockups/strings.tsv`; the app's words (`ui/.../text/En.kt`, `It.kt`) are tested against it, so run it after any change to the mockups' wording. `design/axis-recommendations-2026-12-01.md` lists the axes. CodeQL (`.github/workflows/codeql.yml`) analyses the Kotlin, the workflow files and the Python on every pull request to `main`, on every push to `main`, and weekly. It fails when any Kotlin file is missing from the analysis.
 
 ## How changes land
 

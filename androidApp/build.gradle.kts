@@ -1,10 +1,12 @@
-// :androidApp -- the Android host. No screen, activity, label or icon yet: every visible decision
-// waits for the design pass (SPEC R13, R16). AGP 9 compiles Kotlin itself, so no Kotlin Android
-// plugin is applied.
+// :androidApp -- the Android host over :ui's screens (SPEC R16). No activity, label or icon yet: they
+// come with the hosts (phase 2 plan, Tasks 6 and 18). AGP 9 compiles Kotlin itself, so no Kotlin
+// Android plugin is applied.
 import com.android.build.api.artifact.SingleArtifact
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.jetbrains.compose)
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -25,7 +27,7 @@ android {
 }
 
 dependencies {
-    implementation(project(":shared"))
+    implementation(project(":ui"))
 }
 
 /**
