@@ -19,6 +19,9 @@ import com.hazia.tesoriere.ui.screens.PlaceNav
 import com.hazia.tesoriere.ui.screens.ledger.LedgerActions
 import com.hazia.tesoriere.ui.screens.ledger.LedgerScreen
 import com.hazia.tesoriere.ui.screens.ledger.ledgerLines
+import com.hazia.tesoriere.ui.screens.plan.PlanActions
+import com.hazia.tesoriere.ui.screens.plan.PlanScreen
+import com.hazia.tesoriere.ui.screens.plan.planState
 import com.hazia.tesoriere.ui.screens.thismonth.ThisMonthActions
 import com.hazia.tesoriere.ui.screens.thismonth.ThisMonthScreen
 import com.hazia.tesoriere.ui.screens.thismonth.thisMonthState
@@ -79,6 +82,14 @@ private fun Screens(ui: AppUi, d: ProfileData, screen: Screen, phone: Boolean, m
             LedgerScreen(d, lines, selected, ui.today, phone, ui.lang,
                 LedgerActions(add = LATER, open = { if (!phone) picked = it }, split = { LATER() }, edit = { LATER() }, nav = places))
         }
+        Screen.AtPlace(Place.PLAN) -> PlanScreen(
+            planState(d, ui.today), ui.today, phone, ui.lang,
+            // editing and adding categories, goals and recurring expenses are not in the mockups:
+            // they open nothing yet. Start month runs at once: the confirmation Task 5 mocks is not
+            // built, and the same months are processed at the next open anyway (SPEC R70)
+            PlanActions(category = { LATER() }, goal = { LATER() }, recurring = { LATER() }, addCategory = LATER, addGoal = LATER,
+                addRecurring = LATER, nav = places, startMonth = model::startMonth),
+        )
         // the screens of PRs D and E
         else -> Unit
     }
