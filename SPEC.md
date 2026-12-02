@@ -377,19 +377,24 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 | Text contrast | at least 7:1, 4.5:1 for large text (WCAG AAA), in both themes | R10 |
 | Text size | follows the device's text size up to 200%; rows wrap and nothing is clipped or overlaps; the place names in the bottom bar and side rail and the large headline figures keep their size, as Android itself enlarges large text far less than body text | R07 |
 | Logging a payment or income | one screen opened by Add payment: Payment or Income, the amount large, then payee, date, category and source, a way into the split editor, and Save naming the amount at the bottom; on the PC the category's spent against plan sits beside it | R01, R21, R24 |
+| Pickers on the phone | each picker (category, source, date, payee, cadence, month, theme, language) is a task screen in the one frame: Close at top left, the list, and an empty action spot, since a tap picks and closes; never a sheet sliding over the screen | R14 |
+| Typing an amount | on the phone the system keyboard takes the bottom band and the screen's one action sits on top of it; nothing else moves | R14 |
+| A payment's detail | as the PC's ledger panel: Split and Edit in the body, Move to the Trash below them; on the phone the bottom action spot stays empty | R21, R24 |
+| Start-up notices | one full screen per outcome of the data-file guard, and on Windows for a second window: what happened, that nothing was lost or deleted, and the one thing to do (Restore a backup, Try again or Close) | R144, R145 |
+| Words the app writes into the ledger | stored in English and shown in the active language, in the Italian of the ledger-labels mockup | R07 |
 | Orientation | the phone runs in portrait only | R14 |
 | PC layout | density and fit to the window come first, and a PC screen need not mirror the phone's; a picker or an editor opens as a panel beside the screen it came from, which stays in view, and a short prompt opens as a dialog over it | R14 |
 | Motion | under 200 ms, only where something moves or changes; none when the device asks for reduced motion | R14 |
 | App icon | a placeholder monogram until the refinement pass | R03 |
-| Wording | drafted in English and Italian in the mockups and reviewed by the owner with the screens | R07, R11, R12 |
+| Wording | drafted in English and Italian in the mockups and reviewed by the owner with the screens, count forms for one and many included; in Italian the first of a month is written 1° | R07, R11, R12 |
 
-**Evidence:** Owner answers of 2026-12-01 in the design interview. Scoring axes for the mockups: `design/axis-recommendations-2026-12-01.md`, scored with `tools/borrowed_axes.py`. Mockups of every screen, phone and PC, English and Italian: `design/mockups/make_mockups.py`, passing `tools/check_screens.py` on 2026-12-02; the owner saw them and ruled the cut corner, figures only and the Close placement the same day.
+**Evidence:** Owner answers of 2026-12-01 in the design interview. Scoring axes for the mockups: `design/axis-recommendations-2026-12-01.md`, scored with `tools/borrowed_axes.py`. Mockups of every screen, phone and PC, English and Italian: `design/mockups/make_mockups.py`, passing `tools/check_screens.py` on 2026-12-02; the owner saw them and ruled the cut corner, figures only and the Close placement the same day. The second set (pickers, editors, details, search, the Sci-Fin steps and the start-up notices) passed the same gates and was accepted by the owner for v1 on 2026-12-03.
 
 **Acceptance:** Each screen's mockup passes `tools/check_screens.py` (text contrast, tap targets, size consistency, look-alikes) in both themes; it is checked by hand at 200% text, where the renderer has no text-scale mode, and for valence colour and grading words (R10, R11); and the owner has seen it before it is built.
 
 **Not:** A ranked set of variants per screen in the first version: the owner set a quick first version, refined afterwards.
 
-**Since:** 2026-12-02 · owner · agreed rewording
+**Since:** 2026-12-03 · owner · agreed rewording
 
 ### D-R149 · Palette
 
