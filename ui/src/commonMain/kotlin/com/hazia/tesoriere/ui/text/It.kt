@@ -5,7 +5,7 @@ object It : Strings {
     private fun n(count: Int, one: String, many: String) = "$count ${if (count == 1) one else many}"
 
     /** `a dicembre`, `ad agosto`: "a" becomes "ad" before a vowel. */
-    private fun a(word: String) = if (word.first().lowercaseChar() in "aeiou") "ad $word" else "a $word"
+    private fun a(word: String) = if (word.firstOrNull()?.lowercaseChar()?.let { it in "aeiou" } == true) "ad $word" else "a $word"
 
     /** `del 9 dic`, `dell’8 dic`, `dell’11 dic`: the article elides before 8 and 11, read with a vowel. */
     private fun del(day: String) = if (elides(day)) "dell’$day" else "del $day"

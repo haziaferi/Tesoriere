@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.hazia.tesoriere.ui.frame.Dims
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereShapes
 import com.hazia.tesoriere.ui.theme.TesoriereType
@@ -45,7 +47,7 @@ fun Field(value: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val shape = TesoriereShapes.field
     Row(
-        modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(source, LocalIndication.current, role = Role.Button, onClick = onClick)
+        modifier.fillMaxWidth().heightIn(min = Dims.control).clickable(source, LocalIndication.current, role = Role.Button, onClick = onClick)
             .clip(shape).background(p.surface)
             .drawBehind { val w = 2.dp.toPx(); drawRect(p.ink, Offset(0f, size.height - w), size.copy(height = w)) }
             .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -62,15 +64,23 @@ fun Field(value: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
 fun Seg(options: List<String>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
     val p = LocalPalette.current
     val shape = TesoriereShapes.control
-    Row(modifier.border(1.dp, p.edge, shape).clip(shape).selectableGroup()) {
+    // the row is not clipped, or it would cut a focused option's ring; each option is clipped to
+    // its own share of the corners instead
+    Row(modifier.border(1.dp, p.edge, shape).selectableGroup()) {
         options.forEachIndexed { i, label ->
             val on = i == selected
+            val r = 6.dp
+            val own = RoundedCornerShape(
+                topStart = if (i == 0) r else 0.dp, bottomStart = if (i == 0) r else 0.dp,
+                topEnd = if (i == options.lastIndex) r else 0.dp, bottomEnd = if (i == options.lastIndex) r else 0.dp,
+            )
             Box(
-                Modifier.sizeIn(minWidth = 72.dp, minHeight = 40.dp)
+                Modifier.sizeIn(minWidth = 72.dp, minHeight = Dims.minTarget)
+                    .selectable(on, role = Role.RadioButton) { onSelect(i) }
+                    .clip(own)
                     .then(if (on) Modifier.background(p.selected).drawBehind {
                         val h = 3.dp.toPx(); drawRect(p.ink, Offset(0f, size.height - h), size.copy(height = h))
                     } else Modifier)
-                    .selectable(on, role = Role.RadioButton) { onSelect(i) }
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) { Txt(label, TesoriereType.small.copy(fontWeight = TesoriereType.strong.fontWeight), p.ink) }
@@ -85,7 +95,7 @@ fun Seg(options: List<String>, selected: Int, modifier: Modifier = Modifier, onS
 @Composable
 fun Tick(checked: Boolean, modifier: Modifier = Modifier, duplicate: Boolean = false, onToggle: (Boolean) -> Unit) {
     val p = LocalPalette.current
-    Box(modifier.size(48.dp).toggleable(checked, role = Role.Checkbox, onValueChange = onToggle), contentAlignment = Alignment.Center) {
+    Box(modifier.size(Dims.control).toggleable(checked, role = Role.Checkbox, onValueChange = onToggle), contentAlignment = Alignment.Center) {
         Box(
             Modifier.size(24.dp).drawBehind {
                 val r = CornerRadius(4.dp.toPx())

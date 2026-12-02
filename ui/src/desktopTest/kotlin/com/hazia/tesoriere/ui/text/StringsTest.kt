@@ -2,6 +2,7 @@ package com.hazia.tesoriere.ui.text
 
 import java.io.File
 import kotlin.reflect.KProperty1
+import kotlin.reflect.full.declaredMemberFunctions
 import kotlin.reflect.full.memberProperties
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -115,6 +116,19 @@ class StringsTest {
         assertEquals("Inserito a mano, ad aprile", It.loggedByHandInto("aprile"))
         assertEquals("1 scontrino in attesa", It.receiptsWaiting(1))
         assertEquals("1 receipt waiting", En.receiptsWaiting(1))
+        assertEquals("Inserito a mano, a ", It.loggedByHandInto(""))
+    }
+
+    // SPEC:R07 SPEC:R13
+    @Test
+    fun `every function of the catalogue is held against the mockups by a line of this test`() {
+        val root = System.getProperty("tesoriere.root") ?: error("tesoriere.root is not set")
+        val source = File(root, "ui/src/desktopTest/kotlin/com/hazia/tesoriere/ui/text/StringsTest.kt").readText(Charsets.UTF_8)
+        val tested = Regex("""\bEn\.(\w+)\(""").findAll(source).map { it.groupValues[1] }.toSet()
+        val functions = Strings::class.declaredMemberFunctions.map { it.name }.toSet() - setOf("dot")
+        assertTrue(functions.size > 30, "found ${functions.size} functions")
+        val untested = functions - tested
+        assertTrue(untested.isEmpty(), "no line of StringsTest checks: $untested")
     }
 
     // SPEC:R07

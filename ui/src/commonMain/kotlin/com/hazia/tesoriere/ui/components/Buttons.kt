@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import com.hazia.tesoriere.ui.frame.Dims
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereShapes
 import com.hazia.tesoriere.ui.theme.TesoriereType
@@ -69,7 +70,7 @@ fun PrimaryAction(label: String, enabled: Boolean, modifier: Modifier = Modifier
     }
     Box(
         // clickable before the clip, so the focus ring is drawn outside the cut shape
-        modifier.then(LocalPrimaryWidth.current).heightIn(min = 56.dp)
+        modifier.then(LocalPrimaryWidth.current).heightIn(min = Dims.primaryHeight)
             .clickable(source, LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
             .then(look).padding(horizontal = 16.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
@@ -86,7 +87,7 @@ fun SecondaryButton(label: String, modifier: Modifier = Modifier, onClick: () ->
     val source = remember { MutableInteractionSource() }
     val shape = TesoriereShapes.control
     Box(
-        modifier.heightIn(min = 48.dp).clickable(source, LocalIndication.current, role = Role.Button, onClick = onClick)
+        modifier.heightIn(min = Dims.control).clickable(source, LocalIndication.current, role = Role.Button, onClick = onClick)
             .border(1.dp, p.edge, shape).clip(shape).padding(horizontal = 16.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) { Txt(label, TesoriereType.strong) }
@@ -97,7 +98,7 @@ fun SecondaryButton(label: String, modifier: Modifier = Modifier, onClick: () ->
 fun QuietButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     Box(
-        modifier.sizeIn(minWidth = 40.dp, minHeight = 40.dp)
+        modifier.sizeIn(minWidth = Dims.minTarget, minHeight = Dims.minTarget)
             .clickable(source, LocalIndication.current, role = Role.Button, onClick = onClick).padding(horizontal = 8.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) { Txt(label, TesoriereType.strong.copy(textDecoration = TextDecoration.Underline), align = TextAlign.Center) }

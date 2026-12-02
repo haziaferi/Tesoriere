@@ -88,12 +88,12 @@ private fun Rail(selected: Place?, onPlace: (Place) -> Unit, onSettings: () -> U
             .padding(horizontal = 8.dp, vertical = 16.dp).selectableGroup(),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) { Monogram() }
+        Box(Modifier.fillMaxWidth().height(Dims.railPlace), contentAlignment = Alignment.Center) { Monogram() }
         Spacer(Modifier.height(8.dp))
         Place.entries.forEach { place ->
             val on = place == selected
             Box(
-                Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("place-$place")
+                Modifier.fillMaxWidth().heightIn(min = Dims.railPlace).testTag("place-$place")
                     .selectable(on, role = Role.Tab) { onPlace(place) }
                     .then(if (on) Modifier.clip(TesoriereShapes.cutSmall).background(p.selected).drawBehind {
                         drawRect(p.accent, size = size.copy(width = 3.dp.toPx()))

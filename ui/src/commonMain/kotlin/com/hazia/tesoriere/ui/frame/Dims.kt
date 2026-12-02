@@ -16,9 +16,16 @@ object Dims {
     val dock = 80.dp
     val strip = 64.dp
     val rail = 104.dp
+    /** The floor for every tap target, on phone and PC (Chatelaine's). */
     val minTarget = 40.dp
+    /** The primary action's height. */
     val primaryHeight = 56.dp
+    /** A row that opens something, and a settings row. */
     val row = 56.dp
+    /** A secondary button, a field, a tick, a place in the bottom bar, the header's button row. */
+    val control = 48.dp
+    /** A place in the side rail, and the rail's monogram slot. */
+    val railPlace = 56.dp
 }
 
 /** The four fixed places (SPEC R16 Navigation). */

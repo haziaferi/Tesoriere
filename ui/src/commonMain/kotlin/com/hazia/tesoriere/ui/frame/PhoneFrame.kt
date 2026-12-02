@@ -84,7 +84,7 @@ private fun PhoneHeader(title: String, line: String?, left: HeaderAction?, right
     val p = LocalPalette.current
     // 4 + 48 + 8 + 28 + 20 + 8 + the 1 dp rule = 117 dp at 100 % text (SPEC R16 Screen header)
     Column(Modifier.fillMaxWidth().testTag("header").ruleBelow().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 9.dp)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = Dims.control), verticalAlignment = Alignment.CenterVertically) {
             if (left != null) QuietButton(left.label, Modifier.offset(x = (-8).dp).testTag(left.testTag), left.onClick)
             Spacer(Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -109,7 +109,7 @@ private fun BottomBar(selected: Place, onPlace: (Place) -> Unit) {
         Place.entries.forEach { place ->
             val on = place == selected
             Box(
-                Modifier.weight(1f).heightIn(min = 48.dp).testTag("place-$place")
+                Modifier.weight(1f).heightIn(min = Dims.control).testTag("place-$place")
                     .selectable(on, role = Role.Tab) { onPlace(place) }
                     .then(if (on) Modifier.clip(TesoriereShapes.cutSmall).background(p.selected).drawBehind {
                         drawRect(p.accent, size = size.copy(height = 3.dp.toPx()))

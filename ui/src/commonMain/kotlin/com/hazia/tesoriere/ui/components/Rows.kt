@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.model.Money
+import com.hazia.tesoriere.ui.frame.Dims
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.MoneyText
 import com.hazia.tesoriere.ui.text.strings
@@ -80,7 +81,7 @@ fun SectionHead(text: String, end: String? = null, modifier: Modifier = Modifier
 @Composable
 fun TapRow(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.fillMaxWidth().heightIn(min = 56.dp).ruleBelow().clickable(role = Role.Button, onClick = onClick)
+        modifier.fillMaxWidth().heightIn(min = Dims.row).ruleBelow().clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.Center,
         content = content,
@@ -123,7 +124,7 @@ fun EntryRow(title: String, line: String, amount: String, modifier: Modifier = M
 fun SettingRow(name: String, value: String, modifier: Modifier = Modifier, open: Boolean = false, onClick: () -> Unit) {
     val p = LocalPalette.current
     Box(
-        modifier.fillMaxWidth().heightIn(min = 56.dp).then(if (open) Modifier.background(p.selected) else Modifier)
+        modifier.fillMaxWidth().heightIn(min = Dims.row).then(if (open) Modifier.background(p.selected) else Modifier)
             .ruleBelow().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         contentAlignment = Alignment.CenterStart,
     ) {

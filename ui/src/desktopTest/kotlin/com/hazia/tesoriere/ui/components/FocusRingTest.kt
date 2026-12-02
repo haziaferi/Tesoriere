@@ -45,6 +45,12 @@ class FocusRingTest {
         PrimaryAction("Add payment", true) {}
     }
 
+    // SPEC:R149
+    @Test
+    fun `a focused option of a segmented choice has the ring, not cut by the choice's corners`() = ringOn("Mauve") {
+        Seg(listOf("Steel", "Mauve"), 0) {}
+    }
+
     // SPEC:R149 SPEC:R14
     @Test
     fun `a focused row has the same ring, not a framework overlay`() = ringOn("Theme") {
