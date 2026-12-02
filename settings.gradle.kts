@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "tesoriere"
-include(":shared", ":androidApp", ":desktopApp")
+include(":shared", ":ui", ":androidApp", ":desktopApp")
