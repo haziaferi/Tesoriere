@@ -1,0 +1,179 @@
+package com.hazia.tesoriere.ui.text
+
+import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.staticCompositionLocalOf
+
+/**
+ * Every word the interface shows, in English ([En]) and Italian ([It]), as worded in the design
+ * pass's mockups (SPEC R07, R13, R16); StringsTest holds each against design/mockups/strings.tsv.
+ * Money and dates reach the functions already written by [MoneyText] and [DateText].
+ * Forms for a count the mockups do not show (one receipt where they show three) are the builder's
+ * drafts, to be confirmed with the second set of mockups (phase 2 plan, Task 5).
+ */
+interface Strings {
+    val appName: String
+
+    // the four places and the corner
+    val thisMonth: String
+    val ledger: String
+    val plan: String
+    val reports: String
+    val settings: String
+
+    // This month
+    val savings: String
+    val review: String
+    val import: String
+    val bankStatement: String
+    val addPayment: String
+    val spentAgainstPlan: String
+    val latestInLedger: String
+    fun receiptsWaiting(n: Int): String
+    fun fromChatelaineLast(day: String): String
+    fun lastImportedFor(month: String): String
+    fun savingsLine(held: String, goals: Int, coverageDays: Int?): String
+    fun of(plan: String): String
+    fun amountOf(spent: String, plan: String): String
+
+    // receipt review
+    val close: String
+    val later: String
+    val from: String
+    val fromChatelaine: String
+    val addAsCategory: String
+    val linkToCategory: String
+    val recordsAs: String
+    val closeThisReceipt: String
+    val stayInReview: String
+    val closeAndLose: String
+    val receiptWord: String
+    val receiptAndBank: String
+    fun receiptOf(i: Int, n: Int): String
+    fun fromChatelaineMoreWaiting(n: Int): String
+    fun linesFrom(lines: Int, categories: Int): String
+    fun unlinkedNote(lines: Int): String
+    fun needsCategory(name: String): String
+    fun record(total: String): String
+    fun noCategoryYet(name: String): String
+    fun closeReceiptBody(linesMoved: Int): String
+
+    // statement import
+    val suggestedReceipt: String
+    val pair: String
+    val notThis: String
+    val pairByHand: String
+    val fileUnder: String
+    val thisStatement: String
+    val toRecordTicked: String
+    val moneyOut: String
+    val moneyInToSavings: String
+    val pairsWaiting: String
+    val recordedAlready: String
+    val statusPairSuggested: String
+    val statusFileDifference: String
+    val statusToRecord: String
+    val statusMoneyIn: String
+    val statusRecordedAlready: String
+    fun statementLine(bank: String, range: String, rows: Int): String
+    fun recordRows(n: Int, out: String, inn: String): String
+    fun statementStrip(ticked: Int, pairs: Int, recorded: Int): String
+    fun pairsWithReceipt(store: String, day: String, total: String): String
+    fun difference(amount: String): String
+    fun suggestionLine(categories: List<String>): String
+
+    // a payment, the split editor, the ledger
+    val newPayment: String
+    val payment: String
+    val income: String
+    val amount: String
+    val category: String
+    val splitAcrossCategories: String
+    val spentWithThisPayment: String
+    val splitThePayment: String
+    val parts: String
+    val uncategorisedForNow: String
+    val uncategorised: String
+    val addAPart: String
+    val date: String
+    val payee: String
+    val bankRow: String
+    val noneEnteredByHand: String
+    val split: String
+    val edit: String
+    val search: String
+    val movedFromSavings: String
+    fun inAll(total: String): String
+    fun savePayment(amount: String): String
+    fun saveUncategorised(remainder: String): String
+    fun splitStrip(inCategories: String, uncategorised: String): String
+    fun loggedByHandInto(month: String): String
+    fun categoryWithPayment(category: String, spent: String, plan: String): String
+    fun categoryThisMonth(category: String): String
+    fun today(day: String): String
+    fun toGoal(name: String): String
+
+    // Plan
+    val categories: String
+    val goals: String
+    val recurringExpenses: String
+    val add: String
+    val perMonth: String
+    fun monthlyUntil(amount: String, month: String): String
+    fun dueMonthly(day: String): String
+    fun dueYearly(day: String, share: String): String
+    fun startMonth(month: String): String
+
+    // Reports
+    val coverage: String
+    val ofSavingsAtRecentSpending: String
+    val ageOfMoney: String
+    val incomeAndExpenses: String
+    val changeMonth: String
+    fun spendingIn(month: String): String
+    fun monthSoFar(month: String): String
+    fun days(n: Int): String
+    fun ageOfMoneyLine(threeMonthsAgo: Int?): String
+
+    // Settings
+    val lookAndLanguage: String
+    val theme: String
+    val accent: String
+    val steel: String
+    val mauve: String
+    val language: String
+    val asTheDevice: String
+    val chatelaineReceipts: String
+    val receiptFolder: String
+    val pickUpReceipts: String
+    val whenTheAppOpens: String
+    val categoryLinks: String
+    val categoryLinksHeader: String
+    val yourData: String
+    val backupAndCopies: String
+    val appLock: String
+    val profiles: String
+    val trash: String
+    val scienceTopics: String
+    val off: String
+    fun items(n: Int): String
+    fun linked(n: Int): String
+    fun weeklyLastOn(day: String): String
+    fun languageValue(device: Lang): String
+    fun languageLine(device: Lang): String
+
+    // first run
+    val startEmpty: String
+    val startEmptyLine: String
+    val importSciFin: String
+    val importSciFinLine: String
+    val tagline: String
+    val change: String
+
+    /** Two pieces of a line with the mockups' middle dot between them. */
+    fun dot(a: String, b: String): String = "$a · $b"
+}
+
+fun strings(lang: Lang): Strings = if (lang == Lang.EN) En else It
+
+/** The words in force; screens read every string from here (SPEC R07). */
+val LocalStrings: ProvidableCompositionLocal<Strings> = staticCompositionLocalOf { En }
