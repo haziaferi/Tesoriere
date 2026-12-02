@@ -375,7 +375,7 @@ def plan_parts():
                                        (t("New laptop", "Portatile nuovo"), 210, 900, t("€60.00 a month, until April 2028", "60,00 € al mese, fino ad aprile 2028"))])
     rec = "".join(f'<div class="row tap rule-b line2" role="button" data-row data-purpose="recurring/open"><span><span class="strong">{n}</span><br>'
                   f'<span class="small">{d}</span></span><span class="num">{eur(v)}</span></div>'
-                  for n, d, v in [(t("Rent", "Affitto"), t("due 1 January · monthly", "scade il 1 gennaio · mensile"), 650),
+                  for n, d, v in [(t("Rent", "Affitto"), t("due 1 January · monthly", "scade il 1° gennaio · mensile"), 650),
                                   (t("Phone", "Telefono"), t("due 18 December · monthly", "scade il 18 dicembre · mensile"), 12),
                                   (t("Car insurance", "Assicurazione auto"), t("due 3 March · yearly, €38.50 a month", "scade il 3 marzo · annuale, 38,50 € al mese"), 462)])
     sec = lambda a, b, p, lbl: (f'<div class="sec" style="align-items:center"><span>{a}</span>'
@@ -501,10 +501,407 @@ def add_payment():
     return phone, pc
 
 
+# second set (phase 2 plan, Task 5): the pickers and steps the first set's buttons lead to ---------------------------
+
+CLOSE = lambda p: (t("Close", "Chiudi"), p)
+
+
+def task(title, line, body, action="", strip=None, rail="this", pc_body=None, left=True, right=None, close="close/task"):
+    """A task screen: on the phone the one frame with Close, the strip and the action spot; on the PC the rail and
+    the header, with Close and the action at the top right, as the first set's task screens."""
+    phone = phone_frame(phone_head(title, line, left=CLOSE(close) if left else None, right=right), body, action,
+                        strip=strip)
+    acts = f'<button class="quiet" data-purpose="{close}">{t("Close", "Chiudi")}</button>' if left else ""
+    if right:
+        acts += f'<button class="quiet" data-purpose="{right[1]}">{right[0]}</button>'
+    pc = (f'{rail_nav(rail)}<main>{pc_top(title, line, f"""<div class="head" style="gap:16px">{acts}{action}</div>""")}'
+          f'<div class="cols" style="grid-template-columns:minmax(0,560px)"><div class="col list" style="background:var(--surface)">'
+          f'{pc_body if pc_body is not None else body}</div></div></main>')
+    return phone, pc
+
+
+def rail_nav(on):
+    return rail(on)
+
+
+def opt(label, sub=None, on=False, purpose="pick/option", end=None):
+    """One choice in a picker: tapping it picks it and closes; the current one sits on the selected colour."""
+    s = f'<div class="small">{sub}</div>' if sub else ""
+    e = f'<span class="num">{end}</span>' if end else ""
+    return (f'<div class="row tap rule-b{" sel" if on else ""}" role="button" data-row data-purpose="{purpose}"'
+            f'{" aria-current=\"true\"" if on else ""}><div class="line2"><span class="strong">{label}</span>{e}</div>{s}</div>')
+
+
+def cat_options(current=None):
+    return "".join(opt(t(en, it), f'{eur(s)} {t("of", "di")} {eur(p)} {t("this month", "questo mese")}', on=(en == current),
+                       purpose="pick/category") for en, it, s, p in CATS)
+
+
+def new_category_row():
+    return (f'<div class="row rule-b"><button class="secondary" data-purpose="category/new">'
+            f'{t("New category", "Nuova categoria")}</button></div>')
+
+
+def pick_category():
+    body = new_category_row() + cat_options("Household")
+    return task(t("Category", "Categoria"), t("Part of Ikea San Giuliano, €70.00", "Parte di Ikea San Giuliano, 70,00 €"),
+                body, rail="ledger")
+
+
+def move_line():
+    note = (f'<div class="row rule-b small">{t("Moves this line on this receipt only. Pet food from Chatelaine keeps its link.", "Sposta la riga solo in questo scontrino. Cibo animali di Chatelaine resta collegata come prima.")}</div>')
+    return task(t("Move a line", "Sposta una riga"), t("Parmesan · €6.90 · now in Groceries", "Parmigiano · 6,90 € · ora in Spesa"),
+                note + new_category_row() + cat_options("Groceries"))
+
+
+def link_category():
+    note = (f'<div class="row rule-b small">{t("Pet food from Chatelaine goes into the category you pick, on this receipt and the next ones. You can change it in the settings.", "Cibo animali di Chatelaine va nella categoria che scegli, in questo scontrino e nei prossimi. Puoi cambiarlo nelle impostazioni.")}</div>')
+    return task(t("Link Pet food", "Collega Cibo animali"), t("A Chatelaine category with 2 lines on this receipt", "Una categoria di Chatelaine con 2 righe in questo scontrino"),
+                note + cat_options())
+
+
+def add_chatelaine_category():
+    body = (f'<div class="row"><div class="small">{t("Name", "Nome")}</div><button class="field" data-purpose="category/name">'
+            f'<span>{t("Pet food", "Cibo animali")}</span></button></div>'
+            f'<div class="row"><div class="small">{t("Plan per month", "Piano al mese")}</div><button class="field" data-purpose="category/plan">'
+            f'<span class="num">{eur(0)}</span></button></div>'
+            f'<div class="row small">{t("Pet food from Chatelaine will be filed here, on this receipt and the next ones.", "Cibo animali di Chatelaine verrà archiviata qui, in questo scontrino e nei prossimi.")}</div>')
+    act = f'<button class="primary cut" data-drawn data-purpose="category/add">{t("Add Pet food", "Aggiungi Cibo animali")}</button>'
+    return task(t("Add a category", "Aggiungi una categoria"), t("From Chatelaine", "Da Chatelaine"), body, act)
+
+
+def file_difference():
+    return task(t("File the difference", "Archivia la differenza"),
+                t("−€0.40 · Esselunga, 9 Dec", "−0,40 € · Esselunga, 9 dic"),
+                new_category_row() + cat_options(), rail="this")
+
+
+def pick_source():
+    body = (opt(t("Savings", "Risparmi"), eur(4820), on=True, purpose="pick/source")
+            + f'<div class="sec">{t("Goals", "Obiettivi")}</div>'
+            + opt(t("Holiday", "Vacanze"), t("€400.00 saved", "400,00 € messi da parte"), purpose="pick/source")
+            + opt(t("New laptop", "Portatile nuovo"), t("€210.00 saved", "210,00 € messi da parte"), purpose="pick/source"))
+    return task(t("From", "Da"), t("Where the €48.70 comes from", "Da dove vengono i 48,70 €"), body)
+
+
+def pick_date():
+    days = "".join(f'<span class="{"day on" if d == 11 else "day"}" role="button" data-purpose="pick/day">{d}</span>' for d in range(1, 32))
+    heads = "".join(f'<span class="dow">{d}</span>' for d in t("M T W T F S S", "L M M G V S D").split())
+    grid = (f'<div class="row line2"><button class="quiet" data-purpose="month/prev">{t("November", "novembre")}</button>'
+            f'<span class="strong">{MONTH()}</span><button class="quiet" data-purpose="month/next">{t("January", "gennaio")}</button></div>'
+            f'<div class="cal">{heads}<span class="day pad"></span>{days}</div>'
+            f'<div class="row"><button class="secondary" data-purpose="pick/today">{t("Today, Wednesday 2 December", "Oggi, mercoledì 2 dicembre")}</button></div>')
+    return task(t("Date", "Data"), t("Ikea San Giuliano · now Friday 11 December", "Ikea San Giuliano · ora venerdì 11 dicembre"), grid, rail="ledger")
+
+
+def payee():
+    field = (f'<div class="row"><div class="small">{t("Payee", "Beneficiario")}</div><div class="field" data-drawn>'
+             f'<span>Farm</span></div></div><div class="sec">{t("Used before", "Già usati")}</div>')
+    rows = "".join(opt(n, d, purpose="pick/payee") for n, d in [("Farmacia Centrale", t("Health · last on 9 December", "Salute · l’ultimo il 9 dicembre")),
+                                                              ("Farmacia Sant’Ambrogio", t("Health · last on 2 November", "Salute · l’ultimo il 2 novembre"))])
+    act = f'<button class="primary cut" data-drawn data-purpose="payee/use">{t("Use “Farm”", "Usa “Farm”")}</button>'
+    return task(t("Payee", "Beneficiario"), t("Who was paid", "Chi è stato pagato"), field + rows, act)
+
+
+def typing():
+    """Add payment with the amount being typed: the system keyboard takes the bottom band and the action sits on it."""
+    phone_head_ = phone_head(t("New payment", "Nuovo pagamento"), t("Logged by hand, into December", "Inserito a mano, a dicembre"), left=CLOSE("close/entry"))
+    save = f'<button class="primary cut" data-drawn data-purpose="entry/save">{t("Save payment, €23.40", "Salva pagamento, 23,40 €")}</button>'
+    body = (f'<div class="row"><div class="small">{t("Amount", "Importo")}</div>'
+            f'<div class="fig" data-text-scale="fixed" style="border-bottom:2px solid var(--accent);padding-bottom:4px">{eur(23.40)}</div></div>')
+    phone = (f'<div class="phone"><div class="sys-top" aria-hidden="true"><span>12:30</span></div>{phone_head_}'
+             f'<main class="list">{body}</main><div class="dock fixed-dock" data-ctx="dock">{save}</div>'
+             f'<div class="sys-kbd" aria-hidden="true">{t("system keyboard", "tastiera di sistema")}</div></div>')
+    _, pc = add_payment()
+    return phone, pc
+
+
+def scifin_password():
+    body = (f'<div class="row"><div class="small">{t("Password of the backup", "Password del backup")}</div>'
+            f'<div class="field" data-drawn><span>••••••••</span></div>'
+            f'<div class="small" style="margin-top:8px">{t("That password does not open this file. Nothing was imported. Try again.", "Questa password non apre il file. Non è stato importato nulla. Riprova.")}</div></div>')
+    act = f'<button class="primary cut" data-drawn data-purpose="scifin/open">{t("Open the backup", "Apri il backup")}</button>'
+    return task(t("Import a Sci-Fin backup", "Importa un backup di Sci-Fin"), "sci-fin-backup-2026-12-01.json", body, act, rail="")
+
+
+def scifin_review():
+    counts = [(t("Savings", "Risparmi"), eur(4820)), (t("Goals", "Obiettivi"), "2"), (t("Categories", "Categorie"), "6"),
+              (t("Recurring expenses", "Spese ricorrenti"), "3"), (t("Accounts", "Conti"), "0"), (t("Ledger rows", "Righe del registro"), "412")]
+    head = (f'<div class="sec"><span>{t("Profile “Main”, arrives as a new Profile", "Profilo “Main”, arriva come nuovo Profilo")}</span></div>'
+            + "".join(f'<div class="row rule-b line2"><span>{a}</span><span class="num">{b}</span></div>' for a, b in counts))
+    ask = (f'<div class="sec"><span>{t("A category for each recurring expense", "Una categoria per ogni spesa ricorrente")}</span></div>'
+           f'<div class="row small">{t("Sci-Fin kept none. Each one’s payments go into the category you give it from now on.", "Sci-Fin non le teneva. I pagamenti di ognuna vanno da ora nella categoria che le dai.")}</div>')
+    rec = "".join(f'<div class="row rule-b"><div class="line2"><span class="strong">{n}</span><span class="num">{eur(v)}</span></div>'
+                  f'<button class="field" style="margin-top:8px" data-purpose="scifin/category"><span>{c}</span><span class="caret">▾</span></button></div>'
+                  for n, v, c in [(t("Rent", "Affitto"), 650, t("Housing", "Abitazione")), (t("Phone", "Telefono"), 12, t("Phone", "Telefono")),
+                                  (t("Car insurance", "Assicurazione auto"), 462, t("Pick or create a category", "Scegli o crea una categoria"))])
+    note = f'<div class="small" style="margin:0 0 4px">{t("Car insurance needs a category before this can be imported.", "Assicurazione auto ha bisogno di una categoria prima di importare.")}</div>'
+    act = f'<button class="primary off" aria-disabled="true" data-purpose="scifin/confirm">{t("Import 1 Profile", "Importa 1 Profilo")}</button>'
+    return task(t("Import a Sci-Fin backup", "Importa un backup di Sci-Fin"), t("Schema 10 · exported 1 December", "Schema 10 · esportato il 1° dicembre"),
+                head + ask + rec, note + act, rail="")
+
+
+def scifin_refused():
+    body = (f'<div class="row"><div class="title">{t("This backup is from a newer Sci-Fin", "Questo backup viene da un Sci-Fin più recente")}</div>'
+            f'<p style="margin-top:8px">{t("Its schema is 11; Tesoriere reads Sci-Fin backups up to schema 10. Nothing was imported.", "Il suo schema è 11; Tesoriere legge i backup di Sci-Fin fino allo schema 10. Non è stato importato nulla.")}</p></div>')
+    act = f'<button class="secondary" data-purpose="scifin/other">{t("Pick another file", "Scegli un altro file")}</button>'
+    return task(t("Import a Sci-Fin backup", "Importa un backup di Sci-Fin"), "sci-fin-backup-2027-03-04.json", body, act, rail="")
+
+
+def choice_page(title, line, options, current, purpose):
+    return task(title, line, "".join(opt(o, on=(i == current), purpose=purpose) for i, o in enumerate(options)), rail="")
+
+
+def pick_language():
+    return choice_page(t("Language", "Lingua"), t("The words of the app; what you typed stays as typed", "Le parole dell’app; ciò che hai scritto resta com’è"),
+                       [t("As the device: English", "Come il dispositivo: italiano"), "English", "Italiano"], 0, "pick/language")
+
+
+def pick_theme():
+    return choice_page(t("Theme", "Tema"), t("Light or dark", "Chiaro o scuro"),
+                       [t("As the device", "Come il dispositivo"), t("Light", "Chiaro"), t("Dark", "Scuro")], 0, "pick/theme")
+
+
+def pick_month():
+    months = [(t("December 2026, so far", "dicembre 2026, finora"), 420), (t("November 2026", "novembre 2026"), 1512),
+              (t("October 2026", "ottobre 2026"), 1630), (t("September 2026", "settembre 2026"), 1488)]
+    body = "".join(opt(m, t(f"{eur(v)} spent", f"{eur(v)} spesi"), on=(i == 0), purpose="pick/month") for i, (m, v) in enumerate(months))
+    return task(t("Month", "Mese"), t("For the reports", "Per i resoconti"), body, rail="reports")
+
+
+def category_detail():
+    rows = [("Coop · Via Roma", t("12 Dec · receipt", "12 dic · scontrino"), -11.58), ("Esselunga", t("9 Dec · receipt and bank", "9 dic · scontrino e banca"), -38.20)]
+    body = (f'<div class="row"><div class="line2"><span class="strong">{t("Spent", "Speso")}</span><span class="num">{eur(212.40)} '
+            f'<span class="small">{t("of", "di")} {eur(300)}</span></span></div>{bar(212.40, 300)}</div>'
+            f'<div class="sec"><span>{t("In December", "A dicembre")}</span></div>'
+            + "".join(f'<div class="row tap rule-b" role="button" data-row data-purpose="entry/open"><div class="line2"><span class="strong">{p}</span>'
+                      f'<span class="num">{eur(v, True)}</span></div><div class="small">{d}</div></div>' for p, d, v in rows))
+    body += f'<div class="row"><button class="secondary" data-purpose="category/change">{t("Edit", "Modifica")}</button></div>'
+    return task(t("Groceries", "Spesa"), MONTH(), body, rail="this")
+
+
+def entry_detail():
+    body = (split_card() + f'<div class="sec"><span>{t("Parts", "Parti")}</span></div>'
+            f'<div class="row rule-b line2"><span>{t("Household", "Casa")}</span><span class="num">{eur(70)}</span></div>'
+            f'<div class="row rule-b line2"><span>{t("Gifts", "Regali")}</span><span class="num">{eur(30)}</span></div>'
+            f'<div class="row rule-b line2"><span class="strong">{t("Uncategorised", "Senza categoria")}</span><span class="num">{eur(20)}</span></div>'
+            + "".join(f'<div class="row rule-b"><div class="small">{a}</div><div>{b}</div></div>' for a, b in [
+                (t("Date", "Data"), t("Friday 11 December", "venerdì 11 dicembre")), (t("From", "Da"), t("Savings", "Risparmi")),
+                (t("Bank row", "Riga bancaria"), t("none, entered by hand", "nessuna, inserito a mano"))])
+            + f'<div class="row" style="display:flex;gap:8px"><button class="secondary" data-purpose="entry/split">{t("Split", "Dividi")}</button>'
+            f'<button class="secondary" data-purpose="entry/edit">{t("Edit", "Modifica")}</button></div>'
+            + f'<div class="row"><button class="quiet" data-purpose="trash/move">{t("Move to the Trash", "Sposta nel Cestino")}</button></div>')
+    return task(t("Payment", "Pagamento"), t("Ikea San Giuliano · 11 December", "Ikea San Giuliano · 11 dicembre"), body, rail="ledger")
+
+
+def pair_by_hand():
+    head = (f'<div class="row rule-b small">{t("Receipts from 8 to 12 December whose total is within €0.50 come first; any receipt can be picked.", "Prima gli scontrini dall’8 al 12 dicembre con un totale entro 0,50 €; si può scegliere qualsiasi scontrino.")}</div>')
+    rows = [("Farmacia Centrale", t("9 Dec · waiting", "9 dic · in attesa"), -12.00, True),
+            ("Farmacia Centrale", t("2 Dec · recorded", "2 dic · registrato"), -12.40, False),
+            ("Coop · Via Roma", t("12 Dec · waiting", "12 dic · in attesa"), -48.70, False)]
+    body = head + "".join(opt(p, d, on=on, purpose="pair/pick", end=eur(v, True)) for p, d, v, on in rows)
+    act = f'<button class="primary cut" data-drawn data-purpose="pair/confirm">{t("Pair with Farmacia Centrale, 9 Dec", "Abbina a Farmacia Centrale, 9 dic")}</button>'
+    return task(t("Pair by hand", "Abbina a mano"), t("FARMACIA CENTRALE · 9 Dec · −€12.00", "FARMACIA CENTRALE · 9 dic · −12,00 €"), body, act)
+
+
+def ledger_search():
+    field = (f'<div class="row"><div class="field" data-drawn><span>coop</span></div></div>'
+             f'<div class="sec"><span>{t("2 found, in every month", "2 trovati, in tutti i mesi")}</span></div>')
+    rows = "".join(f'<div class="row tap rule-b" role="button" data-row data-purpose="entry/open"><div class="line2"><span class="strong">{p}</span>'
+                   f'<span class="num">{eur(v, True)}</span></div><div class="small">{d}</div></div>'
+                   for p, d, v in [("Coop · Via Roma", t("12 Dec · receipt", "12 dic · scontrino"), -48.70),
+                                   ("Coop · Via Roma", t("28 Nov · receipt and bank", "28 nov · scontrino e banca"), -61.15)])
+    return task(t("Search", "Cerca"), t("Payee, category or amount", "Beneficiario, categoria o importo"), field + rows, rail="ledger")
+
+
+def edit_category():
+    body = (f'<div class="row"><div class="small">{t("Name", "Nome")}</div><button class="field" data-purpose="category/name"><span>{t("Groceries", "Spesa")}</span></button></div>'
+            f'<div class="row"><div class="small">{t("Plan per month", "Piano al mese")}</div><button class="field" data-purpose="category/plan"><span class="num">{eur(300)}</span></button></div>')
+    act = f'<button class="primary cut" data-drawn data-purpose="category/save">{t("Save Groceries", "Salva Spesa")}</button>'
+    return task(t("Category", "Categoria"), t("Spent in December: €212.40", "Speso a dicembre: 212,40 €"), body, act, rail="plan")
+
+
+def edit_goal():
+    seg = (f'<div class="row"><div class="small">{t("Plan it by", "Pianifica per")}</div><span class="seg" role="radiogroup">'
+           f'<span class="on" role="radio" data-purpose="goal/by-date">{t("A date", "Una data")}</span>'
+           f'<span role="radio" data-purpose="goal/by-amount">{t("A monthly amount", "Un importo al mese")}</span></span></div>')
+    rows = [(t("Name", "Nome"), t("Holiday", "Vacanze"), "goal/name"), (t("Target", "Obiettivo"), eur(1200), "goal/target"),
+            (t("Saved so far", "Messi da parte finora"), eur(400), "goal/saved"), (t("By", "Entro"), t("August 2027", "agosto 2027"), "goal/date")]
+    f = "".join(f'<div class="row"><div class="small">{a}</div><button class="field" data-purpose="{p}"><span>{b}</span><span class="caret">▾</span></button></div>'
+                for a, b, p in rows)
+    note = f'<div class="row small">{t("€100.00 a month, until August", "100,00 € al mese, fino ad agosto")}</div>'
+    act = f'<button class="primary cut" data-drawn data-purpose="goal/save">{t("Save Holiday", "Salva Vacanze")}</button>'
+    return task(t("Goal", "Obiettivo"), t("Money set aside out of Savings", "Soldi messi da parte dai Risparmi"), f + seg + note, act, rail="plan")
+
+
+def edit_recurring():
+    rows = [(t("Name", "Nome"), t("Car insurance", "Assicurazione auto"), "recurring/name"), (t("Amount", "Importo"), eur(462), "recurring/amount"),
+            (t("Every", "Ogni"), t("Year, on the same date", "Anno, alla stessa data"), "recurring/cadence"),
+            (t("Next due", "Prossima scadenza"), t("3 March 2027", "3 marzo 2027"), "recurring/due"),
+            (t("Category", "Categoria"), t("Transport", "Trasporti"), "recurring/category")]
+    f = "".join(f'<div class="row"><div class="small">{a}</div><button class="field" data-purpose="{p}"><span>{b}</span><span class="caret">▾</span></button></div>'
+                for a, b, p in rows)
+    note = f'<div class="row small">{t("Sets aside €38.50 a month in Transport until it is due.", "Mette da parte 38,50 € al mese in Trasporti fino alla scadenza.")}</div>'
+    act = f'<button class="primary cut" data-drawn data-purpose="recurring/save">{t("Save Car insurance", "Salva Assicurazione auto")}</button>'
+    return task(t("Recurring expense", "Spesa ricorrente"), t("A cost known in advance", "Un costo noto in anticipo"), f + note, act, rail="plan")
+
+
+def set_savings():
+    body = (f'<div class="row"><div class="small">{t("Savings", "Risparmi")}</div>'
+            f'<div class="fig" data-text-scale="fixed" style="border-bottom:2px solid var(--ink);padding-bottom:4px">{eur(4820)}</div></div>'
+            f'<div class="row small">{t("The money you have, not set aside in a goal. Changing it later logs the change in the ledger.", "I soldi che hai, non messi da parte in un obiettivo. Cambiarlo dopo registra la modifica nel registro.")}</div>')
+    act = f'<button class="primary cut" data-drawn data-purpose="savings/save">{t("Set Savings, €4,820.00", "Imposta i Risparmi, 4.820,00 €")}</button>'
+    return task(t("Savings", "Risparmi"), t("Not set yet", "Non ancora impostati"), body, act)
+
+
+def this_month_empty():
+    panel = (f'<section class="panel cut row" data-drawn data-ctx="savings" style="padding:16px">'
+             f'<div class="small">{t("Savings", "Risparmi")}</div><div class="title">{t("Not set yet", "Non ancora impostati")}</div>'
+             f'<div style="margin-top:12px"><button class="secondary" data-purpose="savings/set">{t("Set Savings", "Imposta i Risparmi")}</button></div></section>')
+    empty = (f'<div class="sec"><span>{t("Spent against plan", "Speso rispetto al piano")}</span></div>'
+             f'<div class="row small">{t("No categories yet: add them in Plan.", "Ancora nessuna categoria: aggiungile in Piano.")}</div>')
+    inbox_ = (f'<div class="row rule-b head"><div><div class="strong">{t("Chatelaine receipts", "Scontrini di Chatelaine")}</div>'
+              f'<div class="small">{t("No receipt folder chosen", "Nessuna cartella scontrini scelta")}</div></div>'
+              f'<button class="secondary" data-purpose="receipts/folder">{t("Choose", "Scegli")}</button></div>')
+    phone = phone_frame(phone_head(t("This month", "Questo mese"), MONTH(), right=(t("Settings", "Impostazioni"), "settings/open")),
+                        panel + inbox_ + empty, ADD(), place="this")
+    pc = (f'{rail("this")}<main>{pc_top(t("This month", "Questo mese"), MONTH(), ADD())}'
+          f'<div class="cols" style="grid-template-columns:400px minmax(0,1fr)"><div class="col list">{panel}{inbox_}</div>'
+          f'<div class="col list" style="background:var(--surface)">{empty}</div></div></main>')
+    return phone, pc
+
+
+def folder_unreachable():
+    inbox_ = (f'<div class="row rule-b head"><div><div class="strong">{t("Receipt folder not found", "Cartella scontrini non trovata")}</div>'
+              f'<div class="small">{t("Documents/Chatelaine is gone or no longer allowed. No receipt was recorded.", "Documents/Chatelaine non c’è più o non è più consentita. Nessuno scontrino è stato registrato.")}</div></div>'
+              f'<button class="secondary" data-purpose="receipts/folder">{t("Choose again", "Scegli di nuovo")}</button></div>')
+    phone = phone_frame(phone_head(t("This month", "Questo mese"), MONTH(), right=(t("Settings", "Impostazioni"), "settings/open")),
+                        savings_panel() + inbox_ + cat_rows(CATS[:3]), ADD(), place="this")
+    pc = (f'{rail("this")}<main>{pc_top(t("This month", "Questo mese"), MONTH(), ADD())}'
+          f'<div class="cols" style="grid-template-columns:400px minmax(0,1fr)"><div class="col list">{savings_panel()}{inbox_}</div>'
+          f'<div class="col list" style="background:var(--surface)">{cat_rows()}</div></div></main>')
+    return phone, pc
+
+
+def receipts_refused():
+    rows = [("chatelaine-receipt-rc-31.json", t("Needs a newer Tesoriere: format 2", "Serve un Tesoriere più recente: formato 2")),
+            ("chatelaine-receipt-rc-32.json", t("In USD; this Profile is in EUR", "In USD; questo Profilo è in EUR")),
+            ("note.json", t("Cannot be read", "Non si può leggere"))]
+    body = (f'<div class="row small">{t("These files stay in the folder and nothing was recorded from them.", "Questi file restano nella cartella e non è stato registrato nulla.")}</div>'
+            + "".join(f'<div class="row rule-b"><div class="strong" style="overflow-wrap:anywhere">{n}</div><div class="small">{r}</div></div>' for n, r in rows))
+    return task(t("Files not taken", "File non presi"), t("3 of the receipt folder’s files", "3 file della cartella scontrini"), body, rail="this")
+
+
+def category_links():
+    links = "".join(f'<div class="row rule-b line2" role="button" data-row data-purpose="link/change"><span>{a}</span><span class="small">→ {b} ›</span></div>'
+                    for a, b in [(t("Groceries", "Spesa"), t("Groceries", "Spesa")), (t("Cleaning", "Pulizie"), t("Household", "Casa")),
+                                 (t("Pet food", "Cibo animali"), t("Pet food", "Cibo animali")), (t("Pharmacy", "Farmacia"), t("Health", "Salute"))])
+    note = f'<div class="row small">{t("A change files the next receipts; receipts recorded before stay as they are.", "Una modifica vale per i prossimi scontrini; quelli già registrati restano com’erano.")}</div>'
+    return task(t("Category links", "Collegamenti categorie"), t("Chatelaine → Tesoriere", "Chatelaine → Tesoriere"), note + links, rail="")
+
+
+def close_many():
+    """R33's dialog when the review holds changes of several kinds."""
+    phone, pc = receipt_review()
+    d = (f'<div class="scrim" data-ctx="dialog"><div class="dialog cut" data-drawn role="dialog" aria-modal="true">'
+         f'<h2 class="title">{t("Close this receipt?", "Chiudere questo scontrino?")}</h2>'
+         f'<p style="margin-top:8px">{t("Your changes here will be lost: 2 lines moved to another category, the source changed to Holiday, Pet food added as a category. The receipt stays waiting.", "Le modifiche andranno perse: 2 righe spostate in un’altra categoria, la fonte cambiata in Vacanze, Cibo animali aggiunta come categoria. Lo scontrino resta in attesa.")}</p>'
+         f'<div class="acts"><button class="primary cut" data-drawn data-purpose="dialog/stay">{t("Stay in the review", "Resta nella revisione")}</button>'
+         f'<button class="quiet" style="align-self:flex-start" data-purpose="close/discard">{t("Close and lose the changes", "Chiudi e perdi le modifiche")}</button></div></div></div>')
+    return phone + d, pc + d
+
+
+def new_month():
+    phone, pc = plan()
+    d = (f'<div class="scrim" data-ctx="dialog"><div class="dialog cut" data-drawn role="dialog" aria-modal="true">'
+         f'<h2 class="title">{t("Start January?", "Iniziare gennaio?")}</h2>'
+         f'<p style="margin-top:8px">{t("December stays as it is. January starts with every category at €0.00 spent and the same plans; Rent, €650.00, is due on 1 January.", "Dicembre resta com’è. Gennaio inizia con ogni categoria a 0,00 € spesi e gli stessi piani; Affitto, 650,00 €, scade il 1° gennaio.")}</p>'
+         f'<div class="acts"><button class="primary cut" data-drawn data-purpose="month/start">{t("Start January", "Inizia gennaio")}</button>'
+         f'<button class="quiet" style="align-self:flex-start" data-purpose="month/not-yet">{t("Not yet", "Non ancora")}</button></div></div></div>')
+    return phone + d, pc + d
+
+
+NOTICES = {  # name: (title en, title it, body en, body it, action en, action it, purpose); R144, R145, the desktop's one instance
+    "moved": ("Your data file was damaged", "Il file dei dati era danneggiato",
+              "Tesoriere set it aside as tesoriere-damaged-2026-12-02.db and started with an empty file. Nothing was deleted. Restore your latest backup to bring your data back.",
+              "Tesoriere l’ha messo da parte come tesoriere-damaged-2026-12-02.db ed è partito con un file vuoto. Non è stato cancellato nulla. Ripristina il tuo ultimo backup per riavere i dati.",
+              "Restore a backup", "Ripristina un backup", "notice/restore"),
+    "not-moved": ("Your data file is damaged", "Il file dei dati è danneggiato",
+                  "Tesoriere could not set it aside, so it did not open it. Nothing was deleted. Make room on the device or move the file yourself, then open Tesoriere again.",
+                  "Tesoriere non è riuscito a metterlo da parte, quindi non l’ha aperto. Non è stato cancellato nulla. Libera spazio sul dispositivo o sposta tu il file, poi riapri Tesoriere.",
+                  "Try again", "Riprova", "notice/retry"),
+    "no-space": ("Not enough free space", "Spazio libero insufficiente",
+                 "Before this update Tesoriere keeps a copy of your data, and there is no room for it. Your data is as it was. Free some space, then try again.",
+                 "Prima di questo aggiornamento Tesoriere tiene una copia dei tuoi dati, e non c’è spazio. I tuoi dati sono com’erano. Libera un po’ di spazio, poi riprova.",
+                 "Try again", "Riprova", "notice/retry"),
+    "newer": ("Your data is from a newer Tesoriere", "I tuoi dati vengono da un Tesoriere più recente",
+              "It was saved by a version that writes schema 3; this one reads up to schema 2. Nothing was changed. Install the newer Tesoriere.",
+              "Sono stati salvati da una versione che scrive lo schema 3; questa legge fino allo schema 2. Non è stato cambiato nulla. Installa il Tesoriere più recente.",
+              "Close", "Chiudi", "notice/close"),
+    "update-failed": ("The update of your data did not finish", "L’aggiornamento dei dati non è finito",
+                      "Your data is as it was before, and a copy is kept beside it. Tesoriere will try again when it opens next.",
+                      "I tuoi dati sono come prima, e una copia è tenuta accanto. Tesoriere riproverà alla prossima apertura.",
+                      "Try again", "Riprova", "notice/retry"),
+    "not-read": ("Tesoriere could not read your data", "Tesoriere non è riuscito a leggere i dati",
+                 "The file is in place and nothing was changed. Restart the device, then open Tesoriere again.",
+                 "Il file è al suo posto e non è stato cambiato nulla. Riavvia il dispositivo, poi riapri Tesoriere.",
+                 "Try again", "Riprova", "notice/retry"),
+    "busy": ("Tesoriere is already open", "Tesoriere è già aperto",
+             "Another Tesoriere window is using your data. Close it first, then open Tesoriere here.",
+             "Un’altra finestra di Tesoriere sta usando i tuoi dati. Chiudila prima, poi apri Tesoriere qui.",
+             "Close", "Chiudi", "notice/close"),
+}
+
+
+def notice(key):
+    te, ti, be, bi, ae, ai, purpose = NOTICES[key]
+    body = (f'<div class="mark big cut" data-drawn>T</div><h1 class="title" style="margin-top:24px">{t(te, ti)}</h1>'
+            f'<p style="margin-top:8px;max-width:34em">{t(be, bi)}</p>'
+            f'<div style="margin-top:32px"><button class="primary cut" data-drawn data-purpose="{purpose}">{t(ae, ai)}</button></div>')
+    phone = (f'<div class="phone"><div class="sys-top" aria-hidden="true"><span>12:30</span></div>'
+             f'<div style="flex:1;padding:24px 16px;display:flex;flex-direction:column;justify-content:flex-end" data-ctx="notice">{body}</div>'
+             f'<div class="sys-bottom" aria-hidden="true"><i></i></div></div>')
+    pc = f'<div style="display:flex;justify-content:center;padding-top:96px"><div style="width:480px" data-ctx="notice">{body}</div></div>'
+    return phone, pc
+
+
+LABELS = [  # StoredLabels (shared/.../model/StoredLabels.kt): stored in English, shown in the active language (R07)
+    ("Correction", "Correzione"), ("Starting balance", "Saldo iniziale"), ("Auto-deposit", "Deposito automatico"),
+    ("Payday", "Giorno di paga"), ("Savings", "Risparmi"), ("Goal deleted — returned to Savings", "Obiettivo eliminato — restituito ai Risparmi"),
+    ("Recurring sweep", "Accantonamento ricorrente"), ("Deletion reversal", "Storno per eliminazione"),
+    ("Edit reconciliation", "Riconciliazione per modifica"), ("Account closed", "Conto chiuso"), ("Opening balance", "Saldo di apertura"),
+    ("Paid off", "Saldato"), ("Increased", "Aumentato"), ("Loan", "Prestito"), ("Loan payment", "Rata del prestito"),
+    ("Savings goal", "Obiettivo di risparmio"), ("Loan finished", "Prestito estinto"),
+    ("Payment from a deleted goal", "Pagamento da un obiettivo eliminato"), ("Payment to a deleted account", "Pagamento a un conto eliminato"),
+    ("Restored from the Trash", "Ripristinato dal Cestino"), ("Statement entry", "Voce dell’estratto"),
+]
+
+
+def ledger_labels():
+    """The words the app itself writes into the ledger, as rows would show them (R07: stored in English, shown in the
+    active language). One row per label, so the owner reads every one."""
+    rows = "".join(f'<div class="row rule-b" data-row><div class="line2"><span class="strong">{t(en, it)}</span>'
+                   f'<span class="num">{eur(-10 - i, True)}</span></div><div class="small">{t("written by the app", "scritto dall’app")}</div></div>'
+                   for i, (en, it) in enumerate(LABELS))
+    return task(t("Ledger", "Registro"), t("Rows the app writes itself", "Righe che l’app scrive da sé"), rows, rail="ledger", left=False)
+
+
 SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "receipt-close": lambda: receipt_review(dialog=True), "statement-import": statement_import,
            "split-editor": split_editor, "add-payment": add_payment, "first-run": first_run, "ledger": ledger, "plan": plan, "reports": reports,
-           "settings": settings}
+           "settings": settings,
+           # second set (Task 5)
+           "pick-category": pick_category, "move-line": move_line, "link-category": link_category,
+           "add-chatelaine-category": add_chatelaine_category, "file-difference": file_difference, "pick-source": pick_source,
+           "pick-date": pick_date, "payee": payee, "add-payment-typing": typing, "pair-by-hand": pair_by_hand,
+           "scifin-password": scifin_password, "scifin-review": scifin_review, "scifin-refused": scifin_refused,
+           "pick-language": pick_language, "pick-theme": pick_theme, "pick-month": pick_month,
+           "category-detail": category_detail, "entry-detail": entry_detail, "ledger-search": ledger_search,
+           "edit-category": edit_category, "edit-goal": edit_goal, "edit-recurring": edit_recurring, "set-savings": set_savings,
+           "this-month-empty": this_month_empty, "folder-unreachable": folder_unreachable, "receipts-refused": receipts_refused,
+           "category-links": category_links, "receipt-close-many": close_many, "new-month": new_month,
+           "ledger-labels": ledger_labels,
+           **{f"notice-{k}": (lambda k=k: notice(k)) for k in NOTICES}}
 
 
 def main():

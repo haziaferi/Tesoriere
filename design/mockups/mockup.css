@@ -239,3 +239,13 @@ nav.bottom { min-height: 64px; align-items: center; padding: 4px; }
 .bar-top.three .quiet { white-space: nowrap; max-width: none; }
 .bar-top.three .hr { justify-content: flex-end; }
 .fixed-dock .primary { min-height: 56px; line-height: 20px; text-align: center; padding: 8px 16px; }
+
+/* second set (phase 2 plan, Task 5, 2026-12-02): the current choice in a picker, the date grid, the system keyboard's band */
+.row.sel { background: var(--selected); box-shadow: inset 3px 0 0 var(--ink); }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(40px, 1fr)); gap: 4px; padding: 0 12px 12px; }
+.cal .dow { text-align: center; font-size: 14px; line-height: 20px; color: var(--sub); font-weight: 600; padding: 4px 0; }
+.cal .day { min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-weight: 600; }
+.cal .day.on { background: var(--ink); color: var(--page); }
+.cal .day.pad { visibility: hidden; }
+.sys-kbd { height: 280px; flex: none; display: flex; align-items: center; justify-content: center; background: var(--track);
+           color: var(--sub); font-size: 12px; }
