@@ -6,8 +6,11 @@ import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -33,9 +36,17 @@ class MainActivity : ComponentActivity() {
         setContent {
             val model by app.model.collectAsState()
             val density = LocalDensity.current
-            val top = WindowInsets.statusBars.getTop(density)
-            val bottom = WindowInsets.navigationBars.getBottom(density)
-            val bands = with(density) { SystemBands(top.toDp(), bottom.toDp()) }
+            // the system bars and a camera cutout, on every side: a phone runs in portrait, but a large
+            // screen in landscape has its navigation bar or cutout at the side (SPEC R16)
+            val clear = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+            val dir = LocalLayoutDirection.current
+            val bands = with(density) {
+                SystemBands(
+                    clear.getTop(density).toDp(), clear.getBottom(density).toDp(),
+                    clear.getLeft(density, dir).let { if (dir == LayoutDirection.Ltr) it else clear.getRight(density, dir) }.toDp(),
+                    clear.getRight(density, dir).let { if (dir == LayoutDirection.Ltr) it else clear.getLeft(density, dir) }.toDp(),
+                )
+            }
             CompositionLocalProvider(LocalSystemBands provides bands) {
                 model?.let { TesoriereApp(it, app.nav) }
             }

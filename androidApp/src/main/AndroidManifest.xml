@@ -22,9 +22,16 @@
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <!--
+          Portrait only on the phone, for v1 (owner, 2026-12-02: "lock portrait mode for v1"; SPEC
+          R16). Android 16 ignores the lock on screens 600 dp and wider (an app targeting API 36),
+          so a tablet or an unfolded foldable may still turn: there the app shows its PC layout,
+          which keeps every side's system bar clear.
+        -->
         <activity
             android:name=".android.MainActivity"
             android:exported="true"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
