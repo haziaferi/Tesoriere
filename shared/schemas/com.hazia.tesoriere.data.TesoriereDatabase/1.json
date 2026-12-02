@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "0894f3bd201d3e08f001999ecddeddfe",
+    "identityHash": "4a1bca041915337cc9161bf35456488c",
     "entities": [
       {
         "tableName": "profiles",
@@ -1024,7 +1024,7 @@
       },
       {
         "tableName": "app_state",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `schemaVersion` INTEGER NOT NULL, `activeProfileId` TEXT NOT NULL, `profilesEnabled` INTEGER NOT NULL, `lastBackupExportDate` TEXT, `lastBackupImportDate` TEXT, `receiptProfileId` TEXT, `theme` TEXT NOT NULL, `accent` TEXT NOT NULL, `language` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `schemaVersion` INTEGER NOT NULL, `activeProfileId` TEXT NOT NULL, `profilesEnabled` INTEGER NOT NULL, `lastBackupExportDate` TEXT, `lastBackupImportDate` TEXT, `receiptProfileId` TEXT, `lookTheme` TEXT NOT NULL, `lookAccent` TEXT NOT NULL, `lookLanguage` TEXT NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -1066,20 +1066,20 @@
             "affinity": "TEXT"
           },
           {
-            "fieldPath": "theme",
-            "columnName": "theme",
+            "fieldPath": "lookTheme",
+            "columnName": "lookTheme",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "accent",
-            "columnName": "accent",
+            "fieldPath": "lookAccent",
+            "columnName": "lookAccent",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "language",
-            "columnName": "language",
+            "fieldPath": "lookLanguage",
+            "columnName": "lookLanguage",
             "affinity": "TEXT",
             "notNull": true
           }
@@ -1278,7 +1278,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0894f3bd201d3e08f001999ecddeddfe')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4a1bca041915337cc9161bf35456488c')"
     ]
   }
 }

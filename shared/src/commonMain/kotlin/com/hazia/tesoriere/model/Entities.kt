@@ -317,9 +317,9 @@ data class AppState(
      * (SPEC R07). Device-only: a backup carries none of them (SPEC R130). Part of schema 1, edited
      * in place until the first install (phase 2 plan, Task 6).
      */
-    val theme: ThemeChoice = ThemeChoice.DEVICE,
-    val accent: Accent = Accent.STEEL,
-    val language: LanguageChoice = LanguageChoice.DEVICE,
+    val lookTheme: ThemeChoice = ThemeChoice.DEVICE,
+    val lookAccent: Accent = Accent.STEEL,
+    val lookLanguage: LanguageChoice = LanguageChoice.DEVICE,
 )
 
 /**

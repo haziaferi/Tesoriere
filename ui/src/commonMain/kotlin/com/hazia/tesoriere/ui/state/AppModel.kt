@@ -3,10 +3,12 @@ package com.hazia.tesoriere.ui.state
 import com.hazia.tesoriere.data.ProfileRepository
 import com.hazia.tesoriere.data.Update
 import com.hazia.tesoriere.engine.Clock
+import com.hazia.tesoriere.engine.LockState
 import com.hazia.tesoriere.engine.NewMonth
 import com.hazia.tesoriere.engine.Trash
 import com.hazia.tesoriere.model.Accent
 import com.hazia.tesoriere.model.AppState
+import com.hazia.tesoriere.model.CopySchedule
 import com.hazia.tesoriere.model.LanguageChoice
 import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.model.ThemeChoice
@@ -53,7 +55,14 @@ data class AppUi(
     val today: LocalDate,
     /** The open Profile's categories in the Trash, by id, for Spending's own bars (SPEC R124). */
     val trashed: Map<String, String> = emptyMap(),
+    /** The device's own settings Settings shows the state of (SPEC R16): copies, lock, the Trash. */
+    val device: DeviceState = DeviceState(),
+    /** The device's language as the app reads it, for `English, as the device` (SPEC R07). */
+    val deviceLang: Lang = Lang.EN,
 )
+
+/** The automatic copy's schedule (SPEC R18), whether the app lock is set, and the open Profile's items in the Trash. */
+data class DeviceState(val copies: CopySchedule? = null, val lock: LockState = LockState.OFF, val trashItems: Int = 0)
 
 /**
  * The app above its screens (SPEC R16): it reads the store once at start, runs the month cycle on
@@ -75,12 +84,13 @@ class AppModel(
 
     init {
         scope.launch { open() }
-        scope.launch { platform.deviceDark.collect { _ -> _state.update { compose(it.profile, it.app, it.choices, it.notices, it.loading, it.trashed) } } }
+        scope.launch { platform.deviceDark.collect { _ -> _state.update { compose(it.profile, it.app, it.choices, it.notices, it.loading, it.trashed, it.device) } } }
     }
 
     private fun compose(
         profile: ProfileData?, app: AppState?, choices: LookChoices, notices: List<StartNotice>, loading: Boolean,
         trashed: Map<String, String> = emptyMap(),
+        device: DeviceState = DeviceState(),
     ): AppUi {
         val dark = when (choices.theme) {
             ThemeChoice.DEVICE -> platform.deviceDark.value
@@ -88,18 +98,19 @@ class AppModel(
             ThemeChoice.DARK -> true
         }
         val lang = resolve(choices.language, platform.deviceLanguage)
-        return AppUi(profile, app, Look(dark, choices.accent), strings(lang), lang, notices, choices, repo != null, loading, clock.today(), trashed)
+        return AppUi(profile, app, Look(dark, choices.accent), strings(lang), lang, notices, choices, repo != null, loading, clock.today(), trashed, device,
+            resolve(LanguageChoice.DEVICE, platform.deviceLanguage))
     }
 
     private fun choicesOf(app: AppState?, fallback: LookChoices) =
-        app?.let { LookChoices(it.theme, it.accent, it.language) } ?: fallback
+        app?.let { LookChoices(it.lookTheme, it.lookAccent, it.lookLanguage) } ?: fallback
 
     private suspend fun show(profile: ProfileData?, app: AppState?) {
-        val trashed = profile?.let { d ->
-            repo?.trash().orEmpty().filter { it.profileId == d.profileId }
-                .flatMap { Trash.decode(it.payload)?.categories.orEmpty() }.associate { it.id to it.name }
-        }.orEmpty()
-        _state.update { compose(profile, app, choicesOf(app, it.choices), it.notices, loading = false, trashed = trashed) }
+        val r = repo
+        val items = if (r != null && profile != null) r.trash().filter { it.profileId == profile.profileId } else emptyList()
+        val trashed = items.flatMap { Trash.decode(it.payload)?.categories.orEmpty() }.associate { it.id to it.name }
+        val device = if (r != null) DeviceState(r.copySchedule(), r.lock().state, items.size) else DeviceState()
+        _state.update { compose(profile, app, choicesOf(app, it.choices), it.notices, loading = false, trashed = trashed, device = device) }
     }
 
     private suspend fun open() = writes.withLock {
@@ -151,12 +162,12 @@ class AppModel(
     private fun choose(change: (LookChoices) -> LookChoices) {
         val now = _state.value
         if (now.profile == null) {
-            _state.update { compose(it.profile, it.app, change(it.choices), it.notices, it.loading, it.trashed) }
+            _state.update { compose(it.profile, it.app, change(it.choices), it.notices, it.loading, it.trashed, it.device) }
             return
         }
         updateWithApp { app, d ->
             val c = change(choicesOf(app, now.choices))
-            app.copy(theme = c.theme, accent = c.accent, language = c.language) to d
+            app.copy(lookTheme = c.theme, lookAccent = c.accent, lookLanguage = c.language) to d
         }
     }
 }

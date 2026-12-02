@@ -27,8 +27,13 @@ import java.awt.Dimension
 import java.io.File
 import java.util.UUID
 
-/** Where the store lives: `%LOCALAPPDATA%\Tesoriere\tesoriere.db` (phase 2 plan, provisional choices). */
-fun dataDir(): File = File(System.getenv("LOCALAPPDATA") ?: System.getProperty("user.home"), "Tesoriere")
+/**
+ * Where the store lives: `%LOCALAPPDATA%\Tesoriere\tesoriere.db` (phase 2 plan, provisional choices).
+ * A development run names another folder with `-Dtesoriere.dataDir=…`, so it never touches the
+ * installed app's store.
+ */
+fun dataDir(): File = System.getProperty("tesoriere.dataDir")?.let(::File)
+    ?: File(System.getenv("LOCALAPPDATA") ?: System.getProperty("user.home"), "Tesoriere")
 
 /**
  * The Windows host (SPEC R06, R16): one instance at a time, the store opened through the guard

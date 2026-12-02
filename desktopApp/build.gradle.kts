@@ -21,5 +21,7 @@ dependencies {
 compose.desktop {
     application {
         mainClass = "com.hazia.tesoriere.desktop.MainKt"
+        // `./gradlew :desktopApp:run -Ptesoriere.dataDir=<folder>` runs on a store of its own
+        (findProperty("tesoriere.dataDir") as String?)?.let { jvmArgs += "-Dtesoriere.dataDir=${rootProject.file(it).absolutePath}" }
     }
 }

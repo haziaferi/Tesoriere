@@ -25,6 +25,9 @@ import com.hazia.tesoriere.ui.screens.plan.planState
 import com.hazia.tesoriere.ui.screens.reports.ReportsActions
 import com.hazia.tesoriere.ui.screens.reports.ReportsScreen
 import com.hazia.tesoriere.ui.screens.reports.reportsState
+import com.hazia.tesoriere.ui.screens.settings.SettingsActions
+import com.hazia.tesoriere.ui.screens.settings.SettingsScreen
+import com.hazia.tesoriere.ui.screens.settings.settingsState
 import com.hazia.tesoriere.ui.screens.thismonth.ThisMonthActions
 import com.hazia.tesoriere.ui.screens.thismonth.ThisMonthScreen
 import com.hazia.tesoriere.ui.screens.thismonth.thisMonthState
@@ -97,6 +100,13 @@ private fun Screens(ui: AppUi, d: ProfileData, screen: Screen, phone: Boolean, m
             // this month's reports: the month picker that changes it waits for the second set of mockups (Task 5)
             reportsState(d, ui.today.ymKey(), ui.today, ui.trashed), ui.today, phone, ui.lang,
             ReportsActions(changeMonth = LATER, nav = places),
+        )
+        Screen.Settings -> SettingsScreen(
+            settingsState(d, ui.app, ui.choices, ui.deviceLang, ui.device), phone, ui.lang,
+            // the theme, language and folder steps, the links on the phone and a link's change
+            // wait for the second set of mockups (Task 5); the data rows for phase 2b
+            SettingsActions(theme = LATER, accent = model::setAccent, language = LATER, folder = LATER, links = LATER,
+                link = { LATER() }, data = { LATER() }, nav = places),
         )
         // the screens of PRs D and E
         else -> Unit

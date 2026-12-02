@@ -48,7 +48,7 @@ class AppModelTest {
         first.settled { it.profile != null }
         first.setAccent(Accent.MAUVE)
         assertEquals(Accent.MAUVE, first.settled { it.look.accent == Accent.MAUVE }.look.accent)
-        assertEquals(Accent.MAUVE, repo.appState()?.accent)
+        assertEquals(Accent.MAUVE, repo.appState()?.lookAccent)
 
         val again = AppModel(repo, clock, { "x" }, TestPlatform(), this).settled { it.profile != null }
         assertEquals(Look(dark = false, accent = Accent.MAUVE), again.look)
@@ -65,7 +65,7 @@ class AppModelTest {
         model.setLanguage(LanguageChoice.EN)
         val ui = model.settled { it.lang == Lang.EN }
         assertEquals(En, ui.strings)
-        assertEquals(LanguageChoice.EN, repo.appState()?.language)
+        assertEquals(LanguageChoice.EN, repo.appState()?.lookLanguage)
     }
 
     // SPEC:R16

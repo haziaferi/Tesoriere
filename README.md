@@ -8,7 +8,9 @@ A personal savings and budgeting app for Android and Windows, offline first. It 
 
 A Kotlin Multiplatform build with JDK 21: `shared/` holds the engine, with no Compose; `ui/` the screens in Compose Multiplatform, built to SPEC R16 and R149; `androidApp/` and `desktopApp/` the two hosts. The engine's tests and the UI tests run on the JVM; the UI tests are headless desktop Compose tests that hold the pinned elements' sizes, the 40 dp targets, text at 200 %, the palette and the words (SPEC R43):
 
-    ./gradlew :shared:desktopTest :ui:desktopTest
+    ./gradlew :shared:desktopTest :ui:desktopTest :desktopApp:test
+
+The Windows app runs from the build with `./gradlew :desktopApp:run -Ptesoriere.dataDir=build-logs/run-data`, on a store of its own; without the property it opens `%LOCALAPPDATA%\Tesoriere\tesoriere.db`, the installed app's.
 
 CI (`.github/workflows/tests.yml`) runs them on every push and pull request, with the build of both apps, the check that the Android app declares no network permission (SPEC R08), the self-test of the mockup scorers, and a check that the committed mockups and `design/mockups/strings.tsv` are what `make_mockups.py` and `tools/mockup_strings.py` write.
 
