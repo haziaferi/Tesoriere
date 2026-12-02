@@ -18,11 +18,20 @@ fun parseTextScale(regOutput: String): Float {
 
 /** Windows' text size, read once at start (phase 2 plan, provisional choices). */
 object TextScale {
-    fun read(): Float = runCatching {
-        val p = ProcessBuilder("reg.exe", "query", """HKCU\Software\Microsoft\Accessibility""", "/v", "TextScaleFactor")
-            .redirectErrorStream(true).start()
-        val out = p.inputStream.bufferedReader().readText()
-        p.waitFor(5, TimeUnit.SECONDS)
-        parseTextScale(out)
-    }.getOrDefault(1f)
+    fun read(): Float = regQuery("""HKCU\Software\Microsoft\Accessibility""", "TextScaleFactor")?.let(::parseTextScale) ?: 1f
 }
+
+/**
+ * `reg.exe query <key> /v <value>`'s output, read-only, or null when it fails or takes over 5
+ * seconds: the process is waited for first (its output is a few lines, well inside the pipe's
+ * buffer) and killed on the timeout, so a hung query never holds up the start.
+ */
+internal fun regQuery(key: String, value: String): String? = runCatching {
+    val p = ProcessBuilder("reg.exe", "query", key, "/v", value).redirectErrorStream(true).start()
+    if (!p.waitFor(5, TimeUnit.SECONDS)) {
+        p.destroyForcibly()
+        null
+    } else {
+        p.inputStream.bufferedReader().readText()
+    }
+}.getOrNull()

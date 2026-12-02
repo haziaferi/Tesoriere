@@ -8,7 +8,6 @@ import com.hazia.tesoriere.ui.state.Platform
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.File
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 /**
  * The PC, as the screens see it: the language of the user's Windows, and its app theme and
@@ -33,12 +32,7 @@ class DesktopPlatform : Platform {
 
     override suspend fun openFile(kind: FileKind): OpenedFile? = null
 
-    private fun query(key: String, value: String): String? = runCatching {
-        val p = ProcessBuilder("reg.exe", "query", key, "/v", value).redirectErrorStream(true).start()
-        val out = p.inputStream.bufferedReader().readText()
-        p.waitFor(5, TimeUnit.SECONDS)
-        out
-    }.getOrNull()
+    private fun query(key: String, value: String): String? = regQuery(key, value)
 
     private fun regDword(key: String, value: String): Int? =
         query(key, value)?.let { Regex("""$value\s+REG_DWORD\s+0x([0-9a-fA-F]+)""").find(it) }?.groupValues?.get(1)?.toIntOrNull(16)

@@ -16,6 +16,7 @@ import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.text.resolve
 import com.hazia.tesoriere.ui.text.strings
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -59,6 +60,11 @@ data class AppUi(
     val device: DeviceState = DeviceState(),
     /** The device's language as the app reads it, for `English, as the device` (SPEC R07). */
     val deviceLang: Lang = Lang.EN,
+    /**
+     * The last read or write of the store failed (SPEC R141, R145): nothing was written, and the screens
+     * show what is stored. A code: how it reads waits for the second set of mockups (Task 5).
+     */
+    val storeError: Boolean = false,
 )
 
 /** The automatic copy's schedule (SPEC R18), whether the app lock is set, and the open Profile's items in the Trash. */
@@ -113,17 +119,34 @@ class AppModel(
         _state.update { compose(profile, app, choicesOf(app, it.choices), it.notices, loading = false, trashed = trashed, device = device) }
     }
 
-    private suspend fun open() = writes.withLock {
+    /**
+     * Runs [block] alone among the store's reads and writes. A store that fails (disk full, busy,
+     * damaged: SPEC R141, R145) rolls its transaction back; the failure is kept as [AppUi.storeError]
+     * and the screens show what is stored, so it never ends the app or leaves it blank.
+     */
+    private suspend fun guarded(block: suspend (ProfileRepository) -> Unit) = writes.withLock {
         val r = repo ?: return@withLock _state.update { it.copy(loading = false) }
+        try {
+            block(r)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            val stored = runCatching { r.open() to r.appState() }.getOrNull()
+            if (stored != null) runCatching { show(stored.first, stored.second) }
+            _state.update { it.copy(loading = false, storeError = true) }
+        }
+    }
+
+    private suspend fun open() = guarded { r ->
         val opened = r.open()
         // SPEC R70: each open processes the months since the last one processed
         val d = opened?.let { o -> (r.update(o.profileId) { NewMonth.runCatchUp(it, clock, ids).first } as? Update.Saved)?.data ?: o }
         show(d, r.appState())
     }
 
-    /** Reads the store again: after a write made elsewhere, or when the app comes back to the front. */
+    /** Reads the store again, and the day: after a write made elsewhere, or when the app comes back to the front. */
     fun reload() {
-        scope.launch { writes.withLock { repo?.let { r -> show(r.open(), r.appState()) } } }
+        scope.launch { guarded { r -> show(r.open(), r.appState()) } }
     }
 
     /**
@@ -137,9 +160,8 @@ class AppModel(
 
     private fun write(op: suspend (ProfileRepository, String) -> Update) {
         scope.launch {
-            writes.withLock {
-                val r = repo ?: return@withLock
-                val id = _state.value.profile?.profileId ?: return@withLock
+            guarded { r ->
+                val id = _state.value.profile?.profileId ?: return@guarded
                 when (val u = op(r, id)) {
                     is Update.Saved -> show(u.data, r.appState())
                     is Update.Refused -> show(r.open(), r.appState())

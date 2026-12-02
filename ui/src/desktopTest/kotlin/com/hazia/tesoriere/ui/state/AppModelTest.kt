@@ -84,6 +84,34 @@ class AppModelTest {
         assertTrue(model.settled { it.look.dark }.look.dark, "as the device, the device's change is followed")
     }
 
+    // SPEC:R141 SPEC:R145
+    @Test
+    fun `a write that fails leaves the app open on what was stored, and says so`() = withScope {
+        val (repo, clock) = freshStore()
+        repo.createProfile("Main", "p-1")
+        val model = AppModel(repo, clock, { "x" }, TestPlatform(), this)
+        val before = model.settled { it.profile != null }
+        // a step that throws stands for the store failing mid-transaction (disk full, busy): the scope must not die
+        model.update { error("disk full") }
+        val after = model.settled { it.storeError }
+        assertEquals(before.profile, after.profile, "nothing written, the Profile as stored")
+        model.setAccent(Accent.MAUVE)
+        val again = model.settled { it.look.accent == Accent.MAUVE }
+        assertFalse(again.storeError, "the next write that succeeds clears it")
+    }
+
+    // SPEC:R16 SPEC:R20
+    @Test
+    fun `a reload reads the day again`() = withScope {
+        val (repo, clock) = freshStore()
+        repo.createProfile("Main", "p-1")
+        val model = AppModel(repo, clock, { "x" }, TestPlatform(), this)
+        model.settled { it.profile != null }
+        clock.setDay(kotlinx.datetime.LocalDate(2027, 1, 1))
+        model.reload()
+        assertEquals(kotlinx.datetime.LocalDate(2027, 1, 1), model.settled { it.today.year == 2027 }.today)
+    }
+
     // SPEC:R144 SPEC:R145
     @Test
     fun `a store not opened still opens the app, with its notice and no data`() = withScope {

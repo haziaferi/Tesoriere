@@ -41,6 +41,14 @@ class PlanStateTest {
         assertEquals("€60.00 a month, until December 2027", goalLine(laptop, today, En, Lang.EN))
     }
 
+    // SPEC:R55 SPEC:R56
+    @Test
+    fun `a goal that has reached its target shows no monthly line`() {
+        val full = d.goals.map { it.copy(saved = it.target!!) }
+        val goals = planState(d.copy(goals = full), today).goals
+        assertTrue(goals.all { goalLine(it, today, En, Lang.EN) == null }, goals.toString())
+    }
+
     // SPEC:R62
     @Test
     fun `a yearly 462_00 insurance reads 38_50 a month`() {

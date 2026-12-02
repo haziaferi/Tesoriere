@@ -33,9 +33,10 @@ data class PlanState(val categories: List<Category>, val goals: List<GoalLine>, 
 
 fun planState(d: ProfileData, today: LocalDate): PlanState {
     val goals = d.goals.map { g ->
-        val derived = Goals.derive(g, today)
-        val end = derived.months?.let { m -> g.targetDate?.firstOfMonth() ?: today.firstOfMonth().plusMonthsClamped(m, 1) }
-        GoalLine(g.id, g.name, g.saved, g.target, derived.monthly, end)
+        // a goal that has reached its target asks for nothing more a month (SPEC R56)
+        val derived = Goals.derive(g, today).takeUnless { Goals.commitmentEnded(g) }
+        val end = derived?.months?.let { m -> g.targetDate?.firstOfMonth() ?: today.firstOfMonth().plusMonthsClamped(m, 1) }
+        GoalLine(g.id, g.name, g.saved, g.target, derived?.monthly, end)
     }
     val recurring = d.recurringExpenses.filter { it.finishedAt == null }.map { e ->
         val apportioned = with(Recurring) { e.cadence.apportioned }

@@ -1,6 +1,9 @@
 package com.hazia.tesoriere.desktop
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import java.awt.event.WindowAdapter
+import java.awt.event.WindowEvent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
@@ -56,6 +59,15 @@ fun main() {
         val state = rememberWindowState(size = DpSize(1280.dp, 800.dp))
         Window(onCloseRequest = ::exitApplication, state = state, title = En.appName) {
             window.minimumSize = Dimension(1024, 700)
+            // back to the window: the store and the day are read again, so an app left open across
+            // the 1st shows the new month (SPEC R70), as Android does on resume
+            DisposableEffect(window) {
+                val focus = object : WindowAdapter() {
+                    override fun windowGainedFocus(e: WindowEvent?) = model.reload()
+                }
+                window.addWindowFocusListener(focus)
+                onDispose { window.removeWindowFocusListener(focus) }
+            }
             val d = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(d.density, fontScale)) {
                 TesoriereApp(model, nav)
