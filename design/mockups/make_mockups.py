@@ -251,7 +251,7 @@ def import_summary():
 def statement_import():
     head = phone_head(t("Bank statement", "Estratto conto"), t("ING · 1–14 December · 6 rows", "ING · 1–14 dicembre · 6 righe"),
                       left=(t("Close", "Chiudi"), "close/import"))
-    conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 3 rows: €51.00 out, €40.00 in", "Registra 3 righe: 51,00 € in uscita, 40,00 € in entrata")}</button>'
+    conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 3 rows: €51.00 out, €40.00 in", "Registra 3 righe: 51,00 € escono, 40,00 € entrano")}</button>'
     strip = f'<div class="small">{t("3 ticked · 2 pairs waiting for you · 1 recorded already", "3 spuntate · 2 abbinamenti in attesa · 1 già registrata")}</div>'
     phone = phone_frame(head, statement_rows(), conf, strip=strip)
     pc = (f'{rail("this")}<main>{pc_top(t("Bank statement", "Estratto conto"), t("ING · 1–14 December · 6 rows", "ING · 1–14 dicembre · 6 righe"), conf)}'

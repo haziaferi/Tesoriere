@@ -236,3 +236,6 @@ nav.bottom { min-height: 64px; align-items: center; padding: 4px; }
 .bar-top.three .hsub, .bar-top.three .hl:empty ~ .hsub { grid-column: 1 / 4; grid-row: 3; }
 .bar-top.three { row-gap: 0; }
 .bar-top.three .title { margin-top: 8px; }
+.bar-top.three .quiet { white-space: nowrap; max-width: none; }
+.bar-top.three .hr { justify-content: flex-end; }
+.fixed-dock .primary { min-height: 56px; line-height: 20px; text-align: center; padding: 8px 16px; }
