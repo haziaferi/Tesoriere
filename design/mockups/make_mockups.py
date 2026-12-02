@@ -452,7 +452,7 @@ def settings_parts():
 
 def settings():
     look, rec, rest = settings_parts()
-    phone = phone_frame(phone_head(t("Settings", "Impostazioni"), None, left=(t("Back", "Indietro"), "settings/back")),
+    phone = phone_frame(phone_head(t("Settings", "Impostazioni"), None),
                         look + rec + rest, "", strip="")
     links = "".join(f'<div class="row rule-b line2" role="button" data-row data-purpose="link/change"><span>{a}</span><span class="small">→ {b} ›</span></div>'
                     for a, b in [(t("Groceries", "Spesa"), t("Groceries", "Spesa")), (t("Cleaning", "Pulizie"), t("Household", "Casa")),

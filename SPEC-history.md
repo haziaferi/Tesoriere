@@ -422,3 +422,4 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-02 · R149 · changed · bar refitted apart from the accents: #576f8b light, #6886a9 dark · owner
 - 2026-12-02 · R16 · changed · one header shape and height on every screen · owner
 - 2026-12-02 · R16 · changed · bottom action in one spot (option 2), task strip, system bands kept clear · owner
+- 2026-12-02 · R16 · changed · no Back button on Settings; the system back leaves it · owner
