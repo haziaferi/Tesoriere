@@ -370,6 +370,7 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 | Charts | every bar in the one bar colour (R149), each labelled with its category and amount, sorted by size, with no legend | R10, R149 |
 | Spent against plan | each category shows its spent and planned figures and one bar; the part past the plan is hatched in the same bar colour; no words for under or over the plan | R10, R11 |
 | Close on a review | top-left on the phone, top-right on the PC; the two need not match | R31, R107 |
+| Screen header | one shape on every screen: a title row and the line under it are always there, empty or not, so the header keeps one height and the title one place (93 dp on the phone, 96 on the PC at 100% text); it grows only with the text size; a Close or Back takes the same width wherever it sits | R14 |
 | Themes | light and dark, following the device, with an override in the settings | R10 |
 | Tap targets | at least 40 dp on phone and PC, Chatelaine's floor | R14 |
 | Text contrast | at least 7:1, 4.5:1 for large text (WCAG AAA), in both themes | R10 |

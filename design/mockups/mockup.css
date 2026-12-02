@@ -194,3 +194,24 @@ nav.bottom a, nav.rail a { overflow-wrap: normal; }
 .v3bar { height: 80px; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(112px, 152px) repeat(2, minmax(0, 1fr)); }
 .v3bar .slot .field { padding: 0 8px; font-size: 14px; }
 .v3bar .strip-text { font-size: 12px; line-height: 16px; }
+
+/* one header shape on every screen (owner, 2026-12-02): fixed rows, so its height and the title's place never change */
+.bar-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 48px 20px;
+           column-gap: 8px; align-items: center; padding: 8px 8px 8px 16px; min-height: 85px; }
+.bar-top .hl { grid-column: 1; grid-row: 1; display: flex; }
+.bar-top .hl:empty { display: none; }
+.bar-top .title { grid-column: 2; grid-row: 1; }
+.bar-top .hl:empty + .title { grid-column: 1 / 3; }
+.bar-top .hr { grid-column: 3; grid-row: 1; display: flex; }
+.bar-top .hsub { grid-column: 2; grid-row: 2; align-self: start; }
+.bar-top .hl:empty ~ .hsub { grid-column: 1 / 3; }
+.pc .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 32px 20px; row-gap: 4px;
+           align-items: center; min-height: 96px; align-content: center; }
+.pc .top .title { grid-column: 1; grid-row: 1; }
+.pc .top .hsub { grid-column: 1; grid-row: 2; align-self: start; }
+.pc .top .tact { grid-column: 2; grid-row: 1 / 3; display: flex; align-items: center; gap: 16px; }
+.bar-top .hl:not(:empty) { min-width: 56px; }
+.bar-top { grid-template-rows: minmax(48px, auto) minmax(20px, auto); }
+.pc .top { grid-template-rows: minmax(32px, auto) minmax(20px, auto); }
+.bar-top .quiet { white-space: normal; max-width: 124px; text-align: center; }
+.bar-top .title { min-width: 0; overflow-wrap: break-word; }

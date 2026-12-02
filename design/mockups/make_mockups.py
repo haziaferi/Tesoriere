@@ -59,13 +59,15 @@ def rail(on):
 def phone_head(title, sub=None, left=None, right=None):
     l = (f'<button class="quiet" data-purpose="{left[1]}">{left[0]}</button>') if left else ""
     r = (f'<button class="quiet" data-purpose="{right[1]}">{right[0]}</button>') if right else ""
-    s = f'<div class="small">{sub}</div>' if sub else ""
-    return f'<header class="head rule-b" data-ctx="top">{l}<div style="flex:1"><h1 class="title">{title}</h1>{s}</div>{r}</header>'
+    # one header shape on every screen (owner, 2026-12-02): the title row and the line under it are always there, so
+    # the header keeps one height and the title one place whether or not a screen has a subtitle or a Close
+    return (f'<header class="bar-top rule-b" data-ctx="top"><span class="hl">{l}</span><h1 class="title">{title}</h1>'
+            f'<span class="hr">{r}</span><div class="small hsub">{sub or ""}</div></header>')
 
 
 def pc_top(title, sub=None, right=""):
-    s = f'<div class="small">{sub}</div>' if sub else ""
-    return f'<div class="top" data-ctx="top"><div><h1 class="title">{title}</h1>{s}</div>{right}</div>'
+    return (f'<div class="top" data-ctx="top"><h1 class="title">{title}</h1><div class="small hsub">{sub or ""}</div>'
+            f'<div class="tact">{right}</div></div>')
 
 
 def bar(spent, plan):
