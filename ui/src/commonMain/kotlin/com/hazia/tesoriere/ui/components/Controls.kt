@@ -1,0 +1,108 @@
+package com.hazia.tesoriere.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.hazia.tesoriere.ui.theme.LocalPalette
+import com.hazia.tesoriere.ui.theme.TesoriereShapes
+import com.hazia.tesoriere.ui.theme.TesoriereType
+
+/**
+ * A field that opens a picker: [value] on the surface with an ink underline and a caret, 48 dp
+ * high (SPEC R16). Its label, where the mockups show one, sits above it as small text.
+ */
+@Composable
+fun Field(value: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val p = LocalPalette.current
+    val source = remember { MutableInteractionSource() }
+    val shape = TesoriereShapes.field
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 48.dp).focusRing(source, shape).clip(shape).background(p.surface)
+            .drawBehind { val w = 2.dp.toPx(); drawRect(p.ink, Offset(0f, size.height - w), size.copy(height = w)) }
+            .clickable(source, null, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Txt(value, modifier = Modifier.weight(1f))
+        Txt("▾", color = p.secondary)
+    }
+}
+
+/** A segmented choice, such as the accent (SPEC R16, R149): the chosen one on the selected colour with an ink underline. */
+@Composable
+fun Seg(options: List<String>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
+    val p = LocalPalette.current
+    val shape = TesoriereShapes.control
+    Row(modifier.border(1.dp, p.edge, shape).clip(shape).selectableGroup()) {
+        options.forEachIndexed { i, label ->
+            val on = i == selected
+            Box(
+                Modifier.sizeIn(minWidth = 72.dp, minHeight = 40.dp)
+                    .then(if (on) Modifier.background(p.selected).drawBehind {
+                        val h = 3.dp.toPx(); drawRect(p.ink, Offset(0f, size.height - h), size.copy(height = h))
+                    } else Modifier)
+                    .selectable(on, role = Role.RadioButton) { onSelect(i) }
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) { Txt(label, TesoriereType.small.copy(fontWeight = TesoriereType.strong.fontWeight), if (on) p.ink else p.secondary) }
+        }
+    }
+}
+
+/**
+ * A row's tick, 48 dp with a 24 dp box (SPEC R16 Statement import): ticked, an ink box with a
+ * check in the page colour; [duplicate], a dashed box for a row recorded already.
+ */
+@Composable
+fun Tick(checked: Boolean, modifier: Modifier = Modifier, duplicate: Boolean = false, onToggle: (Boolean) -> Unit) {
+    val p = LocalPalette.current
+    Box(modifier.size(48.dp).toggleable(checked, role = Role.Checkbox, onValueChange = onToggle), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(24.dp).drawBehind {
+                val r = CornerRadius(4.dp.toPx())
+                if (checked) {
+                    drawRoundRect(p.ink, cornerRadius = r)
+                    val check = Path().apply {
+                        moveTo(size.width * 0.25f, size.height * 0.52f)
+                        lineTo(size.width * 0.43f, size.height * 0.70f)
+                        lineTo(size.width * 0.76f, size.height * 0.32f)
+                    }
+                    drawPath(check, p.page, style = Stroke(3.dp.toPx(), cap = StrokeCap.Square, join = StrokeJoin.Miter))
+                } else {
+                    val s = 2.dp.toPx()
+                    drawRoundRect(
+                        p.edge, Offset(s / 2, s / 2), size.copy(size.width - s, size.height - s), r,
+                        Stroke(s, pathEffect = if (duplicate) PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())) else null),
+                    )
+                }
+            },
+        )
+    }
+}
