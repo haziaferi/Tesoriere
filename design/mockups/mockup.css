@@ -225,3 +225,14 @@ nav.bottom a, nav.rail a { overflow-wrap: normal; }
 .phone .fixed-dock { min-height: 80px; padding: 12px 16px; }
 .phone .strip { min-height: 64px; }
 nav.bottom { min-height: 64px; align-items: center; padding: 4px; }
+
+/* three-row header, for comparison (owner asked 2026-12-02): buttons on top, then the title, then its line */
+.bar-top.three { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 48px minmax(28px, auto) minmax(20px, auto);
+                 padding: 4px 8px 8px 16px; }
+.bar-top.three .hl { grid-column: 1; grid-row: 1; display: flex; margin-left: -8px; }
+.bar-top.three .hl:empty { display: flex; }
+.bar-top.three .hr { grid-column: 3; grid-row: 1; }
+.bar-top.three .title, .bar-top.three .hl:empty + .title { grid-column: 1 / 4; grid-row: 2; }
+.bar-top.three .hsub, .bar-top.three .hl:empty ~ .hsub { grid-column: 1 / 4; grid-row: 3; }
+.bar-top.three { row-gap: 0; }
+.bar-top.three .title { margin-top: 8px; }

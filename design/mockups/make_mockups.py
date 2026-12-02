@@ -192,7 +192,7 @@ def files_by_cat():
 
 def receipt_review(dialog=False):
     src, conf, note = review_dock()
-    head = phone_head(t("Receipt 1 of 3", "Scontrino 1 di 3"), None, left=(t("Close", "Chiudi"), "close/review"), right=(t("Later", "Dopo"), "close/later"))
+    head = phone_head(t("Receipt 1 of 3", "Scontrino 1 di 3"), t("From Chatelaine · 2 more waiting", "Da Chatelaine · altri 2 in attesa"), left=(t("Close", "Chiudi"), "close/review"), right=(t("Later", "Dopo"), "close/later"))
     phone = phone_frame(head, receipt_card() + receipt_lines(), note.replace('margin-bottom:8px', 'margin:0 0 4px') + conf,
                         strip=src)
     pc = (f'{rail("this")}<main>{pc_top(t("Receipt 1 of 3", "Scontrino 1 di 3"), t("From Chatelaine", "Da Chatelaine"), f"""<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/review">{t("Close", "Chiudi")}</button><button class="quiet" data-purpose="close/later">{t("Later", "Dopo")}</button>{conf}</div>""")}'
@@ -296,7 +296,7 @@ def pay_fields():
 
 def split_editor():
     save = f'<button class="primary cut" data-drawn data-purpose="split/save">{t("Save, €20.00 uncategorised", "Salva, 20,00 € senza categoria")}</button>'
-    head = phone_head(t("Split the payment", "Dividi il pagamento"), None, left=(t("Close", "Chiudi"), "close/split"))
+    head = phone_head(t("Split the payment", "Dividi il pagamento"), t("Ikea San Giuliano · 11 December", "Ikea San Giuliano · 11 dicembre"), left=(t("Close", "Chiudi"), "close/split"))
     sec = f'<div class="sec"><span>{t("Parts", "Parti")}</span><span>{eur(120)} {t("in all", "in tutto")}</span></div>'
     phone = phone_frame(head, split_card() + sec + split_parts(), save,
                         strip=f'<div class="small">{t("€100.00 in categories · €20.00 uncategorised for now", "100,00 € in categorie · 20,00 € per ora senza categoria")}</div>')
@@ -485,7 +485,7 @@ def entry_fields():
 
 def add_payment():
     save = f'<button class="primary cut" data-purpose="entry/save">{t("Save payment, €23.40", "Salva pagamento, 23,40 €")}</button>'
-    head = phone_head(t("New payment", "Nuovo pagamento"), None, left=(t("Close", "Chiudi"), "close/entry"))
+    head = phone_head(t("New payment", "Nuovo pagamento"), t("Logged by hand, into December", "Inserito a mano, a dicembre"), left=(t("Close", "Chiudi"), "close/entry"))
     phone = phone_frame(head, entry_fields(), save,
                         strip=f'<div class="small">{t("Health this month, with this payment: €35.40 of €40.00", "Salute questo mese, con questo pagamento: 35,40 € di 40,00 €")}</div>')
     top = (f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/entry">'
