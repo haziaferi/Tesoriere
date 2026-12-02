@@ -7,9 +7,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.hazia.tesoriere.engine.ymKey
 import com.hazia.tesoriere.model.ProfileData
+import com.hazia.tesoriere.ui.frame.Place
+import com.hazia.tesoriere.ui.screens.PlaceNav
+import com.hazia.tesoriere.ui.screens.ledger.LedgerActions
+import com.hazia.tesoriere.ui.screens.ledger.LedgerScreen
+import com.hazia.tesoriere.ui.screens.ledger.ledgerLines
 import com.hazia.tesoriere.ui.state.AppModel
 import com.hazia.tesoriere.ui.state.AppUi
 import com.hazia.tesoriere.ui.state.Nav
@@ -42,11 +51,26 @@ fun TesoriereApp(model: AppModel, nav: Nav) {
     }
 }
 
+/**
+ * A button whose screen comes with a later part of phase 2 (Add payment and the split editor in
+ * PR D, the receipt review and the statement import in PR E) or waits for the second set of
+ * mockups (Task 5): it does nothing yet.
+ */
+private val LATER: () -> Unit = {}
+
 @Composable
 private fun Screens(ui: AppUi, d: ProfileData, screen: Screen, phone: Boolean, model: AppModel, nav: Nav) {
+    val places = PlaceNav(onPlace = nav::toPlace, onSettings = { nav.go(Screen.Settings) })
     when (screen) {
-        // the screens fill in with phase 2's tasks: the four places and Settings in PR C, the task
-        // screens in PRs D and E
+        Screen.AtPlace(Place.LEDGER) -> {
+            val lines = ledgerLines(d, ui.today.ymKey())
+            var picked by remember { mutableStateOf<String?>(null) }
+            // on the PC the newest payment shows until another entry is picked
+            val selected = picked ?: lines.firstOrNull { l -> d.payments.any { it.id == l.id } }?.id
+            LedgerScreen(d, lines, selected, ui.today, phone, ui.lang,
+                LedgerActions(add = LATER, open = { if (!phone) picked = it }, split = { LATER() }, edit = { LATER() }, nav = places))
+        }
+        // the screens of PRs D and E
         else -> Unit
     }
 }

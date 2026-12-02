@@ -126,6 +126,9 @@ object It : Strings {
     override fun categoryThisMonth(category: String) = "$category questo mese"
     override fun today(day: String) = "Oggi, $day"
     override fun toGoal(name: String) = "All’obiettivo: $name"
+    override val incomeSalaryByHand = "Entrata: stipendio, inserita a mano"
+    override val fromSavingsSource = "dai Risparmi"
+    override fun categoryList(names: List<String>, difference: Boolean) = (names + listOfNotNull("differenza".takeIf { difference })).joinToString(", ")
 
     override val categories = "Categorie"
     override val goals = "Obiettivi"

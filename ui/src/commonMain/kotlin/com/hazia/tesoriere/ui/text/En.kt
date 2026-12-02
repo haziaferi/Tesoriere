@@ -109,6 +109,9 @@ object En : Strings {
     override fun categoryThisMonth(category: String) = "$category this month"
     override fun today(day: String) = "Today, $day"
     override fun toGoal(name: String) = "To goal: $name"
+    override val incomeSalaryByHand = "Income: salary, logged by hand"
+    override val fromSavingsSource = "from Savings"
+    override fun categoryList(names: List<String>, difference: Boolean) = (names + listOfNotNull("difference".takeIf { difference })).joinToString(", ")
 
     override val categories = "Categories"
     override val goals = "Goals"

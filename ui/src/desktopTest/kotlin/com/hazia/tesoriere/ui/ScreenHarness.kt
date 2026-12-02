@@ -84,13 +84,16 @@ fun ComposeUiTest.boundsOfText(text: String): DpRect =
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.pinned() = Pinned(boundsOf("header"), boundsOf("bar"), boundsOf("strip"), boundsOf("dock"), boundsOf("rail"))
 
-/** Every clickable node narrower or shorter than [min], named by its text or tag. */
+/**
+ * Every clickable node narrower or shorter than [min], named by its text or tag. Its own laid-out
+ * size is measured, not its bounds on screen: a row half scrolled out of a list is clipped, not small.
+ */
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.clickableUnder(min: Dp = 40.dp): List<String> =
     onAllNodes(hasClickAction()).fetchSemanticsNodes()
-        .map { it to dp(it) }
-        .filter { (_, r) -> r.right - r.left < min - 0.5.dp || r.bottom - r.top < min - 0.5.dp }
-        .map { (n, r) -> "${label(n)} ${r.right - r.left} x ${r.bottom - r.top}" }
+        .map { n -> n to with(density) { n.size.width.toDp() to n.size.height.toDp() } }
+        .filter { (_, s) -> s.first < min - 0.5.dp || s.second < min - 0.5.dp }
+        .map { (n, s) -> "${label(n)} ${s.first} x ${s.second}" }
 
 /** Every clickable node, with its bounds. */
 @OptIn(ExperimentalTestApi::class)
