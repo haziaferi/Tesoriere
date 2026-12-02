@@ -50,6 +50,16 @@ object MockupData {
         pay("brico", day(1), "20.00", "Brico", Part("household", cents("20.00"))),
     )
 
+    /**
+     * September to November, 8,435.00 out of Savings in all: with Savings at 4,820.00 over those
+     * 91 days, Savings covers about 52 days (SPEC R98), as the mockups say.
+     */
+    val earlier = listOf(
+        pay("sep", LocalDate(2026, 9, 1), "2,811.66", "Studio Rossi", Part(null, cents("2,811.66"))),
+        pay("oct", LocalDate(2026, 10, 1), "2,811.67", "Studio Rossi", Part(null, cents("2,811.67"))),
+        pay("nov", LocalDate(2026, 11, 1), "2,811.67", "Studio Rossi", Part(null, cents("2,811.67"))),
+    )
+
     val profile: ProfileData = Fixture.profile(
         savings = "4,820.00",
         categories = categories,
@@ -58,7 +68,7 @@ object MockupData {
             Fixture.goal("laptop", "New laptop", saved = "210.00", target = "900.00").copy(monthly = cents("60.00"), mode = GoalMode.AMOUNT),
         ),
     ).copy(
-        payments = payments,
+        payments = payments + earlier,
         recurringExpenses = listOf(
             Fixture.recurring("rent", "650.00", Cadence.MONTHLY, LocalDate(2026, 1, 1), LocalDate(2027, 1, 1), name = "Rent", categoryId = "household"),
             Fixture.recurring("phone", "12.00", Cadence.MONTHLY, LocalDate(2026, 1, 18), day(18), name = "Phone", categoryId = "household"),

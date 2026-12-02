@@ -19,6 +19,9 @@ import com.hazia.tesoriere.ui.screens.PlaceNav
 import com.hazia.tesoriere.ui.screens.ledger.LedgerActions
 import com.hazia.tesoriere.ui.screens.ledger.LedgerScreen
 import com.hazia.tesoriere.ui.screens.ledger.ledgerLines
+import com.hazia.tesoriere.ui.screens.thismonth.ThisMonthActions
+import com.hazia.tesoriere.ui.screens.thismonth.ThisMonthScreen
+import com.hazia.tesoriere.ui.screens.thismonth.thisMonthState
 import com.hazia.tesoriere.ui.state.AppModel
 import com.hazia.tesoriere.ui.state.AppUi
 import com.hazia.tesoriere.ui.state.Nav
@@ -62,6 +65,12 @@ private val LATER: () -> Unit = {}
 private fun Screens(ui: AppUi, d: ProfileData, screen: Screen, phone: Boolean, model: AppModel, nav: Nav) {
     val places = PlaceNav(onPlace = nav::toPlace, onSettings = { nav.go(Screen.Settings) })
     when (screen) {
+        Screen.AtPlace(Place.THIS_MONTH) -> ThisMonthScreen(
+            // the receipt folder is read from phase 2's Task 15: until then none is counted
+            thisMonthState(d, waiting = 0, lastReceipt = null, today = ui.today), phone, ui.lang,
+            // a category's detail on the phone waits for the second set of mockups (Task 5)
+            ThisMonthActions(review = LATER, import = LATER, add = LATER, settings = { nav.go(Screen.Settings) }, category = { LATER() }, nav = places),
+        )
         Screen.AtPlace(Place.LEDGER) -> {
             val lines = ledgerLines(d, ui.today.ymKey())
             var picked by remember { mutableStateOf<String?>(null) }

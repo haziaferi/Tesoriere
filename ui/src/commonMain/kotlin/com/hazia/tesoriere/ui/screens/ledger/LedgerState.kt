@@ -51,7 +51,8 @@ data class LedgerLine(
 fun ledgerLines(d: ProfileData, ym: String): List<LedgerLine> {
     data class Keyed(val line: LedgerLine, val at: Instant, val payment: Boolean)
     val payments = d.payments.filter { it.date.ymKey() == ym }.map { Keyed(paymentLine(it), it.loggedAt, true) }
-    val rows = d.transactions.filter { it.date.ymKey() == ym }.map { Keyed(rowLine(it), it.loggedAt, false) }
+    val goals = d.goals.associate { it.id to it.name }
+    val rows = d.transactions.filter { it.date.ymKey() == ym }.map { Keyed(rowLine(it, goals), it.loggedAt, false) }
     return (payments + rows)
         .sortedWith(compareByDescending<Keyed> { it.line.date }.thenByDescending { it.payment }.thenByDescending { it.at })
         .map { it.line }
@@ -68,7 +69,7 @@ private fun paymentLine(p: Payment): LedgerLine {
     return LedgerLine(p.id, p.date, p.payee ?: "", detail, -p.total, kind)
 }
 
-private fun rowLine(t: Transaction): LedgerLine {
+private fun rowLine(t: Transaction, goals: Map<String, String>): LedgerLine {
     val key = TransactionKey.parse(t.key)
     val effect = Ledger.savingsEffect(t)
     return when {
@@ -76,7 +77,11 @@ private fun rowLine(t: Transaction): LedgerLine {
             t.id, t.date, typed(t.payee), LedgerDetail(salaryByHand = t.hoursWorked == null && t.payee != StoredLabels.AUTO_DEPOSIT && t.payee != StoredLabels.PAYDAY),
             effect, LineKind.INCOME,
         )
-        key is TransactionKey.GoalKey && t.amount > 0 -> LedgerLine(t.id, t.date, "", LedgerDetail(goalId = key.id), effect, LineKind.GOAL_MOVE)
+        key is TransactionKey.GoalKey && t.amount > 0 -> {
+            // the goal's name as it is now, or as the row kept it when the goal has gone
+            val name = goals[key.id] ?: t.targetLabel
+            LedgerLine(t.id, t.date, name, LedgerDetail(goalId = key.id), effect, LineKind.GOAL_MOVE)
+        }
         else -> LedgerLine(t.id, t.date, typed(t.payee).ifEmpty { typed(t.targetLabel) }, LedgerDetail(listOfNotNull(t.categoryId)), effect, LineKind.OTHER)
     }
 }
@@ -105,8 +110,8 @@ fun categoryName(d: ProfileData, id: String?, s: Strings): String =
     id?.let { c -> d.categories.firstOrNull { it.id == c }?.name } ?: s.uncategorised
 
 /** The entry's first line: the payee, or for money put into a goal, `To goal: Holiday` (SPEC R16 Ledger). */
-fun ledgerTitle(line: LedgerLine, d: ProfileData, s: Strings): String = when (line.kind) {
-    LineKind.GOAL_MOVE -> d.goals.firstOrNull { it.id == line.detail.goalId }?.name?.let(s::toGoal) ?: ""
+fun ledgerTitle(line: LedgerLine, s: Strings): String = when (line.kind) {
+    LineKind.GOAL_MOVE -> s.toGoal(line.title)
     else -> line.title
 }
 

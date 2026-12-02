@@ -78,7 +78,7 @@ class LedgerStateTest {
         val move = ledgerLines(d, "2026-12").single { it.id == "move" }
         assertEquals(LineKind.GOAL_MOVE, move.kind)
         assertEquals(-cents("100.00"), move.amount)
-        assertEquals("To goal: Holiday", ledgerTitle(move, d, En))
+        assertEquals("To goal: Holiday", ledgerTitle(move, En))
         assertEquals("Moved from Savings", ledgerDetail(move.detail, d, En))
     }
 

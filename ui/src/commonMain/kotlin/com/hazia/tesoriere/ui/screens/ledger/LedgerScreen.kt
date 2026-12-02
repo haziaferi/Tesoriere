@@ -97,7 +97,7 @@ private fun Entries(d: ProfileData, lines: List<LedgerLine>, selected: String?, 
             item(key = "day-$day") { SectionHead(DateText.dayLong(day, lang, today.year)) }
             items(rows, key = { it.id }) { line ->
                 EntryRow(
-                    ledgerTitle(line, d, s), ledgerDetail(line.detail, d, s), MoneyText.format(line.amount, lang, signed = true),
+                    ledgerTitle(line, s), ledgerDetail(line.detail, d, s), MoneyText.format(line.amount, lang, signed = true),
                     if (line.id == selected) Modifier.background(p.selected) else Modifier,
                 ) { open(line.id) }
             }
