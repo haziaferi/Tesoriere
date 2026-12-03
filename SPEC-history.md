@@ -433,3 +433,4 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-03 · R16 · changed · Logging a payment: payment only in phase 2; a Goal short of the amount asks first (R54) · owner
 - 2026-12-03 · R16 · changed · third set accepted: First run's language picker and Profile name; new Sci-Fin import row · owner
 - 2026-12-03 · R16 · changed · Sci-Fin import from the settings: a row in Your data, as R19's any-time import · owner
+- 2026-12-03 · R16 · changed · Bottom action: the strip grows with large text; the spot grows to hold a note on why the action is off · owner
