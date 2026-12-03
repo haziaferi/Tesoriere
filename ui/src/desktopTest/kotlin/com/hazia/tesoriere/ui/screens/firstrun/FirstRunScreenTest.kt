@@ -140,8 +140,10 @@ class FirstRunScreenTest {
     // SPEC:R16 (PR D review, M2)
     @Test
     fun `two taps on Start empty make one Profile`() = firstRun { model, _, repo ->
+        // the second and third requests come from the model, not the screen: once the first write lands, first
+        // run is gone and has no button left to tap (CI saw that race); the choices turning off is the next test's
         onNodeWithText("Start empty").performClick()
-        onNodeWithText("Start empty").performClick()
+        model.startEmpty()
         model.startEmpty()
         waitUntil(timeoutMillis = 5_000) { model.state.value.profile != null }
         runBlocking { model.awaitWrites() }
