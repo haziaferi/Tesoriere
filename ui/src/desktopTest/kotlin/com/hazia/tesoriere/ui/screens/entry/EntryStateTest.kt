@@ -6,8 +6,10 @@ import com.hazia.tesoriere.payments.PaymentSource
 import com.hazia.tesoriere.payments.Payments
 import com.hazia.tesoriere.ui.screens.MockupData
 import com.hazia.tesoriere.ui.state.EntryDraft
+import com.hazia.tesoriere.ui.state.GoalShort
 import com.hazia.tesoriere.ui.state.amount
 import com.hazia.tesoriere.ui.state.entryOf
+import com.hazia.tesoriere.ui.state.goalShort
 import com.hazia.tesoriere.ui.text.En
 import com.hazia.tesoriere.ui.text.It
 import com.hazia.tesoriere.ui.text.Lang

@@ -29,7 +29,6 @@ import com.hazia.tesoriere.ui.screens.ledger.ledgerLines
 import com.hazia.tesoriere.ui.screens.plan.PlanActions
 import com.hazia.tesoriere.ui.screens.plan.PlanScreen
 import com.hazia.tesoriere.ui.screens.plan.planState
-import com.hazia.tesoriere.ui.screens.receipt.CloseOutcome
 import com.hazia.tesoriere.ui.screens.receipt.ReceiptReviewScreens
 import com.hazia.tesoriere.ui.screens.reports.ReportsActions
 import com.hazia.tesoriere.ui.screens.reports.ReportsScreen
@@ -50,6 +49,7 @@ import com.hazia.tesoriere.ui.screens.thismonth.receiptsRow
 import com.hazia.tesoriere.ui.screens.thismonth.thisMonthState
 import com.hazia.tesoriere.ui.state.AppModel
 import com.hazia.tesoriere.ui.state.AppUi
+import com.hazia.tesoriere.ui.state.CloseOutcome
 import com.hazia.tesoriere.ui.state.EntryFlow
 import com.hazia.tesoriere.ui.state.Nav
 import com.hazia.tesoriere.ui.state.Screen
@@ -200,6 +200,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
     val place = (stack.first() as? Screen.AtPlace)?.place ?: Place.THIS_MONTH
     val addPayment = { entry.start(ui.today); nav.go(Screen.AddPayment) }
     val reading by model.reading.collectAsState()
+    val statementReading by model.statementReading.collectAsState()
     val inbox by model.receipts.waiting.collectAsState()
     // the folder named once per reference, not on every composition (Task 15 review, L6)
     val folderRef = d.receiptSettings?.folder
@@ -221,7 +222,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             // a category's detail on the phone waits for the second set of mockups (Task 5); Review
             // opens the receipts waiting now, one at a time (SPEC R16 Receipt review)
             ThisMonthActions(review = { if (model.startReview()) nav.go(Screen.ReceiptReview) }, import = { openStatementFrom(model, nav) }, add = addPayment, settings = { nav.go(Screen.Settings) }, category = { LATER() }, nav = places,
-                choose = model::chooseReceiptFolder, refused = { nav.go(Screen.ReceiptsRefused) }),
+                choose = model::chooseReceiptFolder, refused = { nav.go(Screen.ReceiptsRefused) }, busy = statementReading),
             panel,
         )
     }

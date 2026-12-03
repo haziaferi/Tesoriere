@@ -12,6 +12,8 @@ import com.hazia.tesoriere.receipts.ReceiptFile
 import com.hazia.tesoriere.receipts.Receipts
 import com.hazia.tesoriere.ui.state.AppModel
 import com.hazia.tesoriere.ui.state.OpenedFile
+import com.hazia.tesoriere.ui.state.RowView
+import com.hazia.tesoriere.ui.state.StatementModel
 import com.hazia.tesoriere.ui.state.TestPlatform
 import com.hazia.tesoriere.ui.state.freshStore
 import com.hazia.tesoriere.ui.state.settled

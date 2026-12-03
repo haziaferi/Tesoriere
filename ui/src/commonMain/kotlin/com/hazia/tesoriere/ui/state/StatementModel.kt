@@ -1,4 +1,4 @@
-package com.hazia.tesoriere.ui.screens.statement
+package com.hazia.tesoriere.ui.state
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,13 +17,6 @@ import com.hazia.tesoriere.statements.BankRow
 import com.hazia.tesoriere.statements.ReviewRow
 import com.hazia.tesoriere.statements.RowStatus
 import com.hazia.tesoriere.statements.StatementImport
-import com.hazia.tesoriere.ui.screens.entry.GoalShort
-import com.hazia.tesoriere.ui.screens.entry.goalShort
-import com.hazia.tesoriere.ui.screens.receipt.BankPairTarget
-import com.hazia.tesoriere.ui.screens.receipt.CloseOutcome
-import com.hazia.tesoriere.ui.state.AppModel
-import com.hazia.tesoriere.ui.state.OpenedFile
-import com.hazia.tesoriere.ui.state.decodeText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
@@ -141,8 +134,16 @@ class StatementModel(
     /** Each row's own key, in the review's order (the order never changes). */
     private var keys: List<String> = emptyList()
 
-    /** What the user did on a row that the engine's row does not hold: the difference's category, the one in place of a category gone, a receipt picked by hand. */
-    private data class Held(val differenceCategory: String? = null, val replacement: String? = null, val hand: String? = null)
+    /**
+     * What the user did on a row that the engine's row does not hold: the difference's category, the
+     * one in place of a category gone, a receipt picked by hand, and the suggestion turned down.
+     */
+    private data class Held(
+        val differenceCategory: String? = null,
+        val replacement: String? = null,
+        val hand: String? = null,
+        val rejected: Boolean = false,
+    )
 
     private var held by mutableStateOf<Map<String, Held>>(emptyMap())
 
@@ -167,23 +168,70 @@ class StatementModel(
     @Volatile
     private var generation = 0
 
-    /** Reads the file off the calling thread and builds the review (SPEC R103-R107); nothing applies once the import ended. */
+    /** The statement's rows as parsed, and the day the review was built on: a rebuild reviews them again. */
+    private var parsed: List<BankRow> = emptyList()
+    private var today: LocalDate = LocalDate(1970, 1, 1)
+
+    /** The Profile data the review was built from, or null when it is to be built again (PR E review, M2). */
+    @Volatile
+    private var builtFrom: ProfileData? = null
+
+    /**
+     * Reads the file off the calling thread and builds the review (SPEC R103-R107); nothing applies
+     * once the import ended. Should the Profile shown have changed during the read (a receipt
+     * recorded meanwhile, say), the review is built again on it, so its pairs are suggested (PR E review, M2).
+     */
     suspend fun read() {
         val mine = ++generation
         if (done) return
         val d = data() ?: return
-        val today = model.state.value.today
-        val built = withContext(Dispatchers.Default) {
-            if (file.tooLarge) return@withContext emptyList()
+        val day = model.state.value.today
+        val (rowsRead, built) = withContext(Dispatchers.Default) {
+            if (file.tooLarge) return@withContext emptyList<BankRow>() to emptyList()
             val text = decodeText(file.bytes)
-            val parsed = if (OFX.containsMatchIn(text)) StatementImport.parseOfx(text) else StatementImport.parseCsv(text)
+            val p = if (OFX.containsMatchIn(text)) StatementImport.parseOfx(text) else StatementImport.parseCsv(text)
             // past the cap the statement is refused as too large, before any review is built (Task 17 review, M2)
-            if (parsed.isEmpty() || parsed.size > MAX_ROWS) emptyList() else StatementImport.review(d, parsed, today)
+            if (p.isEmpty() || p.size > MAX_ROWS) emptyList<BankRow>() to emptyList() else p to StatementImport.review(d, p, day)
         }
         if (mine != generation || done) return
+        parsed = rowsRead
+        today = day
         keys = keysOf(built)
         rows = built
+        builtFrom = d
         step = if (built.isEmpty()) StatementStep.NO_ROWS else StatementStep.REVIEW
+        data()?.let(::refresh)
+    }
+
+    /**
+     * The review built again on [d] when it was built from other data (PR E review, M2): a receipt
+     * recorded or paired since gets its row suggested, and a row recorded since reads so. What the
+     * user did stays under each row's own key: a row that reads as it did keeps its tick, a category
+     * filed stays, a suggestion turned down stays down, a pair made stays paired, and one that can
+     * no longer be recorded stays to say so. Nothing while a write runs; the screens call it when the
+     * Profile shown changes, and Record and Pair before they act.
+     */
+    fun refresh(d: ProfileData) {
+        if (done || writing || step != StatementStep.REVIEW || d === builtFrom) return
+        val fresh = StatementImport.review(d, parsed, today)
+        val freshKeys = keysOf(fresh)
+        val before = keys.zip(rows).toMap()
+        val h = held
+        rows = fresh.mapIndexed { i, n -> merged(d, before[freshKeys[i]], n, h[freshKeys[i]]) }
+        keys = freshKeys
+        builtFrom = d
+    }
+
+    private fun merged(d: ProfileData, o: ReviewRow?, n: ReviewRow, h: Held?): ReviewRow {
+        if (o == null) return n
+        if (paired(d, o)) return o
+        var r = n.copy(draft = n.draft ?: o.draft)
+        // a suggestion no longer made: kept, so the row says the pair can no longer be recorded (SPEC R119)
+        val kept = n.pairPaymentId == null && o.pairPaymentId != null && h?.rejected != true
+        if (kept) r = r.copy(pairPaymentId = o.pairPaymentId)
+        if (kept || n.status == o.status) r = r.copy(include = o.include)
+        if (h?.rejected == true) r = r.copy(pairPaymentId = null)
+        return r
     }
 
     private fun index(key: String): Int = keys.indexOf(key)
@@ -209,7 +257,7 @@ class StatementModel(
     fun notThis(key: String) {
         if (writing || done) return
         change(key) { it.copy(pairPaymentId = null) }
-        hold(key) { Held() }
+        hold(key) { Held(rejected = true) }
     }
 
     fun fileDifference(key: String, categoryId: String) = hold(key) { it.copy(differenceCategory = categoryId) }
@@ -238,6 +286,7 @@ class StatementModel(
     fun askPair(key: String) {
         if (writing || done) return
         val d = data() ?: return
+        refresh(d)
         val i = index(key).takeIf { it >= 0 } ?: return
         val r = rows[i]
         val (pid, diff, repl) = pairing(d, key, r) ?: return
@@ -273,17 +322,22 @@ class StatementModel(
         if (Pairing.bankPairProblem(d, pid, r, diff, rows, repl) != null) return
         val mine = ++generation
         writing = true
-        val job = model.pairBankRow(pid, r, rows, diff, repl) { named ->
+        val job = model.pairBankRow(pid, r, rows, diff, repl, finished(mine)) { named ->
             if (mine == generation) {
                 rows = named
                 held = held - key
+                // built again on the data after the pair, the paired row kept as named
+                builtFrom = null
             }
         }
         settle(job, mine)
     }
 
+    /** The step that ends write [mine] for the import: run inside its job, so it is over before [AppModel.awaitWrites] returns (PR E review, L2). */
+    private fun finished(mine: Int): () -> Unit = { if (mine == generation) writing = false }
+
     private fun settle(job: Job, mine: Int) {
-        job.invokeOnCompletion { if (mine == generation) writing = false }
+        job.invokeOnCompletion { finished(mine)() }
     }
 
     // --- Pair by hand (SPEC R40) ---
@@ -340,7 +394,7 @@ class StatementModel(
         handUsed = handUsed + key
         picks = picks - key
         if (id.startsWith("f:")) return waiting.firstOrNull { it.receiptId == id.removePrefix("f:") }
-        hold(key) { Held(hand = id.removePrefix("p:")) }
+        hold(key) { Held(hand = id.removePrefix("p:"), rejected = it.rejected) }
         val d = data() ?: return null
         val r = rows.getOrNull(index(key)) ?: return null
         val (pid, diff, repl) = pairing(d, key, r) ?: return null
@@ -355,7 +409,7 @@ class StatementModel(
         return BankPairTarget(
             r.description, r.date, -r.amount,
             row = { rows.getOrNull(index(key))?.let { it to rows }?.takeIf { !done } },
-            paired = { named -> if (!done) { rows = named; held = held - key } },
+            paired = { named -> if (!done) { rows = named; held = held - key; builtFrom = null } },
         )
     }
 
@@ -376,12 +430,14 @@ class StatementModel(
     fun confirm() {
         if (writing || done) return
         val d = data() ?: return
+        // Record acts on the review as the Profile shown has it: a receipt recorded meanwhile is suggested, not recorded twice (PR E review, M2)
+        refresh(d)
         val v = view(d) ?: return
         if (!v.canRecord) return
         val eff = effective(v.rows)
         val mine = ++generation
         writing = true
-        settle(model.recordStatement(eff) { if (mine == generation) end() }, mine)
+        settle(model.recordStatement(eff, finished(mine)) { if (mine == generation) end() }, mine)
     }
 
     /** Close (SPEC R16): nothing is recorded before Record, so nothing is asked; BUSY while a write runs. */
@@ -399,7 +455,8 @@ class StatementModel(
         done = true
     }
 
-    fun view(): StatementView? = data()?.let(::view)
+    /** The view over the Profile shown, the review built again on it first when it changed (PR E review, M2). */
+    fun view(): StatementView? = data()?.let { d -> refresh(d); view(d) }
 
     /** The view last worked out and what it was worked out from (Task 17 review, M2). */
     private class Memo(val d: ProfileData, val rows: List<ReviewRow>, val held: Map<String, Held>, val writing: Boolean, val view: StatementView)

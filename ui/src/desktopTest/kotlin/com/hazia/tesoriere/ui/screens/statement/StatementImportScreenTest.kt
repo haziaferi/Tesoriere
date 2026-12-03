@@ -15,6 +15,9 @@ import com.hazia.tesoriere.ui.frame.LocalSystemBands
 import com.hazia.tesoriere.ui.state.FileKind
 import com.hazia.tesoriere.ui.state.Nav
 import com.hazia.tesoriere.ui.state.Platform
+import com.hazia.tesoriere.ui.state.ReceiptReviewModel
+import com.hazia.tesoriere.ui.state.StatementModel
+import com.hazia.tesoriere.ui.state.StatementStep
 import com.hazia.tesoriere.ui.state.freshStore
 import kotlin.test.assertEquals
 import androidx.compose.ui.test.assertIsEnabled
@@ -44,7 +47,6 @@ import com.hazia.tesoriere.ui.pinned
 import com.hazia.tesoriere.ui.screens.MockupData
 import com.hazia.tesoriere.ui.screens.PlaceNav
 import com.hazia.tesoriere.ui.screens.entry.withNames
-import com.hazia.tesoriere.ui.screens.receipt.ReceiptReviewModel
 import com.hazia.tesoriere.ui.screens.receipt.ReceiptReviewScreens
 import com.hazia.tesoriere.ui.show
 import com.hazia.tesoriere.ui.state.AppModel

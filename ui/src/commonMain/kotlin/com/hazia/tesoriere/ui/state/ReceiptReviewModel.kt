@@ -1,4 +1,4 @@
-package com.hazia.tesoriere.ui.screens.receipt
+package com.hazia.tesoriere.ui.state
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,10 +18,6 @@ import com.hazia.tesoriere.receipts.ReceiptReview
 import com.hazia.tesoriere.receipts.Receipts
 import com.hazia.tesoriere.receipts.ReviewNote
 import com.hazia.tesoriere.statements.ReviewRow
-import com.hazia.tesoriere.ui.screens.entry.GoalShort
-import com.hazia.tesoriere.ui.screens.entry.goalShort
-import com.hazia.tesoriere.ui.state.AppModel
-import com.hazia.tesoriere.ui.state.Screen
 import kotlinx.datetime.LocalDate
 import kotlin.concurrent.Volatile
 
@@ -271,6 +267,8 @@ class ReceiptReviewModel(
      */
     fun close(to: Screen? = null): CloseOutcome {
         if (writing) return CloseOutcome.BUSY
+        // closed already and not yet left: the place picked on the rail stays where it goes (PR E review, L4)
+        if (done) return CloseOutcome.CLOSED
         val r = current()
         exitTo = to
         if (r != null && Receipts.hasChanges(r)) {
@@ -352,11 +350,11 @@ class ReceiptReviewModel(
             if (diff != 0L && cat == null) return
             if (pairCheck(app, d, r, t, cat).first) return
             index = i
-            write(model.confirmReceiptAndPairBank(r, row, rows, cat, t.paired))
+            write { done -> model.confirmReceiptAndPairBank(r, row, rows, cat, done, t.paired) }
             return
         }
         index = i
-        write(model.confirmReceipt(r))
+        write { done -> model.confirmReceipt(r, done) }
     }
 
     /**
@@ -370,13 +368,18 @@ class ReceiptReviewModel(
         val (i, r) = resolve(d) ?: return
         if (Pairing.receiptPairProblem(app, d, paymentId, r, differenceCategoryId) != null) return
         index = i
-        write(model.pairReceipt(paymentId, r, differenceCategoryId))
+        write { done -> model.pairReceipt(paymentId, r, differenceCategoryId, done) }
     }
 
-    private fun write(job: kotlinx.coroutines.Job) {
+    /**
+     * A write [start]ed with the step that ends it: the write is off for the review inside its job,
+     * before [AppModel.awaitWrites] returns (PR E review, L2), and on its completion should it never start.
+     */
+    private fun write(start: (() -> Unit) -> kotlinx.coroutines.Job) {
         val mine = ++generation
         writing = true
-        job.invokeOnCompletion { if (mine == generation) writing = false }
+        val finished = { if (mine == generation) writing = false }
+        start(finished).invokeOnCompletion { finished() }
     }
 
     /** Not this: the bank row's payment is not offered again for this receipt (SPEC R118). */

@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -116,5 +117,13 @@ class ThisMonthScreenTest {
         // row's foot (the padding), 16 dp in: the bar's middle line of pixels, at a pixel per dp
         val row = boundsOfText(name)
         return (row.left.value + 16).toInt() to (row.bottom.value - 12 - 4).toInt()
+    }
+
+    // SPEC:R16 SPEC:R38 (PR E review, M2: no receipt recorded while a statement is read)
+    @Test
+    fun `while a statement is read, Review and Import are off`() = phoneTest {
+        show { ThisMonthScreen(state, true, Lang.EN, on.copy(busy = true)) }
+        onNodeWithText("Review").assertIsNotEnabled()
+        onNodeWithText("Import").assertIsNotEnabled()
     }
 }

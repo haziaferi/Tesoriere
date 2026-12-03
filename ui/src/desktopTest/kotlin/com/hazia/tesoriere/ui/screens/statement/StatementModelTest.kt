@@ -3,7 +3,6 @@ package com.hazia.tesoriere.ui.screens.statement
 import com.hazia.tesoriere.cents
 import com.hazia.tesoriere.payments.Part
 import com.hazia.tesoriere.receipts.Receipts
-import com.hazia.tesoriere.ui.screens.receipt.CloseOutcome
 import com.hazia.tesoriere.ui.screens.statement.StatementFixture.coop
 import com.hazia.tesoriere.ui.screens.statement.StatementFixture.esselunga
 import com.hazia.tesoriere.ui.screens.statement.StatementFixture.farmacia
@@ -13,7 +12,11 @@ import com.hazia.tesoriere.ui.screens.statement.StatementFixture.recorded
 import com.hazia.tesoriere.ui.screens.statement.StatementFixture.row
 import com.hazia.tesoriere.ui.screens.statement.StatementFixture.statement
 import com.hazia.tesoriere.ui.screens.statement.StatementFixture.withModel
+import com.hazia.tesoriere.ui.state.CloseOutcome
 import com.hazia.tesoriere.ui.state.OpenedFile
+import com.hazia.tesoriere.ui.state.RowLook
+import com.hazia.tesoriere.ui.state.StatementModel
+import com.hazia.tesoriere.ui.state.StatementStep
 import com.hazia.tesoriere.ui.state.settled
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.datetime.LocalDate
@@ -394,6 +397,35 @@ class StatementModelTest {
         r.fileDifference("health")
         assertEquals(cents("0.40"), r.view()!!.goalShort?.fromSavings, "12.40 recorded from a Goal holding 12.00")
     }
+
+    // SPEC:R38 SPEC:R118 (PR E review, M2: the review follows the Profile shown, not the one at the start of the read)
+    @Test
+    fun `a receipt recorded between the start and the end of the read still gets its bank row suggested, and so does one recorded later`() =
+        withModel(listOf(recorded(coop, "pay-coop"))) { model, repo ->
+            // the read starts on the Profile as it stood before the Coop receipt was recorded
+            val before = model.state.value.profile!!.let { d -> d.copy(payments = emptyList(), receiptSettings = d.receiptSettings?.copy(recordedReceiptIds = emptyList())) }
+            var first = true
+            val m = StatementModel(statement(), model, data = { if (first) { first = false; before } else model.state.value.profile })
+            m.read()
+            val c = m.row("COOP")
+            assertEquals(RowLook.PAIR_SUGGESTED, c.look, "the Coop row names its receipt")
+            assertEquals(false, c.ticked, "and is not left ticked to record a second time")
+
+            // the Farmacia receipt recorded while the import is open: its row is suggested once the review follows
+            m.file(m.key("FARMACIA"), "health")
+            m.tick(m.key("ATM"), false)
+            m.file(m.key("ESSELUNGA"), "groceries")
+            repo.updateWithApp("p-1") { app, d -> app to com.hazia.tesoriere.receipts.Receipts.confirm(app, d, com.hazia.tesoriere.receipts.Receipts.open(d, farmacia), com.hazia.tesoriere.TestClock(StatementFixture.today), "pay-farm") }
+            model.reload()
+            model.settled { s -> s.profile!!.payments.size == 2 }
+            m.refresh(model.state.value.profile!!)
+            assertEquals(RowLook.PAIR_SUGGESTED, m.row("FARMACIA").look)
+            assertFalse(m.row("FARMACIA").ticked, "not left ticked to record a second time")
+            // rows the receipts do not meet keep what the user did, under their own keys
+            assertFalse(m.row("ATM").ticked)
+            assertEquals("groceries", m.row("ESSELUNGA").categoryId)
+            assertEquals(2, m.view()!!.count, "Esselunga and the transfer in")
+        }
 
     // SPEC:R16 (lessons of PR E: actions off while a write runs)
     @Test

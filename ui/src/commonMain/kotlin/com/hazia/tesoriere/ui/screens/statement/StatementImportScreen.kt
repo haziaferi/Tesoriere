@@ -56,9 +56,15 @@ import com.hazia.tesoriere.ui.frame.Place
 import com.hazia.tesoriere.ui.screens.FigureRow
 import com.hazia.tesoriere.ui.screens.PcCols
 import com.hazia.tesoriere.ui.screens.PlaceNav
-import com.hazia.tesoriere.ui.screens.receipt.BankPairTarget
+import com.hazia.tesoriere.ui.state.BankPairTarget
+import com.hazia.tesoriere.ui.state.PairBox
+import com.hazia.tesoriere.ui.state.RowLook
+import com.hazia.tesoriere.ui.state.RowView
 import com.hazia.tesoriere.ui.state.Screen
+import com.hazia.tesoriere.ui.state.StatementModel
+import com.hazia.tesoriere.ui.state.StatementStep
 import com.hazia.tesoriere.ui.state.StatementStepKind
+import com.hazia.tesoriere.ui.state.StatementView
 import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.LocalStrings
@@ -115,6 +121,8 @@ fun StatementScreens(
 ) {
     if (m.step == StatementStep.NO_ROWS) return NoRows(m.name, phone, { m.close() }, pickAnother, behind)
     // worked out once per Profile shown and import state, not on every recomposition
+    // the review follows the Profile shown: built again when it changes, and once a write is over (PR E review, M2)
+    LaunchedEffect(m, d, m.writing) { m.refresh(d) }
     val view by remember(m, d) { derivedStateOf { m.view(d) } }
     val v = view ?: return
     val step = screen as? Screen.StatementStep

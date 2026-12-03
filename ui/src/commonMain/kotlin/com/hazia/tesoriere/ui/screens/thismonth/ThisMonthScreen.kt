@@ -57,6 +57,8 @@ data class ThisMonthActions(
     val nav: PlaceNav,
     val choose: () -> Unit = {},
     val refused: () -> Unit = {},
+    /** A statement is being read: Review and Import are off meanwhile, so no receipt is recorded under its review (PR E review, M2). */
+    val busy: Boolean = false,
 )
 
 /**
@@ -112,8 +114,8 @@ private fun Inbox(s: ThisMonthState, lang: Lang, on: ThisMonthActions) {
         ReceiptsRow.Hidden -> Unit
         // not counted yet: the section's name alone, no count and no button (Task 15 review, L5)
         ReceiptsRow.NotScanned -> InboxRow(w.chatelaineReceipts, null, null) {}
-        ReceiptsRow.NoFolder -> InboxRow(w.chatelaineReceipts, w.noReceiptFolderChosen, w.choose, on.choose)
-        is ReceiptsRow.Unreachable -> InboxRow(w.receiptFolderNotFound, w.folderGone(r.folder), w.chooseAgain, on.choose)
+        ReceiptsRow.NoFolder -> InboxRow(w.chatelaineReceipts, w.noReceiptFolderChosen, w.choose, onClick = on.choose)
+        is ReceiptsRow.Unreachable -> InboxRow(w.receiptFolderNotFound, w.folderGone(r.folder), w.chooseAgain, onClick = on.choose)
         is ReceiptsRow.Counted -> {
             val year = s.month.substringBefore('-').toIntOrNull()
             val last = r.last?.let { d ->
@@ -121,16 +123,16 @@ private fun Inbox(s: ThisMonthState, lang: Lang, on: ThisMonthActions) {
                 w.fromChatelaineLast(if (d.year == year) day else w.dayAndYear(day, d.year))
             }
             // nothing waiting: nothing to review (mockup `this-month-quiet`)
-            InboxRow(w.receiptsWaiting(r.waiting), last, if (r.waiting > 0) w.review else null, on.review)
-            if (r.refused > 0) InboxRow(w.filesNotTakenCount(r.refused), w.filesStayInFolder, w.show, on.refused)
+            InboxRow(w.receiptsWaiting(r.waiting), last, if (r.waiting > 0) w.review else null, enabled = !on.busy, onClick = on.review)
+            if (r.refused > 0) InboxRow(w.filesNotTakenCount(r.refused), w.filesStayInFolder, w.show, onClick = on.refused)
         }
     }
     InboxRow(w.bankStatement, s.lastStatementMonth?.let { ym -> monthStart(ym)?.let { w.lastImportedFor(DateText.monthName(it.month.ordinal + 1, lang)) } },
-        w.import, on.import)
+        w.import, enabled = !on.busy, onClick = on.import)
 }
 
 @Composable
-private fun InboxRow(title: String, line: String?, button: String?, onClick: () -> Unit) {
+private fun InboxRow(title: String, line: String?, button: String?, enabled: Boolean = true, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 72.dp).ruleBelow().padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -140,7 +142,7 @@ private fun InboxRow(title: String, line: String?, button: String?, onClick: () 
             Txt(title, TesoriereType.strong)
             if (line != null) Txt(line, TesoriereType.small, LocalPalette.current.secondary)
         }
-        if (button != null) SecondaryButton(button, onClick = onClick)
+        if (button != null) SecondaryButton(button, enabled, onClick = onClick)
     }
 }
 

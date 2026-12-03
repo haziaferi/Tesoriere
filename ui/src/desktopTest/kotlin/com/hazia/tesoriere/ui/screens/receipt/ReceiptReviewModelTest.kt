@@ -11,6 +11,9 @@ import com.hazia.tesoriere.receipts.ReceiptProblem
 import com.hazia.tesoriere.receipts.Receipts
 import com.hazia.tesoriere.ui.screens.MockupData
 import com.hazia.tesoriere.ui.state.AppModel
+import com.hazia.tesoriere.ui.state.Asking
+import com.hazia.tesoriere.ui.state.CloseOutcome
+import com.hazia.tesoriere.ui.state.ReceiptReviewModel
 import com.hazia.tesoriere.ui.state.TestPlatform
 import com.hazia.tesoriere.ui.state.freshStore
 import com.hazia.tesoriere.ui.state.settled
@@ -190,6 +193,15 @@ class ReceiptReviewModelTest {
         val d = repo.load("p-1")!!
         assertEquals(emptyList(), d.payments)
         assertEquals(emptyMap(), d.receiptSettings!!.categoryLinks, "nothing linked (SPEC R33)")
+    }
+
+    // SPEC:R16 SPEC:R33 (PR E review, L4: the place picked on the rail is kept)
+    @Test
+    fun `a review closed for a place from the rail keeps that place when Back closes it again before it is left`() = withModel { model, _ ->
+        val r = model.open(coop())
+        assertEquals(CloseOutcome.CLOSED, r.close(com.hazia.tesoriere.ui.state.Screen.Settings))
+        assertEquals(CloseOutcome.CLOSED, r.close())
+        assertEquals(com.hazia.tesoriere.ui.state.Screen.Settings, r.exitTo)
     }
 
     // SPEC:R33 SPEC:R16
