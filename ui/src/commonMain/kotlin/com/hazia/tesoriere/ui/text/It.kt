@@ -139,10 +139,35 @@ object It : Strings {
     override val statusMoneyIn = "Entrata nei Risparmi, non reddito"
     override val statusRecordedAlready = "Già registrato: spunta solo per registrarlo di nuovo"
     override fun statementLine(file: String, range: String, rows: Int) = "$file · $range · ${n(rows, "riga", "righe")}"
-    override fun recordRows(n: Int, out: String, inn: String) = "Registra ${n(n, "riga", "righe")}: $out escono, $inn entrano"
-    override fun statementStrip(ticked: Int, pairs: Int, recorded: Int) =
-        "${n(ticked, "spuntata", "spuntate")} · ${n(pairs, "abbinamento", "abbinamenti")} in attesa · " +
-            n(recorded, "già registrata", "già registrate")
+    override fun recordRows(n: Int, out: String?, inn: String?) =
+        "Registra ${n(n, "riga", "righe")}: " + listOfNotNull(out?.let { "$it escono" }, inn?.let { "$it entrano" }).joinToString(", ")
+    override fun statementStrip(ticked: Int, pairs: Int, recorded: Int) = listOfNotNull(
+        n(ticked, "spuntata", "spuntate").takeIf { ticked > 0 },
+        "${n(pairs, "abbinamento", "abbinamenti")} in attesa".takeIf { pairs > 0 },
+        n(recorded, "già registrata", "già registrate").takeIf { recorded > 0 },
+    ).joinToString(" · ")
+    override val statusPaired = "Abbinato: registrato come un solo pagamento"
+    override val statusRecurring = "Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo"
+    override val paired = "Abbinate"
+    override val nothingToRecord = "Niente da registrare"
+    override val noBankRowsFound = "Nessuna riga bancaria trovata"
+    override val statementFormats = "Tesoriere legge estratti CSV con una colonna di data e una di importo, ed estratti OFX. Non è stato registrato nulla."
+    override val pairGone = "Questo abbinamento non si può più registrare."
+    override val noReceiptsToPair = "Nessuno scontrino da abbinare."
+    override val waiting = "in attesa"
+    override val recorded = "registrato"
+    override val receipt = "Scontrino"
+    override fun rowsNeedCategory(n: Int) =
+        "${n(n, "riga", "righe")} ${if (n == 1) "ha" else "hanno"} bisogno di una categoria prima di registrare."
+    override fun categoryDeletedSince(names: List<String>, amount: String) =
+        if (names.size == 1) "${names.single()} è stata eliminata: scegli una categoria per i suoi $amount."
+        else "${joined(names, "e")} sono state eliminate: scegli una categoria per i loro $amount."
+    /** `dal 6 al 9 dicembre`, `dall’8 all’11 dicembre`, `dal 1° al 3 dicembre`. */
+    override fun pairByHandNote(from: String, to: String, within: String) =
+        "Prima gli scontrini ${if (elides(from)) "dall’$from" else "dal ${first(from)}"} ${if (elides(to)) "all’$to" else "al ${first(to)}"} " +
+            "con un totale entro $within; si può scegliere qualsiasi scontrino."
+    override fun pairWith(store: String, day: String) = "Abbina ${a(store)}, $day"
+    override fun toPairWith(text: String, day: String) = "Da abbinare ${a(text)}, $day"
     override fun pairsWithReceipt(store: String, day: String, total: String) = "Si abbina allo scontrino $store ${del(day)}, $total"
     override fun difference(amount: String) = "Differenza $amount"
     override fun suggestionLine(categories: List<String>) =

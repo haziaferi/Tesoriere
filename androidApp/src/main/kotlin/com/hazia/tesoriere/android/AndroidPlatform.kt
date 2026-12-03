@@ -92,11 +92,11 @@ class AndroidPlatform(private val context: Context) : Platform {
     val documents = PickerBridge<Array<String>, Uri>()
 
     /**
-     * A Sci-Fin backup (SPEC R19) picked through the system's document picker and read whole. Any
-     * file is offered: what is no backup the import refuses itself.
+     * A Sci-Fin backup (SPEC R19) or a bank statement (SPEC R26, R103) picked through the system's
+     * document picker and read whole. Any file is offered: what is no backup, or gives no bank row,
+     * the import refuses itself.
      */
     override suspend fun openFile(kind: FileKind): OpenedFile? {
-        if (kind != FileKind.SCIFIN_BACKUP) return null
         val uri = documents.pick(arrayOf("*/*")) ?: return null
         return withContext(Dispatchers.IO) {
             runCatching {

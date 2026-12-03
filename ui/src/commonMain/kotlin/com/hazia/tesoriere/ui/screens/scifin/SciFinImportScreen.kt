@@ -1,9 +1,6 @@
 package com.hazia.tesoriere.ui.screens.scifin
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -12,14 +9,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,10 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.dialog
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -47,10 +39,10 @@ import com.hazia.tesoriere.model.Cadence
 import com.hazia.tesoriere.ui.components.ButtonRow
 import com.hazia.tesoriere.ui.components.Field
 import com.hazia.tesoriere.ui.components.Line2
-import com.hazia.tesoriere.ui.components.LocalPrimaryWidth
 import com.hazia.tesoriere.ui.components.PickRow
 import com.hazia.tesoriere.ui.components.PickerFrame
 import com.hazia.tesoriere.ui.components.PrimaryAction
+import com.hazia.tesoriere.ui.components.PromptDialog
 import com.hazia.tesoriere.ui.components.QuietButton
 import com.hazia.tesoriere.ui.components.SecondaryButton
 import com.hazia.tesoriere.ui.components.SectionHead
@@ -126,36 +118,6 @@ private fun Task(title: String, line: String?, onClose: () -> Unit, action: (@Co
     }
 }
 
-/**
- * A short prompt on the PC (SPEC R16 PC layout): a dialog over the screen it came from, sized to its
- * content: title, line, the body, then the action and Close.
- */
-@Composable
-private fun Dialog(title: String, line: String, action: @Composable () -> Unit, onClose: () -> Unit, behind: @Composable () -> Unit, body: @Composable ColumnScope.() -> Unit) {
-    val p = LocalPalette.current
-    val s = LocalStrings.current
-    Box(Modifier.fillMaxSize()) {
-        behind()
-        Box(
-            Modifier.fillMaxSize().background(p.scrim).pointerInput(Unit) { detectTapGestures {} }.padding(24.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(
-                Modifier.widthIn(max = 520.dp).fillMaxWidth().clip(TesoriereShapes.cut).background(p.surface)
-                    .border(1.dp, p.edge, TesoriereShapes.cut).semantics { dialog() }.verticalScroll(rememberScrollState()).padding(24.dp),
-            ) {
-                Txt(title, TesoriereType.title)
-                Txt(line, TesoriereType.small, p.secondary)
-                body()
-                Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    CompositionLocalProvider(LocalPrimaryWidth provides Modifier.fillMaxWidth()) { action() }
-                    QuietButton(s.close, Modifier.testTag("close"), onClose)
-                }
-            }
-        }
-    }
-}
-
 /** The password (mockup `scifin-password`): the field, and after a wrong one the line that says so. */
 @Composable
 private fun Password(flow: SciFinFlow, wrong: Boolean, phone: Boolean, lang: Lang, on: SciFinActions, behind: @Composable () -> Unit) {
@@ -177,7 +139,7 @@ private fun Password(flow: SciFinFlow, wrong: Boolean, phone: Boolean, lang: Lan
         Task(s.importSciFin, flow.name, on.close, open, body)
         return
     }
-    Dialog(s.importSciFin, flow.name, open, on.close, behind) {
+    PromptDialog(s.importSciFin, flow.name, open, on.close, behind) {
         // what the file says outside its envelope, before any password (mockup `scifin-password` on Windows)
         SectionHead(s.theBackup, modifier = Modifier.padding(top = 4.dp))
         flow.envelopeExportedAt?.let { FigureRow(s.exported, s.dayAndYear(DateText.dayMonth(it, lang), it.year)) }
@@ -212,7 +174,7 @@ private fun Refusal(name: String, problem: SciFinRead.Refused, phone: Boolean, o
         Task(s.importSciFin, name, on.close, { SecondaryButton(s.pickAnotherFile, Modifier.fillMaxWidth().testTag("pick-another"), on.pickAnother) }, body)
         return
     }
-    Dialog(s.importSciFin, name, { PrimaryAction(s.pickAnotherFile, true, Modifier.testTag("pick-another"), on.pickAnother) }, on.close, behind, body)
+    PromptDialog(s.importSciFin, name, { PrimaryAction(s.pickAnotherFile, true, Modifier.testTag("pick-another"), on.pickAnother) }, on.close, behind, body)
 }
 
 /** The review (mockups `scifin-review`, `scifin-card`): each Profile's counts, then what asks a category, and Import. */

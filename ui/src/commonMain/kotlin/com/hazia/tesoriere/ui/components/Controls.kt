@@ -91,12 +91,12 @@ fun Seg(options: List<String>, selected: Int, modifier: Modifier = Modifier, onS
 
 /**
  * A row's tick, 48 dp with a 24 dp box (SPEC R16 Statement import): ticked, an ink box with a
- * check in the page colour; [duplicate], a dashed box for a row recorded already.
+ * check in the page colour; [duplicate], a dashed box for a row recorded already. Off while [enabled] is false.
  */
 @Composable
-fun Tick(checked: Boolean, modifier: Modifier = Modifier, duplicate: Boolean = false, onToggle: (Boolean) -> Unit) {
+fun Tick(checked: Boolean, modifier: Modifier = Modifier, duplicate: Boolean = false, enabled: Boolean = true, onToggle: (Boolean) -> Unit) {
     val p = LocalPalette.current
-    Box(modifier.size(Dims.control).toggleable(checked, role = Role.Checkbox, onValueChange = onToggle), contentAlignment = Alignment.Center) {
+    Box(modifier.size(Dims.control).toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = onToggle), contentAlignment = Alignment.Center) {
         Box(
             Modifier.size(24.dp).drawBehind {
                 val r = CornerRadius(4.dp.toPx())

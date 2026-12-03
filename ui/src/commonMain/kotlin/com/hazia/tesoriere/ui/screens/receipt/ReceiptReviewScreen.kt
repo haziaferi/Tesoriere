@@ -183,10 +183,15 @@ fun ReceiptReviewScreen(
     val note = if (v.blocking.isNotEmpty()) s.needsCategory(v.blocking) else null
     val record: @Composable () -> Unit = { PrimaryAction(s.record(total), v.canRecord, Modifier.testTag("record"), on.record) }
     val source = @Composable { SourceField(sourceName(d, v.review.source, s), !v.writing, on.source) }
+    // opened from the statement's Pair by hand: one receipt, to pair with its bank row, and no Later (mockup `pair-waiting-review`)
+    val bank = v.bankPair
+    val title = if (bank != null) s.receipt else s.receiptOf(v.position, v.count)
+    val toPair = bank?.let { s.toPairWith(it.text, DateText.dayShort(it.day, lang)) }
     if (phone) {
         PhoneFrame(
-            s.receiptOf(v.position, v.count), s.fromChatelaineMoreWaiting(v.count - v.position),
-            HeaderAction(s.close, "close", !v.writing, on.close), listOf(HeaderAction(s.later, "later", !v.writing, on.later)), null, {},
+            title, toPair ?: s.fromChatelaineMoreWaiting(v.count - v.position),
+            HeaderAction(s.close, "close", !v.writing, on.close),
+            if (bank != null) emptyList() else listOf(HeaderAction(s.later, "later", !v.writing, on.later)), null, {},
             { Box(Modifier.weight(1f)) { source() } },
             {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -198,14 +203,15 @@ fun ReceiptReviewScreen(
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 Card(v, today, lang)
                 v.pair?.let { PairBox(it, v, lang, on) }
+                bank?.let { BankDifference(it, v, lang, on) }
                 Lines(v, lang, on, changing, answering)
             }
         }
         return
     }
-    PcFrame(s.receiptOf(v.position, v.count), s.fromChatelaine, {
+    PcFrame(title, toPair ?: s.fromChatelaine, {
         QuietButton(s.close, !v.writing, Modifier.testTag("close"), on.close)
-        QuietButton(s.later, !v.writing, Modifier.testTag("later"), on.later)
+        if (bank == null) QuietButton(s.later, !v.writing, Modifier.testTag("later"), on.later)
         if (!panelAction) record()
     }, Place.THIS_MONTH, on.nav.onPlace, on.nav.onSettings) {
         PcCols {
@@ -217,6 +223,7 @@ fun ReceiptReviewScreen(
             else Column(Modifier.width(360.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     v.pair?.let { PairBox(it, v, lang, on) }
+                    bank?.let { BankDifference(it, v, lang, on) }
                     source()
                     Records(v, lang)
                 }
@@ -388,6 +395,30 @@ private fun PairBox(o: PairOffer, v: ReviewView, lang: Lang, on: ReceiptActions)
     }
 }
 
+/**
+ * The bank row a review opened from Pair by hand pairs with, when its amount differs from the
+ * receipt's total (SPEC R39, R40): the row named, the difference and its field, as the difference
+ * box of a pair offered reads, with no Pair or Not this: Record pairs it, and stays off until the
+ * difference is filed.
+ */
+@Composable
+private fun BankDifference(b: BankPairView, v: ReviewView, lang: Lang, on: ReceiptActions) {
+    if (b.difference == 0L) return
+    val s = LocalStrings.current
+    val p = LocalPalette.current
+    Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("pair-box").edged(p.edge, dashed = true)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Txt(s.bankRowToPair, TesoriereType.small, p.secondary)
+            Txt(s.pairsWithBankRow(b.text, DateText.dayShort(b.day, lang), MoneyText.format(b.amount, lang)))
+            Line2(
+                { Txt(s.difference(MoneyText.format(b.difference, lang, signed = true)), TesoriereType.small) },
+                { Field(b.differenceCategoryId?.let(v.names::get) ?: s.fileUnder, Modifier.widthIn(min = 168.dp, max = 220.dp).testTag("difference"), !v.writing, on.fileDifference) },
+                Modifier.padding(top = 8.dp),
+            )
+        }
+    }
+}
+
 /** The PC's Records as (mockup `receipt-review`): the parts the payment would have, lines in no category by their Chatelaine name. */
 @Composable
 private fun Records(v: ReviewView, lang: Lang) {
@@ -439,10 +470,12 @@ private fun ReceiptStep(step: Screen.ReceiptStep, v: ReviewView, review: Receipt
             onPick = { review.setSource(it); close() }, onClose = close, width = width,
         )
         ReceiptStepKind.DIFFERENCE -> {
-            val o = v.pair?.takeIf { it.difference != 0L } ?: return Gone(close)
+            // the pair offered, or the bank row a review from Pair by hand pairs with (SPEC R39, R40)
+            val (difference, current) = v.pair?.takeIf { it.difference != 0L }?.let { it.difference to it.differenceCategoryId }
+                ?: v.bankPair?.takeIf { it.difference != 0L }?.let { it.difference to it.differenceCategoryId } ?: return Gone(close)
             // the line names the receipt, as the mockup's shape does: `−€0.40 · Esselunga, 9 Dec` (Task 16 review, M2)
-            val line = s.dot(MoneyText.format(o.difference, lang, signed = true), s.nameAndDay(r.file.store, DateText.dayShort(r.file.date, lang)))
-            CategoryPicker(choices(false), o.differenceCategoryId, line, phone, lang,
+            val line = s.dot(MoneyText.format(difference, lang, signed = true), s.nameAndDay(r.file.store, DateText.dayShort(r.file.date, lang)))
+            CategoryPicker(choices(false), current, line, phone, lang,
                 onPick = { review.fileDifference(it); close() }, onNew = null, onClose = close, width = width, title = s.fileTheDifference)
         }
     }

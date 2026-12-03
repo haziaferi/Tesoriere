@@ -34,6 +34,12 @@ sealed interface Screen {
     /** The receipt folder's files not taken (SPEC R30): a task screen on the phone, a panel beside This month on the PC. */
     data object ReceiptsRefused : Screen
     data object StatementImport : Screen
+
+    /**
+     * A step of the statement import (SPEC R16 Statement import) for the row under [key]: a task
+     * screen on the phone, a panel beside the rows on the PC.
+     */
+    data class StatementStep(val what: StatementStepKind, val key: String) : Screen
     data object SciFinImport : Screen
 
     /** The import review's category picker for expense or card [id] (SPEC R137, R139): a task screen on the phone, a panel beside the review on the PC. */
@@ -45,6 +51,9 @@ sealed interface Screen {
 
 /** The pickers a payment's fields open (SPEC R16 Pickers on the phone). */
 enum class Picker { CATEGORY, SOURCE, DATE, PAYEE }
+
+/** The statement import's steps (mockups `statement-pick-category`, `file-difference`, `pair-by-hand`): a row's category, its pair's difference, a category in place of one deleted, Pair by hand. */
+enum class StatementStepKind { CATEGORY, DIFFERENCE, REPLACE, PAIR_BY_HAND }
 
 /** The receipt review's steps (mockups `move-line`, `link-category`, `add-chatelaine-category`, `pick-source`, `file-difference`). */
 enum class ReceiptStepKind { MOVE_LINE, LINK, ADD, SOURCE, DIFFERENCE }

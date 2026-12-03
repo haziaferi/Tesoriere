@@ -19,7 +19,12 @@ import com.hazia.tesoriere.payments.Payments
 import com.hazia.tesoriere.receipts.ReceiptFile
 import com.hazia.tesoriere.receipts.ReceiptReview
 import com.hazia.tesoriere.receipts.Receipts
+import com.hazia.tesoriere.statements.ReviewRow
+import com.hazia.tesoriere.statements.StatementImport
+import com.hazia.tesoriere.ui.screens.receipt.BankPairTarget
 import com.hazia.tesoriere.ui.screens.receipt.ReceiptReviewModel
+import com.hazia.tesoriere.ui.screens.statement.StatementModel
+import com.hazia.tesoriere.ui.screens.statement.StatementStep
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.text.resolve
@@ -138,6 +143,112 @@ class AppModel(
     /** Pairs [r] with bank payment [paymentId] (SPEC R38, R119) through the repository's updateWithApp with [Pairing.pairReceiptWithPayment]. */
     internal fun pairReceipt(paymentId: String, r: ReceiptReview, differenceCategoryId: String?): Job = write { repo, id ->
         repo.updateWithApp(id) { app, d -> app to Pairing.pairReceiptWithPayment(app, d, paymentId, r, differenceCategoryId, clock, ids()) }
+    }
+
+    /**
+     * Opens the review of [file], a receipt waiting, from the statement's Pair by hand (SPEC R40):
+     * its Record records it and pairs it with [target]'s bank row in one write.
+     */
+    fun startPairReview(file: ReceiptFile, target: BankPairTarget): Boolean {
+        _review.value?.end()
+        _review.value = ReceiptReviewModel(listOf(file), this, target)
+        return true
+    }
+
+    /**
+     * Records [r] (SPEC R115) and pairs its payment with bank row [row] of import review [review]
+     * (SPEC R40, R119) in one updateWithApp: [Receipts.confirm], then [Pairing.pairBankWithPayment].
+     * Should either be refused, nothing is written. [paired] is told the review the engine gives back.
+     */
+    internal fun confirmReceiptAndPairBank(
+        r: ReceiptReview, row: ReviewRow, review: List<ReviewRow>, differenceCategoryId: String?, paired: (List<ReviewRow>) -> Unit,
+    ): Job {
+        var named: List<ReviewRow>? = null
+        return writeThen({ repo, id ->
+            repo.updateWithApp(id) { app, d ->
+                val pid = ids()
+                val recorded = Receipts.confirm(app, d, r, clock, pid)
+                if (recorded === d) return@updateWithApp app to d
+                val p = Pairing.pairBankWithPayment(recorded, pid, row, differenceCategoryId, clock, ids(), review)
+                if (p.data === recorded) app to d else { named = p.review; app to p.data }
+            }
+        }) { named?.let(paired) }
+    }
+
+    /**
+     * Pairs bank row [row] of import review [review] with receipt payment [paymentId] (SPEC R38,
+     * R40, R119) through [Pairing.pairBankWithPayment], written at once as the engine and the
+     * mockups have it ("pairing records it now"); [paired] is told the review the engine gives back.
+     */
+    internal fun pairBankRow(
+        paymentId: String, row: ReviewRow, review: List<ReviewRow>, differenceCategoryId: String?, replacementCategoryId: String?,
+        paired: (List<ReviewRow>) -> Unit,
+    ): Job {
+        var named: List<ReviewRow>? = null
+        return writeThen({ repo, id ->
+            repo.update(id) { d ->
+                val p = Pairing.pairBankWithPayment(d, paymentId, row, differenceCategoryId, clock, ids(), review, replacementCategoryId)
+                if (p.data !== d) named = p.review
+                p.data
+            }
+        }) { named?.let(paired) }
+    }
+
+    /** Records the ticked [rows] of an import review (SPEC R107) through [StatementImport.confirm]; [recorded] runs once they are stored. */
+    internal fun recordStatement(rows: List<ReviewRow>, recorded: () -> Unit): Job {
+        var changed = false
+        return writeThen({ repo, id -> repo.update(id) { d -> StatementImport.confirm(d, rows, clock, ids).also { changed = it !== d } } }) {
+            if (changed) recorded()
+        }
+    }
+
+    private val _statement = MutableStateFlow<StatementModel?>(null)
+
+    /**
+     * The bank statement open in the import (SPEC R16 Statement import), held here beside the way
+     * back, above the Activity, as [review] is; null when none is open. It is set once the file is
+     * read, so the import never shows a file half read.
+     */
+    val statement: StateFlow<StatementModel?> = _statement.asStateFlow()
+
+    private val _statementReading = MutableStateFlow(false)
+
+    /** A statement is being picked or read: a second Import does nothing meanwhile. */
+    val statementReading: StateFlow<Boolean> = _statementReading.asStateFlow()
+
+    /** Counts the imports let go: a statement read after one was let go is dropped. */
+    @kotlin.concurrent.Volatile
+    private var statementGen = 0
+
+    /**
+     * The system's file picker for a bank statement (SPEC R26, R103), then the file read and its
+     * review built off the main thread; [then] runs once it is ready to show, the review or the
+     * refusal. It takes the place of any statement open; a read that ends after the import was let
+     * go is dropped.
+     */
+    fun openStatement(then: () -> Unit) {
+        if (!_statementReading.compareAndSet(false, true)) return
+        val mine = statementGen
+        scope.launch {
+            try {
+                val f = platform.openFile(FileKind.STATEMENT) ?: return@launch
+                val m = StatementModel(f, this@AppModel)
+                m.read()
+                if (mine != statementGen || m.step == StatementStep.READING) return@launch
+                _statement.value?.end()
+                _statement.value = m
+                then()
+            } finally {
+                _statementReading.value = false
+            }
+        }
+    }
+
+    /** The import let go: a write it started still lands, but nothing of it applies to an import. */
+    fun endStatement() {
+        statementGen++
+        _statement.value?.end()
+        _statement.value = null
     }
 
     init {
@@ -281,11 +392,14 @@ class AppModel(
         return job
     }
 
-    private fun write(op: suspend (ProfileRepository, String) -> Update): Job = track {
+    private fun write(op: suspend (ProfileRepository, String) -> Update): Job = writeThen(op, null)
+
+    /** [op] written alone, as [write]; [saved], when given, runs once a Saved write is shown. */
+    private fun writeThen(op: suspend (ProfileRepository, String) -> Update, saved: (() -> Unit)?): Job = track {
         guarded { r ->
             val id = _state.value.profile?.profileId ?: return@guarded
             when (val u = op(r, id)) {
-                is Update.Saved -> show(u.data, r.appState())
+                is Update.Saved -> { show(u.data, r.appState()); saved?.invoke() }
                 is Update.Refused -> show(r.open(), r.appState())
             }
         }

@@ -162,6 +162,39 @@ class StringsTest {
         both(En.today("Wednesday 2 December"), It.today("mercoledì 2 dicembre"))
     }
 
+    // SPEC:R07 SPEC:R16 SPEC:R26 SPEC:R37 SPEC:R40 SPEC:R107 SPEC:R119
+    @Test
+    fun `strings of the statement's states, Pair by hand and the waiting receipt's review read as the fourth set of mockups`() {
+        // a figure at zero left out (mockup `statement-paired`), and every count at zero but one (mockup `statement-nothing`)
+        both(En.recordRows(2, m(5100, Lang.EN), null), It.recordRows(2, m(5100, Lang.IT), null))
+        both(En.statementStrip(2, 0, 1), It.statementStrip(2, 0, 1))
+        both(En.statementStrip(0, 0, 6), It.statementStrip(0, 0, 6))
+        both(En.statementStrip(3, 1, 1), It.statementStrip(3, 1, 1))
+        both(En.rowsNeedCategory(1), It.rowsNeedCategory(1))
+        both(En.categoryDeletedSince(listOf("Household"), m(535, Lang.EN)), It.categoryDeletedSince(listOf("Casa"), m(535, Lang.IT)))
+        both(En.pairByHandNote("6", "9 December", m(50, Lang.EN)), It.pairByHandNote("6", "9 dicembre", m(50, Lang.IT)))
+        both(En.pairWith("Farmacia Centrale", "9 Dec"), It.pairWith("Farmacia Centrale", "9 dic"))
+        both(En.toPairWith("FARMACIA CENTRALE", "9 Dec"), It.toPairWith("FARMACIA CENTRALE", "9 dic"))
+        both(En.dot("9 Dec", En.waiting), It.dot("9 dic", It.waiting))
+        both(En.dot("2 Dec", En.recorded), It.dot("2 dic", It.recorded))
+        both(En.dot(En.dot("FARMACIA CENTRALE", "9 Dec"), m(-1200, Lang.EN)), It.dot(It.dot("FARMACIA CENTRALE", "9 dic"), m(-1200, Lang.IT)))
+        // the builder's count forms and pieces no mockup shows (owner's standing defaults, 2026-12-03)
+        assertEquals("Record 1 row: €40.00 in" to "Registra 1 riga: 40,00 € entrano", En.recordRows(1, null, m(4000, Lang.EN)) to It.recordRows(1, null, m(4000, Lang.IT)))
+        assertEquals("" to "", En.statementStrip(0, 0, 0) to It.statementStrip(0, 0, 0))
+        assertEquals("3 rows need a category before this can be recorded." to "3 righe hanno bisogno di una categoria prima di registrare.",
+            En.rowsNeedCategory(3) to It.rowsNeedCategory(3))
+        assertEquals("Household and Garden were deleted since: pick a category for their €9.35." to
+            "Casa e Giardino sono state eliminate: scegli una categoria per i loro 9,35 €.",
+            En.categoryDeletedSince(listOf("Household", "Garden"), m(935, Lang.EN)) to It.categoryDeletedSince(listOf("Casa", "Giardino"), m(935, Lang.IT)))
+        assertEquals("Prima gli scontrini dal 29 novembre al 2 dicembre con un totale entro 0,50 €; si può scegliere qualsiasi scontrino.",
+            It.pairByHandNote("29 novembre", "2 dicembre", m(50, Lang.IT)))
+        assertEquals("Prima gli scontrini dall’8 all’11 dicembre con un totale entro 0,50 €; si può scegliere qualsiasi scontrino.",
+            It.pairByHandNote("8", "11 dicembre", m(50, Lang.IT)))
+        assertEquals("Prima gli scontrini dal 1° al 4 dicembre con un totale entro 0,50 €; si può scegliere qualsiasi scontrino.",
+            It.pairByHandNote("1", "4 dicembre", m(50, Lang.IT)))
+        assertEquals("Da abbinare ad ESSELUNGA MI 22, 10 dic", It.toPairWith("ESSELUNGA MI 22", "10 dic"))
+    }
+
     // SPEC:R07 SPEC:R16 SPEC:R54
     @Test
     fun `strings of the payment's pickers and the Goal short of it read as the mockups`() {

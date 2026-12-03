@@ -133,11 +133,34 @@ interface Strings {
     val statusRecordedAlready: String
     /** The import's line: the statement file's name (a statement names no bank, SPEC R103), its days and its rows. */
     fun statementLine(file: String, range: String, rows: Int): String
-    fun recordRows(n: Int, out: String, inn: String): String
+    /** Record naming the rows, the money out and the money in; a figure at zero, null, is left out (mockups `statement-import`, `statement-paired`). */
+    fun recordRows(n: Int, out: String?, inn: String?): String
+    /** The strip's counts; a count at zero is left out, and all at zero leave it empty (mockups `statement-paired`, `statement-nothing`). */
     fun statementStrip(ticked: Int, pairs: Int, recorded: Int): String
     fun pairsWithReceipt(store: String, day: String, total: String): String
     fun difference(amount: String): String
     fun suggestionLine(categories: List<String>): String
+    // the fourth set's statement states (mockups `statement-*`, `pair-by-hand*`, `pair-waiting-review`)
+    val statusPaired: String
+    val statusRecurring: String
+    val paired: String
+    val nothingToRecord: String
+    val noBankRowsFound: String
+    val statementFormats: String
+    val pairGone: String
+    val noReceiptsToPair: String
+    val waiting: String
+    val recorded: String
+    val receipt: String
+    /** The note that keeps Record off: how many ticked rows need a category; many rows are the builder's count form (owner, 2026-12-03). */
+    fun rowsNeedCategory(n: Int): String
+    /** CATEGORY_MISSING in a pair's box (SPEC R119): the categories deleted since and what their parts hold; more than one is the builder's count form. */
+    fun categoryDeletedSince(names: List<String>, amount: String): String
+    /** Pair by hand's note (SPEC R37, R40): the days a receipt meets the row in, `6` to `9 December`, and the tolerance. */
+    fun pairByHandNote(from: String, to: String, within: String): String
+    fun pairWith(store: String, day: String): String
+    /** The line of a waiting receipt's review opened from Pair by hand: the bank row's text and day. */
+    fun toPairWith(text: String, day: String): String
 
     // a payment, the split editor, the ledger
     val newPayment: String

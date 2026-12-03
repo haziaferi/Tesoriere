@@ -1,0 +1,317 @@
+package com.hazia.tesoriere.ui.screens.statement
+
+import com.hazia.tesoriere.cents
+import com.hazia.tesoriere.payments.Part
+import com.hazia.tesoriere.receipts.Receipts
+import com.hazia.tesoriere.ui.screens.receipt.CloseOutcome
+import com.hazia.tesoriere.ui.screens.statement.StatementFixture.coop
+import com.hazia.tesoriere.ui.screens.statement.StatementFixture.esselunga
+import com.hazia.tesoriere.ui.screens.statement.StatementFixture.farmacia
+import com.hazia.tesoriere.ui.screens.statement.StatementFixture.key
+import com.hazia.tesoriere.ui.screens.statement.StatementFixture.read
+import com.hazia.tesoriere.ui.screens.statement.StatementFixture.recorded
+import com.hazia.tesoriere.ui.screens.statement.StatementFixture.row
+import com.hazia.tesoriere.ui.screens.statement.StatementFixture.statement
+import com.hazia.tesoriere.ui.screens.statement.StatementFixture.withModel
+import com.hazia.tesoriere.ui.state.OpenedFile
+import com.hazia.tesoriere.ui.state.settled
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.datetime.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** The statement import's model over a real store (SPEC R16 Statement import, R26, R37-R40, R107, R118, R119). Every figure is made up. */
+class StatementModelTest {
+
+    /** Every row but those starting with [keep] unticked. */
+    private fun StatementModel.only(vararg keep: String) =
+        view()!!.rows.filter { r -> r.ticked && keep.none { r.row.description.startsWith(it) } }.forEach { tick(it.key, false) }
+
+    // SPEC:R37 SPEC:R119
+    @Test
+    fun `a bank row 48_70 two days after the Coop receipt is suggested and Pair records one payment`() = withModel(listOf(recorded(coop, "pay-coop"))) { model, repo ->
+        val m = model.read()
+        val c = m.row("COOP")
+        assertEquals(RowLook.PAIR_SUGGESTED, c.look)
+        assertEquals("pay-coop", c.box!!.paymentId)
+        assertEquals(listOf("groceries", "household"), c.box!!.categories)
+        assertNull(c.tick, "a suggested pair has no tick")
+        assertTrue(c.box!!.canPair)
+        m.askPair(c.key)
+        model.awaitWrites()
+        val d = repo.load("p-1")!!
+        val p = d.payments.single()
+        assertEquals(cents("48.70"), p.total)
+        assertEquals("rc-coop", p.receiptId)
+        assertNotNull(p.bankKeys, "the row's keys on the receipt's payment")
+        model.settled { s -> s.profile!!.payments.single().bankKeys != null }
+        assertEquals(RowLook.PAIRED, m.row("COOP").look)
+        assertNull(m.row("COOP").tick)
+        assertEquals(1, m.view()!!.paired)
+        // Record leaves the paired row to the pair: ATM alone is recorded
+        m.only("ATM")
+        m.file(m.key("ATM"), "transport")
+        assertTrue(m.view()!!.canRecord)
+        m.confirm()
+        model.awaitWrites()
+        assertEquals(2, repo.load("p-1")!!.payments.size)
+        assertTrue(m.done, "after Record the import ends")
+    }
+
+    // SPEC:R39
+    @Test
+    fun `Esselunga 38_20 against a 38_60 receipt files a −0_40 difference before it records`() = withModel(listOf(recorded(esselunga, "pay-esse"))) { model, repo ->
+        val m = model.read()
+        val e = m.row("ESSELUNGA")
+        assertEquals(RowLook.PAIR_DIFFERENCE, e.look)
+        assertEquals(cents("-0.40"), e.box!!.difference)
+        assertFalse(e.box!!.canPair, "Pair stays off until the difference is filed")
+        m.askPair(e.key)
+        model.awaitWrites()
+        assertNull(repo.load("p-1")!!.payments.single().bankKeys, "nothing paired before the difference is filed")
+        m.fileDifference(e.key, "groceries")
+        assertTrue(m.row("ESSELUNGA").box!!.canPair)
+        m.askPair(e.key)
+        model.awaitWrites()
+        val p = repo.load("p-1")!!.payments.single()
+        assertEquals(cents("38.20"), p.total)
+        assertEquals(listOf(Part("groceries", cents("38.60")), Part("groceries", cents("-0.40"), difference = true)), p.parts)
+        assertNotNull(p.bankKeys)
+    }
+
+    // SPEC:R26
+    @Test
+    fun `the same statement twice records nothing the second time`() = withModel { model, repo ->
+        val m = model.read()
+        m.file(m.key("COOP"), "groceries")
+        m.file(m.key("ESSELUNGA"), "groceries")
+        m.file(m.key("FARMACIA"), "health")
+        m.file(m.key("ATM"), "transport")
+        assertEquals(5, m.view()!!.count)
+        m.confirm()
+        model.awaitWrites()
+        assertEquals(4, repo.load("p-1")!!.payments.size)
+        model.settled { it.profile!!.payments.size == 4 }
+
+        val again = model.read()
+        val v = again.view()!!
+        assertTrue(v.rows.all { it.look == RowLook.RECORDED_ALREADY })
+        assertEquals(0, v.count)
+        assertEquals(5, v.recordedAlready)
+        assertFalse(v.canRecord, "Nothing to record")
+        again.confirm()
+        model.awaitWrites()
+        assertEquals(4, repo.load("p-1")!!.payments.size)
+    }
+
+    // SPEC:R107 SPEC:R118
+    @Test
+    fun `Not this leaves the row to record alone`() = withModel(listOf(recorded(coop, "pay-coop"))) { model, repo ->
+        val m = model.read()
+        val k = m.key("COOP")
+        m.notThis(k)
+        val c = m.row("COOP")
+        assertEquals(RowLook.TO_RECORD, c.look)
+        assertNull(c.box)
+        assertEquals(false, c.tick, "turned down, the row starts unticked, as it arrived")
+        assertTrue(c.pairByHand)
+        m.only()
+        m.tick(k, true)
+        m.file(k, "groceries")
+        m.confirm()
+        model.awaitWrites()
+        val d = repo.load("p-1")!!
+        assertEquals(2, d.payments.size, "the receipt's payment and the row's own")
+        assertNull(d.payments.single { it.id == "pay-coop" }.bankKeys)
+    }
+
+    // SPEC:R107 SPEC:R108 SPEC:R16
+    @Test
+    fun `a ticked outflow with no category keeps Record off and the note counts the rows, and a row filed records from Savings under its category`() = withModel { model, repo ->
+        val m = model.read()
+        val v = m.view()!!
+        assertEquals(4, v.needCategory)
+        assertFalse(v.canRecord)
+        assertEquals(RowLook.MONEY_IN, m.row("BONIFICO").look)
+        m.file(m.key("COOP"), "groceries")
+        m.file(m.key("ESSELUNGA"), "groceries")
+        m.file(m.key("FARMACIA"), "health")
+        assertEquals(1, m.view()!!.needCategory)
+        m.tick(m.key("ATM"), false)
+        assertEquals(0, m.view()!!.needCategory)
+        assertTrue(m.view()!!.canRecord)
+        assertEquals(cents("98.90"), m.view()!!.moneyOut)
+        assertEquals(cents("40.00"), m.view()!!.moneyIn)
+        m.confirm()
+        model.awaitWrites()
+        val d = repo.load("p-1")!!
+        assertEquals(3, d.payments.size)
+        assertEquals(listOf(Part("health", cents("12.00"))), d.payments.single { it.payee == "FARMACIA CENTRALE" }.parts)
+        assertEquals(cents("941.10"), d.savings.amount, "1,000.00 less 98.90, plus 40.00 in")
+        model.settled { it.profile!!.payments.size == 3 }
+
+        // a payee rule pre-fills the next statement's row of that payee (SPEC R108)
+        val next = model.read(statement("Date,Description,Amount\n13/12/2026,FARMACIA CENTRALE,-7.30\n", "movimenti.csv"))
+        assertEquals("health", next.row("FARMACIA").categoryId)
+        assertEquals(0, next.view()!!.needCategory)
+    }
+
+    // SPEC:R107
+    @Test
+    fun `a recurring expense's row reads paid already and starts unticked`() = withModel(listOf({ _, d, _ ->
+        d.copy(recurringExpenses = listOf(com.hazia.tesoriere.Fixture.recurring("tim", "29.90", com.hazia.tesoriere.model.Cadence.MONTHLY,
+            LocalDate(2026, 1, 8), LocalDate(2026, 12, 8), name = "TIM", categoryId = "household").copy(profileId = "p-1")))
+    })) { model, _ ->
+        val m = model.read(statement("Date,Description,Amount\n08/12/2026,TIM S.P.A.,-29.90\n"))
+        val r = m.row("TIM")
+        assertEquals(RowLook.RECURRING, r.look)
+        assertEquals(false, r.tick)
+    }
+
+    // SPEC:R103 SPEC:R16
+    @Test
+    fun `a file with no bank rows, or one too large to read, gives the refusal`() = withModel { model, _ ->
+        assertEquals(StatementStep.NO_ROWS, model.read(OpenedFile("movimenti.pdf", "%PDF-1.4 binary".encodeToByteArray())).step)
+        assertEquals(StatementStep.NO_ROWS, model.read(OpenedFile("huge.csv", ByteArray(0), tooLarge = true)).step)
+        val ofx = "<OFX><BANKTRANLIST><STMTTRN><DTPOSTED>20261207<TRNAMT>-39.00<FITID>F1<NAME>ATM MILANO</STMTTRN></BANKTRANLIST></OFX>"
+        val m = model.read(OpenedFile("dicembre.ofx", ofx.lowercase().replace("atm milano", "ATM MILANO").encodeToByteArray()))
+        assertEquals(StatementStep.REVIEW, m.step, "<ofx> in any case reads as OFX")
+        assertEquals("ATM MILANO", m.view()!!.rows.single().row.description)
+    }
+
+    // SPEC:R26
+    @Test
+    fun `a Windows-1252 CSV with a BOM-less CAFFÈ payee reads as UTF-8 would`() = withModel { model, _ ->
+        val utf8 = "Date,Description,Amount\n11/12/2026,CAFFÈ CENTRALE,-2.50\n".encodeToByteArray()
+        val cp1252 = "Date,Description,Amount\n11/12/2026,CAFF".encodeToByteArray() + byteArrayOf(0xC8.toByte()) + " CENTRALE,-2.50\n".encodeToByteArray()
+        val a = model.read(OpenedFile("a.csv", utf8)).view()!!.rows.single()
+        val b = model.read(OpenedFile("b.csv", cp1252)).view()!!.rows.single()
+        assertEquals("CAFFÈ CENTRALE", b.row.description)
+        assertEquals(a.row, b.row)
+        assertEquals(a.key, b.key)
+    }
+
+    // SPEC:R26 (lessons of PR D and E: a result after Close is dropped)
+    @Test
+    fun `a statement read after Close is dropped`() = withModel { model, _ ->
+        val m = StatementModel(statement(), model)
+        assertEquals(CloseOutcome.CLOSED, m.close())
+        m.read()
+        assertEquals(StatementStep.READING, m.step)
+        assertNull(m.view())
+    }
+
+    // SPEC:R40 SPEC:R37
+    @Test
+    fun `Pair by hand lists the receipts in R37's range first, then the newest first, and an empty list says so`() =
+        withModel(listOf(recorded(farmacia.copy(receiptId = "rc-farm-2", date = LocalDate(2026, 12, 2), totalPaid = cents("12.40"), lines = listOf(
+            com.hazia.tesoriere.Fixture.line("Plasters", "12.40", "ch-health", "Health"))), "pay-farm-2"))) { model, _ ->
+            val coopWaiting = coop
+            val m = model.read(waiting = listOf(farmacia, coopWaiting))
+            val k = m.key("FARMACIA")
+            m.notThis(k)
+            val choices = m.handChoices(k)
+            assertEquals(listOf("Farmacia Centrale" to true, "Coop · Via Roma" to true, "Farmacia Centrale" to false), choices.map { it.store to it.waiting })
+            assertEquals(listOf(true, false, false), choices.map { it.inRange })
+            assertEquals(LocalDate(2026, 12, 6), m.handRange(k)!!.first)
+            assertEquals(choices.first().id, m.handPicked(k), "the first choice is picked as the page opens")
+        }
+
+    // SPEC:R40 SPEC:R119 SPEC:R115
+    @Test
+    fun `a waiting receipt picked in Pair by hand opens its review, whose Record records it and pairs it in one step`() = withModel { model, repo ->
+        val m = model.read(waiting = listOf(farmacia))
+        val k = m.key("FARMACIA")
+        m.pickHand(k, m.handChoices(k).single().id)
+        val file = m.pairByHand(k)
+        assertEquals("rc-farm", file!!.receiptId)
+        assertTrue(model.startPairReview(file, m.target(k)))
+        val r = model.review.value!!
+        val v = r.view()!!
+        assertEquals("FARMACIA CENTRALE", v.bankPair!!.text)
+        assertTrue(v.canRecord)
+        r.record()
+        model.awaitWrites()
+        val d = repo.load("p-1")!!
+        val p = d.payments.single()
+        assertEquals("rc-farm", p.receiptId)
+        assertNotNull(p.bankKeys, "recorded and paired in one write")
+        assertTrue(Receipts.recorded(d, "rc-farm"))
+        model.settled { it.profile!!.payments.isNotEmpty() }
+        assertEquals(RowLook.PAIRED, m.row("FARMACIA").look)
+        // Record now leaves the row to the pair
+        m.only("ATM")
+        m.file(m.key("ATM"), "transport")
+        m.confirm()
+        model.awaitWrites()
+        assertEquals(2, repo.load("p-1")!!.payments.size)
+    }
+
+    // SPEC:R40 SPEC:R39
+    @Test
+    fun `a recorded receipt picked by hand with another total asks its difference in the row's box`() = withModel(listOf(recorded(esselunga, "pay-esse"))) { model, repo ->
+        val m = model.read()
+        val k = m.key("ESSELUNGA")
+        m.notThis(k)
+        m.pickHand(k, "p:pay-esse")
+        assertNull(m.pairByHand(k))
+        model.awaitWrites()
+        assertNull(repo.load("p-1")!!.payments.single().bankKeys, "a difference to file first: nothing is written")
+        val e = m.row("ESSELUNGA")
+        assertEquals(RowLook.PAIR_DIFFERENCE, e.look)
+        assertTrue(e.box!!.hand)
+        m.fileDifference(k, "household")
+        m.askPair(k)
+        model.awaitWrites()
+        assertEquals(cents("38.20"), repo.load("p-1")!!.payments.single().total)
+    }
+
+    // SPEC:R119
+    @Test
+    fun `a receipt whose category was deleted since asks one in its place, and a pair that can no longer be recorded falls back to To record`() =
+        withModel(listOf(recorded(coop, "pay-coop"), recorded(esselunga, "pay-esse"), { _, d, _ -> d.copy(categories = d.categories.filter { it.id != "household" }) })) { model, repo ->
+            val m = model.read()
+            val c = m.row("COOP")
+            assertEquals(listOf("household"), c.box!!.missing)
+            assertEquals(cents("5.35"), c.box!!.missingAmount)
+            assertFalse(c.box!!.canPair)
+            m.replace(c.key, "groceries")
+            assertTrue(m.row("COOP").box!!.canPair)
+            // Esselunga's payment paired elsewhere meanwhile: its row's pair can no longer be recorded
+            repo.update("p-1") { d -> d.copy(payments = d.payments.map { if (it.id == "pay-esse") it.copy(bankKeys = com.hazia.tesoriere.payments.BankKeys(null, "syn:other")) else it }) }
+            model.reload()
+            model.settled { s -> s.profile!!.payments.any { it.bankKeys != null } }
+            val e = m.row("ESSELUNGA")
+            assertEquals(RowLook.TO_RECORD, e.look)
+            assertTrue(e.gone)
+            assertNull(e.box)
+        }
+
+    // SPEC:R16 (lessons of PR E: actions off while a write runs)
+    @Test
+    fun `while Pair's write runs, Close is busy and every action does nothing`() {
+        val pool = java.util.concurrent.Executors.newSingleThreadExecutor()
+        try {
+            withModel(listOf(recorded(coop, "pay-coop")), dispatcher = pool.asCoroutineDispatcher()) { model, repo ->
+                val m = model.read()
+                val held = java.util.concurrent.CountDownLatch(1)
+                pool.submit { held.await() }
+                m.askPair(m.key("COOP"))
+                assertTrue(m.writing)
+                assertEquals(CloseOutcome.BUSY, m.close())
+                m.tick(m.key("ATM"), false)
+                assertTrue(m.row("ATM").ticked, "no change while writing")
+                assertFalse(m.done)
+                held.countDown()
+                model.awaitWrites()
+                assertNotNull(repo.load("p-1")!!.payments.single().bankKeys)
+            }
+        } finally {
+            pool.shutdownNow()
+        }
+    }
+}

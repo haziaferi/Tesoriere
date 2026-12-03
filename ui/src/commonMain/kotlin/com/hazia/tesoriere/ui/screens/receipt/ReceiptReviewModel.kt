@@ -15,6 +15,7 @@ import com.hazia.tesoriere.receipts.ReceiptProblem
 import com.hazia.tesoriere.receipts.ReceiptReview
 import com.hazia.tesoriere.receipts.Receipts
 import com.hazia.tesoriere.receipts.ReviewNote
+import com.hazia.tesoriere.statements.ReviewRow
 import com.hazia.tesoriere.ui.screens.entry.GoalShort
 import com.hazia.tesoriere.ui.screens.entry.goalShort
 import com.hazia.tesoriere.ui.state.AppModel
@@ -79,6 +80,23 @@ data class PairOffer(
     val goalShort: GoalShort?,
 )
 
+/**
+ * The bank row a waiting receipt's review pairs with, opened from the statement's Pair by hand
+ * (SPEC R40; mockup `pair-waiting-review`): its text, day and amount (money out, positive); [row]
+ * gives the row and its import review as they stand at Record, null once the import ended; [paired]
+ * is told the review the engine gives back, naming the receipt's payment on that row.
+ */
+class BankPairTarget(
+    val text: String,
+    val day: LocalDate,
+    val amount: Money,
+    val row: () -> Pair<ReviewRow, List<ReviewRow>>?,
+    val paired: (List<ReviewRow>) -> Unit,
+)
+
+/** The bank row a review opened from Pair by hand records its receipt with (SPEC R40): its text, day and amount, the difference to file (SPEC R39) and its category. */
+data class BankPairView(val text: String, val day: LocalDate, val amount: Money, val difference: Money, val differenceCategoryId: String?)
+
 /** Everything the review shows of the receipt open (SPEC R16 Receipt review), worked out from the review and the Profile. */
 data class ReviewView(
     val position: Int,
@@ -102,9 +120,11 @@ data class ReviewView(
     val writing: Boolean,
     /** The Chatelaine categories of this receipt whose note shows its two answers again (SPEC R114 Change). */
     val changing: Set<String> = emptySet(),
+    /** Opened from Pair by hand: the bank row its Record pairs it with (SPEC R40). */
+    val bankPair: BankPairView? = null,
 ) {
     val file: ReceiptFile get() = review.file
-    val canRecord: Boolean get() = problem == null && !writing
+    val canRecord: Boolean get() = problem == null && !writing && (bankPair == null || bankPair.difference == 0L || bankPair.differenceCategoryId != null)
 }
 
 /**
@@ -119,6 +139,8 @@ data class ReviewView(
 class ReceiptReviewModel(
     val queue: List<ReceiptFile>,
     private val model: AppModel,
+    /** Opened from the statement's Pair by hand: Record records the receipt and pairs it with this bank row in one write (SPEC R40). */
+    val pairWith: BankPairTarget? = null,
     private val data: () -> Pair<AppState?, ProfileData?> = { model.state.value.let { it.app to it.profile } },
 ) {
     /** Where the queue is read from: the receipt shown is the first from here not recorded. */
@@ -313,6 +335,18 @@ class ReceiptReviewModel(
         if (app == null || d == null || writing) return
         val (i, r) = resolve(d) ?: return
         if (Receipts.problem(app, d, r) != null) return
+        val t = pairWith
+        if (t != null) {
+            // Record records the receipt and pairs it with the bank row, in one write (SPEC R40, R115, R119)
+            val (row, rows) = t.row() ?: return
+            val h = held?.takeIf { it.receiptId == r.file.receiptId }
+            val diff = Pairing.differencePart(r.file.totalPaid, t.amount)
+            val cat = h?.differenceCategory.takeIf { diff != 0L }
+            if (diff != 0L && cat == null) return
+            index = i
+            write(model.confirmReceiptAndPairBank(r, row, rows, cat, t.paired))
+            return
+        }
         index = i
         write(model.confirmReceipt(r))
     }
@@ -401,8 +435,14 @@ class ReceiptReviewModel(
         val short = if (Receipts.notice(d, r) == PaymentNotice.GOAL_SHORT)
             goalShort(base, PaymentDraft(r.file.date, r.file.totalPaid, r.source, r.file.store, Receipts.parts(r)), null) else null
 
+        val t = pairWith
+        val bankPair = t?.let {
+            val diff = Pairing.differencePart(r.file.totalPaid, it.amount)
+            BankPairView(it.text, it.day, it.amount, diff, h.differenceCategory.takeIf { diff != 0L })
+        }
+        // opened to pair with a bank row, the review offers no other (SPEC R40)
         return ReviewView(i + 1, queue.size, r, names, groups, unplaced, asks, records, problem, blocking, unlinked.toSet(),
-            pairOffer(app, d, base, r, h), changes, short, writing, h.changing)
+            if (t == null) pairOffer(app, d, base, r, h) else null, changes, short, writing, h.changing, bankPair)
     }
 
     /** The first payment from a bank row meeting the receipt, not turned down for it (SPEC R118), as the box offers it. */

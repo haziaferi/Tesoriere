@@ -1,0 +1,453 @@
+package com.hazia.tesoriere.ui.screens.statement
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.hazia.tesoriere.engine.minusDays
+import com.hazia.tesoriere.model.Money
+import com.hazia.tesoriere.model.ProfileData
+import com.hazia.tesoriere.pairing.PAIR_DAYS_AFTER
+import com.hazia.tesoriere.pairing.PairProblem
+import com.hazia.tesoriere.pairing.Pairing
+import com.hazia.tesoriere.payments.Part
+import com.hazia.tesoriere.payments.PaymentNotice
+import com.hazia.tesoriere.receipts.ReceiptFile
+import com.hazia.tesoriere.receipts.Receipts
+import com.hazia.tesoriere.statements.BankRow
+import com.hazia.tesoriere.statements.ReviewRow
+import com.hazia.tesoriere.statements.RowStatus
+import com.hazia.tesoriere.statements.StatementImport
+import com.hazia.tesoriere.ui.screens.entry.GoalShort
+import com.hazia.tesoriere.ui.screens.entry.goalShort
+import com.hazia.tesoriere.ui.screens.receipt.BankPairTarget
+import com.hazia.tesoriere.ui.screens.receipt.CloseOutcome
+import com.hazia.tesoriere.ui.state.AppModel
+import com.hazia.tesoriere.ui.state.OpenedFile
+import com.hazia.tesoriere.ui.state.decodeText
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
+import kotlin.concurrent.Volatile
+
+/** Where a statement opened stands: being read, read with no bank row (or too large to read), or under review (SPEC R16 Statement import). */
+enum class StatementStep { READING, NO_ROWS, REVIEW }
+
+/**
+ * How a row reads (SPEC R16 Statement import; mockups `statement-import`, `statement-paired`):
+ * a pair suggested, or one whose difference is to be filed first; paired, recorded as one payment;
+ * to record; money in; recorded already; a recurring expense paid already.
+ */
+enum class RowLook { PAIR_SUGGESTED, PAIR_DIFFERENCE, PAIRED, TO_RECORD, MONEY_IN, RECORDED_ALREADY, RECURRING }
+
+/**
+ * The receipt's payment a row pairs with, as its box shows it (SPEC R37, R39, R118, R119): its
+ * store, day and total, the categories it is filed under, the difference to file and the category
+ * picked for it, the categories deleted since ([missing], what their parts hold, and the category
+ * picked in their place), whether Pair is on, and whether the user picked it by hand (SPEC R40).
+ */
+data class PairBox(
+    val paymentId: String,
+    val store: String,
+    val day: LocalDate,
+    val total: Money,
+    val categories: List<String?>,
+    val difference: Money,
+    val differenceCategoryId: String?,
+    val missing: List<String>,
+    val missingAmount: Money,
+    val replacementCategoryId: String?,
+    val canPair: Boolean,
+    val hand: Boolean,
+)
+
+/**
+ * One row as the import shows it, under its own [key]: the bank row, how it reads, its tick (null
+ * for none, as on a pair), whether it is ticked and recorded already, the category it is filed
+ * under, whether it shows the File under field and Pair by hand, the pair's box, and [gone] when a
+ * pair it named can no longer be recorded (SPEC R119), the row then to record alone.
+ */
+data class RowView(
+    val key: String,
+    val row: BankRow,
+    val look: RowLook,
+    val tick: Boolean?,
+    val ticked: Boolean,
+    val duplicate: Boolean,
+    val categoryId: String?,
+    val field: Boolean,
+    val pairByHand: Boolean,
+    val box: PairBox?,
+    val gone: Boolean,
+)
+
+/**
+ * The import as shown (SPEC R16 Statement import, R107): the file's name, its first and last day,
+ * the rows, what Record would record ([count] rows, [moneyOut], [moneyIn]), the pairs waiting,
+ * the rows paired and those recorded already, how many ticked rows still need a category, and
+ * whether Record is on.
+ */
+data class StatementView(
+    val name: String,
+    val from: LocalDate,
+    val to: LocalDate,
+    val rows: List<RowView>,
+    val count: Int,
+    val moneyOut: Money,
+    val moneyIn: Money,
+    val pairsWaiting: Int,
+    val paired: Int,
+    val recordedAlready: Int,
+    val needCategory: Int,
+    val canRecord: Boolean,
+    val writing: Boolean,
+    /** Category names by id. */
+    val names: Map<String, String>,
+)
+
+/** A receipt Pair by hand offers (SPEC R40): a receipt payment recorded ([waiting] false) or a receipt still waiting, and whether it meets the row as R37 says. */
+data class HandChoice(val id: String, val store: String, val day: LocalDate, val total: Money, val waiting: Boolean, val inRange: Boolean)
+
+/** A Goal short of what Pair would take, asked first (SPEC R54, mockup `goal-short`), for the row under [key]. */
+data class PairGoalAsk(val key: String, val short: GoalShort)
+
+/**
+ * A bank statement opened for import (SPEC R16 Statement import, R26, R37-R40, R103-R108, R118,
+ * R119), held by [AppModel] beside the way back so a recreated Activity finds it as it was. [read]
+ * decodes the file ([decodeText]), parses it as OFX when its text holds `<OFX>` in any case and as
+ * CSV otherwise, and builds the review, off the calling thread; a read that ends after Close is
+ * dropped. Until Record nothing is written: ticks, categories, differences and turned-down
+ * suggestions live here, kept under each row's own key. Pair is the exception the engine and the
+ * mockups make (SPEC R119, "pairing records it now"): it writes at once through
+ * [Pairing.pairBankWithPayment], and so does Record of a waiting receipt's review opened from Pair
+ * by hand. Record writes the ticked rows through [StatementImport.confirm]. Every outflow is filed
+ * from Savings under one category (PR E's scope); money in goes to Savings. [data] is the Profile
+ * as shown, [waiting] the receipts waiting in the folder.
+ */
+class StatementModel(
+    val file: OpenedFile,
+    private val model: AppModel,
+    private val data: () -> ProfileData? = { model.state.value.profile },
+    private val waiting: () -> List<ReceiptFile> = { model.receipts.waiting.value.ready },
+) {
+    val name: String get() = file.name
+
+    var step by mutableStateOf(StatementStep.READING)
+        private set
+
+    /** The review as the engine built it, with the user's ticks, categories and turned-down suggestions, and the pairs the engine named since. */
+    private var rows by mutableStateOf<List<ReviewRow>>(emptyList())
+
+    /** Each row's own key, in the review's order (the order never changes). */
+    private var keys: List<String> = emptyList()
+
+    /** What the user did on a row that the engine's row does not hold: the difference's category, the one in place of a category gone, a receipt picked by hand. */
+    private data class Held(val differenceCategory: String? = null, val replacement: String? = null, val hand: String? = null)
+
+    private var held by mutableStateOf<Map<String, Held>>(emptyMap())
+
+    /** The receipt picked on Pair by hand's page, by row. */
+    private var picks by mutableStateOf<Map<String, String>>(emptyMap())
+
+    /** A write of Pair or Record runs: every action is off, and Close is BUSY. */
+    var writing by mutableStateOf(false)
+        private set
+
+    /** Closed or recorded: the screens leave the import. */
+    var done by mutableStateOf(false)
+        private set
+
+    var goalAsk by mutableStateOf<PairGoalAsk?>(null)
+        private set
+
+    /** Counts the reads and writes started and the import's end: a result applies only under the count it started with. */
+    @Volatile
+    private var generation = 0
+
+    /** Reads the file off the calling thread and builds the review (SPEC R103-R107); nothing applies once the import ended. */
+    suspend fun read() {
+        val mine = ++generation
+        if (done) return
+        val d = data() ?: return
+        val today = model.state.value.today
+        val built = withContext(Dispatchers.Default) {
+            if (file.tooLarge) return@withContext emptyList()
+            val text = decodeText(file.bytes)
+            val parsed = if (OFX.containsMatchIn(text)) StatementImport.parseOfx(text) else StatementImport.parseCsv(text)
+            if (parsed.isEmpty()) emptyList() else StatementImport.review(d, parsed, today)
+        }
+        if (mine != generation || done) return
+        keys = keysOf(built)
+        rows = built
+        step = if (built.isEmpty()) StatementStep.NO_ROWS else StatementStep.REVIEW
+    }
+
+    private fun index(key: String): Int = keys.indexOf(key)
+
+    /** [change] applied to the row under [key]; nothing while a write runs. */
+    private fun change(key: String, change: (ReviewRow) -> ReviewRow) {
+        if (writing || done) return
+        val i = index(key).takeIf { it >= 0 } ?: return
+        rows = rows.mapIndexed { j, r -> if (j == i) change(r) else r }
+    }
+
+    private fun hold(key: String, change: (Held) -> Held) {
+        if (writing || done || index(key) < 0) return
+        held = held + (key to change(held[key] ?: Held()))
+    }
+
+    fun tick(key: String, on: Boolean) = change(key) { it.copy(include = on) }
+
+    /** The row filed under [categoryId], one part from Savings (SPEC R107; PR E files every outflow so). */
+    fun file(key: String, categoryId: String) = change(key) { r -> r.copy(draft = StatementImport.draft(r.row, listOf(Part(categoryId, -r.row.amount)))) }
+
+    /** Not this: the row names no pair from now on, to record alone (SPEC R118). */
+    fun notThis(key: String) {
+        if (writing || done) return
+        change(key) { it.copy(pairPaymentId = null) }
+        hold(key) { Held() }
+    }
+
+    fun fileDifference(key: String, categoryId: String) = hold(key) { it.copy(differenceCategory = categoryId) }
+
+    /** The category given in place of one deleted since (SPEC R119, CATEGORY_MISSING). */
+    fun replace(key: String, categoryId: String) = hold(key) { it.copy(replacement = categoryId) }
+
+    /** The receipt payment the row would pair with: picked by hand, else the one suggested. */
+    private fun pairOf(key: String, r: ReviewRow): String? = held[key]?.hand ?: r.pairPaymentId
+
+    /** Whether [r] is paired: the payment it names holds its keys (SPEC R119). */
+    private fun paired(d: ProfileData, r: ReviewRow): Boolean = r.pairPaymentId?.let { pid ->
+        d.payments.any { it.id == pid && it.bankKeys?.let { k -> StatementImport.sameRow(k, r.keys) } == true }
+    } == true
+
+    /** The pairing's arguments for the row under [key]: payment, difference category and the category in place of one gone. */
+    private fun pairing(d: ProfileData, key: String, r: ReviewRow): Triple<String, String?, String?>? {
+        val pid = pairOf(key, r) ?: return null
+        val p = d.payments.firstOrNull { it.id == pid }
+        val h = held[key]
+        val diff = p?.let { Pairing.differencePart(it.total, -r.row.amount) } ?: 0L
+        return Triple(pid, h?.differenceCategory.takeIf { diff != 0L }, h?.replacement)
+    }
+
+    /** Pair, asking first when its Goal holds less than the pair would take (SPEC R54). */
+    fun askPair(key: String) {
+        if (writing || done) return
+        val d = data() ?: return
+        val i = index(key).takeIf { it >= 0 } ?: return
+        val r = rows[i]
+        val (pid, diff, repl) = pairing(d, key, r) ?: return
+        if (Pairing.bankPairProblem(d, pid, r, diff, rows, repl) != null) return
+        if (Pairing.bankPairNotice(d, pid, r, diff, repl) == PaymentNotice.GOAL_SHORT) {
+            Pairing.bankPairDraft(d, pid, r, diff, repl)?.let { goalShort(d, it, pid) }?.let { goalAsk = PairGoalAsk(key, it); return }
+        }
+        pair(key)
+    }
+
+    /** Take the rest from Savings: the Pair asked about goes ahead. */
+    fun takeFromSavings() {
+        val a = goalAsk ?: return
+        goalAsk = null
+        pair(a.key)
+    }
+
+    fun stay() {
+        goalAsk = null
+    }
+
+    /**
+     * Pairs the row under [key] with its receipt's payment now (SPEC R38, R40, R119), through
+     * [Pairing.pairBankWithPayment] in one write; the review the engine gives back names the payment
+     * on that row from then on, so Record leaves it, and not a twin, to the pair.
+     */
+    private fun pair(key: String) {
+        if (writing || done) return
+        val d = data() ?: return
+        val i = index(key).takeIf { it >= 0 } ?: return
+        val r = rows[i]
+        val (pid, diff, repl) = pairing(d, key, r) ?: return
+        if (Pairing.bankPairProblem(d, pid, r, diff, rows, repl) != null) return
+        val mine = ++generation
+        writing = true
+        val job = model.pairBankRow(pid, r, rows, diff, repl) { named ->
+            if (mine == generation) {
+                rows = named
+                held = held - key
+            }
+        }
+        settle(job, mine)
+    }
+
+    private fun settle(job: Job, mine: Int) {
+        job.invokeOnCompletion { if (mine == generation) writing = false }
+    }
+
+    // --- Pair by hand (SPEC R40) ---
+
+    /** The days a receipt meets the row in (SPEC R37): from three days before it to its own day. */
+    fun handRange(key: String): Pair<LocalDate, LocalDate>? =
+        rows.getOrNull(index(key))?.row?.date?.let { it.minusDays(PAIR_DAYS_AFTER) to it }
+
+    /**
+     * The receipts the row under [key] can be paired with (SPEC R40): the receipt payments with no
+     * bank keys and the receipts waiting, those meeting the row as R37 says first, then the newest
+     * first (owner's standing defaults, 2026-12-03).
+     */
+    fun handChoices(key: String): List<HandChoice> {
+        val d = data() ?: return emptyList()
+        val row = rows.getOrNull(index(key))?.row ?: return emptyList()
+        val recorded = d.payments.filter { it.receiptId != null && it.bankKeys == null && it.total > 0 }.map {
+            HandChoice("p:${it.id}", it.payee ?: "", it.date, it.total, false, Pairing.match(it.date, it.total, row) != null)
+        }
+        val waits = waiting().filter { !Receipts.recorded(d, it.receiptId) }.map {
+            HandChoice("f:${it.receiptId}", it.store, it.date, it.totalPaid, true, Pairing.match(it.date, it.totalPaid, row) != null)
+        }
+        return (recorded + waits).sortedWith(compareByDescending<HandChoice> { it.inRange }.thenByDescending { it.day })
+    }
+
+    /** The receipt picked on Pair by hand's page; the first offered until one is tapped. */
+    fun handPicked(key: String): String? = picks[key]?.takeIf { p -> handChoices(key).any { it.id == p } } ?: handChoices(key).firstOrNull()?.id
+
+    fun pickHand(key: String, id: String) {
+        if (writing || done) return
+        picks = picks + (key to id)
+    }
+
+    /**
+     * Pairs the row under [key] with the receipt picked (SPEC R40): a receipt payment recorded is
+     * paired at once when nothing is to be filed first, else its box asks the difference (or a
+     * category gone) under the row; a waiting receipt comes back, for its review to open with
+     * [target], whose Record records it and pairs it.
+     */
+    fun pairByHand(key: String): ReceiptFile? {
+        if (writing || done) return null
+        val id = handPicked(key) ?: return null
+        picks = picks - key
+        if (id.startsWith("f:")) return waiting().firstOrNull { it.receiptId == id.removePrefix("f:") }
+        hold(key) { Held(hand = id.removePrefix("p:")) }
+        val d = data() ?: return null
+        val r = rows.getOrNull(index(key)) ?: return null
+        val (pid, diff, repl) = pairing(d, key, r) ?: return null
+        val diffNeeded = d.payments.firstOrNull { it.id == pid }?.let { Pairing.differencePart(it.total, -r.row.amount) != 0L } == true
+        if (!diffNeeded && Pairing.bankPairProblem(d, pid, r, diff, rows, repl) == null) askPair(key)
+        return null
+    }
+
+    /** What a waiting receipt's review pairs with (SPEC R40): the row under [key] as the review stands at its Record. */
+    fun target(key: String): BankPairTarget {
+        val r = rows[index(key)].row
+        return BankPairTarget(
+            r.description, r.date, -r.amount,
+            row = { rows.getOrNull(index(key))?.let { it to rows }?.takeIf { !done } },
+            paired = { named -> if (!done) { rows = named; held = held - key } },
+        )
+    }
+
+    // --- Record and Close ---
+
+    /** The rows as Record takes them: a pair that can no longer be recorded falls back to the row alone; a receipt picked by hand keeps its row out until it pairs. */
+    private fun effective(d: ProfileData, looks: List<RowView>): List<ReviewRow> = rows.mapIndexed { i, r ->
+        val v = looks[i]
+        when {
+            v.look == RowLook.PAIRED -> r
+            v.gone -> r.copy(pairPaymentId = null)
+            held[keys[i]]?.hand != null -> r.copy(include = false)
+            else -> r
+        }
+    }
+
+    /** Records the ticked rows (SPEC R107) in one write through [StatementImport.confirm]; the import then ends. */
+    fun confirm() {
+        if (writing || done) return
+        val d = data() ?: return
+        val v = view(d) ?: return
+        if (!v.canRecord) return
+        val eff = effective(d, v.rows)
+        val mine = ++generation
+        writing = true
+        settle(model.recordStatement(eff) { if (mine == generation) end() }, mine)
+    }
+
+    /** Close (SPEC R16): nothing is recorded before Record, so nothing is asked; BUSY while a write runs. */
+    fun close(): CloseOutcome {
+        if (writing) return CloseOutcome.BUSY
+        end()
+        return CloseOutcome.CLOSED
+    }
+
+    /** The import ended: a read or write still under way lands in the store, but nothing of it applies here. */
+    fun end() {
+        generation++
+        writing = false
+        goalAsk = null
+        done = true
+    }
+
+    fun view(): StatementView? = data()?.let(::view)
+
+    /** What the screens show of the import over [d], or null before the review is read or once it ended. */
+    fun view(d: ProfileData): StatementView? {
+        if (done || step != StatementStep.REVIEW) return null
+        val names = d.categories.associate { it.id to it.name }
+        val looks = rows.mapIndexed { i, r -> look(d, keys[i], r) }
+        val eff = effective(d, looks)
+        val sum = StatementImport.confirmSummary(d, eff)
+        val live = names.keys
+        // the ticked outflows to record with no category that exists: the note that keeps Record off counts them (SPEC R16, R107)
+        val need = eff.indices.count { i ->
+            val r = eff[i]
+            looks[i].look != RowLook.PAIRED && r.include && r.pairPaymentId == null && r.row.amount < 0 && r.payoffAccountId == null &&
+                (r.draft?.parts?.any { it.categoryId !in live } ?: true)
+        }
+        val can = sum.count > 0 && need == 0 && !writing && StatementImport.canConfirm(d, eff)
+        return StatementView(
+            name, rows.minOf { it.row.date }, rows.maxOf { it.row.date }, looks, sum.count, sum.moneyOut, sum.moneyIn,
+            looks.count { it.box != null }, looks.count { it.look == RowLook.PAIRED },
+            looks.count { it.look == RowLook.RECORDED_ALREADY && !it.ticked }, need, can, writing, names,
+        )
+    }
+
+    private fun look(d: ProfileData, key: String, r: ReviewRow): RowView {
+        val out = r.row.amount < 0
+        val category = r.draft?.parts?.singleOrNull()?.categoryId
+        fun plain(look: RowLook, gone: Boolean = false) = RowView(
+            key, r.row, look, r.include, r.include, r.status == RowStatus.DUPLICATE, category,
+            field = out && (look == RowLook.TO_RECORD || r.include), pairByHand = look == RowLook.TO_RECORD, box = null, gone = gone,
+        )
+        if (r.status == RowStatus.DUPLICATE) return plain(RowLook.RECORDED_ALREADY)
+        if (!out) return plain(RowLook.MONEY_IN)
+        if (paired(d, r)) return RowView(key, r.row, RowLook.PAIRED, null, false, false, null, false, false, null, false)
+        val (pid, diff, repl) = pairing(d, key, r) ?: return plain(if (r.status == RowStatus.RECURRING) RowLook.RECURRING else RowLook.TO_RECORD)
+        val problem = Pairing.bankPairProblem(d, pid, r, diff, rows, repl)
+        val p = d.payments.firstOrNull { it.id == pid }
+        if (p == null || problem !in OPEN) return plain(RowLook.TO_RECORD, gone = true)
+        val live = d.categories.mapTo(HashSet()) { it.id }
+        val own = p.parts.filter { !it.difference }
+        val missing = own.filter { it.categoryId !in live }
+        val difference = Pairing.differencePart(p.total, -r.row.amount)
+        val box = PairBox(
+            pid, p.payee ?: "", p.date, p.total, own.map { it.categoryId }.distinct(), difference, diff,
+            missing.mapNotNull { it.categoryId }.distinct(), missing.sumOf { it.amount }, repl,
+            canPair = problem == null && !writing, hand = held[key]?.hand != null,
+        )
+        return RowView(key, r.row, if (difference != 0L) RowLook.PAIR_DIFFERENCE else RowLook.PAIR_SUGGESTED, null, false, false, null, false, false, box, false)
+    }
+
+    private companion object {
+        val OFX = Regex("<OFX>", RegexOption.IGNORE_CASE)
+
+        /** The pairing problems a box shows and waits on: none, a category gone to give, a difference to file (SPEC R39, R119). */
+        val OPEN = setOf(null, PairProblem.CATEGORY_MISSING, PairProblem.DIFFERENCE_UNFILED)
+
+        /** Each row's own key: its FITID, else its synthetic key, a twin's numbered after the first (SPEC R26). */
+        fun keysOf(rows: List<ReviewRow>): List<String> {
+            val seen = HashMap<String, Int>()
+            return rows.map { r ->
+                val base = r.keys.fitid?.let { "fit:$it" } ?: r.keys.synKey
+                val n = (seen[base] ?: 0) + 1
+                seen[base] = n
+                if (n == 1) base else "$base#$n"
+            }
+        }
+    }
+}

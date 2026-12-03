@@ -1,0 +1,397 @@
+package com.hazia.tesoriere.ui.screens.statement
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.hazia.tesoriere.engine.ymKey
+import com.hazia.tesoriere.model.ProfileData
+import com.hazia.tesoriere.payments.Spent
+import com.hazia.tesoriere.receipts.ReceiptFile
+import com.hazia.tesoriere.ui.components.CategoryChoice
+import com.hazia.tesoriere.ui.components.CategoryPicker
+import com.hazia.tesoriere.ui.components.ConfirmDialog
+import com.hazia.tesoriere.ui.components.Field
+import com.hazia.tesoriere.ui.components.Line2
+import com.hazia.tesoriere.ui.components.PrimaryAction
+import com.hazia.tesoriere.ui.components.PromptDialog
+import com.hazia.tesoriere.ui.components.QuietButton
+import com.hazia.tesoriere.ui.components.SecondaryButton
+import com.hazia.tesoriere.ui.components.SectionHead
+import com.hazia.tesoriere.ui.components.Tick
+import com.hazia.tesoriere.ui.components.Txt
+import com.hazia.tesoriere.ui.components.ruleBelow
+import com.hazia.tesoriere.ui.frame.Dims
+import com.hazia.tesoriere.ui.frame.HeaderAction
+import com.hazia.tesoriere.ui.frame.PcFrame
+import com.hazia.tesoriere.ui.frame.PhoneFrame
+import com.hazia.tesoriere.ui.frame.Place
+import com.hazia.tesoriere.ui.screens.FigureRow
+import com.hazia.tesoriere.ui.screens.PcCols
+import com.hazia.tesoriere.ui.screens.PlaceNav
+import com.hazia.tesoriere.ui.screens.receipt.BankPairTarget
+import com.hazia.tesoriere.ui.state.Screen
+import com.hazia.tesoriere.ui.state.StatementStepKind
+import com.hazia.tesoriere.ui.text.DateText
+import com.hazia.tesoriere.ui.text.Lang
+import com.hazia.tesoriere.ui.text.LocalStrings
+import com.hazia.tesoriere.ui.text.MoneyText
+import com.hazia.tesoriere.ui.text.Strings
+import com.hazia.tesoriere.ui.theme.LocalPalette
+import com.hazia.tesoriere.ui.theme.TesoriereType
+import kotlinx.datetime.LocalDate
+
+/**
+ * What the import's buttons do (SPEC R16 Statement import): Close and Record, a row's tick, its
+ * File under field and Pair by hand, and a pair's Not this, Pair and its two fields (the
+ * difference, a category in place of one deleted).
+ */
+data class StatementActions(
+    val close: () -> Unit,
+    val record: () -> Unit,
+    val tick: (String, Boolean) -> Unit,
+    val category: (String) -> Unit,
+    val pairByHand: (String) -> Unit,
+    val notThis: (String) -> Unit,
+    val pair: (String) -> Unit,
+    val difference: (String) -> Unit,
+    val replace: (String) -> Unit,
+    val nav: PlaceNav,
+)
+
+/**
+ * The statement import and its steps, from [screen] (SPEC R16 Statement import): a file that gave
+ * no bank row is one page saying so, with Pick another file, on the PC a dialog over [behind], This
+ * month; otherwise the rows, and a step on the phone as a task screen, on the PC a panel beside
+ * them. The Goal-short question (SPEC R54) is a dialog over the import. [go] opens a step, [back]
+ * closes one; the import itself leaves through its model, whose [StatementModel.done] the app
+ * watches. [trashed] names the categories in the Trash, for a pair whose category was deleted.
+ * [openWaiting] opens a waiting receipt's review from Pair by hand (SPEC R40).
+ */
+@Composable
+fun StatementScreens(
+    m: StatementModel,
+    d: ProfileData,
+    trashed: Map<String, String>,
+    screen: Screen,
+    today: LocalDate,
+    phone: Boolean,
+    lang: Lang,
+    go: (Screen) -> Unit,
+    back: () -> Unit,
+    nav: PlaceNav,
+    behind: @Composable () -> Unit,
+    pickAnother: () -> Unit,
+    openWaiting: (ReceiptFile, BankPairTarget) -> Unit,
+) {
+    if (m.step == StatementStep.NO_ROWS) return NoRows(m.name, phone, { m.close() }, pickAnother, behind)
+    // worked out once per Profile shown and import state, not on every recomposition
+    val view by remember(m, d) { derivedStateOf { m.view(d) } }
+    val v = view ?: return
+    val step = screen as? Screen.StatementStep
+    val on = StatementActions(
+        close = { m.close() },
+        record = m::confirm,
+        tick = m::tick,
+        category = { go(Screen.StatementStep(StatementStepKind.CATEGORY, it)) },
+        pairByHand = { go(Screen.StatementStep(StatementStepKind.PAIR_BY_HAND, it)) },
+        notThis = m::notThis,
+        pair = m::askPair,
+        difference = { go(Screen.StatementStep(StatementStepKind.DIFFERENCE, it)) },
+        replace = { go(Screen.StatementStep(StatementStepKind.REPLACE, it)) },
+        nav = nav,
+    )
+    val panel: (@Composable () -> Unit)? = step?.let { s ->
+        { StatementStepPanel(s, v, m, d, today, phone, lang, back, openWaiting) }
+    }
+    if (step != null && phone) return panel!!()
+    val s = LocalStrings.current
+    Box(Modifier.fillMaxSize()) {
+        // Pair by hand carries its own action, which stands in for Record on the PC (mockup `pair-by-hand`)
+        val panelAction = step?.what == StatementStepKind.PAIR_BY_HAND && m.handChoices(step.key).isNotEmpty()
+        StatementImportScreen(v, phone, lang, on, panel, panelAction, trashed)
+        m.goalAsk?.let { g ->
+            val rest = MoneyText.format(g.short.fromSavings, lang)
+            ConfirmDialog(s.goalHolds(g.short.goal, MoneyText.format(g.short.holds, lang)), s.goalShortBody(rest), s.takeFromSavings(rest), s.changeThePayment,
+                onStay = m::takeFromSavings, onLeave = m::stay)
+        }
+    }
+}
+
+/**
+ * The import's rows (SPEC R16 Statement import; mockups `statement-import`, `statement-filing`,
+ * `statement-paired`, `statement-pair-refused`, `statement-nothing`): on the phone Close top left,
+ * the rows, the counts in the strip and Record, naming the rows, the money out and the money in,
+ * in the action's spot, with the note that keeps it off above it. On the PC Close and Record at the
+ * top right, the rows on the left, and This statement's figures on the right, or [panel], a step,
+ * in their place; [panelAction] when the panel carries the one action.
+ */
+@Composable
+fun StatementImportScreen(
+    v: StatementView,
+    phone: Boolean,
+    lang: Lang,
+    on: StatementActions,
+    panel: (@Composable () -> Unit)? = null,
+    panelAction: Boolean = false,
+    trashed: Map<String, String> = emptyMap(),
+) {
+    val s = LocalStrings.current
+    val line = s.statementLine(v.name, DateText.range(v.from, v.to, lang), v.rows.size)
+    val note = if (v.needCategory > 0) s.rowsNeedCategory(v.needCategory) else null
+    val label = if (v.count == 0) s.nothingToRecord
+    else s.recordRows(v.count, MoneyText.format(v.moneyOut, lang).takeIf { v.moneyOut != 0L }, MoneyText.format(v.moneyIn, lang).takeIf { v.moneyIn != 0L })
+    val record: @Composable () -> Unit = { PrimaryAction(label, v.canRecord, Modifier.testTag("record"), on.record) }
+    val rows: @Composable (Modifier) -> Unit = { mod ->
+        LazyColumn(mod) {
+            items(v.rows, key = { it.key }) { r -> BankRowItem(r, v, lang, on, trashed) }
+        }
+    }
+    if (phone) {
+        val strip = s.statementStrip(v.count, v.pairsWaiting, v.recordedAlready)
+        PhoneFrame(
+            s.bankStatement, line, HeaderAction(s.close, "close", !v.writing, on.close), emptyList(), null, {},
+            { Txt(strip, TesoriereType.small, modifier = Modifier.weight(1f).testTag("strip-text")) },
+            {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (note != null) Txt(note, TesoriereType.small, modifier = Modifier.testTag("record-note"))
+                    record()
+                }
+            },
+        ) { rows(Modifier.fillMaxSize()) }
+        return
+    }
+    PcFrame(s.bankStatement, line, {
+        QuietButton(s.close, !v.writing, Modifier.testTag("close"), on.close)
+        if (!panelAction) record()
+    }, Place.THIS_MONTH, on.nav.onPlace, on.nav.onSettings) {
+        PcCols {
+            rows(Modifier.weight(1f).fillMaxHeight().background(LocalPalette.current.surface))
+            if (panel != null) panel()
+            else Column(Modifier.width(360.dp).fillMaxHeight().verticalScroll(rememberScrollState())) {
+                Summary(v, lang, note)
+            }
+        }
+    }
+}
+
+/** This statement's figures on the PC (mockup `statement-import`): each count and sum, those at zero left out, and the note that keeps Record off. */
+@Composable
+private fun Summary(v: StatementView, lang: Lang, note: String?) {
+    val s = LocalStrings.current
+    Column(Modifier.fillMaxWidth().background(LocalPalette.current.surface).testTag("summary")) {
+        SectionHead(s.thisStatement)
+        if (v.count > 0) FigureRow(s.toRecordTicked, "${v.count}")
+        if (v.moneyOut != 0L) FigureRow(s.moneyOut, MoneyText.format(v.moneyOut, lang))
+        if (v.moneyIn != 0L) FigureRow(s.moneyInToSavings, MoneyText.format(v.moneyIn, lang))
+        if (v.pairsWaiting > 0) FigureRow(s.pairsWaiting, "${v.pairsWaiting}")
+        if (v.paired > 0) FigureRow(s.paired, "${v.paired}")
+        if (v.recordedAlready > 0) FigureRow(s.recordedAlready, "${v.recordedAlready}")
+        if (note != null) Txt(note, TesoriereType.small, modifier = Modifier.padding(16.dp).testTag("record-note"))
+    }
+}
+
+private fun status(s: Strings, look: RowLook): String = when (look) {
+    RowLook.PAIR_SUGGESTED -> s.statusPairSuggested
+    RowLook.PAIR_DIFFERENCE -> s.statusFileDifference
+    RowLook.PAIRED -> s.statusPaired
+    RowLook.TO_RECORD -> s.statusToRecord
+    RowLook.MONEY_IN -> s.statusMoneyIn
+    RowLook.RECORDED_ALREADY -> s.statusRecordedAlready
+    RowLook.RECURRING -> s.statusRecurring
+}
+
+/** A bank row's own line: `FARMACIA CENTRALE · 9 Dec · −€12.00` (mockups `statement-pick-category`, `pair-by-hand`). */
+internal fun rowLine(s: Strings, r: RowView, lang: Lang): String =
+    s.dot(s.dot(r.row.description, DateText.rowDay(r.row.date, lang)), MoneyText.format(r.row.amount, lang, signed = true))
+
+/**
+ * One bank row (the mockups' `bank`): its tick, or none on a pair; its text and amount; its day and
+ * status, with Pair by hand on a row to record; the File under field of an outflow to record; and
+ * under it the pair's box, or the line that says the pair can no longer be recorded.
+ */
+@Composable
+private fun BankRowItem(r: RowView, v: StatementView, lang: Lang, on: StatementActions, trashed: Map<String, String>) {
+    val s = LocalStrings.current
+    val p = LocalPalette.current
+    val enabled = !v.writing
+    Column(Modifier.fillMaxWidth().ruleBelow().testTag("row")) {
+        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (r.tick != null) Tick(r.ticked, Modifier.testTag("tick"), duplicate = r.duplicate, enabled = enabled) { on.tick(r.key, it) }
+            else Spacer(Modifier.size(Dims.control))
+            Column(Modifier.weight(1f).padding(top = 8.dp)) {
+                Line2({ Txt(r.row.description, TesoriereType.strong) }, { Txt(MoneyText.format(r.row.amount, lang, signed = true), align = TextAlign.End) })
+                Line2(
+                    { Txt(s.dot(DateText.rowDay(r.row.date, lang), status(s, r.look)), TesoriereType.small, p.secondary) },
+                    { if (r.pairByHand) QuietButton(s.pairByHand, enabled, Modifier.testTag("pair-by-hand")) { on.pairByHand(r.key) } },
+                )
+                if (r.field) {
+                    Field(r.categoryId?.let(v.names::get) ?: s.fileUnder, Modifier.padding(top = 8.dp).testTag("file-under"), enabled) { on.category(r.key) }
+                }
+            }
+        }
+        r.box?.let { PairBoxItem(r.key, it, v, lang, on, trashed) }
+        if (r.gone) {
+            Box(Modifier.padding(start = 48.dp, end = 16.dp, bottom = 12.dp).edged(p.edge).testTag("pair-gone")) {
+                Txt(s.pairGone, modifier = Modifier.padding(start = 12.dp, top = 8.dp, end = 8.dp, bottom = 8.dp))
+            }
+        }
+    }
+}
+
+/** A box on the surface with a 3 dp line down its left side (the mockups' `sugg`, `diff`). */
+@Composable
+private fun Modifier.edged(c: Color, dashed: Boolean = false): Modifier = fillMaxWidth().background(LocalPalette.current.surface).drawBehind {
+    val w = 3.dp.toPx()
+    if (!dashed) drawRect(c, size = size.copy(width = w))
+    else drawLine(c, Offset(w / 2, 0f), Offset(w / 2, size.height), w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
+}
+
+/**
+ * A pair under its row (SPEC R37, R39, R118, R119; mockups `statement-import`,
+ * `statement-pair-refused`): equal totals as the suggested receipt, its categories and that pairing
+ * records it now; a difference names the receipt and asks its category first; a category deleted
+ * since asks one in its place. Not this and Pair, Pair off until nothing is left to file.
+ */
+@Composable
+private fun PairBoxItem(key: String, b: PairBox, v: StatementView, lang: Lang, on: StatementActions, trashed: Map<String, String>) {
+    val s = LocalStrings.current
+    val p = LocalPalette.current
+    val enabled = !v.writing
+    val day = DateText.dayShort(b.day, lang)
+    val name = { id: String? -> id?.let { v.names[it] ?: trashed[it] } ?: s.uncategorised }
+    val missing = @Composable {
+        if (b.missing.isNotEmpty()) {
+            Txt(s.categoryDeletedSince(b.missing.map(name), MoneyText.format(b.missingAmount, lang)), modifier = Modifier.padding(top = 8.dp))
+            Field(b.replacementCategoryId?.let(v.names::get) ?: s.fileUnder, Modifier.padding(top = 8.dp).testTag("replace"), enabled) { on.replace(key) }
+        }
+    }
+    val acts = @Composable {
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+            QuietButton(s.notThis, enabled, Modifier.testTag("not-this")) { on.notThis(key) }
+            SecondaryButton(s.pair, b.canPair, Modifier.testTag("pair")) { on.pair(key) }
+        }
+    }
+    val box = Modifier.padding(start = 48.dp, end = 16.dp, bottom = 12.dp).testTag("pair-box")
+    if (b.difference == 0L) {
+        Box(box.edged(p.bar)) {
+            Column(Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp, end = 8.dp, bottom = 8.dp)) {
+                Txt(s.suggestedReceipt, TesoriereType.small, p.secondary)
+                Line2({ Txt(s.nameAndDay(b.store, day), TesoriereType.strong) }, { Txt(MoneyText.format(-b.total, lang, signed = true), align = TextAlign.End) })
+                Txt(s.suggestionLine(b.categories.map(name)), TesoriereType.small, p.secondary)
+                missing()
+                acts()
+            }
+        }
+    } else {
+        Box(box.edged(p.edge, dashed = true)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                Txt(s.pairsWithReceipt(b.store, day, MoneyText.format(b.total, lang)))
+                Line2(
+                    { Txt(s.difference(MoneyText.format(b.difference, lang, signed = true)), TesoriereType.small) },
+                    { Field(b.differenceCategoryId?.let(v.names::get) ?: s.fileUnder, Modifier.widthIn(min = 168.dp, max = 220.dp).testTag("difference"), enabled) { on.difference(key) } },
+                    Modifier.padding(top = 8.dp),
+                )
+                missing()
+                acts()
+            }
+        }
+    }
+}
+
+/**
+ * A step of the import (mockups `statement-pick-category`, `file-difference`, `pair-by-hand`,
+ * `pair-by-hand-empty`): a pick changes the import and closes. The import's pickers offer no New
+ * category (v1). A step whose row or pair is gone closes.
+ */
+@Composable
+private fun StatementStepPanel(
+    step: Screen.StatementStep, v: StatementView, m: StatementModel, d: ProfileData, today: LocalDate, phone: Boolean, lang: Lang,
+    close: () -> Unit, openWaiting: (ReceiptFile, BankPairTarget) -> Unit,
+) {
+    val s = LocalStrings.current
+    val r = v.rows.firstOrNull { it.key == step.key } ?: return Gone(close)
+    val ym = today.ymKey()
+    val choices = d.categories.map { CategoryChoice(it.id, it.name, Spent.of(d, it.id, ym), it.planned) }
+    val width = 440.dp
+    when (step.what) {
+        StatementStepKind.CATEGORY -> CategoryPicker(choices, r.categoryId, rowLine(s, r, lang), phone, lang,
+            onPick = { m.file(r.key, it); close() }, onNew = null, onClose = close, width = width)
+        StatementStepKind.DIFFERENCE -> {
+            val b = r.box?.takeIf { it.difference != 0L } ?: return Gone(close)
+            val line = s.dot(MoneyText.format(b.difference, lang, signed = true), s.nameAndDay(b.store, DateText.dayShort(b.day, lang)))
+            CategoryPicker(choices, b.differenceCategoryId, line, phone, lang,
+                onPick = { m.fileDifference(r.key, it); close() }, onNew = null, onClose = close, width = width, title = s.fileTheDifference)
+        }
+        StatementStepKind.REPLACE -> {
+            val b = r.box?.takeIf { it.missing.isNotEmpty() } ?: return Gone(close)
+            CategoryPicker(choices, b.replacementCategoryId, rowLine(s, r, lang), phone, lang,
+                onPick = { m.replace(r.key, it); close() }, onNew = null, onClose = close, width = width)
+        }
+        StatementStepKind.PAIR_BY_HAND -> {
+            if (!r.pairByHand) return Gone(close)
+            PairByHand(m, r, phone, lang, width, onClose = close) {
+                val file = m.pairByHand(r.key)
+                val target = file?.let { m.target(r.key) }
+                close()
+                if (file != null && target != null) openWaiting(file, target)
+            }
+        }
+    }
+}
+
+/** A step with nothing left to act on goes back to the import. */
+@Composable
+private fun Gone(close: () -> Unit) {
+    LaunchedEffect(Unit) { close() }
+}
+
+/**
+ * A file that gave no bank row, or too large to read (mockup `statement-no-rows`): one page saying
+ * nothing was recorded, with Pick another file; on the PC a dialog over This month.
+ */
+@Composable
+private fun NoRows(name: String, phone: Boolean, onClose: () -> Unit, pickAnother: () -> Unit, behind: @Composable () -> Unit) {
+    val s = LocalStrings.current
+    val body = @Composable {
+        Column(Modifier.fillMaxWidth().padding(horizontal = if (phone) 16.dp else 0.dp, vertical = 12.dp)) {
+            Txt(s.noBankRowsFound, TesoriereType.title)
+            Txt(s.statementFormats, modifier = Modifier.padding(top = 8.dp))
+        }
+    }
+    if (phone) {
+        PhoneFrame(s.bankStatement, name, HeaderAction(s.close, "close", onClose), emptyList(), null, {}, null,
+            { SecondaryButton(s.pickAnotherFile, Modifier.fillMaxWidth().testTag("pick-another"), pickAnother) }) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { body() }
+        }
+        return
+    }
+    PromptDialog(s.bankStatement, name, { PrimaryAction(s.pickAnotherFile, true, Modifier.testTag("pick-another"), pickAnother) }, onClose, behind) { body() }
+}

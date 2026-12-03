@@ -70,15 +70,18 @@ class DesktopPlatform : Platform {
     override fun folderName(ref: String): String = File(ref).absolutePath
 
     /**
-     * Windows' own Open dialog, on the window's thread, for a Sci-Fin backup (SPEC R19): a .json file,
-     * read whole, or marked too large unread. Its title is Windows' own, so it carries no word of the app's.
+     * Windows' own Open dialog, on the window's thread, for a Sci-Fin backup (SPEC R19), a .json file,
+     * or a bank statement (SPEC R26, R103), any file, as on Android: what gives no bank row the import
+     * refuses itself. The file is read whole, or marked too large unread. Its title is Windows' own,
+     * so it carries no word of the app's.
      */
     override suspend fun openFile(kind: FileKind): OpenedFile? {
-        if (kind != FileKind.SCIFIN_BACKUP) return null
         val picked = withContext(Dispatchers.Swing) {
             val dialog = FileDialog(null as Frame?, "", FileDialog.LOAD)
-            dialog.file = "*.json"
-            dialog.setFilenameFilter { _, name -> name.endsWith(".json", ignoreCase = true) }
+            if (kind == FileKind.SCIFIN_BACKUP) {
+                dialog.file = "*.json"
+                dialog.setFilenameFilter { _, name -> name.endsWith(".json", ignoreCase = true) }
+            }
             dialog.isVisible = true
             dialog.files.firstOrNull().also { dialog.dispose() }
         } ?: return null

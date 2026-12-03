@@ -1,0 +1,56 @@
+package com.hazia.tesoriere.ui.screens.statement
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.hazia.tesoriere.pairing.PAIR_TOLERANCE
+import com.hazia.tesoriere.ui.components.NoteRow
+import com.hazia.tesoriere.ui.components.PickRow
+import com.hazia.tesoriere.ui.components.PickerFrame
+import com.hazia.tesoriere.ui.components.PrimaryAction
+import com.hazia.tesoriere.ui.components.Txt
+import com.hazia.tesoriere.ui.text.DateText
+import com.hazia.tesoriere.ui.text.Lang
+import com.hazia.tesoriere.ui.text.LocalStrings
+import com.hazia.tesoriere.ui.text.MoneyText
+import com.hazia.tesoriere.ui.theme.LocalPalette
+import com.hazia.tesoriere.ui.theme.TesoriereType
+
+/**
+ * Pair by hand (SPEC R40; mockups `pair-by-hand`, `pair-by-hand-empty`): the receipts the row can be
+ * paired with, those meeting it as R37 says first, then the newest first, each recorded or still
+ * waiting; a tap picks one, and the action pairs the row with it, naming it. With none, the page
+ * says so and has no action. On the phone a task screen, on the PC a panel beside the rows.
+ */
+@Composable
+fun PairByHand(m: StatementModel, r: RowView, phone: Boolean, lang: Lang, width: Dp, onClose: () -> Unit, onPair: () -> Unit) {
+    val s = LocalStrings.current
+    val choices = m.handChoices(r.key)
+    val picked = m.handPicked(r.key)
+    val chosen = choices.firstOrNull { it.id == picked }
+    val action: (@Composable () -> Unit)? = chosen?.let { c ->
+        { PrimaryAction(s.pairWith(c.store, DateText.dayShort(c.day, lang)), !m.writing, Modifier.testTag("pair-confirm"), onPair) }
+    }
+    PickerFrame(s.pairByHand, rowLine(s, r, lang), phone, onClose, action, width) {
+        if (choices.isEmpty()) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Txt(s.noReceiptsToPair, TesoriereType.small, LocalPalette.current.secondary)
+            }
+            return@PickerFrame
+        }
+        m.handRange(r.key)?.let { (from, to) ->
+            // `6` to `9 December` within one month, each with its month across two (owner's standing defaults, 2026-12-03)
+            val start = if (from.month == to.month && from.year == to.year) "${from.day}" else DateText.dayMonth(from, lang)
+            NoteRow(s.pairByHandNote(start, DateText.dayMonth(to, lang), MoneyText.format(PAIR_TOLERANCE, lang)))
+        }
+        choices.forEach { c ->
+            PickRow(c.store, s.dot(DateText.dayShort(c.day, lang), if (c.waiting) s.waiting else s.recorded), c.id == picked,
+                end = MoneyText.format(-c.total, lang, signed = true)) { m.pickHand(r.key, c.id) }
+        }
+    }
+}

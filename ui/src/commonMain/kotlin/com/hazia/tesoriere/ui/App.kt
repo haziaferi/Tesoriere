@@ -29,6 +29,7 @@ import com.hazia.tesoriere.ui.screens.ledger.ledgerLines
 import com.hazia.tesoriere.ui.screens.plan.PlanActions
 import com.hazia.tesoriere.ui.screens.plan.PlanScreen
 import com.hazia.tesoriere.ui.screens.plan.planState
+import com.hazia.tesoriere.ui.screens.receipt.CloseOutcome
 import com.hazia.tesoriere.ui.screens.receipt.ReceiptReviewScreens
 import com.hazia.tesoriere.ui.screens.reports.ReportsActions
 import com.hazia.tesoriere.ui.screens.reports.ReportsScreen
@@ -41,6 +42,7 @@ import com.hazia.tesoriere.ui.screens.settings.DataRow
 import com.hazia.tesoriere.ui.screens.settings.SettingsActions
 import com.hazia.tesoriere.ui.screens.settings.SettingsScreen
 import com.hazia.tesoriere.ui.screens.settings.settingsState
+import com.hazia.tesoriere.ui.screens.statement.StatementScreens
 import com.hazia.tesoriere.ui.screens.thismonth.ReceiptsRefused
 import com.hazia.tesoriere.ui.screens.thismonth.ThisMonthActions
 import com.hazia.tesoriere.ui.screens.thismonth.ThisMonthScreen
@@ -75,6 +77,9 @@ fun TesoriereApp(model: AppModel, nav: Nav) {
     LaunchedEffect(stack, reading) { if (stack.none { it.isSciFin() } && !reading) model.sciFin.clear() }
     // any way out of the receipt review lets it go; the back gesture leaves it through its Close, asking first (SPEC R33)
     LaunchedEffect(stack) { if (stack.none { it.isReceipt() }) model.endReview() }
+    // any way out of the statement import lets it go; a statement being read is let go once its read ends
+    val statementReading by model.statementReading.collectAsState()
+    LaunchedEffect(stack, statementReading) { if (stack.none { it.isStatement() } && !statementReading) model.endStatement() }
     DisposableEffect(nav, model) {
         val hook = { s: Screen -> receiptBack(model, s) }
         nav.onSystemBack = hook
@@ -185,10 +190,7 @@ private fun SciFinScreens(
     else SciFinImportScreen(sciFin, phone, ui.lang, import, behind = behind, panel = panel, panelAction = screen is Screen.SciFinNew, writing = adding, railPlaces = places != null)
 }
 
-/**
- * A button whose screen comes with a later part of phase 2 (the statement import in PR E) or waits
- * for the second set of mockups (Task 5): it does nothing yet.
- */
+/** A button whose screen waits for a later part of phase 2 or the second set of mockups (Task 5): it does nothing yet. */
 private val LATER: () -> Unit = {}
 
 @Composable
@@ -218,7 +220,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             thisMonthState(d, receiptsRow(d, ui.app, inbox), ui.today), phone, ui.lang,
             // a category's detail on the phone waits for the second set of mockups (Task 5); Review
             // opens the receipts waiting now, one at a time (SPEC R16 Receipt review)
-            ThisMonthActions(review = { if (model.startReview()) nav.go(Screen.ReceiptReview) }, import = LATER, add = addPayment, settings = { nav.go(Screen.Settings) }, category = { LATER() }, nav = places,
+            ThisMonthActions(review = { if (model.startReview()) nav.go(Screen.ReceiptReview) }, import = { openStatementFrom(model, nav) }, add = addPayment, settings = { nav.go(Screen.Settings) }, category = { LATER() }, nav = places,
                 choose = model::chooseReceiptFolder, refused = { nav.go(Screen.ReceiptsRefused) }),
             panel,
         )
@@ -240,6 +242,24 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
                 thisMonth(null)
             } else {
                 ReceiptReviewScreens(r, ui.app, d, screen, ui.today, phone, ui.lang, go = nav::go, back = { nav.back() }, nav = places)
+            }
+        }
+        // the statement import (SPEC R16 Statement import): with no import open, or once it ended, back to This month
+        Screen.StatementImport, is Screen.StatementStep -> {
+            val open by model.statement.collectAsState()
+            val m = open
+            if (m == null || m.done) {
+                LaunchedEffect(Unit) { leaveStatement(model, nav) }
+                thisMonth(null)
+            } else {
+                // a place or Settings from the rail leaves as Close does; nothing while a write runs
+                val exit = { to: Screen -> if (m.close() == CloseOutcome.CLOSED) { leaveStatement(model, nav); nav.go(to) } }
+                StatementScreens(
+                    m, d, ui.trashed, screen, ui.today, phone, ui.lang, go = nav::go, back = { nav.back() },
+                    nav = PlaceNav(onPlace = { exit(Screen.AtPlace(it)) }, onSettings = { exit(Screen.Settings) }),
+                    behind = { thisMonth(null) }, pickAnother = { model.openStatement {} },
+                    openWaiting = { f, t -> if (model.startPairReview(f, t)) nav.go(Screen.ReceiptReview) },
+                )
             }
         }
         Screen.AtPlace(Place.LEDGER) -> {
@@ -285,7 +305,6 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             ),
             back = { nav.back() },
         )
-        // the screens of PR E
         else -> Unit
     }
 }
@@ -300,6 +319,26 @@ private fun Screen.isSciFin() = this == Screen.SciFinImport || this is Screen.Sc
 private fun openSciFinFrom(model: AppModel, nav: Nav) {
     val from = nav.current
     model.openSciFin { if (nav.current == from) nav.go(Screen.SciFinImport) }
+}
+
+/** The statement import's screens: the rows and their steps. */
+private fun Screen.isStatement() = this == Screen.StatementImport || this is Screen.StatementStep
+
+/**
+ * Opens a bank statement from the screen shown, and the import over it once the file is read; a
+ * place picked meanwhile on the PC's rail stays shown, and the file is let go.
+ */
+private fun openStatementFrom(model: AppModel, nav: Nav) {
+    val from = nav.current
+    model.openStatement { if (nav.current == from) nav.go(Screen.StatementImport) }
+}
+
+/** Leaves the statement import for the screen it was opened from, and lets it go. */
+private fun leaveStatement(model: AppModel, nav: Nav) {
+    while (nav.current.isStatement()) {
+        if (!nav.back()) break
+    }
+    model.endStatement()
 }
 
 /** The receipt review's screens: the review and its steps. */
@@ -321,8 +360,16 @@ private fun leaveReview(model: AppModel, nav: Nav) {
 /**
  * The system's back gesture on the review (SPEC R16, R33): it leaves through Close, which asks first
  * when the review holds changes; on a question shown, it stays in the review. A step goes back as usual.
+ * On the statement import it asks nothing (SPEC R16), but does nothing while a write runs, and a
+ * Goal-short question shown goes first.
  */
 private fun receiptBack(model: AppModel, s: Screen): Boolean {
+    if (s == Screen.StatementImport) {
+        // the import asks nothing on the way out (SPEC R16), but waits for a write under way, and a question shown goes first
+        val m = model.statement.value ?: return false
+        if (m.goalAsk != null) { m.stay(); return true }
+        return m.close() == CloseOutcome.BUSY
+    }
     if (s != Screen.ReceiptReview) return false
     val r = model.review.value ?: return false
     if (r.asking != null || r.goalAsk != null) r.stay() else r.close()
