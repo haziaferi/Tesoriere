@@ -17,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -35,6 +34,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.dialog
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -46,6 +46,7 @@ import com.hazia.tesoriere.engine.SciFinRefusal
 import com.hazia.tesoriere.model.Cadence
 import com.hazia.tesoriere.ui.components.ButtonRow
 import com.hazia.tesoriere.ui.components.Field
+import com.hazia.tesoriere.ui.components.Line2
 import com.hazia.tesoriere.ui.components.LocalPrimaryWidth
 import com.hazia.tesoriere.ui.components.PickRow
 import com.hazia.tesoriere.ui.components.PickerFrame
@@ -53,7 +54,6 @@ import com.hazia.tesoriere.ui.components.PrimaryAction
 import com.hazia.tesoriere.ui.components.QuietButton
 import com.hazia.tesoriere.ui.components.SecondaryButton
 import com.hazia.tesoriere.ui.components.SectionHead
-import com.hazia.tesoriere.ui.components.Line2
 import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.components.ruleBelow
 import com.hazia.tesoriere.ui.frame.Dims
@@ -63,6 +63,9 @@ import com.hazia.tesoriere.ui.frame.PhoneFrame
 import com.hazia.tesoriere.ui.screens.FigureRow
 import com.hazia.tesoriere.ui.screens.PcCols
 import com.hazia.tesoriere.ui.screens.PlaceNav
+import com.hazia.tesoriere.ui.state.SciFinAsk
+import com.hazia.tesoriere.ui.state.SciFinFlow
+import com.hazia.tesoriere.ui.state.SciFinStep
 import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.LocalStrings
@@ -103,12 +106,14 @@ fun SciFinImportScreen(
     panelAction: Boolean = false,
     /** The import's Profiles are being written: Import is off meanwhile (PR D review, M2). */
     writing: Boolean = false,
+    /** False on first run, before a Profile exists: the review's rail has nowhere to go (PR D gap fixes, 5a). */
+    railPlaces: Boolean = true,
 ) {
     when (val step = flow.step) {
         null -> behind()
         SciFinStep.NeedsPassword, is SciFinStep.WrongPassword -> Password(flow, step is SciFinStep.WrongPassword, phone, lang, on, behind)
         is SciFinStep.Refused -> Refusal(flow.name, step.problem, phone, on, behind)
-        is SciFinStep.Review -> Review(flow, step.read, phone, lang, on, panel, panelAction, writing)
+        is SciFinStep.Review -> Review(flow, step.read, phone, lang, on, panel, panelAction, writing, railPlaces)
     }
 }
 
@@ -214,6 +219,7 @@ private fun Refusal(name: String, problem: SciFinRead.Refused, phone: Boolean, o
 @Composable
 private fun Review(
     flow: SciFinFlow, read: SciFinRead.Ok, phone: Boolean, lang: Lang, on: SciFinActions, panel: (@Composable () -> Unit)?, panelAction: Boolean, writing: Boolean,
+    railPlaces: Boolean,
 ) {
     val s = LocalStrings.current
     val line = s.schemaLine(read.version, read.exportedAt?.let { DateText.dayMonth(it, lang) })
@@ -237,7 +243,7 @@ private fun Review(
     PcFrame(s.importSciFin, line, {
         QuietButton(s.close, Modifier.testTag("close"), on.close)
         if (!panelAction) import()
-    }, null, on.nav.onPlace, on.nav.onSettings) {
+    }, null, on.nav.onPlace, on.nav.onSettings, places = railPlaces) {
         PcCols {
             Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) { Counts(read, lang) }
             Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) {

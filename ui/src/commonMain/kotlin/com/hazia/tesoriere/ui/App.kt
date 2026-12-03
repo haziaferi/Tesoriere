@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -18,16 +18,10 @@ import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.ui.frame.Place
 import com.hazia.tesoriere.ui.screens.PlaceNav
 import com.hazia.tesoriere.ui.screens.entry.EntryActions
-import com.hazia.tesoriere.ui.screens.entry.EntryFlow
 import com.hazia.tesoriere.ui.screens.entry.EntryScreens
-import com.hazia.tesoriere.ui.screens.entry.splitStart
 import com.hazia.tesoriere.ui.screens.firstrun.FirstRunActions
 import com.hazia.tesoriere.ui.screens.firstrun.FirstRunLanguagePicker
 import com.hazia.tesoriere.ui.screens.firstrun.FirstRunScreen
-import com.hazia.tesoriere.ui.screens.scifin.SciFinActions
-import com.hazia.tesoriere.ui.screens.scifin.SciFinCategoryPicker
-import com.hazia.tesoriere.ui.screens.scifin.SciFinImportScreen
-import com.hazia.tesoriere.ui.screens.scifin.SciFinNewCategory
 import com.hazia.tesoriere.ui.screens.ledger.LedgerActions
 import com.hazia.tesoriere.ui.screens.ledger.LedgerScreen
 import com.hazia.tesoriere.ui.screens.ledger.ledgerLines
@@ -37,6 +31,10 @@ import com.hazia.tesoriere.ui.screens.plan.planState
 import com.hazia.tesoriere.ui.screens.reports.ReportsActions
 import com.hazia.tesoriere.ui.screens.reports.ReportsScreen
 import com.hazia.tesoriere.ui.screens.reports.reportsState
+import com.hazia.tesoriere.ui.screens.scifin.SciFinActions
+import com.hazia.tesoriere.ui.screens.scifin.SciFinCategoryPicker
+import com.hazia.tesoriere.ui.screens.scifin.SciFinImportScreen
+import com.hazia.tesoriere.ui.screens.scifin.SciFinNewCategory
 import com.hazia.tesoriere.ui.screens.settings.DataRow
 import com.hazia.tesoriere.ui.screens.settings.SettingsActions
 import com.hazia.tesoriere.ui.screens.settings.SettingsScreen
@@ -46,8 +44,10 @@ import com.hazia.tesoriere.ui.screens.thismonth.ThisMonthScreen
 import com.hazia.tesoriere.ui.screens.thismonth.thisMonthState
 import com.hazia.tesoriere.ui.state.AppModel
 import com.hazia.tesoriere.ui.state.AppUi
+import com.hazia.tesoriere.ui.state.EntryFlow
 import com.hazia.tesoriere.ui.state.Nav
 import com.hazia.tesoriere.ui.state.Screen
+import com.hazia.tesoriere.ui.state.splitStart
 import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereTheme
@@ -65,9 +65,10 @@ val PHONE_MAX_WIDTH = 600.dp
 fun TesoriereApp(model: AppModel, nav: Nav) {
     val ui by model.state.collectAsState()
     val stack by nav.stack.collectAsState()
-    // any way out of the import, the back gesture or a place on the rail included, lets the file go;
-    // a file still being read is not open yet (PR D whole-branch review, M2)
-    LaunchedEffect(stack) { if (stack.none { it.isSciFin() } && !model.reading.value) model.sciFin.clear() }
+    // any way out of the import, the back gesture or a place on the rail included, lets the file go
+    // (PR D whole-branch review, M2); a file still being read is let go once the read ends (PR D gap fixes, 2)
+    val reading by model.reading.collectAsState()
+    LaunchedEffect(stack, reading) { if (stack.none { it.isSciFin() } && !reading) model.sciFin.clear() }
     TesoriereTheme(ui.look.dark, ui.look.accent) {
         CompositionLocalProvider(LocalStrings provides ui.strings) {
             BoxWithConstraints(Modifier.fillMaxSize().background(LocalPalette.current.page)) {
@@ -96,7 +97,7 @@ private fun FirstRun(ui: AppUi, screen: Screen, phone: Boolean, model: AppModel,
     val open = !adding && !reading
     val actions = FirstRunActions(
         startEmpty = { model.startEmpty(); nav.toPlace(Place.THIS_MONTH) },
-        import = { model.openSciFin { nav.go(Screen.SciFinImport) } },
+        import = { openSciFinFrom(model, nav) },
         changeLanguage = { nav.go(Screen.FirstRunLanguage) },
     )
     val picker = @Composable {
@@ -105,9 +106,9 @@ private fun FirstRun(ui: AppUi, screen: Screen, phone: Boolean, model: AppModel,
     val first = @Composable { FirstRunScreen(ui.lang, choice, actions, phone, enabled = open) }
     when (screen) {
         Screen.FirstRunLanguage -> if (phone) picker() else FirstRunScreen(ui.lang, choice, actions, phone, panel = picker, enabled = open)
-        // on first run the rail's places lead nowhere: the import's review has no live ones (PR D review, L8)
+        // on first run the rail has nowhere to go: the review's rail shows the monogram only (PR D gap fixes, 5a)
         Screen.SciFinImport, is Screen.SciFinPick, is Screen.SciFinNew ->
-            SciFinScreens(ui, screen, phone, model, nav, PlaceNav.NONE, behind = first, imported = { nav.toPlace(Place.THIS_MONTH) })
+            SciFinScreens(ui, screen, phone, model, nav, null, behind = first, imported = { nav.toPlace(Place.THIS_MONTH) })
         else -> first()
     }
 }
@@ -124,11 +125,11 @@ private fun leaveSciFin(model: AppModel, nav: Nav) {
  * The Sci-Fin import (SPEC R19), opened over [behind]: first run, or Settings' data rows. Its
  * pickers stand beside the review on the PC; with no file open it goes back (PR D review, H1b).
  * Import adds the file's Profiles and, once they are written, runs [imported]; a store that fails
- * keeps the review (PR D review, L12).
+ * keeps the review (PR D review, L12). [places] is null on first run, where the rail has nowhere to go.
  */
 @Composable
 private fun SciFinScreens(
-    ui: AppUi, screen: Screen, phone: Boolean, model: AppModel, nav: Nav, places: PlaceNav,
+    ui: AppUi, screen: Screen, phone: Boolean, model: AppModel, nav: Nav, places: PlaceNav?,
     behind: @Composable () -> Unit, imported: () -> Unit,
 ) {
     val sciFin = model.sciFin
@@ -148,7 +149,7 @@ private fun SciFinScreens(
                 model.addSciFin(read) { ok -> if (ok) { imported(); leaveSciFin(model, nav) } }
             }
         },
-        nav = places,
+        nav = places ?: PlaceNav.NONE,
     )
     val (id, card) = when (screen) {
         is Screen.SciFinPick -> screen.id to screen.card
@@ -157,7 +158,7 @@ private fun SciFinScreens(
     }
     val ask = id?.let { sciFin.asks().firstOrNull { a -> a.id == it && a.card == card } }
     if (ask == null) {
-        SciFinImportScreen(sciFin, phone, ui.lang, import, behind = behind, writing = adding)
+        SciFinImportScreen(sciFin, phone, ui.lang, import, behind = behind, writing = adding, railPlaces = places != null)
         return
     }
     val panel = @Composable {
@@ -170,7 +171,7 @@ private fun SciFinScreens(
         }
     }
     if (phone) panel()
-    else SciFinImportScreen(sciFin, phone, ui.lang, import, behind = behind, panel = panel, panelAction = screen is Screen.SciFinNew, writing = adding)
+    else SciFinImportScreen(sciFin, phone, ui.lang, import, behind = behind, panel = panel, panelAction = screen is Screen.SciFinNew, writing = adding, railPlaces = places != null)
 }
 
 /**
@@ -192,7 +193,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             // the theme, language and folder steps, the links on the phone and a link's change
             // wait for the second set of mockups (Task 5); the data rows but the import for phase 2b
             SettingsActions(theme = LATER, accent = model::setAccent, language = LATER, folder = LATER, links = LATER,
-                link = { LATER() }, data = { if (it == DataRow.SCIFIN) model.openSciFin { nav.go(Screen.SciFinImport) } }, nav = places),
+                link = { LATER() }, data = { if (it == DataRow.SCIFIN) openSciFinFrom(model, nav) }, nav = places),
         )
     }
     when (screen) {
@@ -252,3 +253,12 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
 
 /** The import's screens: the review and its pickers. */
 private fun Screen.isSciFin() = this == Screen.SciFinImport || this is Screen.SciFinPick || this is Screen.SciFinNew
+
+/**
+ * Opens a Sci-Fin backup from the screen shown, and the import over it once the file is read; a
+ * place picked meanwhile on the PC's rail stays shown, and the file is let go (PR D gap fixes, 3).
+ */
+private fun openSciFinFrom(model: AppModel, nav: Nav) {
+    val from = nav.current
+    model.openSciFin { if (nav.current == from) nav.go(Screen.SciFinImport) }
+}

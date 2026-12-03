@@ -15,8 +15,6 @@ import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.model.ThemeChoice
 import com.hazia.tesoriere.payments.PaymentDraft
 import com.hazia.tesoriere.payments.Payments
-import com.hazia.tesoriere.ui.screens.entry.EntryFlow
-import com.hazia.tesoriere.ui.screens.scifin.SciFinFlow
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.text.resolve
@@ -104,7 +102,8 @@ class AppModel(
     val state: StateFlow<AppUi> = _state.asStateFlow()
 
     init {
-        scope.launch { open() }
+        // the open, with its month catch-up write, is counted among the writes the window's close waits for (PR D gap fixes, 4)
+        track { open() }
         scope.launch { platform.deviceDark.collect { _ -> _state.update { compose(it.profile, it.app, it.choices, it.notices, it.loading, it.trashed, it.device) } } }
     }
 
@@ -226,10 +225,9 @@ class AppModel(
     fun addSciFin(read: SciFinRead.Ok, done: (Boolean) -> Unit = {}) {
         val first = _state.value.profile == null
         addProfiles(done) { r ->
-            if (first && r.profiles().isNotEmpty()) return@addProfiles false
             val held = _state.value.choices
-            val added = r.addSciFin(read)
-            if (first && added.isNotEmpty()) keep(r, r.open()?.profileId ?: added.first().profileId, held)
+            // the Profiles and, on first run, the look picked before them are one write (PR D gap fixes, 1)
+            val added = r.addSciFin(read, firstRun = first) { app -> app.copy(lookTheme = held.theme, lookAccent = held.accent, lookLanguage = held.language) }
             added.isNotEmpty()
         }
     }

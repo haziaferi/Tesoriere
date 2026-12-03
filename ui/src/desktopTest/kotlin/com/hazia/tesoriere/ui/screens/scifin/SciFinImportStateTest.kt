@@ -4,21 +4,24 @@ import com.hazia.tesoriere.engine.SciFinImport
 import com.hazia.tesoriere.engine.SciFinProfileCounts
 import com.hazia.tesoriere.engine.SciFinRefusal
 import com.hazia.tesoriere.ui.state.AppModel
+import com.hazia.tesoriere.ui.state.MAX_OPENED_BYTES
 import com.hazia.tesoriere.ui.state.OpenedFile
+import com.hazia.tesoriere.ui.state.SciFinFlow
+import com.hazia.tesoriere.ui.state.SciFinStep
 import com.hazia.tesoriere.ui.state.TestPlatform
-import com.hazia.tesoriere.ui.state.freshStore
 import com.hazia.tesoriere.ui.state.freshDatabase
+import com.hazia.tesoriere.ui.state.freshStore
+import com.hazia.tesoriere.ui.state.sciFinStep
 import com.hazia.tesoriere.ui.state.settled
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.async
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
-import com.hazia.tesoriere.ui.state.MAX_OPENED_BYTES
 import kotlinx.datetime.LocalDate
 import java.io.File
 import kotlin.test.Test
@@ -273,6 +276,34 @@ class SciFinImportStateTest {
             awaitWrites()
         }
         assertEquals(true, fine)
+    }
+
+    // SPEC:R141 SPEC:R19 SPEC:R16 (PR D gap fixes, 1)
+    @Test
+    fun `a first-run import whose write fails leaves no Profile, and the retry adds one copy with the look picked`() = withScope {
+        val db = freshDatabase()
+        val clock = com.hazia.tesoriere.TestClock(LocalDate(2026, 12, 12))
+        var n = 0
+        val repo = com.hazia.tesoriere.data.ProfileRepository(db, clock) { "id-${++n}" }
+        // the store fails mid-write: Profiles and look are one write, so neither is left
+        val failing = com.hazia.tesoriere.data.ProfileRepository(db, clock) { error("no id") }
+        val model = AppModel(failing, clock, { "x" }, TestPlatform(), this)
+        model.settled { true }
+        model.setAccent(com.hazia.tesoriere.model.Accent.MAUVE)
+        var done: Boolean? = null
+        model.addSciFin(confirmed(file("schema-10.json"))) { done = it }
+        model.awaitWrites()
+        assertEquals(false, done)
+        assertTrue(repo.profiles().isEmpty(), "no Profile without its look")
+        assertEquals(null, repo.appState())
+        // the retry, on a store that works, adds one copy, with the look
+        val retry = AppModel(repo, clock, { "x" }, TestPlatform(), this)
+        retry.settled { true }
+        retry.setAccent(com.hazia.tesoriere.model.Accent.MAUVE)
+        retry.addSciFin(confirmed(file("schema-10.json")))
+        retry.awaitWrites()
+        assertEquals(listOf("Casa Prova"), repo.profiles().map { it.name })
+        assertEquals(com.hazia.tesoriere.model.Accent.MAUVE, repo.appState()?.lookAccent)
     }
 
     /** [f] read, each ask given a new category. */

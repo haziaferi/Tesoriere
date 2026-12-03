@@ -16,8 +16,10 @@ import com.hazia.tesoriere.ui.components.PayeePicker
 import com.hazia.tesoriere.ui.components.SourcePicker
 import com.hazia.tesoriere.ui.frame.Place
 import com.hazia.tesoriere.ui.screens.ledger.categoryName
+import com.hazia.tesoriere.ui.state.EntryFlow
 import com.hazia.tesoriere.ui.state.Picker
 import com.hazia.tesoriere.ui.state.Screen
+import com.hazia.tesoriere.ui.state.amount
 import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.LocalStrings

@@ -41,7 +41,10 @@ import com.hazia.tesoriere.ui.frame.Place
 import com.hazia.tesoriere.ui.screens.FigureRow
 import com.hazia.tesoriere.ui.screens.PcCols
 import com.hazia.tesoriere.ui.screens.ledger.categoryName
+import com.hazia.tesoriere.ui.state.EntryDraft
 import com.hazia.tesoriere.ui.state.Picker
+import com.hazia.tesoriere.ui.state.amount
+import com.hazia.tesoriere.ui.state.typedAmount
 import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.LocalStrings

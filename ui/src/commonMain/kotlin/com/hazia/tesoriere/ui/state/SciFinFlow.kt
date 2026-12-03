@@ -1,4 +1,4 @@
-package com.hazia.tesoriere.ui.screens.scifin
+package com.hazia.tesoriere.ui.state
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -9,8 +9,6 @@ import com.hazia.tesoriere.engine.SciFinRead
 import com.hazia.tesoriere.engine.SciFinRefusal
 import com.hazia.tesoriere.model.Cadence
 import com.hazia.tesoriere.model.Money
-import com.hazia.tesoriere.ui.state.OpenedFile
-import com.hazia.tesoriere.ui.state.decodeText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate

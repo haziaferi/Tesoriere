@@ -9,10 +9,11 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import com.hazia.tesoriere.model.LanguageChoice
 import com.hazia.tesoriere.ui.FrameKind
 import com.hazia.tesoriere.ui.MOCKUP_BANDS
 import com.hazia.tesoriere.ui.Pinned
@@ -35,11 +36,11 @@ import com.hazia.tesoriere.ui.state.FileKind
 import com.hazia.tesoriere.ui.state.Nav
 import com.hazia.tesoriere.ui.state.OpenedFile
 import com.hazia.tesoriere.ui.state.Platform
+import com.hazia.tesoriere.ui.state.SciFinFlow
 import com.hazia.tesoriere.ui.state.Screen
 import com.hazia.tesoriere.ui.state.TestPlatform
 import com.hazia.tesoriere.ui.state.freshStore
 import com.hazia.tesoriere.ui.text.Lang
-import com.hazia.tesoriere.model.LanguageChoice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -482,4 +483,57 @@ class SciFinImportScreenTest {
             waitUntil(timeoutMillis = 5_000) { !model.sciFin.started }
             assertEquals(listOf<Screen>(Screen.AtPlace(Place.LEDGER)), nav.stack.value)
         }
+
+    // SPEC:R16 (PR D gap fixes, 2)
+    @Test
+    fun `back during a second file's read lets that file go once it is read`() {
+        val gate = kotlinx.coroutines.CompletableDeferred<OpenedFile?>()
+        var picks = 0
+        appOn({ if (++picks == 1) SciFinImportStateTest.file("schema-11.json") else gate.await() }) { model, nav, _, _ ->
+            onNodeWithText("Import a Sci-Fin backup").performClick()
+            waitForText("Pick another file")
+            onNodeWithTag("pick-another").performClick()
+            waitUntil(timeoutMillis = 5_000) { model.reading.value }
+            assertTrue(nav.back())
+            waitForIdle()
+            gate.complete(SciFinImportStateTest.file("schema-10.json"))
+            waitUntil(timeoutMillis = 10_000) { !model.reading.value }
+            waitUntil(timeoutMillis = 5_000) { !model.sciFin.started }
+            assertEquals(listOf<Screen>(Screen.AtPlace(Place.THIS_MONTH)), nav.stack.value)
+        }
+    }
+
+    // SPEC:R16 (PR D gap fixes, 3)
+    @Test
+    fun `a place picked on the PC while a file is read from Settings stays shown, and the file is let go`() {
+        val gate = kotlinx.coroutines.CompletableDeferred<OpenedFile?>()
+        appOn({ gate.await() }, withProfile = true, phone = false) { model, nav, _, _ ->
+            nav.go(Screen.Settings)
+            waitForIdle()
+            onNodeWithText("Import a Sci-Fin backup").performScrollTo().performClick()
+            waitUntil(timeoutMillis = 5_000) { model.reading.value }
+            onNodeWithTag("place-LEDGER").performClick()
+            waitForIdle()
+            gate.complete(SciFinImportStateTest.file("schema-10.json"))
+            waitUntil(timeoutMillis = 10_000) { !model.reading.value }
+            waitForIdle()
+            assertEquals(listOf<Screen>(Screen.AtPlace(Place.LEDGER)), nav.stack.value, "the import is not pushed over the place picked")
+            waitUntil(timeoutMillis = 5_000) { !model.sciFin.started }
+        }
+    }
+
+    // SPEC:R16 (PR D gap fixes, 5a)
+    @Test
+    fun `on the PC with no Profile the review's rail holds the monogram only, its size unchanged`() {
+        val f = flow("schema-10.json")
+        var ref: Pinned? = null
+        pcTest { show { com.hazia.tesoriere.ui.frame.PcFrame("x", null, {}, null, {}, {}) {} }; ref = pinned() }
+        pcTest {
+            show { SciFinImportScreen(f, false, Lang.EN, on, railPlaces = false) }
+            assertEquals(ref, pinned(), "the pinned elements, the rail's width included, hold")
+            for (tag in listOf("place-THIS_MONTH", "place-LEDGER", "place-PLAN", "place-REPORTS", "place-settings")) {
+                assertTrue(onAllNodes(androidx.compose.ui.test.hasTestTag(tag)).fetchSemanticsNodes().isEmpty(), "$tag is hidden")
+            }
+        }
+    }
 }
