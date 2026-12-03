@@ -88,7 +88,7 @@ object It : Strings {
     override val statusToRecord = "Da registrare"
     override val statusMoneyIn = "Entrata nei Risparmi, non reddito"
     override val statusRecordedAlready = "Già registrato: spunta solo per registrarlo di nuovo"
-    override fun statementLine(bank: String, range: String, rows: Int) = "$bank · $range · ${n(rows, "riga", "righe")}"
+    override fun statementLine(file: String, range: String, rows: Int) = "$file · $range · ${n(rows, "riga", "righe")}"
     override fun recordRows(n: Int, out: String, inn: String) = "Registra ${n(n, "riga", "righe")}: $out escono, $inn entrano"
     override fun statementStrip(ticked: Int, pairs: Int, recorded: Int) =
         "${n(ticked, "spuntata", "spuntate")} · ${n(pairs, "abbinamento", "abbinamenti")} in attesa · " +

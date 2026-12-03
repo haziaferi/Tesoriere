@@ -70,7 +70,7 @@ object En : Strings {
     override val statusToRecord = "To record"
     override val statusMoneyIn = "Money in, to Savings, not income"
     override val statusRecordedAlready = "Recorded already: tick only to record it again"
-    override fun statementLine(bank: String, range: String, rows: Int) = "$bank · $range · ${n(rows, "row", "rows")}"
+    override fun statementLine(file: String, range: String, rows: Int) = "$file · $range · ${n(rows, "row", "rows")}"
     override fun recordRows(n: Int, out: String, inn: String) = "Record ${n(n, "row", "rows")}: $out out, $inn in"
     override fun statementStrip(ticked: Int, pairs: Int, recorded: Int) =
         "$ticked ticked · ${n(pairs, "pair", "pairs")} waiting for you · $recorded recorded already"

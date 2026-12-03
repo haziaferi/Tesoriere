@@ -74,7 +74,8 @@ interface Strings {
     val statusToRecord: String
     val statusMoneyIn: String
     val statusRecordedAlready: String
-    fun statementLine(bank: String, range: String, rows: Int): String
+    /** The import's line: the statement file's name (a statement names no bank, SPEC R103), its days and its rows. */
+    fun statementLine(file: String, range: String, rows: Int): String
     fun recordRows(n: Int, out: String, inn: String): String
     fun statementStrip(ticked: Int, pairs: Int, recorded: Int): String
     fun pairsWithReceipt(store: String, day: String, total: String): String

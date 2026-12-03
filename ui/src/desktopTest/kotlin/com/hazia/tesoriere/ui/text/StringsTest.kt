@@ -72,7 +72,7 @@ class StringsTest {
     // SPEC:R07 SPEC:R16
     @Test
     fun `strings with figures on the statement and the payment screens read as the mockups`() {
-        both(En.statementLine("ING", "1–14 December", 6), It.statementLine("ING", "1–14 dicembre", 6))
+        both(En.statementLine("movimenti-dicembre.csv", "1–14 December", 6), It.statementLine("movimenti-dicembre.csv", "1°–14 dicembre", 6))
         both(En.recordRows(3, m(5100, Lang.EN), m(4000, Lang.EN)), It.recordRows(3, m(5100, Lang.IT), m(4000, Lang.IT)))
         both(En.statementStrip(3, 2, 1), It.statementStrip(3, 2, 1))
         both(En.pairsWithReceipt("Esselunga", "9 Dec", m(3860, Lang.EN)), It.pairsWithReceipt("Esselunga", "9 dic", m(3860, Lang.IT)))
