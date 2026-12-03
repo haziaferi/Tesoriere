@@ -19,12 +19,15 @@ class PickerBridge<I, T> {
     }
 
     /**
-     * The Activity whose launcher is [launch] goes: for good, a pick still open gives nothing; for a
-     * configuration change, the new Activity takes the result.
+     * The Activity whose launcher is [launch] goes. Only when it is the one in front and [finishing]
+     * does a pick still open give nothing; recreated for a configuration change or reclaimed by the
+     * system behind the picker, the next Activity takes the result, and an older Activity going
+     * never ends the pick of the one now in front (PR D re-review).
      */
-    fun detach(launch: (I) -> Unit, changingConfigurations: Boolean) {
-        if (launcher === launch) launcher = null
-        if (!changingConfigurations) picked(null)
+    fun detach(launch: (I) -> Unit, finishing: Boolean) {
+        if (launcher !== launch) return
+        launcher = null
+        if (finishing) picked(null)
     }
 
     /** The picker opened for [input], and what was picked; null when nothing was, or no Activity is there. */

@@ -20,7 +20,7 @@ class PickerBridgeTest {
         yield()
         assertEquals(listOf("first:*/*"), launched)
         // the system recreates the Activity while its picker is open: the old one goes, a new one comes
-        bridge.detach(first, changingConfigurations = true)
+        bridge.detach(first, finishing = false)
         val second: (String) -> Unit = { launched += "second:$it" }
         bridge.attach(second)
         // the result is given to the new Activity's launcher
@@ -36,7 +36,7 @@ class PickerBridgeTest {
         bridge.attach(launcher)
         val waiting = async { bridge.pick("*/*") }
         yield()
-        bridge.detach(launcher, changingConfigurations = false)
+        bridge.detach(launcher, finishing = true)
         assertNull(waiting.await())
         assertNull(bridge.pick("*/*"), "no Activity, no picker")
         // an old Activity going after the new one came leaves the new one's launcher in place
@@ -45,11 +45,40 @@ class PickerBridgeTest {
         val b: (String) -> Unit = { launchedB += it }
         bridge.attach(a)
         bridge.attach(b)
-        bridge.detach(a, changingConfigurations = false)
+        bridge.detach(a, finishing = true)
         val again = async { bridge.pick("x") }
         yield()
         assertEquals(listOf("x"), launchedB)
         bridge.picked("y")
         assertEquals("y", again.await())
+    }
+
+    // SPEC:R19 (PR D re-review, Low: the system reclaims the Activity behind the picker)
+    @Test
+    fun `an Activity the system reclaims behind the picker leaves the wait for the next one`() = runBlocking {
+        val bridge = PickerBridge<String, String>()
+        val first: (String) -> Unit = {}
+        bridge.attach(first)
+        val waiting = async { bridge.pick("*/*") }
+        yield()
+        bridge.detach(first, finishing = false)
+        bridge.attach {}
+        bridge.picked("content://backup.json")
+        assertEquals("content://backup.json", waiting.await())
+    }
+
+    // SPEC:R19 (PR D re-review, Low: an old Activity must not end the new one's pick)
+    @Test
+    fun `an old Activity finishing after a new one started a pick leaves that pick open`() = runBlocking {
+        val bridge = PickerBridge<String, String>()
+        val old: (String) -> Unit = {}
+        val new: (String) -> Unit = {}
+        bridge.attach(old)
+        bridge.attach(new)
+        val waiting = async { bridge.pick("*/*") }
+        yield()
+        bridge.detach(old, finishing = true)
+        bridge.picked("content://backup.json")
+        assertEquals("content://backup.json", waiting.await())
     }
 }

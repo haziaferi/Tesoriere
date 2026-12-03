@@ -65,8 +65,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        // gone for good, a picker left open gives nothing; recreated, the new Activity takes its result
-        platform.documents.detach(launch, isChangingConfigurations)
+        // finishing, a picker left open gives nothing; recreated or reclaimed, the next Activity takes its result
+        platform.documents.detach(launch, finishing = isFinishing)
         super.onDestroy()
     }
 
