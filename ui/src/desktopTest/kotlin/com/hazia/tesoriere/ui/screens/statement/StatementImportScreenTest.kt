@@ -117,7 +117,7 @@ class StatementImportScreenTest {
         val d = remember(lang) { profile(lang) }
         val m = remember(lang, filed, text) { statement(d, lang, text, name, filed) }
         StatementScreens(m, d, emptyMap(), screen(m), today, phone, lang, go = {}, back = {}, nav = PlaceNav.NONE,
-            behind = { PcFrame("x", null, {}, Place.THIS_MONTH, {}, {}) {} }, pickAnother = {}, openWaiting = { _, _ -> })
+            behind = { PcFrame("x", null, {}, Place.THIS_MONTH, {}, {}) {} }, pickAnother = {}, openWaiting = { _, _ -> }, waiting = listOf(farmacia(lang)))
     }
 
     // SPEC:R16 SPEC:R37 SPEC:R39 SPEC:R107 SPEC:R118
@@ -248,6 +248,20 @@ class StatementImportScreenTest {
             show { PairReview(Lang.EN, false) }
             assertNull(boundsOf("later"))
         }
+    }
+
+    // SPEC:R119 SPEC:R40 (Task 17 review, L3: a pair that can no longer be recorded says so)
+    @Test
+    fun `a waiting receipt's review whose import was let go says the pair can no longer be recorded, Record off and Close on`() = phoneTest {
+        val d = profile(Lang.EN)
+        val m = statement(d, Lang.EN)
+        val key = m.view()!!.rows.first { it.row.description.startsWith("FARMACIA") }.key
+        val r = ReceiptReviewModel(listOf(farmacia(Lang.EN)), writer, m.target(key)) { Fixture.receiptApp to d }
+        m.close()
+        show { ReceiptReviewScreens(r, Fixture.receiptApp, d, Screen.ReceiptReview, today, true, Lang.EN, go = {}, back = {}, nav = PlaceNav.NONE) }
+        assertTrue(onAllNodes(hasText("This pair can no longer be recorded.")).fetchSemanticsNodes().isNotEmpty())
+        onNodeWithTag("record").assertIsNotEnabled()
+        onNodeWithTag("close").assertIsEnabled()
     }
 
     /** The whole app on a fresh store, on the phone, whose file picker gives a statement; [generation] composes it anew, as an Activity recreated. */

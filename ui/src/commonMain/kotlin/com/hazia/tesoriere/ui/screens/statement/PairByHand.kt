@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.pairing.PAIR_TOLERANCE
+import com.hazia.tesoriere.receipts.ReceiptFile
 import com.hazia.tesoriere.ui.components.NoteRow
 import com.hazia.tesoriere.ui.components.PickRow
 import com.hazia.tesoriere.ui.components.PickerFrame
@@ -25,16 +26,18 @@ import com.hazia.tesoriere.ui.theme.TesoriereType
  * Pair by hand (SPEC R40; mockups `pair-by-hand`, `pair-by-hand-empty`): the receipts the row can be
  * paired with, those meeting it as R37 says first, then the newest first, each recorded or still
  * waiting; a tap picks one, and the action pairs the row with it, naming it. With none, the page
- * says so and has no action. On the phone a task screen, on the PC a panel beside the rows.
+ * says so and has no action. On the phone a task screen, on the PC a panel beside the rows. [waiting]
+ * is the receipts waiting, as the app collects them.
  */
 @Composable
-fun PairByHand(m: StatementModel, r: RowView, phone: Boolean, lang: Lang, width: Dp, onClose: () -> Unit, onPair: () -> Unit) {
+fun PairByHand(m: StatementModel, r: RowView, waiting: List<ReceiptFile>, phone: Boolean, lang: Lang, width: Dp, onClose: () -> Unit, onPair: (String) -> Unit) {
     val s = LocalStrings.current
-    val choices = m.handChoices(r.key)
-    val picked = m.handPicked(r.key)
+    val choices = m.handChoices(r.key, waiting)
+    val picked = m.handPicked(r.key, choices)
     val chosen = choices.firstOrNull { it.id == picked }
+    // the receipt shown picked is the one paired, and the action is off once it has acted (Task 17 review, M1)
     val action: (@Composable () -> Unit)? = chosen?.let { c ->
-        { PrimaryAction(s.pairWith(c.store, DateText.dayShort(c.day, lang)), !m.writing, Modifier.testTag("pair-confirm"), onPair) }
+        { PrimaryAction(s.pairWith(c.store, DateText.dayShort(c.day, lang)), !m.writing && !m.handActed(r.key), Modifier.testTag("pair-confirm")) { onPair(c.id) } }
     }
     PickerFrame(s.pairByHand, rowLine(s, r, lang), phone, onClose, action, width) {
         if (choices.isEmpty()) {

@@ -226,8 +226,8 @@ class StatementModelTest {
     fun `a waiting receipt picked in Pair by hand opens its review, whose Record records it and pairs it in one step`() = withModel { model, repo ->
         val m = model.read(waiting = listOf(farmacia))
         val k = m.key("FARMACIA")
-        m.pickHand(k, m.handChoices(k).single().id)
-        val file = m.pairByHand(k)
+        m.openHand(k)
+        val file = m.pairByHand(k, m.handChoices(k).single().id)
         assertEquals("rc-farm", file!!.receiptId)
         assertTrue(model.startPairReview(file, m.target(k)))
         val r = model.review.value!!
@@ -257,8 +257,8 @@ class StatementModelTest {
         val m = model.read()
         val k = m.key("ESSELUNGA")
         m.notThis(k)
-        m.pickHand(k, "p:pay-esse")
-        assertNull(m.pairByHand(k))
+        m.openHand(k)
+        assertNull(m.pairByHand(k, "p:pay-esse"))
         model.awaitWrites()
         assertNull(repo.load("p-1")!!.payments.single().bankKeys, "a difference to file first: nothing is written")
         val e = m.row("ESSELUNGA")
@@ -290,6 +290,110 @@ class StatementModelTest {
             assertTrue(e.gone)
             assertNull(e.box)
         }
+
+    // SPEC:R40 (Task 17 review, M1: the receipt acted on is the one picked, once)
+    @Test
+    fun `Pair by hand acts once, on the receipt picked, and a pick that is gone does nothing`() = withModel { model, _ ->
+        val m = model.read(waiting = listOf(farmacia))
+        val k = m.key("FARMACIA")
+        m.openHand(k)
+        val id = m.handChoices(k).single().id
+        assertNull(m.pairByHand(k, "f:no-such-receipt"), "a pick no longer offered")
+        assertEquals("rc-farm", m.pairByHand(k, id)?.receiptId)
+        assertNull(m.pairByHand(k, id), "a second activation does nothing")
+        m.openHand(k)
+        assertEquals("rc-farm", m.pairByHand(k, id)?.receiptId, "the page opened again acts again")
+    }
+
+    // SPEC:R103 (Task 17 review, M2: a statement past the cap is refused, not frozen on)
+    @Test
+    fun `a statement of more than 2,000 rows is refused, and the view is worked out once per state`() = withModel { model, _ ->
+        fun csv(n: Int) = "Date,Description,Amount\n" + (1..n).joinToString("\n") { "01/12/2026,SHOP $it,-1.00" } + "\n"
+        assertEquals(StatementStep.NO_ROWS, model.read(statement(csv(StatementModel.MAX_ROWS + 1))).step)
+        val m = model.read(statement(csv(StatementModel.MAX_ROWS)))
+        assertEquals(StatementStep.REVIEW, m.step)
+        val v = m.view()!!
+        kotlin.test.assertSame(v, m.view(), "the same state gives the same view, not a new walk")
+        m.tick(v.rows.first().key, false)
+        assertTrue(v !== m.view(), "a tick gives a new view")
+    }
+
+    // SPEC:R26 (Task 17 review, L6: twins keyed apart, and alike across reads)
+    @Test
+    fun `two identical rows have keys of their own, alike across two reads, and filing the second files it only`() = withModel { model, _ ->
+        val text = "Date,Description,Amount\n11/12/2026,BAR CENTRALE,-4.50\n11/12/2026,BAR CENTRALE,-4.50\n"
+        val a = model.read(statement(text))
+        val keys = a.view()!!.rows.map { it.key }
+        assertEquals(2, keys.toSet().size)
+        assertEquals(keys, model.read(statement(text)).view()!!.rows.map { it.key })
+        a.file(keys[1], "groceries")
+        assertEquals(listOf(null, "groceries"), a.view()!!.rows.map { it.categoryId })
+    }
+
+    // SPEC:R26 SPEC:R119 (Task 17 review, L6: Pair writes at once, so Close keeps it)
+    @Test
+    fun `Close after a Pair keeps the pair, and the statement read again shows its row recorded already`() = withModel(listOf(recorded(coop, "pay-coop"))) { model, _ ->
+        val m = model.read()
+        m.askPair(m.key("COOP"))
+        model.awaitWrites()
+        assertEquals(CloseOutcome.CLOSED, m.close())
+        model.settled { s -> s.profile!!.payments.single().bankKeys != null }
+        assertEquals(RowLook.RECORDED_ALREADY, model.read().row("COOP").look)
+    }
+
+    // SPEC:R40 SPEC:R39 (Task 17 review, L6)
+    @Test
+    fun `a waiting receipt of another total than its row records with the difference filed`() = withModel { model, repo ->
+        val m = model.read(statement("Date,Description,Amount\n10/12/2026,ESSELUNGA MI 22,-38.20\n"), waiting = listOf(esselunga))
+        val k = m.key("ESSELUNGA")
+        m.openHand(k)
+        val file = m.pairByHand(k, m.handChoices(k).single().id)!!
+        assertTrue(model.startPairReview(file, m.target(k)))
+        val r = model.review.value!!
+        assertEquals(cents("-0.40"), r.view()!!.bankPair!!.difference)
+        assertFalse(r.view()!!.canRecord, "Record off until the difference is filed")
+        r.fileDifference("groceries")
+        assertTrue(r.view()!!.canRecord)
+        r.record()
+        model.awaitWrites()
+        val p = repo.load("p-1")!!.payments.single()
+        assertEquals(cents("38.20"), p.total)
+        assertEquals(Part("groceries", cents("-0.40"), difference = true), p.parts.last())
+        assertNotNull(p.bankKeys)
+    }
+
+    // SPEC:R40 SPEC:R119 (Task 17 review, L3)
+    @Test
+    fun `a waiting receipt's review whose pair can no longer be recorded says so and keeps Record off`() = withModel { model, _ ->
+        val m = model.read(waiting = listOf(farmacia))
+        val k = m.key("FARMACIA")
+        m.openHand(k)
+        val file = m.pairByHand(k, m.handChoices(k).single().id)!!
+        assertTrue(model.startPairReview(file, m.target(k)))
+        val r = model.review.value!!
+        assertFalse(r.view()!!.bankPair!!.gone)
+        m.close()
+        val v = r.view()!!
+        assertTrue(v.bankPair!!.gone, "the import let go: its row can no longer be paired")
+        assertFalse(v.canRecord)
+        assertEquals(CloseOutcome.CLOSED, r.close(), "Close stays available")
+    }
+
+    // SPEC:R54 SPEC:R40 (Task 17 review, L4: the Goal is asked about the bank amount the pair records)
+    @Test
+    fun `a waiting receipt from a Goal holding its total asks first when its row takes more`() = withModel(listOf({ _, d, _ ->
+        d.copy(goals = listOf(com.hazia.tesoriere.Fixture.goal("xmas", "Christmas", saved = "12.00").copy(profileId = "p-1")))
+    })) { model, _ ->
+        val m = model.read(statement("Date,Description,Amount\n09/12/2026,FARMACIA CENTRALE,-12.40\n"), waiting = listOf(farmacia))
+        val k = m.key("FARMACIA")
+        m.openHand(k)
+        val file = m.pairByHand(k, m.handChoices(k).single().id)!!
+        assertTrue(model.startPairReview(file, m.target(k)))
+        val r = model.review.value!!
+        r.setSource(com.hazia.tesoriere.payments.PaymentSource.Goal("xmas"))
+        r.fileDifference("health")
+        assertEquals(cents("0.40"), r.view()!!.goalShort?.fromSavings, "12.40 recorded from a Goal holding 12.00")
+    }
 
     // SPEC:R16 (lessons of PR E: actions off while a write runs)
     @Test

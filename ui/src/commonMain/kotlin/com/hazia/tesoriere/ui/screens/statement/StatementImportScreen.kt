@@ -93,7 +93,7 @@ data class StatementActions(
  * them. The Goal-short question (SPEC R54) is a dialog over the import. [go] opens a step, [back]
  * closes one; the import itself leaves through its model, whose [StatementModel.done] the app
  * watches. [trashed] names the categories in the Trash, for a pair whose category was deleted.
- * [openWaiting] opens a waiting receipt's review from Pair by hand (SPEC R40).
+ * [openWaiting] opens a waiting receipt's review from Pair by hand (SPEC R40), which offers [waiting].
  */
 @Composable
 fun StatementScreens(
@@ -110,6 +110,8 @@ fun StatementScreens(
     behind: @Composable () -> Unit,
     pickAnother: () -> Unit,
     openWaiting: (ReceiptFile, BankPairTarget) -> Unit,
+    /** The receipts waiting in the folder, as collected by the app (Task 17 review, L8). */
+    waiting: List<ReceiptFile> = emptyList(),
 ) {
     if (m.step == StatementStep.NO_ROWS) return NoRows(m.name, phone, { m.close() }, pickAnother, behind)
     // worked out once per Profile shown and import state, not on every recomposition
@@ -121,7 +123,7 @@ fun StatementScreens(
         record = m::confirm,
         tick = m::tick,
         category = { go(Screen.StatementStep(StatementStepKind.CATEGORY, it)) },
-        pairByHand = { go(Screen.StatementStep(StatementStepKind.PAIR_BY_HAND, it)) },
+        pairByHand = { m.openHand(it); go(Screen.StatementStep(StatementStepKind.PAIR_BY_HAND, it)) },
         notThis = m::notThis,
         pair = m::askPair,
         difference = { go(Screen.StatementStep(StatementStepKind.DIFFERENCE, it)) },
@@ -129,13 +131,13 @@ fun StatementScreens(
         nav = nav,
     )
     val panel: (@Composable () -> Unit)? = step?.let { s ->
-        { StatementStepPanel(s, v, m, d, today, phone, lang, back, openWaiting) }
+        { StatementStepPanel(s, v, m, d, today, phone, lang, back, openWaiting, waiting) }
     }
     if (step != null && phone) return panel!!()
     val s = LocalStrings.current
     Box(Modifier.fillMaxSize()) {
         // Pair by hand carries its own action, which stands in for Record on the PC (mockup `pair-by-hand`)
-        val panelAction = step?.what == StatementStepKind.PAIR_BY_HAND && m.handChoices(step.key).isNotEmpty()
+        val panelAction = step?.what == StatementStepKind.PAIR_BY_HAND && m.handChoices(step.key, waiting).isNotEmpty()
         StatementImportScreen(v, phone, lang, on, panel, panelAction, trashed)
         m.goalAsk?.let { g ->
             val rest = MoneyText.format(g.short.fromSavings, lang)
@@ -334,7 +336,7 @@ private fun PairBoxItem(key: String, b: PairBox, v: StatementView, lang: Lang, o
 @Composable
 private fun StatementStepPanel(
     step: Screen.StatementStep, v: StatementView, m: StatementModel, d: ProfileData, today: LocalDate, phone: Boolean, lang: Lang,
-    close: () -> Unit, openWaiting: (ReceiptFile, BankPairTarget) -> Unit,
+    close: () -> Unit, openWaiting: (ReceiptFile, BankPairTarget) -> Unit, waiting: List<ReceiptFile>,
 ) {
     val s = LocalStrings.current
     val r = v.rows.firstOrNull { it.key == step.key } ?: return Gone(close)
@@ -357,8 +359,8 @@ private fun StatementStepPanel(
         }
         StatementStepKind.PAIR_BY_HAND -> {
             if (!r.pairByHand) return Gone(close)
-            PairByHand(m, r, phone, lang, width, onClose = close) {
-                val file = m.pairByHand(r.key)
+            PairByHand(m, r, waiting, phone, lang, width, onClose = close) { id ->
+                val file = m.pairByHand(r.key, id, waiting)
                 val target = file?.let { m.target(r.key) }
                 close()
                 if (file != null && target != null) openWaiting(file, target)

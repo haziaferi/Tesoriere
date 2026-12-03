@@ -3,9 +3,11 @@ package com.hazia.tesoriere.ui.screens.receipt
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.hazia.tesoriere.engine.Clock
 import com.hazia.tesoriere.model.AppState
 import com.hazia.tesoriere.model.Money
 import com.hazia.tesoriere.model.ProfileData
+import com.hazia.tesoriere.pairing.PairProblem
 import com.hazia.tesoriere.pairing.Pairing
 import com.hazia.tesoriere.payments.PaymentDraft
 import com.hazia.tesoriere.payments.PaymentNotice
@@ -94,8 +96,12 @@ class BankPairTarget(
     val paired: (List<ReviewRow>) -> Unit,
 )
 
-/** The bank row a review opened from Pair by hand records its receipt with (SPEC R40): its text, day and amount, the difference to file (SPEC R39) and its category. */
-data class BankPairView(val text: String, val day: LocalDate, val amount: Money, val difference: Money, val differenceCategoryId: String?)
+/**
+ * The bank row a review opened from Pair by hand records its receipt with (SPEC R40): its text, day
+ * and amount, the difference to file (SPEC R39) and its category, and [gone] when the pair can no
+ * longer be recorded (SPEC R119: the import let go, the row recorded since), Record then off.
+ */
+data class BankPairView(val text: String, val day: LocalDate, val amount: Money, val difference: Money, val differenceCategoryId: String?, val gone: Boolean = false)
 
 /** Everything the review shows of the receipt open (SPEC R16 Receipt review), worked out from the review and the Profile. */
 data class ReviewView(
@@ -124,7 +130,8 @@ data class ReviewView(
     val bankPair: BankPairView? = null,
 ) {
     val file: ReceiptFile get() = review.file
-    val canRecord: Boolean get() = problem == null && !writing && (bankPair == null || bankPair.difference == 0L || bankPair.differenceCategoryId != null)
+    val canRecord: Boolean get() = problem == null && !writing &&
+        (bankPair == null || !bankPair.gone && (bankPair.difference == 0L || bankPair.differenceCategoryId != null))
 }
 
 /**
@@ -304,7 +311,7 @@ class ReceiptReviewModel(
         held = null
     }
 
-    /** Record (SPEC R115), asking first when its Goal holds less than the total (SPEC R54). */
+    /** Record (SPEC R115), asking first when its Goal holds less than the total, or in pair mode than the bank amount (SPEC R54). */
     fun record() {
         val v = view() ?: return
         if (!v.canRecord) return
@@ -343,6 +350,7 @@ class ReceiptReviewModel(
             val diff = Pairing.differencePart(r.file.totalPaid, t.amount)
             val cat = h?.differenceCategory.takeIf { diff != 0L }
             if (diff != 0L && cat == null) return
+            if (pairCheck(app, d, r, t, cat).first) return
             index = i
             write(model.confirmReceiptAndPairBank(r, row, rows, cat, t.paired))
             return
@@ -432,17 +440,39 @@ class ReceiptReviewModel(
         val links = r.newLinks.filter { it.value !in addedIds }.map { (cid, t) -> chatelaineName(cid) to (names[t] ?: "") }
         val changes = ReviewChanges(r.moved.size, r.source.takeIf { it != r.openedSource }, links, r.addedCategories.map { it.name })
 
-        val short = if (Receipts.notice(d, r) == PaymentNotice.GOAL_SHORT)
-            goalShort(base, PaymentDraft(r.file.date, r.file.totalPaid, r.source, r.file.store, Receipts.parts(r)), null) else null
-
         val t = pairWith
+        var pairShort: GoalShort? = null
         val bankPair = t?.let {
             val diff = Pairing.differencePart(r.file.totalPaid, it.amount)
-            BankPairView(it.text, it.day, it.amount, diff, h.differenceCategory.takeIf { diff != 0L })
+            val cat = h.differenceCategory.takeIf { diff != 0L }
+            val (gone, short) = pairCheck(app, d, r, it, cat)
+            pairShort = short
+            BankPairView(it.text, it.day, it.amount, diff, cat, gone)
         }
+        // in pair mode the Goal is asked about the payment as the pair records it, the bank amount (Task 17 review, L4)
+        val short = if (t != null) pairShort else if (Receipts.notice(d, r) == PaymentNotice.GOAL_SHORT)
+            goalShort(base, PaymentDraft(r.file.date, r.file.totalPaid, r.source, r.file.store, Receipts.parts(r)), null) else null
         // opened to pair with a bank row, the review offers no other (SPEC R40)
         return ReviewView(i + 1, queue.size, r, names, groups, unplaced, asks, records, problem, blocking, unlinked.toSet(),
             if (t == null) pairOffer(app, d, base, r, h) else null, changes, short, writing, h.changing, bankPair)
+    }
+
+    /**
+     * The pair a review from Pair by hand would record, checked on a copy (SPEC R40, R119): whether it
+     * can no longer be recorded (the import let go, or the pair refused for anything but a
+     * difference still to file), and the Goal-short question of the payment as paired (SPEC R54).
+     * The copy, its id and its clock are dropped.
+     */
+    private fun pairCheck(app: AppState, d: ProfileData, r: ReceiptReview, t: BankPairTarget, cat: String?): Pair<Boolean, GoalShort?> {
+        val (row, rows) = t.row() ?: return true to null
+        val recorded = Receipts.confirm(app, d, r, CHECK_CLOCK, CHECK_ID)
+        // the receipt's own problem keeps Record off and says why: nothing about the pair to add
+        if (recorded === d) return false to null
+        val problem = Pairing.bankPairProblem(recorded, CHECK_ID, row, cat, rows)
+        if (problem != null && problem != PairProblem.DIFFERENCE_UNFILED) return true to null
+        val short = if (problem == null && Pairing.bankPairNotice(recorded, CHECK_ID, row, cat) == PaymentNotice.GOAL_SHORT)
+            Pairing.bankPairDraft(recorded, CHECK_ID, row, cat)?.let { goalShort(recorded, it, CHECK_ID) } else null
+        return false to short
     }
 
     /** The first payment from a bank row meeting the receipt, not turned down for it (SPEC R118), as the box offers it. */
@@ -457,4 +487,13 @@ class ReceiptReviewModel(
         return PairOffer(pid, p.payee ?: "", p.date, p.total, p.parts.filter { !it.difference }.map { it.categoryId }.distinct(),
             diff, cat, ok && !writing, short)
     }
+}
+
+/** The id and clock a pair is checked with on a copy: what they write is dropped, so neither reaches the data. */
+private const val CHECK_ID = "check-pair"
+
+@OptIn(kotlin.time.ExperimentalTime::class)
+private object CHECK_CLOCK : Clock {
+    override fun today(): LocalDate = LocalDate(1970, 1, 1)
+    override fun now() = kotlin.time.Instant.fromEpochMilliseconds(0)
 }

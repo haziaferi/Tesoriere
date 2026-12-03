@@ -1,5 +1,6 @@
 package com.hazia.tesoriere.ui.screens.statement
 
+import com.hazia.tesoriere.cents
 import com.hazia.tesoriere.data.ProfileRepository
 import com.hazia.tesoriere.model.Money
 import com.hazia.tesoriere.model.ProfileData
@@ -95,6 +96,9 @@ class NothingTwiceTest {
         val a = receiptsFirst!!
         assertEquals(4, a.payments, "three pairs and ATM: nothing twice")
         assertEquals(3, a.paired)
+        // the receipts' own categories, the bank's rows filing none of their own: Coop's 5.35 of Household, Esselunga's 38.60 less 0.40
+        assertEquals(mapOf("groceries" to cents("81.55"), "household" to cents("5.35"), "health" to cents("12.00"), "transport" to cents("39.00")), a.spent)
+        assertEquals(cents("902.10"), a.savings, "1,000.00 less 48.70, 38.20, 12.00 and 39.00, plus 40.00")
         assertEquals(a, statementFirst)
     }
 }

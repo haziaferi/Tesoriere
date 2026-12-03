@@ -258,7 +258,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
                     m, d, ui.trashed, screen, ui.today, phone, ui.lang, go = nav::go, back = { nav.back() },
                     nav = PlaceNav(onPlace = { exit(Screen.AtPlace(it)) }, onSettings = { exit(Screen.Settings) }),
                     behind = { thisMonth(null) }, pickAnother = { model.openStatement {} },
-                    openWaiting = { f, t -> if (model.startPairReview(f, t)) nav.go(Screen.ReceiptReview) },
+                    openWaiting = { f, t -> if (model.startPairReview(f, t)) nav.go(Screen.ReceiptReview) }, waiting = inbox.ready,
                 )
             }
         }

@@ -149,6 +149,9 @@ class StatementModel(
     /** The receipt picked on Pair by hand's page, by row. */
     private var picks by mutableStateOf<Map<String, String>>(emptyMap())
 
+    /** The rows whose Pair by hand page has acted since it opened: its action is off until the page opens again (Task 17 review, M1). */
+    private var handUsed by mutableStateOf<Set<String>>(emptySet())
+
     /** A write of Pair or Record runs: every action is off, and Close is BUSY. */
     var writing by mutableStateOf(false)
         private set
@@ -174,7 +177,8 @@ class StatementModel(
             if (file.tooLarge) return@withContext emptyList()
             val text = decodeText(file.bytes)
             val parsed = if (OFX.containsMatchIn(text)) StatementImport.parseOfx(text) else StatementImport.parseCsv(text)
-            if (parsed.isEmpty()) emptyList() else StatementImport.review(d, parsed, today)
+            // past the cap the statement is refused as too large, before any review is built (Task 17 review, M2)
+            if (parsed.isEmpty() || parsed.size > MAX_ROWS) emptyList() else StatementImport.review(d, parsed, today)
         }
         if (mine != generation || done) return
         keys = keysOf(built)
@@ -293,20 +297,30 @@ class StatementModel(
      * bank keys and the receipts waiting, those meeting the row as R37 says first, then the newest
      * first (owner's standing defaults, 2026-12-03).
      */
-    fun handChoices(key: String): List<HandChoice> {
+    fun handChoices(key: String, waiting: List<ReceiptFile> = this.waiting()): List<HandChoice> {
         val d = data() ?: return emptyList()
         val row = rows.getOrNull(index(key))?.row ?: return emptyList()
         val recorded = d.payments.filter { it.receiptId != null && it.bankKeys == null && it.total > 0 }.map {
             HandChoice("p:${it.id}", it.payee ?: "", it.date, it.total, false, Pairing.match(it.date, it.total, row) != null)
         }
-        val waits = waiting().filter { !Receipts.recorded(d, it.receiptId) }.map {
+        val waits = waiting.filter { !Receipts.recorded(d, it.receiptId) }.map {
             HandChoice("f:${it.receiptId}", it.store, it.date, it.totalPaid, true, Pairing.match(it.date, it.totalPaid, row) != null)
         }
         return (recorded + waits).sortedWith(compareByDescending<HandChoice> { it.inRange }.thenByDescending { it.day })
     }
 
-    /** The receipt picked on Pair by hand's page; the first offered until one is tapped. */
-    fun handPicked(key: String): String? = picks[key]?.takeIf { p -> handChoices(key).any { it.id == p } } ?: handChoices(key).firstOrNull()?.id
+    /** The receipt picked on Pair by hand's page among [choices]; the first offered until one is tapped. */
+    fun handPicked(key: String, choices: List<HandChoice> = handChoices(key)): String? =
+        picks[key]?.takeIf { p -> choices.any { it.id == p } } ?: choices.firstOrNull()?.id
+
+    /** Pair by hand's page opens for the row under [key]: its action is on again, no receipt picked yet. */
+    fun openHand(key: String) {
+        handUsed = handUsed - key
+        picks = picks - key
+    }
+
+    /** Whether Pair by hand's action has acted since its page opened (Task 17 review, M1). */
+    fun handActed(key: String): Boolean = key in handUsed
 
     fun pickHand(key: String, id: String) {
         if (writing || done) return
@@ -317,13 +331,15 @@ class StatementModel(
      * Pairs the row under [key] with the receipt picked (SPEC R40): a receipt payment recorded is
      * paired at once when nothing is to be filed first, else its box asks the difference (or a
      * category gone) under the row; a waiting receipt comes back, for its review to open with
-     * [target], whose Record records it and pairs it.
+     * [target], whose Record records it and pairs it. [id] is the receipt the page shows picked;
+     * one no longer offered, a second activation, or one while a write runs does nothing (Task 17 review, M1).
      */
-    fun pairByHand(key: String): ReceiptFile? {
-        if (writing || done) return null
-        val id = handPicked(key) ?: return null
+    fun pairByHand(key: String, id: String, waiting: List<ReceiptFile> = this.waiting()): ReceiptFile? {
+        if (writing || done || key in handUsed) return null
+        if (handChoices(key, waiting).none { it.id == id }) return null
+        handUsed = handUsed + key
         picks = picks - key
-        if (id.startsWith("f:")) return waiting().firstOrNull { it.receiptId == id.removePrefix("f:") }
+        if (id.startsWith("f:")) return waiting.firstOrNull { it.receiptId == id.removePrefix("f:") }
         hold(key) { Held(hand = id.removePrefix("p:")) }
         val d = data() ?: return null
         val r = rows.getOrNull(index(key)) ?: return null
@@ -346,7 +362,7 @@ class StatementModel(
     // --- Record and Close ---
 
     /** The rows as Record takes them: a pair that can no longer be recorded falls back to the row alone; a receipt picked by hand keeps its row out until it pairs. */
-    private fun effective(d: ProfileData, looks: List<RowView>): List<ReviewRow> = rows.mapIndexed { i, r ->
+    private fun effective(looks: List<RowView>): List<ReviewRow> = rows.mapIndexed { i, r ->
         val v = looks[i]
         when {
             v.look == RowLook.PAIRED -> r
@@ -362,7 +378,7 @@ class StatementModel(
         val d = data() ?: return
         val v = view(d) ?: return
         if (!v.canRecord) return
-        val eff = effective(d, v.rows)
+        val eff = effective(v.rows)
         val mine = ++generation
         writing = true
         settle(model.recordStatement(eff) { if (mine == generation) end() }, mine)
@@ -385,12 +401,30 @@ class StatementModel(
 
     fun view(): StatementView? = data()?.let(::view)
 
-    /** What the screens show of the import over [d], or null before the review is read or once it ended. */
+    /** The view last worked out and what it was worked out from (Task 17 review, M2). */
+    private class Memo(val d: ProfileData, val rows: List<ReviewRow>, val held: Map<String, Held>, val writing: Boolean, val view: StatementView)
+
+    @Volatile
+    private var memo: Memo? = null
+
+    /**
+     * What the screens show of the import over [d], or null before the review is read or once it
+     * ended; worked out once per Profile, rows, held state and write, since each check walks the
+     * whole review (Task 17 review, M2).
+     */
     fun view(d: ProfileData): StatementView? {
         if (done || step != StatementStep.REVIEW) return null
+        val rs = rows
+        val h = held
+        val w = writing
+        memo?.let { m -> if (m.d === d && m.rows === rs && m.held === h && m.writing == w) return m.view }
+        return work(d).also { memo = Memo(d, rs, h, w, it) }
+    }
+
+    private fun work(d: ProfileData): StatementView {
         val names = d.categories.associate { it.id to it.name }
         val looks = rows.mapIndexed { i, r -> look(d, keys[i], r) }
-        val eff = effective(d, looks)
+        val eff = effective(looks)
         val sum = StatementImport.confirmSummary(d, eff)
         val live = names.keys
         // the ticked outflows to record with no category that exists: the note that keeps Record off counts them (SPEC R16, R107)
@@ -433,14 +467,17 @@ class StatementModel(
         return RowView(key, r.row, if (difference != 0L) RowLook.PAIR_DIFFERENCE else RowLook.PAIR_SUGGESTED, null, false, false, null, false, false, box, false)
     }
 
-    private companion object {
-        val OFX = Regex("<OFX>", RegexOption.IGNORE_CASE)
+    companion object {
+        /** The most rows a statement may give; more are refused as too large (owner's standing instruction, Task 17 review, M2). */
+        const val MAX_ROWS = 2_000
+
+        private val OFX = Regex("<OFX>", RegexOption.IGNORE_CASE)
 
         /** The pairing problems a box shows and waits on: none, a category gone to give, a difference to file (SPEC R39, R119). */
-        val OPEN = setOf(null, PairProblem.CATEGORY_MISSING, PairProblem.DIFFERENCE_UNFILED)
+        private val OPEN = setOf(null, PairProblem.CATEGORY_MISSING, PairProblem.DIFFERENCE_UNFILED)
 
         /** Each row's own key: its FITID, else its synthetic key, a twin's numbered after the first (SPEC R26). */
-        fun keysOf(rows: List<ReviewRow>): List<String> {
+        private fun keysOf(rows: List<ReviewRow>): List<String> {
             val seen = HashMap<String, Int>()
             return rows.map { r ->
                 val base = r.keys.fitid?.let { "fit:$it" } ?: r.keys.synKey

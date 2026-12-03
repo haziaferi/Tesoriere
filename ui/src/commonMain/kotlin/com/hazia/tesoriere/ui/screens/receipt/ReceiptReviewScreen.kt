@@ -399,18 +399,20 @@ private fun PairBox(o: PairOffer, v: ReviewView, lang: Lang, on: ReceiptActions)
  * The bank row a review opened from Pair by hand pairs with, when its amount differs from the
  * receipt's total (SPEC R39, R40): the row named, the difference and its field, as the difference
  * box of a pair offered reads, with no Pair or Not this: Record pairs it, and stays off until the
- * difference is filed.
+ * difference is filed. A pair that can no longer be recorded says so in its place (SPEC R119).
  */
 @Composable
 private fun BankDifference(b: BankPairView, v: ReviewView, lang: Lang, on: ReceiptActions) {
-    if (b.difference == 0L) return
+    if (b.difference == 0L && !b.gone) return
     val s = LocalStrings.current
     val p = LocalPalette.current
     Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("pair-box").edged(p.edge, dashed = true)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
             Txt(s.bankRowToPair, TesoriereType.small, p.secondary)
             Txt(s.pairsWithBankRow(b.text, DateText.dayShort(b.day, lang), MoneyText.format(b.amount, lang)))
-            Line2(
+            // refused or stale: the mocked line says so, Record stays off and Close stays on (Task 17 review, L3)
+            if (b.gone) Txt(s.pairGone, modifier = Modifier.padding(top = 8.dp).testTag("pair-gone"))
+            else if (b.difference != 0L) Line2(
                 { Txt(s.difference(MoneyText.format(b.difference, lang, signed = true)), TesoriereType.small) },
                 { Field(b.differenceCategoryId?.let(v.names::get) ?: s.fileUnder, Modifier.widthIn(min = 168.dp, max = 220.dp).testTag("difference"), !v.writing, on.fileDifference) },
                 Modifier.padding(top = 8.dp),

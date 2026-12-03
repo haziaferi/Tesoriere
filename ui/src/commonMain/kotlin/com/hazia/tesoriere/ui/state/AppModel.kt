@@ -42,6 +42,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
+import kotlin.concurrent.Volatile
 
 /** The colours in force: dark or light, and the accent (SPEC R16 Themes, R149). */
 data class Look(val dark: Boolean, val accent: Accent)
@@ -217,7 +218,7 @@ class AppModel(
     val statementReading: StateFlow<Boolean> = _statementReading.asStateFlow()
 
     /** Counts the imports let go: a statement read after one was let go is dropped. */
-    @kotlin.concurrent.Volatile
+    @Volatile
     private var statementGen = 0
 
     /**
