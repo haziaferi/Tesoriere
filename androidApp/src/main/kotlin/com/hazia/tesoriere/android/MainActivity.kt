@@ -1,10 +1,8 @@
 package com.hazia.tesoriere.android
 
-import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
-import kotlinx.coroutines.CompletableDeferred
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -28,26 +26,21 @@ import com.hazia.tesoriere.ui.frame.SystemBands
  * way back, and on a place it leaves the app (SPEC R16: no Back button).
  */
 class MainActivity : ComponentActivity() {
-    /** The document the system's picker gives back, awaited by [AndroidPlatform.openFile]. */
-    private var picked: CompletableDeferred<Uri?>? = null
-    private val openDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        picked?.complete(uri)
-        picked = null
-    }
-    private val opener: suspend (Array<String>) -> Uri? = { types ->
-        val wait = CompletableDeferred<Uri?>()
-        picked?.complete(null)
-        picked = wait
-        openDocument.launch(types)
-        wait.await()
-    }
+    private val platform get() = (application as TesoriereApplication).platform
+
+    /**
+     * The system's document picker; its result goes to the platform's wait, which outlives this
+     * Activity, so a pick finished after the Activity was recreated still arrives (PR D review, M1).
+     */
+    private val openDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> platform.documents.picked(uri) }
+    private val launch: (Array<String>) -> Unit = { types -> openDocument.launch(types) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val app = application as TesoriereApplication
         app.platform.deviceDark.value = AndroidPlatform.isNight(resources.configuration)
-        app.platform.openDocument = opener
+        app.platform.documents.attach(launch)
         onBackPressedDispatcher.addCallback(this) {
             if (!app.nav.back()) finish()
         }
@@ -72,11 +65,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        val platform = (application as TesoriereApplication).platform
-        if (platform.openDocument === opener) platform.openDocument = null
-        // a picker left open when the Activity goes gives nothing
-        picked?.complete(null)
-        picked = null
+        // gone for good, a picker left open gives nothing; recreated, the new Activity takes its result
+        platform.documents.detach(launch, isChangingConfigurations)
         super.onDestroy()
     }
 

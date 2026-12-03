@@ -235,7 +235,7 @@ class SciFinImportScreenTest {
      * at the phone's size, or the PC's; [generation] composes it anew, as an Activity recreated.
      */
     private fun appOn(
-        picked: () -> OpenedFile?, withProfile: Boolean = false, phone: Boolean = true,
+        picked: suspend () -> OpenedFile?, withProfile: Boolean = false, phone: Boolean = true,
         block: suspend DesktopComposeUiTest.(AppModel, Nav, com.hazia.tesoriere.data.ProfileRepository, androidx.compose.runtime.MutableState<Int>) -> Unit,
     ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -416,5 +416,70 @@ class SciFinImportScreenTest {
             onNodeWithText("Import a Sci-Fin backup").performScrollTo().performClick()
             waitForText("Password of the backup")
             onNodeWithText("Look and language").assertExists()
+        }
+
+    // SPEC:R16 SPEC:R19 (PR D whole-branch review, M2)
+    @Test
+    fun `while a file is read, first run's Start empty, Import and Change are off`() {
+        val gate = kotlinx.coroutines.CompletableDeferred<OpenedFile?>()
+        appOn({ gate.await() }) { model, _, repo, _ ->
+            onNodeWithText("Import a Sci-Fin backup").performClick()
+            waitUntil(timeoutMillis = 5_000) { model.reading.value }
+            waitForIdle()
+            onNodeWithText("Start empty").assertIsNotEnabled()
+            onNodeWithText("Import a Sci-Fin backup").assertIsNotEnabled()
+            onNodeWithText("Change").assertIsNotEnabled()
+            // a second read, or Start empty, asked for by any way meanwhile, does nothing
+            model.openSciFin { error("no second read") }
+            model.startEmpty()
+            model.awaitWrites()
+            assertTrue(runBlocking { repo.profiles() }.isEmpty())
+            gate.complete(null)
+            waitUntil(timeoutMillis = 5_000) { !model.reading.value }
+            waitForIdle()
+            onNodeWithText("Start empty").assertIsEnabled()
+        }
+    }
+
+    // SPEC:R16 SPEC:R19 (PR D whole-branch review, M2)
+    @Test
+    fun `while a file is read from Settings, its row is off`() {
+        val gate = kotlinx.coroutines.CompletableDeferred<OpenedFile?>()
+        appOn({ gate.await() }, withProfile = true) { model, nav, _, _ ->
+            nav.go(Screen.Settings)
+            waitForIdle()
+            onNodeWithText("Import a Sci-Fin backup").performScrollTo().performClick()
+            waitUntil(timeoutMillis = 5_000) { model.reading.value }
+            waitForIdle()
+            onNodeWithText("Import a Sci-Fin backup").assertIsNotEnabled()
+            gate.complete(null)
+            waitUntil(timeoutMillis = 5_000) { !model.reading.value }
+            waitForIdle()
+            onNodeWithText("Import a Sci-Fin backup").assertIsEnabled()
+        }
+    }
+
+    // SPEC:R16 (PR D whole-branch review, M2)
+    @Test
+    fun `the back gesture out of the import lets the file go`() =
+        appOn({ SciFinImportStateTest.file("schema-10.json") }) { model, nav, _, _ ->
+            onNodeWithText("Import a Sci-Fin backup").performClick()
+            waitForText("Import 1 Profile")
+            assertTrue(nav.back())
+            waitUntil(timeoutMillis = 5_000) { !model.sciFin.started }
+            onNodeWithText("Start empty").assertExists()
+        }
+
+    // SPEC:R16 (PR D whole-branch review, M2)
+    @Test
+    fun `a place chosen from the review's rail lets the file go`() =
+        appOn({ SciFinImportStateTest.file("schema-10.json") }, withProfile = true, phone = false) { model, nav, _, _ ->
+            nav.go(Screen.Settings)
+            waitForIdle()
+            onNodeWithText("Import a Sci-Fin backup").performScrollTo().performClick()
+            waitForText("Import 1 Profile")
+            onNodeWithTag("place-LEDGER").performClick()
+            waitUntil(timeoutMillis = 5_000) { !model.sciFin.started }
+            assertEquals(listOf<Screen>(Screen.AtPlace(Place.LEDGER)), nav.stack.value)
         }
 }

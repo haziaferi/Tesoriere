@@ -13,6 +13,7 @@ import com.hazia.tesoriere.receipts.ReceiptFolder
 import com.hazia.tesoriere.ui.state.FileKind
 import com.hazia.tesoriere.ui.state.MAX_OPENED_BYTES
 import com.hazia.tesoriere.ui.state.OpenedFile
+import com.hazia.tesoriere.ui.state.PickerBridge
 import com.hazia.tesoriere.ui.state.Platform
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -37,16 +38,18 @@ class AndroidPlatform(private val context: Context) : Platform {
     override fun receiptFolder(ref: String): ReceiptFolder? = null
 
     /**
-     * The system's document picker (ACTION_OPEN_DOCUMENT) for these MIME types, given by the Activity
-     * while it is there: the document picked, or null.
+     * The system's document picker (ACTION_OPEN_DOCUMENT), opened by the Activity in front, its result
+     * awaited here, above the Activity, so a pick survives the Activity recreated (PR D review, M1).
      */
-    @Volatile
-    var openDocument: (suspend (Array<String>) -> Uri?)? = null
+    val documents = PickerBridge<Array<String>, Uri>()
 
-    /** A Sci-Fin backup (SPEC R19) picked through the system's document picker and read whole. */
+    /**
+     * A Sci-Fin backup (SPEC R19) picked through the system's document picker and read whole. Any
+     * file is offered: what is no backup the import refuses itself.
+     */
     override suspend fun openFile(kind: FileKind): OpenedFile? {
         if (kind != FileKind.SCIFIN_BACKUP) return null
-        val uri = openDocument?.invoke(arrayOf("application/json", "text/plain", "application/octet-stream")) ?: return null
+        val uri = documents.pick(arrayOf("*/*")) ?: return null
         return withContext(Dispatchers.IO) {
             runCatching {
                 val resolver = context.contentResolver

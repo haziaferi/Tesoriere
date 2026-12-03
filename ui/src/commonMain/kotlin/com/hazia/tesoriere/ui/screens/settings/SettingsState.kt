@@ -33,6 +33,8 @@ data class SettingsState(
     val profilesOn: Boolean,
     val trashItems: Int,
     val scienceOn: Boolean,
+    /** A Sci-Fin backup is being picked or read: its row is off meanwhile (PR D whole-branch review, M2). */
+    val reading: Boolean = false,
 )
 
 fun settingsState(d: ProfileData, app: AppState?, choices: LookChoices, deviceLang: Lang, device: DeviceState): SettingsState {

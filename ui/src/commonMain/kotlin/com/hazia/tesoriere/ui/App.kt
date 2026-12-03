@@ -65,6 +65,9 @@ val PHONE_MAX_WIDTH = 600.dp
 fun TesoriereApp(model: AppModel, nav: Nav) {
     val ui by model.state.collectAsState()
     val stack by nav.stack.collectAsState()
+    // any way out of the import, the back gesture or a place on the rail included, lets the file go;
+    // a file still being read is not open yet (PR D whole-branch review, M2)
+    LaunchedEffect(stack) { if (stack.none { it.isSciFin() } && !model.reading.value) model.sciFin.clear() }
     TesoriereTheme(ui.look.dark, ui.look.accent) {
         CompositionLocalProvider(LocalStrings provides ui.strings) {
             BoxWithConstraints(Modifier.fillMaxSize().background(LocalPalette.current.page)) {
@@ -82,13 +85,15 @@ fun TesoriereApp(model: AppModel, nav: Nav) {
  * First run, while no Profile exists (SPEC R16 First run): Start empty makes the first Profile and
  * opens This month; Change opens the language picker, a task screen on the phone and a panel
  * beside first run on the PC; Import opens a Sci-Fin backup and its review (SPEC R19), whose
- * password and refusals are dialogs over first run on the PC. While the first Profile is written,
- * the two ways in are off (PR D review, M2).
+ * password and refusals are dialogs over first run on the PC. While the first Profile is written or
+ * a file read, the two ways in and Change are off (PR D reviews, M2).
  */
 @Composable
 private fun FirstRun(ui: AppUi, screen: Screen, phone: Boolean, model: AppModel, nav: Nav) {
     val choice = ui.choices.language
     val adding by model.adding.collectAsState()
+    val reading by model.reading.collectAsState()
+    val open = !adding && !reading
     val actions = FirstRunActions(
         startEmpty = { model.startEmpty(); nav.toPlace(Place.THIS_MONTH) },
         import = { model.openSciFin { nav.go(Screen.SciFinImport) } },
@@ -97,9 +102,9 @@ private fun FirstRun(ui: AppUi, screen: Screen, phone: Boolean, model: AppModel,
     val picker = @Composable {
         FirstRunLanguagePicker(choice, ui.deviceLang, phone, onPick = { model.setLanguage(it); nav.back() }, onClose = { nav.back() })
     }
-    val first = @Composable { FirstRunScreen(ui.lang, choice, actions, phone, enabled = !adding) }
+    val first = @Composable { FirstRunScreen(ui.lang, choice, actions, phone, enabled = open) }
     when (screen) {
-        Screen.FirstRunLanguage -> if (phone) picker() else FirstRunScreen(ui.lang, choice, actions, phone, panel = picker, enabled = !adding)
+        Screen.FirstRunLanguage -> if (phone) picker() else FirstRunScreen(ui.lang, choice, actions, phone, panel = picker, enabled = open)
         // on first run the rail's places lead nowhere: the import's review has no live ones (PR D review, L8)
         Screen.SciFinImport, is Screen.SciFinPick, is Screen.SciFinNew ->
             SciFinScreens(ui, screen, phone, model, nav, PlaceNav.NONE, behind = first, imported = { nav.toPlace(Place.THIS_MONTH) })
@@ -109,7 +114,7 @@ private fun FirstRun(ui: AppUi, screen: Screen, phone: Boolean, model: AppModel,
 
 /** Leaves the Sci-Fin import for the screen it was opened from, letting the file and its read go (PR D review, L9). */
 private fun leaveSciFin(model: AppModel, nav: Nav) {
-    while (nav.current.let { it == Screen.SciFinImport || it is Screen.SciFinPick || it is Screen.SciFinNew }) {
+    while (nav.current.isSciFin()) {
         if (!nav.back()) break
     }
     model.sciFin.clear()
@@ -180,9 +185,10 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
     val places = PlaceNav(onPlace = nav::toPlace, onSettings = { nav.go(Screen.Settings) })
     val place = (stack.first() as? Screen.AtPlace)?.place ?: Place.THIS_MONTH
     val addPayment = { entry.start(ui.today); nav.go(Screen.AddPayment) }
+    val reading by model.reading.collectAsState()
     val settings = @Composable {
         SettingsScreen(
-            settingsState(d, ui.app, ui.choices, ui.deviceLang, ui.device), phone, ui.lang,
+            settingsState(d, ui.app, ui.choices, ui.deviceLang, ui.device).copy(reading = reading), phone, ui.lang,
             // the theme, language and folder steps, the links on the phone and a link's change
             // wait for the second set of mockups (Task 5); the data rows but the import for phase 2b
             SettingsActions(theme = LATER, accent = model::setAccent, language = LATER, folder = LATER, links = LATER,
@@ -243,3 +249,6 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
         else -> Unit
     }
 }
+
+/** The import's screens: the review and its pickers. */
+private fun Screen.isSciFin() = this == Screen.SciFinImport || this is Screen.SciFinPick || this is Screen.SciFinNew

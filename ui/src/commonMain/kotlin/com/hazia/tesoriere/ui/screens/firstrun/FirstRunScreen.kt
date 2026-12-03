@@ -53,7 +53,7 @@ class FirstRunActions(val startEmpty: () -> Unit, val import: () -> Unit, val ch
 @Composable
 fun FirstRunScreen(
     lang: Lang, languageChoice: LanguageChoice, on: FirstRunActions, phone: Boolean, panel: (@Composable () -> Unit)? = null,
-    /** False while the first Profile is being written: the two ways in do nothing (PR D review, M2). */
+    /** False while the first Profile is written or a file is read: the two ways in and Change do nothing (PR D review, M2). */
     enabled: Boolean = true,
 ) {
     val p = LocalPalette.current
@@ -93,7 +93,7 @@ private fun Body(lang: Lang, languageChoice: LanguageChoice, on: FirstRunActions
     Row(Modifier.padding(top = 32.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val line = if (languageChoice == LanguageChoice.DEVICE) s.languageLine(lang) else s.languagePicked
         Txt(line, TesoriereType.small, p.secondary, Modifier.weight(1f).testTag("language-line"))
-        QuietButton(s.change, onClick = on.changeLanguage)
+        QuietButton(s.change, enabled, onClick = on.changeLanguage)
     }
 }
 

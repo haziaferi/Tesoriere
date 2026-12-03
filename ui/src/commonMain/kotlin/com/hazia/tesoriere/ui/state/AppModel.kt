@@ -208,7 +208,7 @@ class AppModel(
      * Start empty on first run (SPEC R16 First run, R49): the first Profile, named in the language in
      * use at that moment, with Savings unset; the look and language picked before it are kept.
      */
-    fun startEmpty() = addProfiles({}) { r ->
+    fun startEmpty() = if (_reading.value) Unit else addProfiles({}) { r ->
         // on first run only: a second tap, or one after an import, finds a Profile and does nothing
         if (r.profiles().isNotEmpty()) return@addProfiles false
         val held = _state.value.choices
@@ -240,12 +240,25 @@ class AppModel(
      */
     val sciFin = SciFinFlow()
 
+    private val _reading = MutableStateFlow(false)
+
+    /**
+     * A Sci-Fin backup is being picked or read: first run's ways in and Settings' import row are off,
+     * and no second read or Start empty begins meanwhile (PR D whole-branch review, M2).
+     */
+    val reading: StateFlow<Boolean> = _reading.asStateFlow()
+
     /** The system's file picker for a Sci-Fin backup, then the file read; [then] runs once one is picked (SPEC R19). */
     fun openSciFin(then: () -> Unit) {
+        if (_adding.value || !_reading.compareAndSet(false, true)) return
         scope.launch {
-            val f = platform.openFile(FileKind.SCIFIN_BACKUP) ?: return@launch
-            sciFin.open(f)
-            then()
+            try {
+                val f = platform.openFile(FileKind.SCIFIN_BACKUP) ?: return@launch
+                sciFin.open(f)
+                then()
+            } finally {
+                _reading.value = false
+            }
         }
     }
 

@@ -161,6 +161,42 @@ class SciFinImportStateTest {
         }
     }
 
+    /** [block] on a thread of its own, standing for the main thread, while the key is derived elsewhere. */
+    private fun onMain(block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit) {
+        val main = java.util.concurrent.Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+        try { runBlocking(main, block) } finally { main.close() }
+    }
+
+    // SPEC:R133 SPEC:R19 (PR D whole-branch review, M2)
+    @Test
+    fun `a password try that finishes after Close leaves the import closed`() = onMain {
+        val flow = SciFinFlow()
+        flow.open(file("schema-10-encrypted.json"))
+        val trying = launch { flow.tryPassword(password) }
+        yield()
+        assertTrue(flow.busy)
+        flow.clear()
+        assertFalse(flow.busy, "Close lets the try go")
+        trying.join()
+        assertFalse(flow.started, "the late result is dropped")
+        assertEquals(null, flow.read)
+        assertFalse(flow.busy)
+    }
+
+    // SPEC:R133 SPEC:R19 (PR D whole-branch review, M2)
+    @Test
+    fun `a password try that finishes after another file is opened leaves the other file's step`() = onMain {
+        val flow = SciFinFlow()
+        flow.open(file("schema-10-encrypted.json"))
+        val trying = launch { flow.tryPassword(password) }
+        yield()
+        flow.open(file("schema-11.json"))
+        trying.join()
+        assertEquals(11, assertIs<SciFinStep.Refused>(flow.step).problem.schema, "the second file's step stands")
+        assertEquals("schema-11.json", flow.name)
+        assertFalse(flow.busy)
+    }
+
     // SPEC:R134 (PR D review, H1)
     @Test
     fun `a file over 50 MB is refused as no backup, unread`() = runBlocking {

@@ -99,26 +99,36 @@ class SciFinFlow {
         private set
     private var text = ""
 
+    /**
+     * Counts the files opened and let go: a read or a password try applies its result only while the
+     * count is the one it started under, so one that ends after Close or another file is dropped
+     * (PR D whole-branch review, M2). A key half derived cannot be stopped; its result is let go.
+     */
+    private var generation = 0
+
     /** Whether a file is open: with none, no import screen shows. */
     val started: Boolean get() = step != null
 
     /**
      * [file] read as text (UTF-8, or Windows-1252) and its first step, worked out off the calling
      * thread; a file over [com.hazia.tesoriere.ui.state.MAX_OPENED_BYTES] is no backup (PR D review).
+     * It takes the place of any file open, and of a password still being tried.
      */
     suspend fun open(file: OpenedFile) {
+        val mine = ++generation
         busy = true
         try {
             val (t, day, first) = withContext(Dispatchers.Default) {
                 if (file.tooLarge) Triple("", null, SciFinStep.Refused(SciFinRead.Refused(SciFinRefusal.NOT_A_BACKUP)))
                 else decodeText(file.bytes).let { t -> Triple(t, BackupCrypto.locked(t)?.exportedAt, sciFinStep(t, null)) }
             }
+            if (mine != generation) return
             name = file.name
             text = t
             envelopeExportedAt = day
             step = first
         } finally {
-            busy = false
+            if (mine == generation) busy = false
         }
     }
 
@@ -127,20 +137,24 @@ class SciFinFlow {
      * hard, SPEC R133); a wrong one again counts the tries.
      */
     suspend fun tryPassword(password: String) {
-        if (busy) return
+        if (busy || step == null) return
+        val mine = generation
         busy = true
         try {
             val t = text
             val next = withContext(Dispatchers.Default) { sciFinStep(t, password) }
+            if (mine != generation) return
             val before = step
             step = if (next is SciFinStep.WrongPassword && before is SciFinStep.WrongPassword) SciFinStep.WrongPassword(before.tries + 1) else next
         } finally {
-            busy = false
+            if (mine == generation) busy = false
         }
     }
 
-    /** The file and what was read of it let go: after Close, and once imported (PR D review, L9). */
+    /** The file and what was read of it let go: after Close, and once imported (PR D review, L9); a read or try under way is dropped. */
     fun clear() {
+        generation++
+        busy = false
         name = ""
         text = ""
         envelopeExportedAt = null

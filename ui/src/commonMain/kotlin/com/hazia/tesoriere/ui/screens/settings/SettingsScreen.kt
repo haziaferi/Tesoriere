@@ -116,7 +116,7 @@ private fun Rows(s: SettingsState, lang: Lang, on: SettingsActions, linksOpen: B
     SettingRow(w.trash, w.items(s.trashItems)) { on.data(DataRow.TRASH) }
     SettingRow(w.scienceTopics, if (!s.scienceOn) w.off else "") { on.data(DataRow.SCIENCE) }
     // a Sci-Fin backup is read at any later time from the data settings (SPEC R19; owner, 2026-12-03)
-    SettingRow(w.importSciFin, "") { on.data(DataRow.SCIFIN) }
+    SettingRow(w.importSciFin, "", enabled = !s.reading) { on.data(DataRow.SCIFIN) }
 }
 
 @Composable

@@ -154,6 +154,7 @@ class FirstRunScreenTest {
         show { FirstRunScreen(Lang.EN, LanguageChoice.DEVICE, none, true, enabled = false) }
         onNodeWithText("Start empty").assertIsNotEnabled()
         onNodeWithText("Import a Sci-Fin backup").assertIsNotEnabled()
+        onNodeWithText("Change").assertIsNotEnabled()
     }
 
     // SPEC:R16

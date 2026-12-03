@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.Fixture
 import com.hazia.tesoriere.cents
@@ -219,6 +220,52 @@ class AddPaymentScreenTest {
         assertEquals(listOf(Part("health", cents("23.40"))), p.parts)
         assertEquals(Screen.AtPlace(Place.THIS_MONTH), nav.current)
         assertTrue(boundsOf("bar") != null, "back on This month")
+    }
+
+    // SPEC:R16 SPEC:R23 SPEC:R24 (PR D whole-branch review, M3)
+    @Test
+    fun `Split from the Ledger saves the 120_00 payment as Household 70_00 and Gifts 50_00, the same payment, and goes back`() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            pcTest {
+                val (repo, clock) = freshStore(LocalDate(2026, 12, 12))
+                runBlocking {
+                    repo.createProfile("Main", "p-1")
+                    repo.update("p-1") {
+                        it.copy(
+                            categories = listOf(Fixture.category("household", "Household", "80.00"), Fixture.category("gifts", "Gifts", "30.00"))
+                                .map { c -> c.copy(profileId = "p-1") },
+                            payments = listOf(MockupData.pay("ikea", LocalDate(2026, 12, 11), "120.00", "Ikea San Giuliano", Part("household", cents("120.00")))
+                                .copy(profileId = "p-1")),
+                        )
+                    }
+                }
+                val model = AppModel(repo, clock, { "pay-1" }, TestPlatform("en"), scope)
+                val nav = Nav()
+                setContent { CompositionLocalProvider(LocalSystemBands provides MOCKUP_BANDS) { TesoriereApp(model, nav) } }
+                waitUntil(timeoutMillis = 5_000) { model.state.value.profile != null }
+                nav.toPlace(Place.LEDGER)
+                waitForIdle()
+                onNodeWithText("Split").performClick()
+                waitForIdle()
+                assertEquals(Screen.Split("ikea"), nav.current)
+                onNodeWithTag("part-amount-0").performClick()
+                onNodeWithTag("part-amount-0").performTextReplacement("70.00")
+                waitForIdle()
+                onNodeWithText("Add a part").performClick()
+                waitForIdle()
+                onNodeWithText("Gifts").performClick()
+                waitForIdle()
+                onNodeWithTag("save").assertIsEnabled().performClick()
+                waitUntil(timeoutMillis = 5_000) { model.state.value.profile!!.payments.single().parts.size == 2 }
+                val p = runBlocking { repo.load("p-1") }!!.payments.single()
+                assertEquals("ikea", p.id, "the same payment, edited (SPEC R24)")
+                assertEquals(listOf(Part("household", cents("70.00")), Part("gifts", cents("50.00"))), p.parts)
+                assertEquals(listOf<Screen>(Screen.AtPlace(Place.LEDGER)), nav.stack.value)
+            }
+        } finally {
+            scope.cancel()
+        }
     }
 
     // SPEC:R16 Text size (PR D review, H2: the strip's text follows the device's text size)
