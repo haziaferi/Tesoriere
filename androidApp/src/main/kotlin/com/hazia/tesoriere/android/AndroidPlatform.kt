@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
-import android.os.storage.StorageManager
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.provider.Settings
@@ -72,23 +71,18 @@ class AndroidPlatform(private val context: Context) : Platform {
     }
 
     /**
-     * The tree's document id after its volume (owner's standing defaults, 2026-12-03):
-     * `primary:Documents/Chatelaine` reads `Documents/Chatelaine`; a folder on another volume keeps
-     * that volume's label in front, as the system names it (`SD card/Receipts`), or its id when the
-     * volume is not mounted.
+     * The tree's document id after its volume (SPEC D-R16 Chatelaine receipts setup):
+     * `primary:Documents/Chatelaine` reads `Documents/Chatelaine`; the id itself when nothing
+     * follows the volume (a volume's root).
      */
     override fun folderName(ref: String): String {
         val id = runCatching { DocumentsContract.getTreeDocumentId(Uri.parse(ref)) }.getOrNull() ?: return ref
-        val volume = id.substringBefore(':', "")
-        val path = id.substringAfter(':')
-        if (volume == "primary" && path.isNotEmpty()) return path
-        if (volume.isEmpty()) return id
-        val storage = context.getSystemService(StorageManager::class.java)
-        val label = runCatching {
-            val v = if (volume == "primary") storage?.primaryStorageVolume else storage?.storageVolumes?.firstOrNull { it.uuid.equals(volume, ignoreCase = true) }
-            v?.getDescription(context)
-        }.getOrNull() ?: volume
-        return if (path.isEmpty()) label else "$label/$path"
+        return id.substringAfter(':').ifEmpty { id }
+    }
+
+    /** The tree's persisted read permission given back (Task 15 review, L3). */
+    override fun releaseFolder(ref: String) {
+        runCatching { context.contentResolver.releasePersistableUriPermission(Uri.parse(ref), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
     }
 
     /**

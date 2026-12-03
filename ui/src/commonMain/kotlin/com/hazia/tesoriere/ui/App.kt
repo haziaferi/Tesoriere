@@ -199,9 +199,13 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
     val addPayment = { entry.start(ui.today); nav.go(Screen.AddPayment) }
     val reading by model.reading.collectAsState()
     val inbox by model.receipts.waiting.collectAsState()
+    // the folder named once per reference, not on every composition (Task 15 review, L6)
+    val folderRef = d.receiptSettings?.folder
+    val folderShown = remember(folderRef) { folderRef?.let(model::folderName) }
     val settings = @Composable {
         SettingsScreen(
-            settingsState(d, ui.app, ui.choices, ui.deviceLang, ui.device, model::folderName).copy(reading = reading), phone, ui.lang,
+            settingsState(d, ui.app, ui.choices, ui.deviceLang, ui.device) { ref -> if (ref == folderRef) folderShown ?: ref else model.folderName(ref) }
+                .copy(reading = reading), phone, ui.lang,
             // the theme and language steps, the links on the phone and a link's change wait for the
             // second set of mockups (Task 5); the data rows but the import for phase 2b. The folder
             // row opens the system's folder picker (SPEC R28)
@@ -211,7 +215,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
     }
     val thisMonth = @Composable { panel: (@Composable () -> Unit)? ->
         ThisMonthScreen(
-            thisMonthState(d, receiptsRow(d, ui.app, inbox, model::folderName), ui.today), phone, ui.lang,
+            thisMonthState(d, receiptsRow(d, ui.app, inbox), ui.today), phone, ui.lang,
             // a category's detail on the phone waits for the second set of mockups (Task 5); Review
             // opens the receipts waiting now, one at a time (SPEC R16 Receipt review)
             ThisMonthActions(review = { if (model.startReview()) nav.go(Screen.ReceiptReview) }, import = LATER, add = addPayment, settings = { nav.go(Screen.Settings) }, category = { LATER() }, nav = places,

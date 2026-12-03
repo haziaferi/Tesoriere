@@ -16,6 +16,7 @@ import java.awt.Component
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
+import java.io.IOException
 import java.util.Locale
 import javax.swing.JFileChooser
 import javax.swing.UIManager
@@ -63,7 +64,7 @@ class DesktopPlatform : Platform {
         }
     }
 
-    override fun receiptFolder(ref: String): ReceiptFolder? = File(ref).takeIf { it.isDirectory }?.let(::FileReceiptFolder)
+    override fun receiptFolder(ref: String): ReceiptFolder? = File(ref).takeIf { it.isDirectory }?.let { ListedReceiptFolder(it) }
 
     /** The folder's path as Windows writes it, such as D:\Sync\Chatelaine (owner, 2026-12-03). */
     override fun folderName(ref: String): String = File(ref).absolutePath
@@ -95,6 +96,22 @@ class DesktopPlatform : Platform {
 
     private fun regString(key: String, value: String): String? =
         query(key, value)?.let { Regex("""$value\s+REG_SZ\s+(\S*)""").find(it) }?.groupValues?.get(1)
+}
+
+/**
+ * The receipt folder at [dir], through FileReceiptFolder, but a folder that cannot be listed (no
+ * longer allowed, or gone while open) throws instead of reading as empty, so This month shows the
+ * folder gone, not "No receipts waiting" (SPEC R30; Task 15 review, L4).
+ */
+internal class ListedReceiptFolder(private val dir: File, private val list: (File) -> Array<String>? = { it.list() }) : ReceiptFolder {
+    private val files = FileReceiptFolder(dir)
+
+    override fun names(): List<String> {
+        if (list(dir) == null) throw IOException("the receipt folder cannot be listed")
+        return files.names()
+    }
+
+    override fun read(name: String): ByteArray? = files.read(name)
 }
 
 /**

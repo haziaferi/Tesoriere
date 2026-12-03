@@ -38,6 +38,12 @@ interface Platform {
      */
     fun folderName(ref: String): String
 
+    /**
+     * Lets the receipt folder [ref] go: a grant the device keeps for it is given back (Android's
+     * persisted permission). Nothing to do where the folder is a path (Windows).
+     */
+    fun releaseFolder(ref: String) {}
+
     /** The system's file picker for [kind]; the file read whole, or null when none was picked. */
     suspend fun openFile(kind: FileKind): OpenedFile?
 }

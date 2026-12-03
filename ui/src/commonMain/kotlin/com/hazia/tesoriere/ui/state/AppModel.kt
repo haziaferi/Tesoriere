@@ -26,6 +26,7 @@ import com.hazia.tesoriere.ui.text.resolve
 import com.hazia.tesoriere.ui.text.strings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -106,7 +107,7 @@ class AppModel(
     private val _state = MutableStateFlow(compose(null, null, LookChoices(), notices, loading = true))
     val state: StateFlow<AppUi> = _state.asStateFlow()
 
-    /** The receipts counted in the receipt folder (SPEC R29), scanned each time the store is shown. */
+    /** The receipts counted in the receipt folder (SPEC R29): scanned on open, on return and on a folder change. */
     val receipts = ReceiptInbox(this, platform)
 
     private val _review = MutableStateFlow<ReceiptReviewModel?>(null)
@@ -163,18 +164,20 @@ class AppModel(
     private fun choicesOf(app: AppState?, fallback: LookChoices) =
         app?.let { LookChoices(it.lookTheme, it.lookAccent, it.lookLanguage) } ?: fallback
 
-    private suspend fun show(profile: ProfileData?, app: AppState?) {
+    /** The store as read or written shown; [full] (an open, a return to the app) scans the receipt folder again (SPEC R29). */
+    private suspend fun show(profile: ProfileData?, app: AppState?, full: Boolean = false) {
         val r = repo
         val items = if (r != null && profile != null) r.trash().filter { it.profileId == profile.profileId } else emptyList()
         val trashed = items.flatMap { Trash.decode(it.payload)?.categories.orEmpty() }.associate { it.id to it.name }
         val device = if (r != null) DeviceState(r.copySchedule(), r.lock().state, items.size) else DeviceState()
         _state.update { compose(profile, app, choicesOf(app, it.choices), it.notices, loading = false, trashed = trashed, device = device) }
-        // on each open, on return to the app and after a write (SPEC R29 On open)
-        receipts.scan()
+        // a full scan on each open, on return to the app and on a folder change; after another write, the list less what it recorded
+        receipts.shown(full)
     }
 
     /** [block] on the model's scope: the main thread in the hosts. */
-    internal fun launch(block: suspend CoroutineScope.() -> Unit): Job = scope.launch(block = block)
+    internal fun launch(start: CoroutineStart = CoroutineStart.DEFAULT, block: suspend CoroutineScope.() -> Unit): Job =
+        scope.launch(start = start, block = block)
 
     /** The receipt folder [ref] as the device names it (SPEC R16 Chatelaine receipts setup). */
     fun folderName(ref: String): String = platform.folderName(ref)
@@ -184,14 +187,22 @@ class AppModel(
     /**
      * The system's folder picker, then the folder picked made the open Profile's receipt folder
      * (SPEC R28, R112) through [Receipts.chooseFolder]; nothing changes when none is picked, or while
-     * another Profile holds the receipt folder. One picker at a time.
+     * another Profile holds the receipt folder. One picker at a time. Once written, the folder left
+     * is let go; when nothing was written, the one just picked is, unless it is the folder held
+     * (Task 15 review, L3).
      */
     fun chooseReceiptFolder() {
         if (!_choosing.compareAndSet(false, true)) return
         scope.launch {
             try {
                 val ref = platform.pickFolder() ?: return@launch
-                updateWithApp { app, d -> Receipts.chooseFolder(app, d, ref) }
+                val before = heldFolder()
+                write { r, id -> r.updateWithApp(id) { app, d -> Receipts.chooseFolder(app, d, ref) } }.join()
+                val now = heldFolder()
+                when {
+                    now == ref -> if (before != null && before != ref) platform.releaseFolder(before)
+                    else -> platform.releaseFolder(ref)
+                }
             } finally {
                 _choosing.value = false
             }
@@ -216,16 +227,22 @@ class AppModel(
         }
     }
 
+    /** The folder the receipt Profile holds as stored, whichever Profile is open (SPEC R112). */
+    private suspend fun heldFolder(): String? {
+        val r = repo ?: return null
+        return runCatching { r.appState()?.receiptProfileId?.let { r.load(it) }?.receiptSettings?.folder }.getOrNull()
+    }
+
     private suspend fun open() = guarded { r ->
         val opened = r.open()
         // SPEC R70: each open processes the months since the last one processed
         val d = opened?.let { o -> (r.update(o.profileId) { NewMonth.runCatchUp(it, clock, ids).first } as? Update.Saved)?.data ?: o }
-        show(d, r.appState())
+        show(d, r.appState(), full = true)
     }
 
     /** Reads the store again, and the day: after a write made elsewhere, or when the app comes back to the front. */
     fun reload() {
-        scope.launch { guarded { r -> show(r.open(), r.appState()) } }
+        scope.launch { guarded { r -> show(r.open(), r.appState(), full = true) } }
     }
 
     /**

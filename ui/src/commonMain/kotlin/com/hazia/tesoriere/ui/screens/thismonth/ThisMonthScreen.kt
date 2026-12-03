@@ -110,6 +110,8 @@ private fun Inbox(s: ThisMonthState, lang: Lang, on: ThisMonthActions) {
     val w = LocalStrings.current
     when (val r = s.receipts) {
         ReceiptsRow.Hidden -> Unit
+        // not counted yet: the section's name alone, no count and no button (Task 15 review, L5)
+        ReceiptsRow.NotScanned -> InboxRow(w.chatelaineReceipts, null, null) {}
         ReceiptsRow.NoFolder -> InboxRow(w.chatelaineReceipts, w.noReceiptFolderChosen, w.choose, on.choose)
         is ReceiptsRow.Unreachable -> InboxRow(w.receiptFolderNotFound, w.folderGone(r.folder), w.chooseAgain, on.choose)
         is ReceiptsRow.Counted -> {

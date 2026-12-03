@@ -25,6 +25,9 @@ data class CategoryLine(val id: String, val name: String, val spent: Money, val 
  */
 sealed interface ReceiptsRow {
     data object Hidden : ReceiptsRow
+
+    /** The folder not scanned yet, or the last scan made for another Profile or folder: no count (Task 15 review, L5). */
+    data object NotScanned : ReceiptsRow
     data object NoFolder : ReceiptsRow
 
     /** The folder, named as the device names it, cannot be reached (SPEC R30). */
@@ -33,11 +36,15 @@ sealed interface ReceiptsRow {
     data class Counted(val waiting: Int, val last: LocalDate?, val refused: Int) : ReceiptsRow
 }
 
-/** The receipts row of [d] from the last scan, [inbox]; [folderName] names the folder as the device does. */
-fun receiptsRow(d: ProfileData, app: AppState?, inbox: InboxState, folderName: (String) -> String): ReceiptsRow {
+/**
+ * The receipts row of [d] from the last scan, [inbox]; a scan not made yet, or made for another
+ * Profile or folder, counts nothing. The folder is named as the scan named it.
+ */
+fun receiptsRow(d: ProfileData, app: AppState?, inbox: InboxState): ReceiptsRow {
     if (app != null && !Receipts.offersFolder(app, d.profileId)) return ReceiptsRow.Hidden
     val folder = d.receiptSettings?.folder?.takeIf { app?.receiptProfileId == d.profileId } ?: return ReceiptsRow.NoFolder
-    if (!inbox.reachable) return ReceiptsRow.Unreachable(folderName(folder))
+    if (!inbox.scanned || inbox.profileId != d.profileId || inbox.folder != folder) return ReceiptsRow.NotScanned
+    if (!inbox.reachable) return ReceiptsRow.Unreachable(inbox.folderName ?: folder)
     return ReceiptsRow.Counted(inbox.ready.size, inbox.lastDate, inbox.refused.size)
 }
 

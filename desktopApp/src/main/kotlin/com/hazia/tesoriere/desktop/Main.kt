@@ -27,7 +27,9 @@ import com.hazia.tesoriere.ui.state.startNotices
 import com.hazia.tesoriere.ui.text.En
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.swing.Swing
@@ -36,6 +38,7 @@ import java.awt.Dimension
 import java.io.File
 import java.util.UUID
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -57,6 +60,22 @@ fun closeAfterWrites(model: AppModel, scope: CoroutineScope, hide: () -> Unit, e
     scope.launch {
         withTimeoutOrNull(wait) { model.awaitWrites() }
         exit()
+    }
+}
+
+/** How long the window's focus stays still before the store and the receipt folder are read again. */
+val FOCUS_QUIET: Duration = 300.milliseconds
+
+/** [action] run on [scope] once calls to [run] have stopped for [quiet]: a burst of calls runs it once. */
+class Debounced(private val scope: CoroutineScope, private val quiet: Duration, private val action: () -> Unit) {
+    private var pending: Job? = null
+
+    fun run() {
+        pending?.cancel()
+        pending = scope.launch {
+            delay(quiet)
+            action()
+        }
     }
 }
 
@@ -90,8 +109,10 @@ fun main() {
             // the 1st shows the new month (SPEC R70), as Android does on resume, and the receipt
             // folder is scanned once they are shown (SPEC R29 On open)
             DisposableEffect(window) {
+                // a burst of focus events (a dialog closing, a click through) reads once (Task 15 review, M1)
+                val again = Debounced(scope, FOCUS_QUIET, model::reload)
                 val focus = object : WindowAdapter() {
-                    override fun windowGainedFocus(e: WindowEvent?) = model.reload()
+                    override fun windowGainedFocus(e: WindowEvent?) = again.run()
                 }
                 window.addWindowFocusListener(focus)
                 onDispose { window.removeWindowFocusListener(focus) }
