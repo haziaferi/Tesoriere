@@ -14,6 +14,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +40,12 @@ import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereShapes
 import com.hazia.tesoriere.ui.theme.TesoriereType
+
+/**
+ * The system keyboard's height from the window's foot, set by a test; null reads the device's
+ * (SPEC R16 Typing an amount). None on Windows.
+ */
+val LocalKeyboard: ProvidableCompositionLocal<Dp?> = staticCompositionLocalOf { null }
 
 /** A button in a header: Close on the left on the phone; Later, Settings or Search on the right. */
 data class HeaderAction(val label: String, val testTag: String, val onClick: () -> Unit)
@@ -70,12 +82,16 @@ fun PhoneFrame(
         Spacer(Modifier.height(bands.top))
         PhoneHeader(title, line, left, right)
         Box(Modifier.weight(1f).fillMaxWidth()) { content() }
-        if (place != null) BottomBar(place, onPlace) else Strip(strip)
+        // the system keyboard, while it is up, takes the bottom band and the action sits on it; the
+        // bar or strip steps aside and nothing else moves (SPEC R16 Typing an amount)
+        val keyboard = LocalKeyboard.current ?: with(LocalDensity.current) { WindowInsets.ime.getBottom(this).toDp() }
+        val typing = keyboard > bands.bottom
+        if (!typing) { if (place != null) BottomBar(place, onPlace) else Strip(strip) }
         Box(
             Modifier.fillMaxWidth().heightIn(min = Dims.dock).testTag("dock").padding(horizontal = 16.dp, vertical = 12.dp),
             contentAlignment = Alignment.BottomCenter,
         ) { action?.invoke() }
-        Spacer(Modifier.height(bands.bottom))
+        Spacer(Modifier.height(if (typing) keyboard else bands.bottom))
     }
 }
 

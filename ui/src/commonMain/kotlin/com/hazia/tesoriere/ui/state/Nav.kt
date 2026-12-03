@@ -12,10 +12,20 @@ sealed interface Screen {
     data object Settings : Screen
     data object AddPayment : Screen
     data class Split(val paymentId: String?) : Screen
+
+    /**
+     * A picker of the payment open in Add payment or the split editor (SPEC R16): on the phone a task
+     * screen, on the PC a panel beside the screen it came from. [part] is the split's part it fills,
+     * one past the last for a new part, or null for the payment's own field.
+     */
+    data class Pick(val what: Picker, val part: Int? = null) : Screen
     data object ReceiptReview : Screen
     data object StatementImport : Screen
     data object SciFinImport : Screen
 }
+
+/** The pickers a payment's fields open (SPEC R16 Pickers on the phone). */
+enum class Picker { CATEGORY, SOURCE, DATE, PAYEE }
 
 /**
  * The way back (SPEC R16: no Back button; the system's back gesture on Android). A place is the

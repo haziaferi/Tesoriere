@@ -115,6 +115,24 @@ interface Strings {
     /** A payment's categories in the ledger, with the word for a pair's difference after them (SPEC R39). */
     fun categoryList(names: List<String>, difference: Boolean): String
 
+    // the pickers of a payment and the Goal short of it (SPEC R16, R54)
+    val newCategory: String
+    val usedBefore: String
+    val whoWasPaid: String
+    val changeThePayment: String
+    /** The days of the week's initials, Monday first, over the date picker's grid. */
+    val weekdayInitials: List<String>
+    fun partOf(payee: String, amount: String): String
+    fun spentThisMonth(spent: String, plan: String): String
+    fun comesFrom(amount: String): String
+    fun goalSaved(amount: String): String
+    fun nowOn(day: String): String
+    fun useTyped(text: String): String
+    fun lastOn(day: String): String
+    fun goalHolds(goal: String, amount: String): String
+    fun goalShortBody(rest: String): String
+    fun takeFromSavings(rest: String): String
+
     // Plan
     val categories: String
     val goals: String

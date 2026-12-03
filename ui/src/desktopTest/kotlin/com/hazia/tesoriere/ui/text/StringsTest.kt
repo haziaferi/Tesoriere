@@ -86,6 +86,23 @@ class StringsTest {
         both(En.today("Wednesday 2 December"), It.today("mercoledì 2 dicembre"))
     }
 
+    // SPEC:R07 SPEC:R16 SPEC:R54
+    @Test
+    fun `strings of the payment's pickers and the Goal short of it read as the mockups`() {
+        both(En.partOf("Ikea San Giuliano", m(7000, Lang.EN)), It.partOf("Ikea San Giuliano", m(7000, Lang.IT)))
+        both(En.spentThisMonth(m(21240, Lang.EN), m(30000, Lang.EN)), It.spentThisMonth(m(21240, Lang.IT), m(30000, Lang.IT)))
+        both(En.comesFrom(m(4870, Lang.EN)), It.comesFrom(m(4870, Lang.IT)))
+        both(En.goalSaved(m(40000, Lang.EN)), It.goalSaved(m(40000, Lang.IT)))
+        both(En.dot("Ikea San Giuliano", En.nowOn("Friday 11 December")), It.dot("Ikea San Giuliano", It.nowOn("venerdì 11 dicembre")))
+        both(En.useTyped("Farm"), It.useTyped("Farm"))
+        both(En.dot("Health", En.lastOn("9 December")), It.dot("Salute", It.lastOn("9 dicembre")))
+        both(En.goalHolds("Holiday", m(40000, Lang.EN)), It.goalHolds("Vacanze", m(40000, Lang.IT)))
+        both(En.goalShortBody(m(5000, Lang.EN)), It.goalShortBody(m(5000, Lang.IT)))
+        both(En.takeFromSavings(m(5000, Lang.EN)), It.takeFromSavings(m(5000, Lang.IT)))
+        assertEquals(7, En.weekdayInitials.size)
+        En.weekdayInitials.zip(It.weekdayInitials).forEach { (e, i) -> both(e, i) }
+    }
+
     // SPEC:R07 SPEC:R16
     @Test
     fun `strings with figures on Plan, Reports, Settings and the Ledger read as the mockups`() {

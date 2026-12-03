@@ -21,7 +21,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import com.hazia.tesoriere.payments.PaymentDraft
+import com.hazia.tesoriere.payments.Payments
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -85,6 +88,8 @@ class AppModel(
     notices: List<StartNotice> = emptyList(),
 ) {
     private val writes = Mutex()
+    /** Writes started and not yet finished. */
+    private val pending = MutableStateFlow(0)
     private val _state = MutableStateFlow(compose(null, null, LookChoices(), notices, loading = true))
     val state: StateFlow<AppUi> = _state.asStateFlow()
 
@@ -158,14 +163,30 @@ class AppModel(
     /** [update] for a step that changes the app's state too (SPEC R141). */
     fun updateWithApp(step: (AppState, ProfileData) -> Pair<AppState, ProfileData>) = write { r, id -> r.updateWithApp(id, step) }
 
+    /** Records [draft] as a new payment (SPEC R21, R54); a draft the engine refuses changes nothing. */
+    fun recordPayment(draft: PaymentDraft) = update { Payments.record(it, draft, clock, ids()) }
+
+    /** Replaces payment [id] with [draft] (SPEC R24, R54); a draft the engine refuses changes nothing. */
+    fun editPayment(id: String, draft: PaymentDraft) = update { Payments.edit(it, id, draft, clock, ids()) }
+
+    /** Returns once every write started so far is stored or refused: the window's close waits for it. */
+    suspend fun awaitWrites() {
+        pending.first { it == 0 }
+    }
+
     private fun write(op: suspend (ProfileRepository, String) -> Update) {
+        pending.update { it + 1 }
         scope.launch {
-            guarded { r ->
-                val id = _state.value.profile?.profileId ?: return@guarded
-                when (val u = op(r, id)) {
-                    is Update.Saved -> show(u.data, r.appState())
-                    is Update.Refused -> show(r.open(), r.appState())
+            try {
+                guarded { r ->
+                    val id = _state.value.profile?.profileId ?: return@guarded
+                    when (val u = op(r, id)) {
+                        is Update.Saved -> show(u.data, r.appState())
+                        is Update.Refused -> show(r.open(), r.appState())
+                    }
                 }
+            } finally {
+                pending.update { it - 1 }
             }
         }
     }

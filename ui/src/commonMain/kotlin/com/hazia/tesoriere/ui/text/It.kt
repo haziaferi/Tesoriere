@@ -131,6 +131,22 @@ object It : Strings {
     override val fromSavingsSource = "dai Risparmi"
     override fun categoryList(names: List<String>, difference: Boolean) = (names + listOfNotNull("differenza".takeIf { difference })).joinToString(", ")
 
+    override val newCategory = "Nuova categoria"
+    override val usedBefore = "Già usati"
+    override val whoWasPaid = "Chi è stato pagato"
+    override val changeThePayment = "Modifica il pagamento"
+    override val weekdayInitials = listOf("L", "M", "M", "G", "V", "S", "D")
+    override fun partOf(payee: String, amount: String) = "Parte di $payee, $amount"
+    override fun spentThisMonth(spent: String, plan: String) = "$spent di $plan questo mese"
+    override fun comesFrom(amount: String) = "Da dove vengono i $amount"
+    override fun goalSaved(amount: String) = "$amount messi da parte"
+    override fun nowOn(day: String) = "ora $day"
+    override fun useTyped(text: String) = "Usa “$text”"
+    override fun lastOn(day: String) = "l’ultimo ${il(day)}"
+    override fun goalHolds(goal: String, amount: String) = "$goal contiene $amount"
+    override fun goalShortBody(rest: String) = "Questo pagamento lo prende tutto, e gli altri $rest vengono dai Risparmi."
+    override fun takeFromSavings(rest: String) = "Prendi $rest dai Risparmi"
+
     override val categories = "Categorie"
     override val goals = "Obiettivi"
     override val recurringExpenses = "Spese ricorrenti"

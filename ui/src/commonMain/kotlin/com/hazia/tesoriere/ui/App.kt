@@ -16,6 +16,10 @@ import com.hazia.tesoriere.engine.ymKey
 import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.ui.frame.Place
 import com.hazia.tesoriere.ui.screens.PlaceNav
+import com.hazia.tesoriere.ui.screens.entry.EntryActions
+import com.hazia.tesoriere.ui.screens.entry.EntryFlow
+import com.hazia.tesoriere.ui.screens.entry.EntryScreens
+import com.hazia.tesoriere.ui.screens.entry.splitStart
 import com.hazia.tesoriere.ui.screens.ledger.LedgerActions
 import com.hazia.tesoriere.ui.screens.ledger.LedgerScreen
 import com.hazia.tesoriere.ui.screens.ledger.ledgerLines
@@ -52,33 +56,37 @@ val PHONE_MAX_WIDTH = 600.dp
 fun TesoriereApp(model: AppModel, nav: Nav) {
     val ui by model.state.collectAsState()
     val stack by nav.stack.collectAsState()
+    // the payment open in Add payment or the split editor, kept while their pickers open over them
+    val entry = remember { EntryFlow() }
     TesoriereTheme(ui.look.dark, ui.look.accent) {
         CompositionLocalProvider(LocalStrings provides ui.strings) {
             BoxWithConstraints(Modifier.fillMaxSize().background(LocalPalette.current.page)) {
                 val phone = maxWidth < PHONE_MAX_WIDTH
                 val d = ui.profile
-                if (!ui.loading && ui.storeOpen && d != null) Screens(ui, d, stack.last(), phone, model, nav)
+                if (!ui.loading && ui.storeOpen && d != null) Screens(ui, d, stack, phone, model, nav, entry)
             }
         }
     }
 }
 
 /**
- * A button whose screen comes with a later part of phase 2 (Add payment and the split editor in
- * PR D, the receipt review and the statement import in PR E) or waits for the second set of
- * mockups (Task 5): it does nothing yet.
+ * A button whose screen comes with a later part of phase 2 (the receipt review and the statement
+ * import in PR E) or waits for the second set of mockups (Task 5): it does nothing yet.
  */
 private val LATER: () -> Unit = {}
 
 @Composable
-private fun Screens(ui: AppUi, d: ProfileData, screen: Screen, phone: Boolean, model: AppModel, nav: Nav) {
+private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boolean, model: AppModel, nav: Nav, entry: EntryFlow) {
+    val screen = stack.last()
     val places = PlaceNav(onPlace = nav::toPlace, onSettings = { nav.go(Screen.Settings) })
+    val place = (stack.first() as? Screen.AtPlace)?.place ?: Place.THIS_MONTH
+    val addPayment = { entry.start(ui.today); nav.go(Screen.AddPayment) }
     when (screen) {
         Screen.AtPlace(Place.THIS_MONTH) -> ThisMonthScreen(
             // the receipt folder is read from phase 2's Task 15: until then none is counted
             thisMonthState(d, waiting = 0, lastReceipt = null, today = ui.today), phone, ui.lang,
             // a category's detail on the phone waits for the second set of mockups (Task 5)
-            ThisMonthActions(review = LATER, import = LATER, add = LATER, settings = { nav.go(Screen.Settings) }, category = { LATER() }, nav = places),
+            ThisMonthActions(review = LATER, import = LATER, add = addPayment, settings = { nav.go(Screen.Settings) }, category = { LATER() }, nav = places),
         )
         Screen.AtPlace(Place.LEDGER) -> {
             val lines = ledgerLines(d, ui.today.ymKey())
@@ -86,7 +94,10 @@ private fun Screens(ui: AppUi, d: ProfileData, screen: Screen, phone: Boolean, m
             // on the PC the newest payment shows until another entry is picked
             val selected = picked ?: lines.firstOrNull { l -> d.payments.any { it.id == l.id } }?.id
             LedgerScreen(d, lines, selected, ui.today, phone, ui.lang,
-                LedgerActions(add = LATER, open = { if (!phone) picked = it }, split = { LATER() }, edit = { LATER() }, nav = places))
+                LedgerActions(add = addPayment, open = { if (!phone) picked = it },
+                    split = { id -> d.payments.firstOrNull { it.id == id }?.let { entry.split(it); nav.go(Screen.Split(id)) } },
+                    // editing a payment's fields has no mockup of its own yet: Split edits its parts
+                    edit = { LATER() }, nav = places))
         }
         Screen.AtPlace(Place.PLAN) -> PlanScreen(
             planState(d, ui.today), ui.today, phone, ui.lang,
@@ -108,7 +119,22 @@ private fun Screens(ui: AppUi, d: ProfileData, screen: Screen, phone: Boolean, m
             SettingsActions(theme = LATER, accent = model::setAccent, language = LATER, folder = LATER, links = LATER,
                 link = { LATER() }, data = { LATER() }, nav = places),
         )
-        // the screens of PRs D and E
+        Screen.AddPayment, is Screen.Split, is Screen.Pick -> EntryScreens(
+            d, stack, entry, ui.today, place, phone, ui.lang,
+            EntryActions(
+                change = { entry.entry = it },
+                pick = { what, part -> nav.go(Screen.Pick(what, part)) },
+                split = { entry.entry = entry.entry.splitStart(); nav.go(Screen.Split(entry.editing)) },
+                save = { draft ->
+                    entry.editing?.let { model.editPayment(it, draft) } ?: model.recordPayment(draft)
+                    nav.toPlace(place)
+                },
+                close = { nav.back() },
+                nav = places,
+            ),
+            back = { nav.back() },
+        )
+        // the screens of PR E
         else -> Unit
     }
 }
