@@ -395,8 +395,13 @@ class ProfileRepository(private val db: TesoriereDatabase, private val clock: Cl
      * Adds the Profiles of a Sci-Fin file read whole (SPEC R19, R136), in one transaction, each with
      * new ids, switching Profiles on when the device then holds more than one. Nothing is added
      * while SciFinImport.canConfirm refuses. The Profiles added are returned; none open.
+     *
+     * On first run ([firstRun]) nothing is added once the device holds a Profile, as when Import is
+     * tapped twice, and [look] is applied to the app's state in the same transaction, so the look and
+     * language picked before the first Profile are kept with it or not at all (SPEC R16 First run).
      */
-    suspend fun addSciFin(read: SciFinRead.Ok): List<ProfileData> = write { dao ->
+    suspend fun addSciFin(read: SciFinRead.Ok, firstRun: Boolean = false, look: (AppState) -> AppState = { it }): List<ProfileData> = write { dao ->
+        if (firstRun && dao.profiles().isNotEmpty()) return@write emptyList()
         val existing = dao.profiles().mapNotNull { dao.load(it.id) }
         val all = SciFinImport.addTo(existing, read, ids)
         val added = all.drop(existing.size)
@@ -405,7 +410,8 @@ class ProfileRepository(private val db: TesoriereDatabase, private val clock: Cl
         // and the failed check undoes the transaction
         added.forEach { check(dao.save(it) == null) { "a new Sci-Fin id is already in use" } }
         val app = dao.appState() ?: AppState(activeProfileId = added.first().profileId)
-        dao.upsertAppState(app.copy(profilesEnabled = app.profilesEnabled || SciFinImport.profilesNeeded(all)))
+        val enabled = app.copy(profilesEnabled = app.profilesEnabled || SciFinImport.profilesNeeded(all))
+        dao.upsertAppState(if (firstRun) look(enabled) else enabled)
         added
     }
 

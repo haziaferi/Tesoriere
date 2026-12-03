@@ -33,7 +33,10 @@ class StringsTest {
     // SPEC:R07 SPEC:R16
     @Test
     fun `every fixed English string and its Italian twin stand on one row of the mockups' strings`() {
-        val props = Strings::class.memberProperties.filter { it.returnType.classifier == String::class }
+        // the one stated exception: the name Start empty gives its Profile is on no screen, so no
+        // mockup holds it; SPEC R16 First run words it, Main or Principale
+        val props = Strings::class.memberProperties.filter { it.returnType.classifier == String::class && it.name != "firstProfileName" }
+        assertEquals("Main" to "Principale", En.firstProfileName to It.firstProfileName)
         assertTrue(props.size > 50, "found ${props.size} fixed strings")
         val missing = props.mapNotNull { p ->
             @Suppress("UNCHECKED_CAST") val q = p as KProperty1<Strings, String>
@@ -77,12 +80,30 @@ class StringsTest {
         both(En.suggestionLine(listOf("Groceries", "Household", "Pet food")), It.suggestionLine(listOf("Spesa", "Casa", "Cibo animali")))
         both(En.inAll(m(12000, Lang.EN)), It.inAll(m(12000, Lang.IT)))
         both(En.savePayment(m(2340, Lang.EN)), It.savePayment(m(2340, Lang.IT)))
-        both(En.saveUncategorised(m(2000, Lang.EN)), It.saveUncategorised(m(2000, Lang.IT)))
+        both(En.splitNote(m(2000, Lang.EN)), It.splitNote(m(2000, Lang.IT)))
+        both(En.savePayment(m(12000, Lang.EN)), It.savePayment(m(12000, Lang.IT)))
         both(En.splitStrip(m(10000, Lang.EN), m(2000, Lang.EN)), It.splitStrip(m(10000, Lang.IT), m(2000, Lang.IT)))
         both(En.loggedByHandInto("December"), It.loggedByHandInto("dicembre"))
         both(En.categoryWithPayment("Health", m(3540, Lang.EN), m(4000, Lang.EN)), It.categoryWithPayment("Salute", m(3540, Lang.IT), m(4000, Lang.IT)))
         both(En.categoryThisMonth("Health"), It.categoryThisMonth("Salute"))
         both(En.today("Wednesday 2 December"), It.today("mercoledì 2 dicembre"))
+    }
+
+    // SPEC:R07 SPEC:R16 SPEC:R54
+    @Test
+    fun `strings of the payment's pickers and the Goal short of it read as the mockups`() {
+        both(En.partOf("Ikea San Giuliano", m(7000, Lang.EN)), It.partOf("Ikea San Giuliano", m(7000, Lang.IT)))
+        both(En.spentThisMonth(m(21240, Lang.EN), m(30000, Lang.EN)), It.spentThisMonth(m(21240, Lang.IT), m(30000, Lang.IT)))
+        both(En.comesFrom(m(4870, Lang.EN)), It.comesFrom(m(4870, Lang.IT)))
+        both(En.goalSaved(m(40000, Lang.EN)), It.goalSaved(m(40000, Lang.IT)))
+        both(En.dot("Ikea San Giuliano", En.nowOn("Friday 11 December")), It.dot("Ikea San Giuliano", It.nowOn("venerdì 11 dicembre")))
+        both(En.useTyped("Farm"), It.useTyped("Farm"))
+        both(En.dot("Health", En.lastOn("9 December")), It.dot("Salute", It.lastOn("9 dicembre")))
+        both(En.goalHolds("Holiday", m(40000, Lang.EN)), It.goalHolds("Vacanze", m(40000, Lang.IT)))
+        both(En.goalShortBody(m(5000, Lang.EN)), It.goalShortBody(m(5000, Lang.IT)))
+        both(En.takeFromSavings(m(5000, Lang.EN)), It.takeFromSavings(m(5000, Lang.IT)))
+        assertEquals(7, En.weekdayInitials.size)
+        En.weekdayInitials.zip(It.weekdayInitials).forEach { (e, i) -> both(e, i) }
     }
 
     // SPEC:R07 SPEC:R16
@@ -101,12 +122,41 @@ class StringsTest {
         both(En.weeklyLastOn("7 Dec"), It.weeklyLastOn("7 dic"))
         both(En.languageValue(Lang.EN), It.languageValue(Lang.IT))
         both(En.languageLine(Lang.EN), It.languageLine(Lang.IT))
+        both(En.asTheDeviceIs(Lang.EN), It.asTheDeviceIs(Lang.IT))
         both(En.toGoal("Holiday"), It.toGoal("Vacanze"))
         both(En.dot("12 Dec", En.receiptWord), It.dot("12 dic", It.receiptWord))
         both(En.dot("9 Dec", En.receiptAndBank), It.dot("9 dic", It.receiptAndBank))
         both(En.startMonth("January"), It.startMonth("gennaio"))
-        both(En.categoryList(listOf("Household", "Gifts", En.uncategorised), false), It.categoryList(listOf("Casa", "Regali", It.uncategorised), false))
+        both(En.categoryList(listOf("Household", "Gifts"), false), It.categoryList(listOf("Casa", "Regali"), false))
+        both(En.categoryList(listOf(En.uncategorised), false), It.categoryList(listOf(It.uncategorised), false))
         both(En.categoryList(listOf("Groceries"), true), It.categoryList(listOf("Spesa"), true))
+    }
+
+    // SPEC:R07 SPEC:R16 SPEC:R19
+    @Test
+    fun `strings with figures of the Sci-Fin import read as the mockups`() {
+        both(En.schemaLine(10, "1 December"), It.schemaLine(10, "1 dicembre"))
+        both(En.dayAndYear("1 December", 2026), It.dayAndYear("1 dicembre", 2026))
+        both(En.arrivesAsNew("Main"), It.arrivesAsNew("Main"))
+        both(En.cardPaidOff("Orbita card"), It.cardPaidOff("Orbita card"))
+        both(En.needCategory(listOf("Car insurance")), It.needCategory(listOf("Assicurazione auto")))
+        both(En.needCategory(listOf("Car insurance", "Orbita card")), It.needCategory(listOf("Assicurazione auto", "Orbita card")))
+        both(En.importProfiles(1), It.importProfiles(1))
+        both(En.newerSchemaLine(11, 10), It.newerSchemaLine(11, 10))
+        both(En.forItem("Car insurance"), It.forItem("Assicurazione auto"))
+        both(En.dot(En.forAYear("Car insurance", m(46200, Lang.EN)), En.inProfile("Main")),
+            It.dot(It.forAYear("Assicurazione auto", m(46200, Lang.IT)), It.inProfile("Main")))
+        both(En.createdInProfile("Main", m(0, Lang.EN)), It.createdInProfile("Main", m(0, Lang.IT)))
+        both(En.addNamed("Insurance"), It.addNamed("Assicurazioni"))
+        // the builder's drafts of forms no mockup shows (owner, 2026-12-03): no day, three names, two Profiles, a month
+        assertEquals("Schema 10" to "Schema 10", En.schemaLine(10, null) to It.schemaLine(10, null))
+        assertEquals("Rent, Car insurance and Orbita card need a category before this can be imported.", En.needCategory(listOf("Rent", "Car insurance", "Orbita card")))
+        assertEquals("Affitto, Assicurazione auto e Orbita card hanno bisogno di una categoria prima di importare.",
+            It.needCategory(listOf("Affitto", "Assicurazione auto", "Orbita card")))
+        assertEquals("Import 2 Profiles" to "Importa 2 Profili", En.importProfiles(2) to It.importProfiles(2))
+        assertEquals("For Rent, €650.00 a month" to "Per Affitto, 650,00 € al mese",
+            En.forAMonth("Rent", m(65000, Lang.EN)) to It.forAMonth("Affitto", m(65000, Lang.IT)))
+        assertEquals("schema 10 · esportato l’8 marzo", It.schemaLine(10, "8 marzo").lowercase())
     }
 
     // SPEC:R07

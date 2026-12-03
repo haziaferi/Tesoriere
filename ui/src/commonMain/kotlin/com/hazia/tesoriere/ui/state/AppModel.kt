@@ -5,6 +5,7 @@ import com.hazia.tesoriere.data.Update
 import com.hazia.tesoriere.engine.Clock
 import com.hazia.tesoriere.engine.LockState
 import com.hazia.tesoriere.engine.NewMonth
+import com.hazia.tesoriere.engine.SciFinRead
 import com.hazia.tesoriere.engine.Trash
 import com.hazia.tesoriere.model.Accent
 import com.hazia.tesoriere.model.AppState
@@ -12,15 +13,19 @@ import com.hazia.tesoriere.model.CopySchedule
 import com.hazia.tesoriere.model.LanguageChoice
 import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.model.ThemeChoice
+import com.hazia.tesoriere.payments.PaymentDraft
+import com.hazia.tesoriere.payments.Payments
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.text.resolve
 import com.hazia.tesoriere.ui.text.strings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -85,11 +90,20 @@ class AppModel(
     notices: List<StartNotice> = emptyList(),
 ) {
     private val writes = Mutex()
+    /** Writes launched and not yet finished; one cancelled before it starts is finished too. */
+    private val pending = MutableStateFlow<Set<Job>>(emptySet())
+
+    /**
+     * The payment open in Add payment or the split editor, held here beside the way back, above the
+     * Activity, so a rotation or a theme or language change keeps it (PR D review).
+     */
+    val entry = EntryFlow()
     private val _state = MutableStateFlow(compose(null, null, LookChoices(), notices, loading = true))
     val state: StateFlow<AppUi> = _state.asStateFlow()
 
     init {
-        scope.launch { open() }
+        // the open, with its month catch-up write, is counted among the writes the window's close waits for (PR D gap fixes, 4)
+        track { open() }
         scope.launch { platform.deviceDark.collect { _ -> _state.update { compose(it.profile, it.app, it.choices, it.notices, it.loading, it.trashed, it.device) } } }
     }
 
@@ -158,20 +172,129 @@ class AppModel(
     /** [update] for a step that changes the app's state too (SPEC R141). */
     fun updateWithApp(step: (AppState, ProfileData) -> Pair<AppState, ProfileData>) = write { r, id -> r.updateWithApp(id, step) }
 
-    private fun write(op: suspend (ProfileRepository, String) -> Update) {
-        scope.launch {
-            guarded { r ->
-                val id = _state.value.profile?.profileId ?: return@guarded
-                when (val u = op(r, id)) {
-                    is Update.Saved -> show(u.data, r.appState())
-                    is Update.Refused -> show(r.open(), r.appState())
-                }
+    /** Records [draft] as a new payment (SPEC R21, R54); a draft the engine refuses changes nothing. */
+    fun recordPayment(draft: PaymentDraft) = update { Payments.record(it, draft, clock, ids()) }
+
+    /** Replaces payment [id] with [draft] (SPEC R24, R54); a draft the engine refuses changes nothing. */
+    fun editPayment(id: String, draft: PaymentDraft) = update { Payments.edit(it, id, draft, clock, ids()) }
+
+    /** Returns once every write started so far is stored or refused: the window's close waits for it. */
+    suspend fun awaitWrites() {
+        pending.first { jobs -> jobs.none { it.isActive } }
+    }
+
+    /** [block] launched on the scope and counted among the writes until it ends, however it ends. */
+    private fun track(block: suspend () -> Unit) {
+        val job = scope.launch { block() }
+        pending.update { it + job }
+        job.invokeOnCompletion { pending.update { s -> s - job } }
+    }
+
+    private fun write(op: suspend (ProfileRepository, String) -> Update) = track {
+        guarded { r ->
+            val id = _state.value.profile?.profileId ?: return@guarded
+            when (val u = op(r, id)) {
+                is Update.Saved -> show(u.data, r.appState())
+                is Update.Refused -> show(r.open(), r.appState())
             }
         }
     }
 
     /** The new month started by hand while the app stayed open across the 1st (SPEC R70). */
     fun startMonth() = update { NewMonth.runCatchUp(it, clock, ids).first }
+
+    /**
+     * Start empty on first run (SPEC R16 First run, R49): the first Profile, named in the language in
+     * use at that moment, with Savings unset; the look and language picked before it are kept.
+     */
+    fun startEmpty() = if (_reading.value) Unit else addProfiles({}) { r ->
+        // on first run only: a second tap, or one after an import, finds a Profile and does nothing
+        if (r.profiles().isNotEmpty()) return@addProfiles false
+        val held = _state.value.choices
+        val d = r.createProfile(_state.value.strings.firstProfileName, ids())
+        keep(r, d.profileId, held)
+        true
+    }
+
+    /**
+     * The Profiles of a Sci-Fin backup read whole, added as new Profiles (SPEC R19, R136); nothing is
+     * added while Confirm is off ([com.hazia.tesoriere.engine.SciFinImport.canConfirm]). On first run
+     * the look and language picked before it are kept by the first of them, and a Profile already
+     * there (a second tap) adds nothing. [done] is told whether the Profiles were added (SPEC R141).
+     */
+    fun addSciFin(read: SciFinRead.Ok, done: (Boolean) -> Unit = {}) {
+        val first = _state.value.profile == null
+        addProfiles(done) { r ->
+            val held = _state.value.choices
+            // the Profiles and, on first run, the look picked before them are one write (PR D gap fixes, 1)
+            val added = r.addSciFin(read, firstRun = first) { app -> app.copy(lookTheme = held.theme, lookAccent = held.accent, lookLanguage = held.language) }
+            added.isNotEmpty()
+        }
+    }
+
+    /**
+     * The Sci-Fin backup open in the import (SPEC R19), held here beside the way back, above the
+     * Activity, as [entry] is (PR D review, H1b); its password is never kept.
+     */
+    val sciFin = SciFinFlow()
+
+    private val _reading = MutableStateFlow(false)
+
+    /**
+     * A Sci-Fin backup is being picked or read: first run's ways in and Settings' import row are off,
+     * and no second read or Start empty begins meanwhile (PR D whole-branch review, M2).
+     */
+    val reading: StateFlow<Boolean> = _reading.asStateFlow()
+
+    /** The system's file picker for a Sci-Fin backup, then the file read; [then] runs once one is picked (SPEC R19). */
+    fun openSciFin(then: () -> Unit) {
+        if (_adding.value || !_reading.compareAndSet(false, true)) return
+        scope.launch {
+            try {
+                val f = platform.openFile(FileKind.SCIFIN_BACKUP) ?: return@launch
+                sciFin.open(f)
+                then()
+            } finally {
+                _reading.value = false
+            }
+        }
+    }
+
+    /** The backup open with [password], its key derived off the main thread (SPEC R133). */
+    fun trySciFinPassword(password: String) {
+        scope.launch { sciFin.tryPassword(password) }
+    }
+
+    private val _adding = MutableStateFlow(false)
+
+    /** A write that adds Profiles (Start empty, an import) is under way: the buttons that start one are off (PR D review, M2). */
+    val adding: StateFlow<Boolean> = _adding.asStateFlow()
+
+    /** A new id from the app's source, for a record made before it is written. */
+    fun newId(): String = ids()
+
+    /** [held], the choices made before any Profile existed, written into the app state (PR C review, M2). */
+    private suspend fun keep(r: ProfileRepository, profileId: String, held: LookChoices) {
+        r.updateWithApp(profileId) { app, d -> app.copy(lookTheme = held.theme, lookAccent = held.accent, lookLanguage = held.language) to d }
+    }
+
+    /**
+     * A write that adds Profiles, one at a time: while one is under way another is ignored. Then the
+     * store is shown as it is, and [done] told whether [block] added them; a store that fails adds
+     * nothing (SPEC R141).
+     */
+    private fun addProfiles(done: (Boolean) -> Unit, block: suspend (ProfileRepository) -> Boolean) {
+        if (!_adding.compareAndSet(false, true)) return
+        track {
+            var ok = false
+            try {
+                guarded { r -> ok = block(r); show(r.open(), r.appState()) }
+            } finally {
+                _adding.value = false
+            }
+            done(ok)
+        }
+    }
 
     fun setTheme(c: ThemeChoice) = choose { it.copy(theme = c) }
     fun setAccent(a: Accent) = choose { it.copy(accent = a) }

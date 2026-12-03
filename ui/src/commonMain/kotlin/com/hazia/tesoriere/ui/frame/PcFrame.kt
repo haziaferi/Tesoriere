@@ -41,7 +41,9 @@ import com.hazia.tesoriere.ui.theme.TesoriereType
 /**
  * One PC layout for every screen (SPEC R16): the side rail (monogram, the four places, Settings
  * in the corner), and beside it the header, 96 dp, with the title and its line on the left and
- * the screen's buttons on the right, over the content.
+ * the screen's buttons on the right, over the content. Without [places] the rail keeps its width and
+ * the monogram but shows no place and no Settings: there is nowhere to go, as on first run before a
+ * Profile exists (PR D gap fixes, 5a).
  */
 @Composable
 fun PcFrame(
@@ -51,6 +53,7 @@ fun PcFrame(
     place: Place?,
     onPlace: (Place) -> Unit,
     onSettings: () -> Unit,
+    places: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val p = LocalPalette.current
@@ -58,7 +61,7 @@ fun PcFrame(
     // stay clear on every side (SPEC R16)
     val bands = LocalSystemBands.current
     Row(Modifier.fillMaxSize().background(p.page).padding(start = bands.start, end = bands.end, top = bands.top, bottom = bands.bottom)) {
-        Rail(place, onPlace, onSettings)
+        Rail(place, onPlace, onSettings, places)
         Column(Modifier.weight(1f).fillMaxHeight()) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = Dims.pcHeader).testTag("header")
@@ -82,7 +85,7 @@ fun PcFrame(
 }
 
 @Composable
-private fun Rail(selected: Place?, onPlace: (Place) -> Unit, onSettings: () -> Unit) {
+private fun Rail(selected: Place?, onPlace: (Place) -> Unit, onSettings: () -> Unit, places: Boolean) {
     val p = LocalPalette.current
     val s = LocalStrings.current
     Column(
@@ -93,6 +96,7 @@ private fun Rail(selected: Place?, onPlace: (Place) -> Unit, onSettings: () -> U
     ) {
         Box(Modifier.fillMaxWidth().height(Dims.railPlace), contentAlignment = Alignment.Center) { Monogram() }
         Spacer(Modifier.height(8.dp))
+        if (!places) return@Column
         Place.entries.forEach { place ->
             val on = place == selected
             Box(

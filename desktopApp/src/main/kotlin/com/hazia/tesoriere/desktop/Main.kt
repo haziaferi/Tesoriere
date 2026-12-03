@@ -2,6 +2,10 @@ package com.hazia.tesoriere.desktop
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
 import androidx.compose.ui.platform.LocalDensity
@@ -24,11 +28,15 @@ import com.hazia.tesoriere.ui.text.En
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.swing.Swing
+import kotlinx.coroutines.withTimeoutOrNull
 import java.awt.Dimension
 import java.io.File
 import java.util.UUID
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Where the store lives: `%LOCALAPPDATA%\Tesoriere\tesoriere.db` (phase 2 plan, provisional choices).
@@ -37,6 +45,20 @@ import java.util.UUID
  */
 fun dataDir(): File = System.getProperty("tesoriere.dataDir")?.let(::File)
     ?: File(System.getenv("LOCALAPPDATA") ?: System.getProperty("user.home"), "Tesoriere")
+
+/**
+ * Closing the window (PR C review, carried 2026-12-02): the window goes at once, and the process
+ * ends once every save started is stored, so a payment saved just before the close is kept, or
+ * after [wait] when a save never ends, so a hung store cannot keep the process (PR D review). It
+ * waits on [scope] without blocking the window's thread, which the save may need to finish.
+ */
+fun closeAfterWrites(model: AppModel, scope: CoroutineScope, hide: () -> Unit, exit: () -> Unit, wait: Duration = 10.seconds) {
+    hide()
+    scope.launch {
+        withTimeoutOrNull(wait) { model.awaitWrites() }
+        exit()
+    }
+}
 
 /**
  * The Windows host (SPEC R06, R16): one instance at a time, the store opened through the guard
@@ -57,7 +79,8 @@ fun main() {
     val fontScale = TextScale.read()
     application {
         val state = rememberWindowState(size = DpSize(1280.dp, 800.dp))
-        Window(onCloseRequest = ::exitApplication, state = state, title = En.appName) {
+        var open by remember { mutableStateOf(true) }
+        Window(onCloseRequest = { closeAfterWrites(model, scope, { open = false }, ::exitApplication) }, state = state, title = En.appName, visible = open) {
             window.minimumSize = Dimension(1024, 700)
             // back to the window: the store and the day are read again, so an app left open across
             // the 1st shows the new month (SPEC R70), as Android does on resume

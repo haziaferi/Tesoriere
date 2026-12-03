@@ -23,8 +23,10 @@ import com.hazia.tesoriere.engine.SciFinRead
 import com.hazia.tesoriere.engine.Trash
 import com.hazia.tesoriere.engine.TrashPayload
 import com.hazia.tesoriere.engine.Writes
+import com.hazia.tesoriere.model.Accent
 import com.hazia.tesoriere.model.Cadence
 import com.hazia.tesoriere.model.Category
+import com.hazia.tesoriere.model.LanguageChoice
 import com.hazia.tesoriere.model.TrashItem
 import com.hazia.tesoriere.receipts.ReceiptFolder
 import com.hazia.tesoriere.receipts.ReceiptPickup
@@ -245,6 +247,26 @@ class RepositoryTest {
         }
     }
 
+    // SPEC:R136 SPEC:R16 (PR D gap fixes, 1)
+    @Test fun `R136 a first-run import writes its Profiles and the look picked before them in one write, and adds nothing once a Profile exists`() {
+        withRepo { repo, _ ->
+            val added = repo.addSciFin(sciFin(), firstRun = true) { it.copy(lookAccent = Accent.MAUVE, lookLanguage = LanguageChoice.IT) }.single()
+            assertEquals(listOf(added.profileId), repo.profiles().map { it.id })
+            assertEquals(Accent.MAUVE, repo.appState()!!.lookAccent)
+            assertEquals(LanguageChoice.IT, repo.appState()!!.lookLanguage)
+            // a second first-run import, as a second tap, finds a Profile and writes nothing
+            assertTrue(repo.addSciFin(sciFin(), firstRun = true) { it.copy(lookAccent = Accent.STEEL) }.isEmpty())
+            assertEquals(1, repo.profiles().size)
+            assertEquals(Accent.MAUVE, repo.appState()!!.lookAccent)
+        }
+        withRepo { repo, _ ->
+            repo.createProfile("Mine", "p-mine")
+            // beside a Profile, not on first run, the app's look is left as it is
+            repo.addSciFin(sciFin()).single()
+            assertEquals(Accent.STEEL, repo.appState()!!.lookAccent)
+        }
+    }
+
     // SPEC:R136 SPEC:R137
     @Test fun `R136 a Sci-Fin file whose recurring expense has no category yet adds nothing`() = withRepo { repo, _ ->
         repo.createProfile("Mine", "p-mine")
@@ -282,7 +304,7 @@ class RepositoryTest {
             val on = repo.lock()
             assertEquals(StoredLock(LockState.ON, lock), on, "the one row, whatever id it was given")
             assertTrue(Pin.matches(on.row!!, "482100"))
-            repo.setLock(on.row!!.copy(failedAttempts = Pin.nextFailedCount(on.row!!.failedAttempts)))
+            repo.setLock(on.row.copy(failedAttempts = Pin.nextFailedCount(on.row.failedAttempts)))
             assertEquals(1, repo.lock().row!!.failedAttempts)
         }
         TestDb.damage(file, "UPDATE app_lock SET iterations = 'abc'")

@@ -2,6 +2,7 @@ package com.hazia.tesoriere.android
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -25,11 +26,21 @@ import com.hazia.tesoriere.ui.frame.SystemBands
  * way back, and on a place it leaves the app (SPEC R16: no Back button).
  */
 class MainActivity : ComponentActivity() {
+    private val platform get() = (application as TesoriereApplication).platform
+
+    /**
+     * The system's document picker; its result goes to the platform's wait, which outlives this
+     * Activity, so a pick finished after the Activity was recreated still arrives (PR D review, M1).
+     */
+    private val openDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> platform.documents.picked(uri) }
+    private val launch: (Array<String>) -> Unit = { types -> openDocument.launch(types) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val app = application as TesoriereApplication
         app.platform.deviceDark.value = AndroidPlatform.isNight(resources.configuration)
+        app.platform.documents.attach(launch)
         onBackPressedDispatcher.addCallback(this) {
             if (!app.nav.back()) finish()
         }
@@ -51,6 +62,12 @@ class MainActivity : ComponentActivity() {
                 model?.let { TesoriereApp(it, app.nav) }
             }
         }
+    }
+
+    override fun onDestroy() {
+        // finishing, a picker left open gives nothing; recreated or reclaimed, the next Activity takes its result
+        platform.documents.detach(launch, finishing = isFinishing)
+        super.onDestroy()
     }
 
     override fun onResume() {

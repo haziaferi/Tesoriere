@@ -21,8 +21,6 @@ phone-add-payment	12:30	12:30
 phone-add-payment	Close	Chiudi
 phone-add-payment	New payment	Nuovo pagamento
 phone-add-payment	Logged by hand, into December	Inserito a mano, a dicembre
-phone-add-payment	Payment	Pagamento
-phone-add-payment	Income	Entrata
 phone-add-payment	Amount	Importo
 phone-add-payment	€23.40	23,40 €
 phone-add-payment	Payee	Beneficiario
@@ -130,9 +128,7 @@ phone-entry-detail	Parts	Parti
 phone-entry-detail	Household	Casa
 phone-entry-detail	€70.00	70,00 €
 phone-entry-detail	Gifts	Regali
-phone-entry-detail	€30.00	30,00 €
-phone-entry-detail	Uncategorised	Senza categoria
-phone-entry-detail	€20.00	20,00 €
+phone-entry-detail	€50.00	50,00 €
 phone-entry-detail	Date	Data
 phone-entry-detail	Friday 11 December	venerdì 11 dicembre
 phone-entry-detail	From	Da
@@ -159,6 +155,23 @@ phone-file-difference	Health	Salute
 phone-file-difference	€12.00 of €40.00 this month	12,00 € di 40,00 € questo mese
 phone-file-difference	Gifts	Regali
 phone-file-difference	€0.00 of €30.00 this month	0,00 € di 30,00 € questo mese
+phone-first-run-chosen	12:30	12:30
+phone-first-run-chosen	T	T
+phone-first-run-chosen	Tesoriere	Tesoriere
+phone-first-run-chosen	Savings, categories and the receipts Chatelaine sends, kept on this device.	Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo.
+phone-first-run-chosen	Start empty	Inizia da zero
+phone-first-run-chosen	Set your Savings and categories by hand.	Imposta a mano Risparmi e categorie.
+phone-first-run-chosen	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+phone-first-run-chosen	Brings over your ledger, categories, goals and settings.	Porta registro, categorie, obiettivi e impostazioni.
+phone-first-run-chosen	Language: English	Lingua: italiano
+phone-first-run-chosen	Change	Cambia
+phone-first-run-language	12:30	12:30
+phone-first-run-language	Close	Chiudi
+phone-first-run-language	Language	Lingua
+phone-first-run-language	The words of the app; what you typed stays as typed	Le parole dell’app; ciò che hai scritto resta com’è
+phone-first-run-language	As the device: English	Come il dispositivo: italiano
+phone-first-run-language	English	English
+phone-first-run-language	Italiano	Italiano
 phone-first-run	12:30	12:30
 phone-first-run	T	T
 phone-first-run	Tesoriere	Tesoriere
@@ -193,6 +206,31 @@ phone-folder-unreachable	Ledger	Registro
 phone-folder-unreachable	Plan	Piano
 phone-folder-unreachable	Reports	Resoconti
 phone-folder-unreachable	Add payment	Aggiungi pagamento
+phone-goal-short	12:30	12:30
+phone-goal-short	Close	Chiudi
+phone-goal-short	New payment	Nuovo pagamento
+phone-goal-short	Logged by hand, into December	Inserito a mano, a dicembre
+phone-goal-short	Amount	Importo
+phone-goal-short	€450.00	450,00 €
+phone-goal-short	Payee	Beneficiario
+phone-goal-short	Farmacia Centrale	Farmacia Centrale
+phone-goal-short	▾	▾
+phone-goal-short	Date	Data
+phone-goal-short	Today, Wednesday 2 December	Oggi, mercoledì 2 dicembre
+phone-goal-short	▾	▾
+phone-goal-short	Category	Categoria
+phone-goal-short	Health	Salute
+phone-goal-short	▾	▾
+phone-goal-short	From	Da
+phone-goal-short	Holiday	Vacanze
+phone-goal-short	▾	▾
+phone-goal-short	Split across categories	Dividi tra più categorie
+phone-goal-short	Health this month, with this payment: €462.00 of €40.00	Salute questo mese, con questo pagamento: 462,00 € di 40,00 €
+phone-goal-short	Save payment, €450.00	Salva pagamento, 450,00 €
+phone-goal-short	Holiday holds €400.00	Vacanze contiene 400,00 €
+phone-goal-short	This payment takes all of it, and the other €50.00 comes from Savings.	Questo pagamento lo prende tutto, e gli altri 50,00 € vengono dai Risparmi.
+phone-goal-short	Take €50.00 from Savings	Prendi 50,00 € dai Risparmi
+phone-goal-short	Change the payment	Modifica il pagamento
 phone-ledger-labels	12:30	12:30
 phone-ledger-labels	Ledger	Registro
 phone-ledger-labels	Rows the app writes itself	Righe che l’app scrive da sé
@@ -285,7 +323,7 @@ phone-ledger	Moved from Savings	Spostati dai Risparmi
 phone-ledger	Friday 11 December	venerdì 11 dicembre
 phone-ledger	Ikea San Giuliano	Ikea San Giuliano
 phone-ledger	−€120.00	−120,00 €
-phone-ledger	Household, Gifts, Uncategorised	Casa, Regali, Senza categoria
+phone-ledger	Household, Gifts	Casa, Regali
 phone-ledger	Thursday 10 December	giovedì 10 dicembre
 phone-ledger	Trattoria Da Gino	Trattoria Da Gino
 phone-ledger	−€42.00	−42,00 €
@@ -298,6 +336,10 @@ phone-ledger	Saturday 5 December	sabato 5 dicembre
 phone-ledger	Acme Srl	Acme Srl
 phone-ledger	+€1,850.00	+1.850,00 €
 phone-ledger	Income: salary, logged by hand	Entrata: stipendio, inserita a mano
+phone-ledger	Tuesday 1 December	martedì 1° dicembre
+phone-ledger	Orbita card	Orbita card
+phone-ledger	−€40.00	−40,00 €
+phone-ledger	Uncategorised	Senza categoria
 phone-ledger	This month	Questo mese
 phone-ledger	Ledger	Registro
 phone-ledger	Plan	Piano
@@ -872,6 +914,53 @@ phone-reports	This month	Questo mese
 phone-reports	Ledger	Registro
 phone-reports	Plan	Piano
 phone-reports	Reports	Resoconti
+phone-scifin-card	12:30	12:30
+phone-scifin-card	Close	Chiudi
+phone-scifin-card	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+phone-scifin-card	Schema 10 · exported 1 December	Schema 10 · esportato il 1° dicembre
+phone-scifin-card	Profile “Main”, arrives as a new Profile	Profilo “Main”, arriva come nuovo Profilo
+phone-scifin-card	Savings	Risparmi
+phone-scifin-card	€4,820.00	4.820,00 €
+phone-scifin-card	Goals	Obiettivi
+phone-scifin-card	2	2
+phone-scifin-card	Categories	Categorie
+phone-scifin-card	6	6
+phone-scifin-card	Recurring expenses	Spese ricorrenti
+phone-scifin-card	3	3
+phone-scifin-card	Accounts	Conti
+phone-scifin-card	0	0
+phone-scifin-card	Ledger rows	Righe del registro
+phone-scifin-card	412	412
+phone-scifin-card	A category for each recurring expense	Una categoria per ogni spesa ricorrente
+phone-scifin-card	Sci-Fin kept none. Each one’s payments go into the category you give it from now on.	Sci-Fin non le teneva. I pagamenti di ognuna vanno da ora nella categoria che le dai.
+phone-scifin-card	Rent	Affitto
+phone-scifin-card	€650.00	650,00 €
+phone-scifin-card	Housing	Abitazione
+phone-scifin-card	▾	▾
+phone-scifin-card	Phone	Telefono
+phone-scifin-card	€12.00	12,00 €
+phone-scifin-card	Phone	Telefono
+phone-scifin-card	▾	▾
+phone-scifin-card	Car insurance	Assicurazione auto
+phone-scifin-card	€462.00	462,00 €
+phone-scifin-card	Pick or create a category	Scegli o crea una categoria
+phone-scifin-card	▾	▾
+phone-scifin-card	A category for each card’s payments	Una categoria per i pagamenti di ogni carta
+phone-scifin-card	Sci-Fin paid Orbita card off with no category. Its payments go into the category you give it, so what the card paid counts once.	Sci-Fin saldava Orbita card senza categoria. I suoi pagamenti vanno nella categoria che le dai, così ciò che la carta ha pagato conta una volta sola.
+phone-scifin-card	Orbita card	Orbita card
+phone-scifin-card	€40.00	40,00 €
+phone-scifin-card	Pick or create a category	Scegli o crea una categoria
+phone-scifin-card	▾	▾
+phone-scifin-card	Car insurance and Orbita card need a category before this can be imported.	Assicurazione auto e Orbita card hanno bisogno di una categoria prima di importare.
+phone-scifin-card	Import 1 Profile	Importa 1 Profilo
+phone-scifin-new-category	12:30	12:30
+phone-scifin-new-category	Close	Chiudi
+phone-scifin-new-category	New category	Nuova categoria
+phone-scifin-new-category	For Car insurance	Per Assicurazione auto
+phone-scifin-new-category	Name	Nome
+phone-scifin-new-category	Insurance	Assicurazioni
+phone-scifin-new-category	It is created in Profile “Main” as it arrives, with a plan of €0.00.	Viene creata nel Profilo “Main” al suo arrivo, con un piano di 0,00 €.
+phone-scifin-new-category	Add Insurance	Aggiungi Assicurazioni
 phone-scifin-password	12:30	12:30
 phone-scifin-password	Close	Chiudi
 phone-scifin-password	Import a Sci-Fin backup	Importa un backup di Sci-Fin
@@ -880,6 +969,45 @@ phone-scifin-password	Password of the backup	Password del backup
 phone-scifin-password	••••••••	••••••••
 phone-scifin-password	That password does not open this file. Nothing was imported. Try again.	Questa password non apre il file. Non è stato importato nulla. Riprova.
 phone-scifin-password	Open the backup	Apri il backup
+phone-scifin-pick-category	12:30	12:30
+phone-scifin-pick-category	Close	Chiudi
+phone-scifin-pick-category	Category	Categoria
+phone-scifin-pick-category	For Car insurance, €462.00 a year · in Profile “Main”	Per Assicurazione auto, 462,00 € all’anno · nel Profilo “Main”
+phone-scifin-pick-category	New category	Nuova categoria
+phone-scifin-pick-category	Groceries	Spesa
+phone-scifin-pick-category	Household	Casa
+phone-scifin-pick-category	Eating out	Ristoranti
+phone-scifin-pick-category	Transport	Trasporti
+phone-scifin-pick-category	Health	Salute
+phone-scifin-pick-category	Gifts	Regali
+phone-scifin-refused-damaged	12:30	12:30
+phone-scifin-refused-damaged	Close	Chiudi
+phone-scifin-refused-damaged	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+phone-scifin-refused-damaged	sci-fin-backup-2026-12-01.json	sci-fin-backup-2026-12-01.json
+phone-scifin-refused-damaged	This backup is damaged	Questo backup è danneggiato
+phone-scifin-refused-damaged	Part of it cannot be read, so none of it was imported. Export a new backup from Sci-Fin.	Una parte non si legge, quindi non è stato importato nulla. Esporta un nuovo backup da Sci-Fin.
+phone-scifin-refused-damaged	Pick another file	Scegli un altro file
+phone-scifin-refused-newer-format	12:30	12:30
+phone-scifin-refused-newer-format	Close	Chiudi
+phone-scifin-refused-newer-format	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+phone-scifin-refused-newer-format	sci-fin-backup-2026-12-01.json	sci-fin-backup-2026-12-01.json
+phone-scifin-refused-newer-format	This backup is locked in a newer way	Questo backup è cifrato in un modo più recente
+phone-scifin-refused-newer-format	Its encryption is newer than this Tesoriere can open. Nothing was imported.	La sua cifratura è più recente di quella che questo Tesoriere sa aprire. Non è stato importato nulla.
+phone-scifin-refused-newer-format	Pick another file	Scegli un altro file
+phone-scifin-refused-not-a-backup	12:30	12:30
+phone-scifin-refused-not-a-backup	Close	Chiudi
+phone-scifin-refused-not-a-backup	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+phone-scifin-refused-not-a-backup	sci-fin-backup-2026-12-01.json	sci-fin-backup-2026-12-01.json
+phone-scifin-refused-not-a-backup	This is not a Sci-Fin backup	Questo non è un backup di Sci-Fin
+phone-scifin-refused-not-a-backup	Tesoriere cannot read it as a backup file. Nothing was imported.	Tesoriere non riesce a leggerlo come file di backup. Non è stato importato nulla.
+phone-scifin-refused-not-a-backup	Pick another file	Scegli un altro file
+phone-scifin-refused-other-app	12:30	12:30
+phone-scifin-refused-other-app	Close	Chiudi
+phone-scifin-refused-other-app	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+phone-scifin-refused-other-app	sci-fin-backup-2026-12-01.json	sci-fin-backup-2026-12-01.json
+phone-scifin-refused-other-app	This backup is from another app	Questo backup viene da un’altra app
+phone-scifin-refused-other-app	It was not made by Sci-Fin. Nothing was imported.	Non è stato creato da Sci-Fin. Non è stato importato nulla.
+phone-scifin-refused-other-app	Pick another file	Scegli un altro file
 phone-scifin-refused	12:30	12:30
 phone-scifin-refused	Close	Chiudi
 phone-scifin-refused	Import a Sci-Fin backup	Importa un backup di Sci-Fin
@@ -971,11 +1099,12 @@ phone-split-editor	€70.00	70,00 €
 phone-split-editor	Gifts	Regali
 phone-split-editor	▾	▾
 phone-split-editor	€30.00	30,00 €
-phone-split-editor	Uncategorised for now	Per ora senza categoria
+phone-split-editor	Left to file	Da archiviare
 phone-split-editor	€20.00	20,00 €
 phone-split-editor	Add a part	Aggiungi una parte
-phone-split-editor	€100.00 in categories · €20.00 uncategorised for now	100,00 € in categorie · 20,00 € per ora senza categoria
-phone-split-editor	Save, €20.00 uncategorised	Salva, 20,00 € senza categoria
+phone-split-editor	€100.00 in categories · €20.00 left to file	100,00 € in categorie · 20,00 € da archiviare
+phone-split-editor	€20.00 is in no category yet. Give it to a part to save.	20,00 € non sono ancora in una categoria. Assegnali a una parte per salvare.
+phone-split-editor	Save payment, €120.00	Salva pagamento, 120,00 €
 phone-statement-import	12:30	12:30
 phone-statement-import	Close	Chiudi
 phone-statement-import	Bank statement	Estratto conto
@@ -1166,8 +1295,6 @@ windows-add-payment-typing	Settings	Impostazioni
 windows-add-payment-typing	New payment	Nuovo pagamento
 windows-add-payment-typing	Close	Chiudi
 windows-add-payment-typing	Save payment, €23.40	Salva pagamento, 23,40 €
-windows-add-payment-typing	Payment	Pagamento
-windows-add-payment-typing	Income	Entrata
 windows-add-payment-typing	Amount	Importo
 windows-add-payment-typing	€23.40	23,40 €
 windows-add-payment-typing	Payee	Beneficiario
@@ -1196,8 +1323,6 @@ windows-add-payment	Settings	Impostazioni
 windows-add-payment	New payment	Nuovo pagamento
 windows-add-payment	Close	Chiudi
 windows-add-payment	Save payment, €23.40	Salva pagamento, 23,40 €
-windows-add-payment	Payment	Pagamento
-windows-add-payment	Income	Entrata
 windows-add-payment	Amount	Importo
 windows-add-payment	€23.40	23,40 €
 windows-add-payment	Payee	Beneficiario
@@ -1535,7 +1660,7 @@ windows-entry-detail	Moved from Savings	Spostati dai Risparmi
 windows-entry-detail	Friday 11 December	venerdì 11 dicembre
 windows-entry-detail	Ikea San Giuliano	Ikea San Giuliano
 windows-entry-detail	−€120.00	−120,00 €
-windows-entry-detail	Household, Gifts, Uncategorised	Casa, Regali, Senza categoria
+windows-entry-detail	Household, Gifts	Casa, Regali
 windows-entry-detail	Thursday 10 December	giovedì 10 dicembre
 windows-entry-detail	Trattoria Da Gino	Trattoria Da Gino
 windows-entry-detail	−€42.00	−42,00 €
@@ -1548,6 +1673,10 @@ windows-entry-detail	Saturday 5 December	sabato 5 dicembre
 windows-entry-detail	Acme Srl	Acme Srl
 windows-entry-detail	+€1,850.00	+1.850,00 €
 windows-entry-detail	Income: salary, logged by hand	Entrata: stipendio, inserita a mano
+windows-entry-detail	Tuesday 1 December	martedì 1° dicembre
+windows-entry-detail	Orbita card	Orbita card
+windows-entry-detail	−€40.00	−40,00 €
+windows-entry-detail	Uncategorised	Senza categoria
 windows-entry-detail	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
 windows-entry-detail	Ikea San Giuliano	Ikea San Giuliano
 windows-entry-detail	€120.00	120,00 €
@@ -1555,9 +1684,7 @@ windows-entry-detail	Parts	Parti
 windows-entry-detail	Household	Casa
 windows-entry-detail	€70.00	70,00 €
 windows-entry-detail	Gifts	Regali
-windows-entry-detail	€30.00	30,00 €
-windows-entry-detail	Uncategorised	Senza categoria
-windows-entry-detail	€20.00	20,00 €
+windows-entry-detail	€50.00	50,00 €
 windows-entry-detail	Split	Dividi
 windows-entry-detail	Edit	Modifica
 windows-entry-detail	Move to the Trash	Sposta nel Cestino
@@ -1616,6 +1743,30 @@ windows-file-difference	Health	Salute
 windows-file-difference	€12.00 of €40.00 this month	12,00 € di 40,00 € questo mese
 windows-file-difference	Gifts	Regali
 windows-file-difference	€0.00 of €30.00 this month	0,00 € di 30,00 € questo mese
+windows-first-run-chosen	T	T
+windows-first-run-chosen	Tesoriere	Tesoriere
+windows-first-run-chosen	Savings, categories and the receipts Chatelaine sends, kept on this device.	Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo.
+windows-first-run-chosen	Start empty	Inizia da zero
+windows-first-run-chosen	Set your Savings and categories by hand.	Imposta a mano Risparmi e categorie.
+windows-first-run-chosen	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-first-run-chosen	Brings over your ledger, categories, goals and settings.	Porta registro, categorie, obiettivi e impostazioni.
+windows-first-run-chosen	Language: English	Lingua: italiano
+windows-first-run-chosen	Change	Cambia
+windows-first-run-language	T	T
+windows-first-run-language	Tesoriere	Tesoriere
+windows-first-run-language	Savings, categories and the receipts Chatelaine sends, kept on this device.	Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo.
+windows-first-run-language	Start empty	Inizia da zero
+windows-first-run-language	Set your Savings and categories by hand.	Imposta a mano Risparmi e categorie.
+windows-first-run-language	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-first-run-language	Brings over your ledger, categories, goals and settings.	Porta registro, categorie, obiettivi e impostazioni.
+windows-first-run-language	Language: English, as the device	Lingua: italiano, come il dispositivo
+windows-first-run-language	Change	Cambia
+windows-first-run-language	Language	Lingua
+windows-first-run-language	The words of the app; what you typed stays as typed	Le parole dell’app; ciò che hai scritto resta com’è
+windows-first-run-language	Close	Chiudi
+windows-first-run-language	As the device: English	Come il dispositivo: italiano
+windows-first-run-language	English	English
+windows-first-run-language	Italiano	Italiano
 windows-first-run	T	T
 windows-first-run	Tesoriere	Tesoriere
 windows-first-run	Savings, categories and the receipts Chatelaine sends, kept on this device.	Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo.
@@ -1658,6 +1809,34 @@ windows-folder-unreachable	of €40.00	di 40,00 €
 windows-folder-unreachable	Gifts	Regali
 windows-folder-unreachable	€0.00	0,00 €
 windows-folder-unreachable	of €30.00	di 30,00 €
+windows-goal-short	T	T
+windows-goal-short	This month	Questo mese
+windows-goal-short	Ledger	Registro
+windows-goal-short	Plan	Piano
+windows-goal-short	Reports	Resoconti
+windows-goal-short	Settings	Impostazioni
+windows-goal-short	New payment	Nuovo pagamento
+windows-goal-short	Close	Chiudi
+windows-goal-short	Save payment, €450.00	Salva pagamento, 450,00 €
+windows-goal-short	Amount	Importo
+windows-goal-short	€450.00	450,00 €
+windows-goal-short	Payee	Beneficiario
+windows-goal-short	Farmacia Centrale	Farmacia Centrale
+windows-goal-short	▾	▾
+windows-goal-short	Date	Data
+windows-goal-short	Today, Wednesday 2 December	Oggi, mercoledì 2 dicembre
+windows-goal-short	▾	▾
+windows-goal-short	Category	Categoria
+windows-goal-short	Health	Salute
+windows-goal-short	▾	▾
+windows-goal-short	From	Da
+windows-goal-short	Holiday	Vacanze
+windows-goal-short	▾	▾
+windows-goal-short	Split across categories	Dividi tra più categorie
+windows-goal-short	Holiday holds €400.00	Vacanze contiene 400,00 €
+windows-goal-short	This payment takes all of it, and the other €50.00 comes from Savings.	Questo pagamento lo prende tutto, e gli altri 50,00 € vengono dai Risparmi.
+windows-goal-short	Take €50.00 from Savings	Prendi 50,00 € dai Risparmi
+windows-goal-short	Change the payment	Modifica il pagamento
 windows-ledger-labels	T	T
 windows-ledger-labels	This month	Questo mese
 windows-ledger-labels	Ledger	Registro
@@ -1755,7 +1934,7 @@ windows-ledger	Moved from Savings	Spostati dai Risparmi
 windows-ledger	Friday 11 December	venerdì 11 dicembre
 windows-ledger	Ikea San Giuliano	Ikea San Giuliano
 windows-ledger	−€120.00	−120,00 €
-windows-ledger	Household, Gifts, Uncategorised	Casa, Regali, Senza categoria
+windows-ledger	Household, Gifts	Casa, Regali
 windows-ledger	Thursday 10 December	giovedì 10 dicembre
 windows-ledger	Trattoria Da Gino	Trattoria Da Gino
 windows-ledger	−€42.00	−42,00 €
@@ -1768,6 +1947,10 @@ windows-ledger	Saturday 5 December	sabato 5 dicembre
 windows-ledger	Acme Srl	Acme Srl
 windows-ledger	+€1,850.00	+1.850,00 €
 windows-ledger	Income: salary, logged by hand	Entrata: stipendio, inserita a mano
+windows-ledger	Tuesday 1 December	martedì 1° dicembre
+windows-ledger	Orbita card	Orbita card
+windows-ledger	−€40.00	−40,00 €
+windows-ledger	Uncategorised	Senza categoria
 windows-ledger	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
 windows-ledger	Ikea San Giuliano	Ikea San Giuliano
 windows-ledger	€120.00	120,00 €
@@ -1775,9 +1958,7 @@ windows-ledger	Parts	Parti
 windows-ledger	Household	Casa
 windows-ledger	€70.00	70,00 €
 windows-ledger	Gifts	Regali
-windows-ledger	€30.00	30,00 €
-windows-ledger	Uncategorised	Senza categoria
-windows-ledger	€20.00	20,00 €
+windows-ledger	€50.00	50,00 €
 windows-ledger	Split	Dividi
 windows-ledger	Edit	Modifica
 windows-link-category	T	T
@@ -2053,8 +2234,6 @@ windows-payee	Reports	Resoconti
 windows-payee	Settings	Impostazioni
 windows-payee	New payment	Nuovo pagamento
 windows-payee	Close	Chiudi
-windows-payee	Payment	Pagamento
-windows-payee	Income	Entrata
 windows-payee	Amount	Importo
 windows-payee	€23.40	23,40 €
 windows-payee	Payee	Beneficiario
@@ -2157,7 +2336,7 @@ windows-pick-category	Reports	Resoconti
 windows-pick-category	Settings	Impostazioni
 windows-pick-category	Split the payment	Dividi il pagamento
 windows-pick-category	Close	Chiudi
-windows-pick-category	Save, €20.00 uncategorised	Salva, 20,00 € senza categoria
+windows-pick-category	Save payment, €120.00	Salva pagamento, 120,00 €
 windows-pick-category	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
 windows-pick-category	Ikea San Giuliano	Ikea San Giuliano
 windows-pick-category	€120.00	120,00 €
@@ -2180,7 +2359,7 @@ windows-pick-category	€70.00	70,00 €
 windows-pick-category	Gifts	Regali
 windows-pick-category	▾	▾
 windows-pick-category	€30.00	30,00 €
-windows-pick-category	Uncategorised for now	Per ora senza categoria
+windows-pick-category	Left to file	Da archiviare
 windows-pick-category	€20.00	20,00 €
 windows-pick-category	Add a part	Aggiungi una parte
 windows-pick-category	Category	Categoria
@@ -2208,8 +2387,6 @@ windows-pick-date	Settings	Impostazioni
 windows-pick-date	New payment	Nuovo pagamento
 windows-pick-date	Close	Chiudi
 windows-pick-date	Save payment, €23.40	Salva pagamento, 23,40 €
-windows-pick-date	Payment	Pagamento
-windows-pick-date	Income	Entrata
 windows-pick-date	Amount	Importo
 windows-pick-date	€23.40	23,40 €
 windows-pick-date	Payee	Beneficiario
@@ -2871,6 +3048,89 @@ windows-reports	August	agosto
 windows-reports	+€1,850.00 / −€1,702.00	+1.850,00 € / −1.702,00 €
 windows-reports	July	luglio
 windows-reports	+€1,850.00 / −€1,395.00	+1.850,00 € / −1.395,00 €
+windows-scifin-card	T	T
+windows-scifin-card	This month	Questo mese
+windows-scifin-card	Ledger	Registro
+windows-scifin-card	Plan	Piano
+windows-scifin-card	Reports	Resoconti
+windows-scifin-card	Settings	Impostazioni
+windows-scifin-card	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-scifin-card	Schema 10 · exported 1 December	Schema 10 · esportato il 1° dicembre
+windows-scifin-card	Close	Chiudi
+windows-scifin-card	Car insurance and Orbita card need a category before this can be imported.	Assicurazione auto e Orbita card hanno bisogno di una categoria prima di importare.
+windows-scifin-card	Import 1 Profile	Importa 1 Profilo
+windows-scifin-card	Profile “Main”, arrives as a new Profile	Profilo “Main”, arriva come nuovo Profilo
+windows-scifin-card	Savings	Risparmi
+windows-scifin-card	€4,820.00	4.820,00 €
+windows-scifin-card	Goals	Obiettivi
+windows-scifin-card	2	2
+windows-scifin-card	Categories	Categorie
+windows-scifin-card	6	6
+windows-scifin-card	Recurring expenses	Spese ricorrenti
+windows-scifin-card	3	3
+windows-scifin-card	Accounts	Conti
+windows-scifin-card	0	0
+windows-scifin-card	Ledger rows	Righe del registro
+windows-scifin-card	412	412
+windows-scifin-card	A category for each recurring expense	Una categoria per ogni spesa ricorrente
+windows-scifin-card	Sci-Fin kept none. Each one’s payments go into the category you give it from now on.	Sci-Fin non le teneva. I pagamenti di ognuna vanno da ora nella categoria che le dai.
+windows-scifin-card	Rent	Affitto
+windows-scifin-card	€650.00	650,00 €
+windows-scifin-card	Housing	Abitazione
+windows-scifin-card	▾	▾
+windows-scifin-card	Phone	Telefono
+windows-scifin-card	€12.00	12,00 €
+windows-scifin-card	Phone	Telefono
+windows-scifin-card	▾	▾
+windows-scifin-card	Car insurance	Assicurazione auto
+windows-scifin-card	€462.00	462,00 €
+windows-scifin-card	Pick or create a category	Scegli o crea una categoria
+windows-scifin-card	▾	▾
+windows-scifin-new-category	T	T
+windows-scifin-new-category	This month	Questo mese
+windows-scifin-new-category	Ledger	Registro
+windows-scifin-new-category	Plan	Piano
+windows-scifin-new-category	Reports	Resoconti
+windows-scifin-new-category	Settings	Impostazioni
+windows-scifin-new-category	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-scifin-new-category	Schema 10 · exported 1 December	Schema 10 · esportato il 1° dicembre
+windows-scifin-new-category	Close	Chiudi
+windows-scifin-new-category	Import 1 Profile	Importa 1 Profilo
+windows-scifin-new-category	Profile “Main”, arrives as a new Profile	Profilo “Main”, arriva come nuovo Profilo
+windows-scifin-new-category	Savings	Risparmi
+windows-scifin-new-category	€4,820.00	4.820,00 €
+windows-scifin-new-category	Goals	Obiettivi
+windows-scifin-new-category	2	2
+windows-scifin-new-category	Categories	Categorie
+windows-scifin-new-category	6	6
+windows-scifin-new-category	Recurring expenses	Spese ricorrenti
+windows-scifin-new-category	3	3
+windows-scifin-new-category	Accounts	Conti
+windows-scifin-new-category	0	0
+windows-scifin-new-category	Ledger rows	Righe del registro
+windows-scifin-new-category	412	412
+windows-scifin-new-category	A category for each recurring expense	Una categoria per ogni spesa ricorrente
+windows-scifin-new-category	Sci-Fin kept none. Each one’s payments go into the category you give it from now on.	Sci-Fin non le teneva. I pagamenti di ognuna vanno da ora nella categoria che le dai.
+windows-scifin-new-category	Rent	Affitto
+windows-scifin-new-category	€650.00	650,00 €
+windows-scifin-new-category	Housing	Abitazione
+windows-scifin-new-category	▾	▾
+windows-scifin-new-category	Phone	Telefono
+windows-scifin-new-category	€12.00	12,00 €
+windows-scifin-new-category	Phone	Telefono
+windows-scifin-new-category	▾	▾
+windows-scifin-new-category	Car insurance	Assicurazione auto
+windows-scifin-new-category	€462.00	462,00 €
+windows-scifin-new-category	Pick or create a category	Scegli o crea una categoria
+windows-scifin-new-category	▾	▾
+windows-scifin-new-category	Car insurance needs a category before this can be imported.	Assicurazione auto ha bisogno di una categoria prima di importare.
+windows-scifin-new-category	New category	Nuova categoria
+windows-scifin-new-category	For Car insurance	Per Assicurazione auto
+windows-scifin-new-category	Close	Chiudi
+windows-scifin-new-category	Name	Nome
+windows-scifin-new-category	Insurance	Assicurazioni
+windows-scifin-new-category	It is created in Profile “Main” as it arrives, with a plan of €0.00.	Viene creata nel Profilo “Main” al suo arrivo, con un piano di 0,00 €.
+windows-scifin-new-category	Add Insurance	Aggiungi Assicurazioni
 windows-scifin-password	T	T
 windows-scifin-password	Tesoriere	Tesoriere
 windows-scifin-password	Savings, categories and the receipts Chatelaine sends, kept on this device.	Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo.
@@ -2893,6 +3153,114 @@ windows-scifin-password	••••••••	••••••••
 windows-scifin-password	That password does not open this file. Nothing was imported. Try again.	Questa password non apre il file. Non è stato importato nulla. Riprova.
 windows-scifin-password	Open the backup	Apri il backup
 windows-scifin-password	Close	Chiudi
+windows-scifin-pick-category	T	T
+windows-scifin-pick-category	This month	Questo mese
+windows-scifin-pick-category	Ledger	Registro
+windows-scifin-pick-category	Plan	Piano
+windows-scifin-pick-category	Reports	Resoconti
+windows-scifin-pick-category	Settings	Impostazioni
+windows-scifin-pick-category	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-scifin-pick-category	Schema 10 · exported 1 December	Schema 10 · esportato il 1° dicembre
+windows-scifin-pick-category	Close	Chiudi
+windows-scifin-pick-category	Import 1 Profile	Importa 1 Profilo
+windows-scifin-pick-category	Profile “Main”, arrives as a new Profile	Profilo “Main”, arriva come nuovo Profilo
+windows-scifin-pick-category	Savings	Risparmi
+windows-scifin-pick-category	€4,820.00	4.820,00 €
+windows-scifin-pick-category	Goals	Obiettivi
+windows-scifin-pick-category	2	2
+windows-scifin-pick-category	Categories	Categorie
+windows-scifin-pick-category	6	6
+windows-scifin-pick-category	Recurring expenses	Spese ricorrenti
+windows-scifin-pick-category	3	3
+windows-scifin-pick-category	Accounts	Conti
+windows-scifin-pick-category	0	0
+windows-scifin-pick-category	Ledger rows	Righe del registro
+windows-scifin-pick-category	412	412
+windows-scifin-pick-category	A category for each recurring expense	Una categoria per ogni spesa ricorrente
+windows-scifin-pick-category	Sci-Fin kept none. Each one’s payments go into the category you give it from now on.	Sci-Fin non le teneva. I pagamenti di ognuna vanno da ora nella categoria che le dai.
+windows-scifin-pick-category	Rent	Affitto
+windows-scifin-pick-category	€650.00	650,00 €
+windows-scifin-pick-category	Housing	Abitazione
+windows-scifin-pick-category	▾	▾
+windows-scifin-pick-category	Phone	Telefono
+windows-scifin-pick-category	€12.00	12,00 €
+windows-scifin-pick-category	Phone	Telefono
+windows-scifin-pick-category	▾	▾
+windows-scifin-pick-category	Car insurance	Assicurazione auto
+windows-scifin-pick-category	€462.00	462,00 €
+windows-scifin-pick-category	Pick or create a category	Scegli o crea una categoria
+windows-scifin-pick-category	▾	▾
+windows-scifin-pick-category	Car insurance needs a category before this can be imported.	Assicurazione auto ha bisogno di una categoria prima di importare.
+windows-scifin-pick-category	Category	Categoria
+windows-scifin-pick-category	For Car insurance, €462.00 a year · in Profile “Main”	Per Assicurazione auto, 462,00 € all’anno · nel Profilo “Main”
+windows-scifin-pick-category	Close	Chiudi
+windows-scifin-pick-category	New category	Nuova categoria
+windows-scifin-pick-category	Groceries	Spesa
+windows-scifin-pick-category	Household	Casa
+windows-scifin-pick-category	Eating out	Ristoranti
+windows-scifin-pick-category	Transport	Trasporti
+windows-scifin-pick-category	Health	Salute
+windows-scifin-pick-category	Gifts	Regali
+windows-scifin-refused-damaged	T	T
+windows-scifin-refused-damaged	Tesoriere	Tesoriere
+windows-scifin-refused-damaged	Savings, categories and the receipts Chatelaine sends, kept on this device.	Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo.
+windows-scifin-refused-damaged	Start empty	Inizia da zero
+windows-scifin-refused-damaged	Set your Savings and categories by hand.	Imposta a mano Risparmi e categorie.
+windows-scifin-refused-damaged	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-scifin-refused-damaged	Brings over your ledger, categories, goals and settings.	Porta registro, categorie, obiettivi e impostazioni.
+windows-scifin-refused-damaged	Language: English, as the device	Lingua: italiano, come il dispositivo
+windows-scifin-refused-damaged	Change	Cambia
+windows-scifin-refused-damaged	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-scifin-refused-damaged	sci-fin-backup-2026-12-01.json	sci-fin-backup-2026-12-01.json
+windows-scifin-refused-damaged	This backup is damaged	Questo backup è danneggiato
+windows-scifin-refused-damaged	Part of it cannot be read, so none of it was imported. Export a new backup from Sci-Fin.	Una parte non si legge, quindi non è stato importato nulla. Esporta un nuovo backup da Sci-Fin.
+windows-scifin-refused-damaged	Pick another file	Scegli un altro file
+windows-scifin-refused-damaged	Close	Chiudi
+windows-scifin-refused-newer-format	T	T
+windows-scifin-refused-newer-format	Tesoriere	Tesoriere
+windows-scifin-refused-newer-format	Savings, categories and the receipts Chatelaine sends, kept on this device.	Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo.
+windows-scifin-refused-newer-format	Start empty	Inizia da zero
+windows-scifin-refused-newer-format	Set your Savings and categories by hand.	Imposta a mano Risparmi e categorie.
+windows-scifin-refused-newer-format	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-scifin-refused-newer-format	Brings over your ledger, categories, goals and settings.	Porta registro, categorie, obiettivi e impostazioni.
+windows-scifin-refused-newer-format	Language: English, as the device	Lingua: italiano, come il dispositivo
+windows-scifin-refused-newer-format	Change	Cambia
+windows-scifin-refused-newer-format	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-scifin-refused-newer-format	sci-fin-backup-2026-12-01.json	sci-fin-backup-2026-12-01.json
+windows-scifin-refused-newer-format	This backup is locked in a newer way	Questo backup è cifrato in un modo più recente
+windows-scifin-refused-newer-format	Its encryption is newer than this Tesoriere can open. Nothing was imported.	La sua cifratura è più recente di quella che questo Tesoriere sa aprire. Non è stato importato nulla.
+windows-scifin-refused-newer-format	Pick another file	Scegli un altro file
+windows-scifin-refused-newer-format	Close	Chiudi
+windows-scifin-refused-not-a-backup	T	T
+windows-scifin-refused-not-a-backup	Tesoriere	Tesoriere
+windows-scifin-refused-not-a-backup	Savings, categories and the receipts Chatelaine sends, kept on this device.	Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo.
+windows-scifin-refused-not-a-backup	Start empty	Inizia da zero
+windows-scifin-refused-not-a-backup	Set your Savings and categories by hand.	Imposta a mano Risparmi e categorie.
+windows-scifin-refused-not-a-backup	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-scifin-refused-not-a-backup	Brings over your ledger, categories, goals and settings.	Porta registro, categorie, obiettivi e impostazioni.
+windows-scifin-refused-not-a-backup	Language: English, as the device	Lingua: italiano, come il dispositivo
+windows-scifin-refused-not-a-backup	Change	Cambia
+windows-scifin-refused-not-a-backup	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-scifin-refused-not-a-backup	sci-fin-backup-2026-12-01.json	sci-fin-backup-2026-12-01.json
+windows-scifin-refused-not-a-backup	This is not a Sci-Fin backup	Questo non è un backup di Sci-Fin
+windows-scifin-refused-not-a-backup	Tesoriere cannot read it as a backup file. Nothing was imported.	Tesoriere non riesce a leggerlo come file di backup. Non è stato importato nulla.
+windows-scifin-refused-not-a-backup	Pick another file	Scegli un altro file
+windows-scifin-refused-not-a-backup	Close	Chiudi
+windows-scifin-refused-other-app	T	T
+windows-scifin-refused-other-app	Tesoriere	Tesoriere
+windows-scifin-refused-other-app	Savings, categories and the receipts Chatelaine sends, kept on this device.	Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo.
+windows-scifin-refused-other-app	Start empty	Inizia da zero
+windows-scifin-refused-other-app	Set your Savings and categories by hand.	Imposta a mano Risparmi e categorie.
+windows-scifin-refused-other-app	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-scifin-refused-other-app	Brings over your ledger, categories, goals and settings.	Porta registro, categorie, obiettivi e impostazioni.
+windows-scifin-refused-other-app	Language: English, as the device	Lingua: italiano, come il dispositivo
+windows-scifin-refused-other-app	Change	Cambia
+windows-scifin-refused-other-app	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-scifin-refused-other-app	sci-fin-backup-2026-12-01.json	sci-fin-backup-2026-12-01.json
+windows-scifin-refused-other-app	This backup is from another app	Questo backup viene da un’altra app
+windows-scifin-refused-other-app	It was not made by Sci-Fin. Nothing was imported.	Non è stato creato da Sci-Fin. Non è stato importato nulla.
+windows-scifin-refused-other-app	Pick another file	Scegli un altro file
+windows-scifin-refused-other-app	Close	Chiudi
 windows-scifin-refused	T	T
 windows-scifin-refused	Tesoriere	Tesoriere
 windows-scifin-refused	Savings, categories and the receipts Chatelaine sends, kept on this device.	Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo.
@@ -3048,7 +3416,7 @@ windows-split-editor	Reports	Resoconti
 windows-split-editor	Settings	Impostazioni
 windows-split-editor	Split the payment	Dividi il pagamento
 windows-split-editor	Close	Chiudi
-windows-split-editor	Save, €20.00 uncategorised	Salva, 20,00 € senza categoria
+windows-split-editor	Save payment, €120.00	Salva pagamento, 120,00 €
 windows-split-editor	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
 windows-split-editor	Ikea San Giuliano	Ikea San Giuliano
 windows-split-editor	€120.00	120,00 €
@@ -3071,9 +3439,10 @@ windows-split-editor	€70.00	70,00 €
 windows-split-editor	Gifts	Regali
 windows-split-editor	▾	▾
 windows-split-editor	€30.00	30,00 €
-windows-split-editor	Uncategorised for now	Per ora senza categoria
+windows-split-editor	Left to file	Da archiviare
 windows-split-editor	€20.00	20,00 €
 windows-split-editor	Add a part	Aggiungi una parte
+windows-split-editor	€20.00 is in no category yet. Give it to a part to save.	20,00 € non sono ancora in una categoria. Assegnali a una parte per salvare.
 windows-statement-import	T	T
 windows-statement-import	This month	Questo mese
 windows-statement-import	Ledger	Registro

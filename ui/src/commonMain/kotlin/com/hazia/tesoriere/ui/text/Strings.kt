@@ -84,14 +84,13 @@ interface Strings {
     // a payment, the split editor, the ledger
     val newPayment: String
     val payment: String
-    val income: String
     val amount: String
     val category: String
     val splitAcrossCategories: String
     val spentWithThisPayment: String
     val splitThePayment: String
     val parts: String
-    val uncategorisedForNow: String
+    val leftToFile: String
     val uncategorised: String
     val addAPart: String
     val date: String
@@ -104,8 +103,8 @@ interface Strings {
     val movedFromSavings: String
     fun inAll(total: String): String
     fun savePayment(amount: String): String
-    fun saveUncategorised(remainder: String): String
-    fun splitStrip(inCategories: String, uncategorised: String): String
+    fun splitNote(remainder: String): String
+    fun splitStrip(inCategories: String, left: String): String
     fun loggedByHandInto(month: String): String
     fun categoryWithPayment(category: String, spent: String, plan: String): String
     fun categoryThisMonth(category: String): String
@@ -115,6 +114,24 @@ interface Strings {
     val fromSavingsSource: String
     /** A payment's categories in the ledger, with the word for a pair's difference after them (SPEC R39). */
     fun categoryList(names: List<String>, difference: Boolean): String
+
+    // the pickers of a payment and the Goal short of it (SPEC R16, R54)
+    val newCategory: String
+    val usedBefore: String
+    val whoWasPaid: String
+    val changeThePayment: String
+    /** The days of the week's initials, Monday first, over the date picker's grid. */
+    val weekdayInitials: List<String>
+    fun partOf(payee: String, amount: String): String
+    fun spentThisMonth(spent: String, plan: String): String
+    fun comesFrom(amount: String): String
+    fun goalSaved(amount: String): String
+    fun nowOn(day: String): String
+    fun useTyped(text: String): String
+    fun lastOn(day: String): String
+    fun goalHolds(goal: String, amount: String): String
+    fun goalShortBody(rest: String): String
+    fun takeFromSavings(rest: String): String
 
     // Plan
     val categories: String
@@ -172,6 +189,63 @@ interface Strings {
     val importSciFinLine: String
     val tagline: String
     val change: String
+    /** The line once a language is picked by hand: it names the language in force (SPEC R16 First run). */
+    val languagePicked: String
+    val languagePickerLine: String
+    fun asTheDeviceIs(device: Lang): String
+    /** The two languages by their own names, the same in both (mockup `pick-language`). */
+    val english: String
+    val italiano: String
+    /**
+     * The name Start empty gives its Profile (SPEC R16 First run): on no screen, so not in the
+     * mockups' strings; StringsTest holds it as a stated exception.
+     */
+    val firstProfileName: String
+
+    // the Sci-Fin import (SPEC R16 Sci-Fin import, R19, R133, R134, R137, R139)
+    val accounts: String
+    val ledgerRows: String
+    val categoryForEachExpense: String
+    val sciFinKeptNone: String
+    val pickOrCreate: String
+    val categoryForEachCard: String
+    val passwordOfBackup: String
+    val wrongPassword: String
+    val openTheBackup: String
+    val theBackup: String
+    val exported: String
+    val encrypted: String
+    val yesWithPassword: String
+    val eachArrivesNew: String
+    val pickAnotherFile: String
+    val newerSciFin: String
+    val notABackup: String
+    val notABackupLine: String
+    val otherApp: String
+    val otherAppLine: String
+    val newerFormat: String
+    val newerFormatLine: String
+    val damaged: String
+    val damagedLine: String
+    val name: String
+    /** Savings unset (SPEC R49), as the set-savings mockup words it. */
+    val notSetYet: String
+    /** `Schema 10 · exported 1 December`, or the schema alone when the file names no day. */
+    fun schemaLine(schema: Int, exportedDay: String?): String
+    /** A day with its year, as the backup's Exported row: `1 December 2026`. */
+    fun dayAndYear(day: String, year: Int): String
+    fun arrivesAsNew(profile: String): String
+    fun cardPaidOff(card: String): String
+    /** The note naming every expense and card still without a category; a count form the mockups show for one and two (owner, 2026-12-03). */
+    fun needCategory(names: List<String>): String
+    fun importProfiles(n: Int): String
+    fun newerSchemaLine(schema: Int, highest: Int): String
+    fun forItem(name: String): String
+    fun forAYear(name: String, amount: String): String
+    fun forAMonth(name: String, amount: String): String
+    fun inProfile(profile: String): String
+    fun createdInProfile(profile: String, plan: String): String
+    fun addNamed(name: String): String
 
     /** Two pieces of a line with the mockups' middle dot between them. */
     fun dot(a: String, b: String): String = "$a · $b"

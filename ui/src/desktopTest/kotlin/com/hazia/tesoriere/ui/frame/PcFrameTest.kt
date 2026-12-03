@@ -62,9 +62,9 @@ class PcFrameTest {
         val outside = all.filter { (_, r) -> r.top < 32.dp || r.bottom > (PC_H - 24).dp || r.left < 48.dp || r.right > (PC_W - 16).dp }
         assertTrue(outside.isEmpty(), "in a system band: $outside")
         val p = pinned()
-        assertEquals(96.dp, p.header!!.bottom - p.header!!.top)
-        assertEquals(104.dp, p.rail!!.right - p.rail!!.left)
-        assertEquals(48.dp, p.rail!!.left)
+        assertEquals(96.dp, p.header!!.bottom - p.header.top)
+        assertEquals(104.dp, p.rail!!.right - p.rail.left)
+        assertEquals(48.dp, p.rail.left)
     }
 
     // SPEC:R16 SPEC:R149

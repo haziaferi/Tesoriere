@@ -158,6 +158,24 @@ class SciFinImportTest {
         assertEquals(SciFinRefusal.NEWER_SCHEMA, refused(huge))
     }
 
+    // SPEC:R19 SPEC:R16
+    @Test fun `R19 a schema-11 file is refused with its schema, 11, and other refusals carry none`() {
+        assertEquals(SciFinRead.Refused(SciFinRefusal.NEWER_SCHEMA, schema = 11), SciFinImport.read(text("schema-11.json"), null))
+        val huge = text("schema-10.json").replace("\"schemaVersion\": 10", "\"schemaVersion\": 99999999999999999999")
+        assertNull(assertIs<SciFinRead.Refused>(SciFinImport.read(huge, null)).schema, "a schema past an Int is named by none")
+        assertNull(assertIs<SciFinRead.Refused>(SciFinImport.read(text("other-app.json"), null)).schema)
+        assertNull(assertIs<SciFinRead.Refused>(SciFinImport.read(text("schema-10-encrypted.json"), null)).schema)
+    }
+
+    // SPEC:R19 SPEC:R16
+    @Test fun `R19 a schema-10 file gives its export date, 22 March 2026, and none when it is absent or no date`() {
+        assertEquals(LocalDate(2026, 3, 22), ok(text("schema-10.json")).exportedAt)
+        assertEquals(LocalDate(2026, 3, 22), ok(text("schema-10-encrypted.json"), password).exportedAt)
+        assertNull(ok(text("schema-10.json").replace("\"exportedAt\": \"2026-03-22\",", "")).exportedAt)
+        assertNull(ok(text("schema-10.json").replace("\"exportedAt\": \"2026-03-22\"", "\"exportedAt\": \"March\"")).exportedAt)
+        assertNull(ok(text("schema-10.json").replace("\"exportedAt\": \"2026-03-22\"", "\"exportedAt\": 20260322")).exportedAt)
+    }
+
     // SPEC:R19 SPEC:R136
     @Test fun `R19 two Sci-Fin Profiles arrive as two new Profiles beside an existing one`() {
         val read = ok(twoProfiles())

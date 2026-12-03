@@ -9,13 +9,32 @@ import kotlinx.coroutines.flow.asStateFlow
 sealed interface Screen {
     data class AtPlace(val place: Place) : Screen
     data object FirstRun : Screen
+
+    /** First run's language picker (SPEC R16 First run): on the phone a task screen, on the PC a panel beside first run. */
+    data object FirstRunLanguage : Screen
     data object Settings : Screen
     data object AddPayment : Screen
     data class Split(val paymentId: String?) : Screen
+
+    /**
+     * A picker of the payment open in Add payment or the split editor (SPEC R16): on the phone a task
+     * screen, on the PC a panel beside the screen it came from. [part] is the split's part it fills,
+     * one past the last for a new part, or null for the payment's own field.
+     */
+    data class Pick(val what: Picker, val part: Int? = null) : Screen
     data object ReceiptReview : Screen
     data object StatementImport : Screen
     data object SciFinImport : Screen
+
+    /** The import review's category picker for expense or card [id] (SPEC R137, R139): a task screen on the phone, a panel beside the review on the PC. */
+    data class SciFinPick(val id: String, val card: Boolean) : Screen
+
+    /** New category from that picker, a name only, made in the Profile being imported (SPEC R137). */
+    data class SciFinNew(val id: String, val card: Boolean) : Screen
 }
+
+/** The pickers a payment's fields open (SPEC R16 Pickers on the phone). */
+enum class Picker { CATEGORY, SOURCE, DATE, PAYEE }
 
 /**
  * The way back (SPEC R16: no Back button; the system's back gesture on Android). A place is the

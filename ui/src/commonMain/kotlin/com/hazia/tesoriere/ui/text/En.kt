@@ -80,14 +80,13 @@ object En : Strings {
 
     override val newPayment = "New payment"
     override val payment = "Payment"
-    override val income = "Income"
     override val amount = "Amount"
     override val category = "Category"
     override val splitAcrossCategories = "Split across categories"
     override val spentWithThisPayment = "Spent, with this payment"
     override val splitThePayment = "Split the payment"
     override val parts = "Parts"
-    override val uncategorisedForNow = "Uncategorised for now"
+    override val leftToFile = "Left to file"
     override val uncategorised = "Uncategorised"
     override val addAPart = "Add a part"
     override val date = "Date"
@@ -100,9 +99,8 @@ object En : Strings {
     override val movedFromSavings = "Moved from Savings"
     override fun inAll(total: String) = "$total in all"
     override fun savePayment(amount: String) = "Save payment, $amount"
-    override fun saveUncategorised(remainder: String) = "Save, $remainder uncategorised"
-    override fun splitStrip(inCategories: String, uncategorised: String) =
-        "$inCategories in categories · $uncategorised uncategorised for now"
+    override fun splitNote(remainder: String) = "$remainder is in no category yet. Give it to a part to save."
+    override fun splitStrip(inCategories: String, left: String) = "$inCategories in categories · $left left to file"
     override fun loggedByHandInto(month: String) = "Logged by hand, into $month"
     override fun categoryWithPayment(category: String, spent: String, plan: String) =
         "$category this month, with this payment: $spent of $plan"
@@ -112,6 +110,22 @@ object En : Strings {
     override val incomeSalaryByHand = "Income: salary, logged by hand"
     override val fromSavingsSource = "from Savings"
     override fun categoryList(names: List<String>, difference: Boolean) = (names + listOfNotNull("difference".takeIf { difference })).joinToString(", ")
+
+    override val newCategory = "New category"
+    override val usedBefore = "Used before"
+    override val whoWasPaid = "Who was paid"
+    override val changeThePayment = "Change the payment"
+    override val weekdayInitials = listOf("M", "T", "W", "T", "F", "S", "S")
+    override fun partOf(payee: String, amount: String) = "Part of $payee, $amount"
+    override fun spentThisMonth(spent: String, plan: String) = "$spent of $plan this month"
+    override fun comesFrom(amount: String) = "Where the $amount comes from"
+    override fun goalSaved(amount: String) = "$amount saved"
+    override fun nowOn(day: String) = "now $day"
+    override fun useTyped(text: String) = "Use “$text”"
+    override fun lastOn(day: String) = "last on $day"
+    override fun goalHolds(goal: String, amount: String) = "$goal holds $amount"
+    override fun goalShortBody(rest: String) = "This payment takes all of it, and the other $rest comes from Savings."
+    override fun takeFromSavings(rest: String) = "Take $rest from Savings"
 
     override val categories = "Categories"
     override val goals = "Goals"
@@ -166,4 +180,57 @@ object En : Strings {
     override val importSciFinLine = "Brings over your ledger, categories, goals and settings."
     override val tagline = "Savings, categories and the receipts Chatelaine sends, kept on this device."
     override val change = "Change"
+    override val languagePicked = "Language: English"
+    override val languagePickerLine = "The words of the app; what you typed stays as typed"
+    override fun asTheDeviceIs(device: Lang) = "As the device: ${if (device == Lang.EN) "English" else "Italian"}"
+    override val english = "English"
+    override val italiano = "Italiano"
+    override val firstProfileName = "Main"
+
+    override val accounts = "Accounts"
+    override val ledgerRows = "Ledger rows"
+    override val categoryForEachExpense = "A category for each recurring expense"
+    override val sciFinKeptNone = "Sci-Fin kept none. Each one’s payments go into the category you give it from now on."
+    override val pickOrCreate = "Pick or create a category"
+    override val categoryForEachCard = "A category for each card’s payments"
+    override val passwordOfBackup = "Password of the backup"
+    override val wrongPassword = "That password does not open this file. Nothing was imported. Try again."
+    override val openTheBackup = "Open the backup"
+    override val theBackup = "The backup"
+    override val exported = "Exported"
+    override val encrypted = "Encrypted"
+    override val yesWithPassword = "yes, with a password"
+    override val eachArrivesNew = "Each Sci-Fin Profile in it arrives as a new Profile here; nothing is merged into this one."
+    override val pickAnotherFile = "Pick another file"
+    override val newerSciFin = "This backup is from a newer Sci-Fin"
+    override val notABackup = "This is not a Sci-Fin backup"
+    override val notABackupLine = "Tesoriere cannot read it as a backup file. Nothing was imported."
+    override val otherApp = "This backup is from another app"
+    override val otherAppLine = "It was not made by Sci-Fin. Nothing was imported."
+    override val newerFormat = "This backup is locked in a newer way"
+    override val newerFormatLine = "Its encryption is newer than this Tesoriere can open. Nothing was imported."
+    override val damaged = "This backup is damaged"
+    override val damagedLine = "Part of it cannot be read, so none of it was imported. Export a new backup from Sci-Fin."
+    override val name = "Name"
+    override val notSetYet = "Not set yet"
+    override fun schemaLine(schema: Int, exportedDay: String?) = "Schema $schema" + (exportedDay?.let { " · exported $it" } ?: "")
+    override fun dayAndYear(day: String, year: Int) = "$day $year"
+    override fun arrivesAsNew(profile: String) = "Profile “$profile”, arrives as a new Profile"
+    override fun cardPaidOff(card: String) =
+        "Sci-Fin paid $card off with no category. Its payments go into the category you give it, so what the card paid counts once."
+    override fun needCategory(names: List<String>) =
+        "${joined(names, "and")} ${if (names.size == 1) "needs" else "need"} a category before this can be imported."
+    override fun importProfiles(n: Int) = "Import ${n(n, "Profile", "Profiles")}"
+    override fun newerSchemaLine(schema: Int, highest: Int) =
+        "Its schema is $schema; Tesoriere reads Sci-Fin backups up to schema $highest. Nothing was imported."
+    override fun forItem(name: String) = "For $name"
+    override fun forAYear(name: String, amount: String) = "For $name, $amount a year"
+    override fun forAMonth(name: String, amount: String) = "For $name, $amount a month"
+    override fun inProfile(profile: String) = "in Profile “$profile”"
+    override fun createdInProfile(profile: String, plan: String) = "It is created in Profile “$profile” as it arrives, with a plan of $plan."
+    override fun addNamed(name: String) = "Add $name"
 }
+
+/** [names] as a list: `A`, `A and B`, `A, B and C`, with [and] the language's word. */
+internal fun joined(names: List<String>, and: String): String =
+    if (names.size <= 1) names.joinToString() else names.dropLast(1).joinToString(", ") + " $and " + names.last()

@@ -95,11 +95,15 @@ fun SecondaryButton(label: String, modifier: Modifier = Modifier, onClick: () ->
 
 /** A text button, underlined, at least 40 dp both ways (SPEC R16 Tap targets). */
 @Composable
-fun QuietButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun QuietButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) = QuietButton(label, true, modifier, onClick)
+
+/** [QuietButton], doing nothing while [enabled] is false. */
+@Composable
+fun QuietButton(label: String, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     Box(
         modifier.sizeIn(minWidth = Dims.minTarget, minHeight = Dims.minTarget)
-            .clickable(source, LocalIndication.current, role = Role.Button, onClick = onClick).padding(horizontal = 8.dp, vertical = 8.dp),
+            .clickable(source, LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 8.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) { Txt(label, TesoriereType.strong.copy(textDecoration = TextDecoration.Underline), align = TextAlign.Center) }
 }

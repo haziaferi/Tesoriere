@@ -121,11 +121,11 @@ fun EntryRow(title: String, line: String, amount: String, modifier: Modifier = M
 
 /** A settings row: its name, and its value at the end with a chevron (SPEC R16 Pieces outside the four places). */
 @Composable
-fun SettingRow(name: String, value: String, modifier: Modifier = Modifier, open: Boolean = false, onClick: () -> Unit) {
+fun SettingRow(name: String, value: String, modifier: Modifier = Modifier, open: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
     val p = LocalPalette.current
     Box(
         modifier.fillMaxWidth().heightIn(min = Dims.row).then(if (open) Modifier.background(p.selected) else Modifier)
-            .ruleBelow().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+            .ruleBelow().clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         Line2({ Txt(name, TesoriereType.strong) }, { Txt("$value ›", TesoriereType.small, p.secondary, align = TextAlign.End) })

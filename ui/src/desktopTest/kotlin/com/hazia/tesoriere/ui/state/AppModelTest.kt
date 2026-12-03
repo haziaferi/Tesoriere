@@ -112,6 +112,23 @@ class AppModelTest {
         assertEquals(kotlinx.datetime.LocalDate(2027, 1, 1), model.settled { it.today.year == 2027 }.today)
     }
 
+    // SPEC:R70 SPEC:R141 (PR D gap fixes, 4)
+    @Test
+    fun `the window's close waits for the month catch-up written at open`() = runBlocking {
+        val (repo, clock) = freshStore()
+        repo.createProfile("Main", "p-1")
+        // the model's work runs on this one thread: nothing of the open has run when the close asks
+        val scope = CoroutineScope(coroutineContext + kotlinx.coroutines.Job())
+        try {
+            val model = AppModel(repo, clock, { "x" }, TestPlatform(), scope)
+            model.awaitWrites()
+            assertFalse(model.state.value.loading, "the open, with its catch-up write, is waited for")
+            assertEquals("Main", model.state.value.profile?.profile?.name)
+        } finally {
+            scope.cancel()
+        }
+    }
+
     // SPEC:R144 SPEC:R145
     @Test
     fun `a store not opened still opens the app, with its notice and no data`() = withScope {
@@ -121,5 +138,18 @@ class AppModelTest {
         assertFalse(ui.storeOpen)
         assertNull(ui.profile)
         assertEquals(listOf<StartNotice>(StartNotice.StoreBusy), ui.notices)
+    }
+
+    // PR D review (M4): a write whose launch is cancelled before it starts leaves nothing to wait for
+    @Test
+    fun `a write cancelled before it starts never holds the window's close`() = runBlocking {
+        val (repo, clock) = freshStore()
+        repo.createProfile("Main", "p-1")
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val model = AppModel(repo, clock, { "x" }, TestPlatform(), scope)
+        model.settled { it.profile != null }
+        scope.cancel()
+        model.startMonth()
+        kotlinx.coroutines.withTimeout(2_000) { model.awaitWrites() }
     }
 }
