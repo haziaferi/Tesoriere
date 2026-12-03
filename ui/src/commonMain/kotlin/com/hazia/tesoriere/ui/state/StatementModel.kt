@@ -205,33 +205,53 @@ class StatementModel(
 
     /**
      * The review built again on [d] when it was built from other data (PR E review, M2): a receipt
-     * recorded or paired since gets its row suggested, and a row recorded since reads so. What the
-     * user did stays under each row's own key: a row that reads as it did keeps its tick, a category
-     * filed stays, a suggestion turned down stays down, a pair made stays paired, and one that can
-     * no longer be recorded stays to say so. Nothing while a write runs; the screens call it when the
-     * Profile shown changes, and Record and Pair before they act.
+     * recorded or paired since gets its row suggested. It changes only that (PR E review round 2,
+     * H1, M): every other row stays as it was, its status, tick, category and the keys held when the
+     * review was built, so a twin of a row paired here is not read as recorded, and a category the
+     * user filed is never replaced by a payee rule's. Nothing while a write runs; the screens call it
+     * when the Profile shown changes, and Record and Pair before they act.
      */
     fun refresh(d: ProfileData) {
         if (done || writing || step != StatementStep.REVIEW || d === builtFrom) return
-        val fresh = StatementImport.review(d, parsed, today)
-        val freshKeys = keysOf(fresh)
-        val before = keys.zip(rows).toMap()
-        val h = held
-        rows = fresh.mapIndexed { i, n -> merged(d, before[freshKeys[i]], n, h[freshKeys[i]]) }
-        keys = freshKeys
+        rows = rebuilt(d)
         builtFrom = d
     }
 
-    private fun merged(d: ProfileData, o: ReviewRow?, n: ReviewRow, h: Held?): ReviewRow {
-        if (o == null) return n
+    /** The last rebuild worked out and what from, so the screens' view and the refresh after it share one (PR E review round 2). */
+    private class Rebuilt(val d: ProfileData, val rows: List<ReviewRow>, val held: Map<String, Held>, val result: List<ReviewRow>)
+
+    @Volatile
+    private var lastRebuilt: Rebuilt? = null
+
+    /**
+     * The rows as a refresh over [d] would leave them, written nowhere: the view shows them at once,
+     * before the refresh lands, so no frame shows the rows as they were (PR E review round 2, Low).
+     */
+    private fun rebuilt(d: ProfileData): List<ReviewRow> {
+        val rs = rows
+        val h = held
+        if (d === builtFrom || writing || done || step != StatementStep.REVIEW) return rs
+        lastRebuilt?.let { if (it.d === d && it.rows === rs && it.held === h) return it.result }
+        val fresh = StatementImport.review(d, parsed, today)
+        val byKey = keysOf(fresh).zip(fresh).toMap()
+        val out = rs.mapIndexed { i, o -> byKey[keys[i]]?.let { n -> merged(d, o, n, h[keys[i]]) } ?: o }
+        lastRebuilt = Rebuilt(d, rs, h, out)
+        return out
+    }
+
+    /**
+     * Row [o] after the review is built again over [d]: the fresh suggestion [n] is taken only by a
+     * row to record (READY, naming no pair, not turned down, no receipt picked by hand) that the
+     * fresh review suggests as a pair; that row is left unticked, as a suggestion arrives. Every
+     * other row stays exactly as it was.
+     */
+    private fun merged(d: ProfileData, o: ReviewRow, n: ReviewRow, h: Held?): ReviewRow {
         if (paired(d, o)) return o
-        var r = n.copy(draft = n.draft ?: o.draft)
-        // a suggestion no longer made: kept, so the row says the pair can no longer be recorded (SPEC R119)
-        val kept = n.pairPaymentId == null && o.pairPaymentId != null && h?.rejected != true
-        if (kept) r = r.copy(pairPaymentId = o.pairPaymentId)
-        if (kept || n.status == o.status) r = r.copy(include = o.include)
-        if (h?.rejected == true) r = r.copy(pairPaymentId = null)
-        return r
+        val toRecord = o.status == RowStatus.READY && o.pairPaymentId == null && h?.rejected != true && h?.hand == null
+        if (toRecord && n.status == RowStatus.PAIR && n.pairPaymentId != null) {
+            return o.copy(status = RowStatus.PAIR, include = false, pairPaymentId = n.pairPaymentId)
+        }
+        return o
     }
 
     private fun index(key: String): Int = keys.indexOf(key)
@@ -416,7 +436,7 @@ class StatementModel(
     // --- Record and Close ---
 
     /** The rows as Record takes them: a pair that can no longer be recorded falls back to the row alone; a receipt picked by hand keeps its row out until it pairs. */
-    private fun effective(looks: List<RowView>): List<ReviewRow> = rows.mapIndexed { i, r ->
+    private fun effective(looks: List<RowView>, rs: List<ReviewRow> = rows): List<ReviewRow> = rs.mapIndexed { i, r ->
         val v = looks[i]
         when {
             v.look == RowLook.PAIRED -> r
@@ -471,17 +491,18 @@ class StatementModel(
      */
     fun view(d: ProfileData): StatementView? {
         if (done || step != StatementStep.REVIEW) return null
-        val rs = rows
+        // the rows as a refresh over [d] leaves them, before it lands (PR E review round 2, Low)
+        val rs = rebuilt(d)
         val h = held
         val w = writing
         memo?.let { m -> if (m.d === d && m.rows === rs && m.held === h && m.writing == w) return m.view }
-        return work(d).also { memo = Memo(d, rs, h, w, it) }
+        return work(d, rs).also { memo = Memo(d, rs, h, w, it) }
     }
 
-    private fun work(d: ProfileData): StatementView {
+    private fun work(d: ProfileData, rows: List<ReviewRow>): StatementView {
         val names = d.categories.associate { it.id to it.name }
-        val looks = rows.mapIndexed { i, r -> look(d, keys[i], r) }
-        val eff = effective(looks)
+        val looks = rows.mapIndexed { i, r -> look(d, keys[i], r, rows) }
+        val eff = effective(looks, rows)
         val sum = StatementImport.confirmSummary(d, eff)
         val live = names.keys
         // the ticked outflows to record with no category that exists: the note that keeps Record off counts them (SPEC R16, R107)
@@ -498,7 +519,7 @@ class StatementModel(
         )
     }
 
-    private fun look(d: ProfileData, key: String, r: ReviewRow): RowView {
+    private fun look(d: ProfileData, key: String, r: ReviewRow, rows: List<ReviewRow>): RowView {
         val out = r.row.amount < 0
         val category = r.draft?.parts?.singleOrNull()?.categoryId
         fun plain(look: RowLook, gone: Boolean = false) = RowView(

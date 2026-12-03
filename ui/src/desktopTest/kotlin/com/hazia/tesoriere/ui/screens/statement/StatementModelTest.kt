@@ -427,6 +427,49 @@ class StatementModelTest {
             assertEquals(2, m.view()!!.count, "Esselunga and the transfer in")
         }
 
+    // SPEC:R26 SPEC:R119 (PR E review round 2, H1: a rebuild after a pair leaves the twin to record)
+    @Test
+    fun `of two identical coffee rows, the second paired by hand, the first stays to record and ticked, and Record gives two bank-keyed payments`() =
+        withModel(listOf(recorded(com.hazia.tesoriere.Fixture.receipt("rc-bar", "Bar Centrale", LocalDate(2026, 12, 10),
+            com.hazia.tesoriere.Fixture.line("Coffee", "4.50", "ch-groc", "Groceries")), "pay-bar"))) { model, repo ->
+            val m = model.read(statement("Date,Description,Amount\n11/12/2026,BAR CENTRALE,-4.50\n11/12/2026,BAR CENTRALE,-4.50\n"))
+            val (k1, k2) = m.view()!!.rows.map { it.key }
+            m.notThis(k1)
+            m.tick(k1, true)
+            m.file(k1, "groceries")
+            m.openHand(k2)
+            m.pairByHand(k2, "p:pay-bar")
+            model.awaitWrites()
+            model.settled { s -> s.profile!!.payments.single().bankKeys != null }
+            val first = m.view()!!.rows.first { it.key == k1 }
+            assertEquals(RowLook.TO_RECORD, first.look, "the first coffee is not recorded by the second's pair")
+            assertTrue(first.ticked)
+            assertEquals(RowLook.PAIRED, m.view()!!.rows.first { it.key == k2 }.look)
+            m.confirm()
+            model.awaitWrites()
+            assertEquals(2, repo.load("p-1")!!.payments.count { it.bankKeys != null }, "two coffees, each once")
+        }
+
+    // SPEC:R107 SPEC:R108 (PR E review round 2, M: a rebuild keeps the category the user filed)
+    @Test
+    fun `a row a payee rule pre-filled, filed again by the user, keeps the user's category after another row's Pair and at Record`() =
+        withModel(listOf(recorded(coop, "pay-coop"), { _, d, _ ->
+            d.copy(importState = d.importState.copy(payeeRules = mapOf("farmacia centrale" to "health")))
+        })) { model, repo ->
+            val m = model.read()
+            val k = m.key("FARMACIA")
+            assertEquals("health", m.row("FARMACIA").categoryId, "pre-filled by the rule")
+            m.file(k, "groceries")
+            m.askPair(m.key("COOP"))
+            model.awaitWrites()
+            model.settled { s -> s.profile!!.payments.single().bankKeys != null }
+            assertEquals("groceries", m.row("FARMACIA").categoryId)
+            m.only("FARMACIA")
+            m.confirm()
+            model.awaitWrites()
+            assertEquals(listOf(Part("groceries", cents("12.00"))), repo.load("p-1")!!.payments.single { it.payee == "FARMACIA CENTRALE" }.parts)
+        }
+
     // SPEC:R16 (lessons of PR E: actions off while a write runs)
     @Test
     fun `while Pair's write runs, Close is busy and every action does nothing`() {

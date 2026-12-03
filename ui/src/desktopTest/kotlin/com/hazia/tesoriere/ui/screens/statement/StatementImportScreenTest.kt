@@ -316,7 +316,8 @@ class StatementImportScreenTest {
         model.awaitWrites()
         assertEquals(1, model.state.value.profile!!.payments.size)
         waitForIdle()
-        assertNull(model.statement.value, "the import let go")
+        // the import is let go by an effect on the way back: waited for, not assumed after one idle (PR E review round 2)
+        waitUntil(timeoutMillis = 5_000) { model.statement.value == null }
     }
 
     // SPEC:R16 SPEC:R26 (closing asks nothing; never shown with no import open)
@@ -328,7 +329,7 @@ class StatementImportScreenTest {
         assertTrue(nav.systemBack())
         waitForIdle()
         assertEquals(Screen.AtPlace(Place.THIS_MONTH), nav.current)
-        assertNull(model.statement.value)
+        waitUntil(timeoutMillis = 5_000) { model.statement.value == null }
         assertTrue(model.state.value.profile!!.payments.isEmpty())
         nav.go(Screen.StatementImport)
         waitUntil(timeoutMillis = 5_000) { nav.current == Screen.AtPlace(Place.THIS_MONTH) }
