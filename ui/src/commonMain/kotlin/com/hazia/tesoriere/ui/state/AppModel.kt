@@ -189,11 +189,12 @@ class AppModel(
      * (SPEC R28, R112) through [Receipts.chooseFolder]; nothing changes when none is picked, or while
      * another Profile holds the receipt folder. One picker at a time. Once written, the folder left
      * is let go; when nothing was written, the one just picked is, unless it is the folder held
-     * (Task 15 review, L3).
+     * (Task 15 review, L3). Its job, the pick, the write and the release, is given back, as [ReceiptInbox.scan]'s
+     * is; null when a picker is already open.
      */
-    fun chooseReceiptFolder() {
-        if (!_choosing.compareAndSet(false, true)) return
-        scope.launch {
+    fun chooseReceiptFolder(): Job? {
+        if (!_choosing.compareAndSet(false, true)) return null
+        return scope.launch {
             try {
                 val ref = platform.pickFolder() ?: return@launch
                 val before = heldFolder()
@@ -227,10 +228,13 @@ class AppModel(
         }
     }
 
-    /** The folder the receipt Profile holds as stored, whichever Profile is open (SPEC R112). */
+    /**
+     * The folder the receipt Profile holds as stored, whichever Profile is open (SPEC R112), read
+     * alone among the store's reads and writes.
+     */
     private suspend fun heldFolder(): String? {
         val r = repo ?: return null
-        return runCatching { r.appState()?.receiptProfileId?.let { r.load(it) }?.receiptSettings?.folder }.getOrNull()
+        return writes.withLock { runCatching { r.appState()?.receiptProfileId?.let { r.load(it) }?.receiptSettings?.folder }.getOrNull() }
     }
 
     private suspend fun open() = guarded { r ->

@@ -1,15 +1,11 @@
 package com.hazia.tesoriere.desktop
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 import java.io.File
 import java.io.IOException
 import java.util.UUID
-import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -34,16 +30,13 @@ class ReceiptFolderTest {
 
     // SPEC:R29
     @Test
-    fun `a burst of focus events reads the store and the folder once`() = runBlocking {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        try {
-            val runs = AtomicInteger()
-            val again = Debounced(scope, 100.milliseconds) { runs.incrementAndGet() }
-            repeat(5) { again.run() }
-            delay(400)
-            assertEquals(1, runs.get())
-        } finally {
-            scope.cancel()
-        }
+    fun `a burst of focus events reads the store and the folder once`() = runTest {
+        var runs = 0
+        val again = Debounced(this, 100.milliseconds) { runs++ }
+        repeat(5) { again.run() }
+        advanceTimeBy(99)
+        assertEquals(0, runs, "not while the focus is still moving")
+        advanceUntilIdle()
+        assertEquals(1, runs)
     }
 }

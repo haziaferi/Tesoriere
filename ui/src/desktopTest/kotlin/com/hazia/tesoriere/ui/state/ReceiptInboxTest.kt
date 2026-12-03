@@ -12,7 +12,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import com.hazia.tesoriere.Fixture
@@ -169,7 +168,7 @@ class ReceiptInboxTest {
         val entered = CountDownLatch(1)
         val gate = CountDownLatch(1)
         var picked: String? = null
-        val released = mutableListOf<String>()
+        val released: MutableList<String> = java.util.concurrent.CopyOnWriteArrayList()
         override suspend fun pickFolder(): String? = picked
         override fun releaseFolder(ref: String) { released += ref }
         override fun receiptFolder(ref: String): ReceiptFolder? {
@@ -207,7 +206,6 @@ class ReceiptInboxTest {
 
         model.update { it.copy(payments = it.payments + paid("rc-1", LocalDate(2026, 12, 9))) }
         model.awaitWrites()
-        delay(300)
         assertEquals(listed to reads, device.listed.get() to device.reads.get(), "the folder is not listed or read after a write")
         assertEquals(listOf("rc-2"), model.receipts.waiting.value.ready.map { it.receiptId })
         assertEquals(LocalDate(2026, 12, 10), model.receipts.waiting.value.lastDate)
@@ -229,7 +227,6 @@ class ReceiptInboxTest {
         val second = model.receipts.scan()
         device.gate.countDown()
         second.join()
-        delay(300)
         assertEquals(1 + 4, device.reads.get(), "the first scan stops after the read it was in")
         assertEquals(listOf("rc-1", "rc-2", "rc-3", "rc-4"), model.receipts.waiting.value.ready.map { it.receiptId })
     }
@@ -290,19 +287,15 @@ class ReceiptInboxTest {
         val device = WatchedPlatform().apply { picked = next.path }
         val model = AppModel(repo, clock, { "x" }, device, this)
         model.settled { it.profile != null }
-        model.chooseReceiptFolder()
-        model.settled { it.profile?.receiptSettings?.folder == next.path }
-        model.awaitWrites()
-        delay(200)
+        model.chooseReceiptFolder()!!.join()
+        assertEquals(next.path, model.state.value.profile?.receiptSettings?.folder)
         assertEquals(listOf(dir.path), device.released)
 
         repo.createProfile("Holiday flat", "p-2")
         val other = WatchedPlatform().apply { picked = dir.path }
         val second = AppModel(repo, clock, { "x" }, other, this)
         second.settled { it.profile?.profileId == "p-2" }
-        second.chooseReceiptFolder()
-        delay(500)
-        second.awaitWrites()
+        second.chooseReceiptFolder()!!.join()
         assertEquals(listOf(dir.path), other.released, "nothing changed: the grant just taken goes")
         assertEquals(next.path, repo.load("p-1")!!.receiptSettings!!.folder)
     }
