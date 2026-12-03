@@ -180,4 +180,10 @@ object En : Strings {
     override val importSciFinLine = "Brings over your ledger, categories, goals and settings."
     override val tagline = "Savings, categories and the receipts Chatelaine sends, kept on this device."
     override val change = "Change"
+    override val languagePicked = "Language: English"
+    override val languagePickerLine = "The words of the app; what you typed stays as typed"
+    override fun asTheDeviceIs(device: Lang) = "As the device: ${if (device == Lang.EN) "English" else "Italian"}"
+    override val english = "English"
+    override val italiano = "Italiano"
+    override val firstProfileName = "Main"
 }

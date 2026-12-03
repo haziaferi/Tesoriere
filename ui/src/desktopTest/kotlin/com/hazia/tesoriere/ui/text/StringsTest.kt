@@ -33,7 +33,10 @@ class StringsTest {
     // SPEC:R07 SPEC:R16
     @Test
     fun `every fixed English string and its Italian twin stand on one row of the mockups' strings`() {
-        val props = Strings::class.memberProperties.filter { it.returnType.classifier == String::class }
+        // the one stated exception: the name Start empty gives its Profile is on no screen, so no
+        // mockup holds it; SPEC R16 First run words it, Main or Principale
+        val props = Strings::class.memberProperties.filter { it.returnType.classifier == String::class && it.name != "firstProfileName" }
+        assertEquals("Main" to "Principale", En.firstProfileName to It.firstProfileName)
         assertTrue(props.size > 50, "found ${props.size} fixed strings")
         val missing = props.mapNotNull { p ->
             @Suppress("UNCHECKED_CAST") val q = p as KProperty1<Strings, String>
@@ -119,6 +122,7 @@ class StringsTest {
         both(En.weeklyLastOn("7 Dec"), It.weeklyLastOn("7 dic"))
         both(En.languageValue(Lang.EN), It.languageValue(Lang.IT))
         both(En.languageLine(Lang.EN), It.languageLine(Lang.IT))
+        both(En.asTheDeviceIs(Lang.EN), It.asTheDeviceIs(Lang.IT))
         both(En.toGoal("Holiday"), It.toGoal("Vacanze"))
         both(En.dot("12 Dec", En.receiptWord), It.dot("12 dic", It.receiptWord))
         both(En.dot("9 Dec", En.receiptAndBank), It.dot("9 dic", It.receiptAndBank))

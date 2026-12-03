@@ -20,6 +20,9 @@ import com.hazia.tesoriere.ui.screens.entry.EntryActions
 import com.hazia.tesoriere.ui.screens.entry.EntryFlow
 import com.hazia.tesoriere.ui.screens.entry.EntryScreens
 import com.hazia.tesoriere.ui.screens.entry.splitStart
+import com.hazia.tesoriere.ui.screens.firstrun.FirstRunActions
+import com.hazia.tesoriere.ui.screens.firstrun.FirstRunLanguagePicker
+import com.hazia.tesoriere.ui.screens.firstrun.FirstRunScreen
 import com.hazia.tesoriere.ui.screens.ledger.LedgerActions
 import com.hazia.tesoriere.ui.screens.ledger.LedgerScreen
 import com.hazia.tesoriere.ui.screens.ledger.ledgerLines
@@ -63,9 +66,34 @@ fun TesoriereApp(model: AppModel, nav: Nav) {
             BoxWithConstraints(Modifier.fillMaxSize().background(LocalPalette.current.page)) {
                 val phone = maxWidth < PHONE_MAX_WIDTH
                 val d = ui.profile
-                if (!ui.loading && ui.storeOpen && d != null) Screens(ui, d, stack, phone, model, nav, entry)
+                if (!ui.loading && ui.storeOpen) {
+                    if (d != null) Screens(ui, d, stack, phone, model, nav, entry) else FirstRun(ui, stack.last(), phone, model, nav)
+                }
             }
         }
+    }
+}
+
+/**
+ * First run, while no Profile exists (SPEC R16 First run): Start empty makes the first Profile and
+ * opens This month; Change opens the language picker, a task screen on the phone and a panel
+ * beside first run on the PC; Import comes with the Sci-Fin import review (Task 14).
+ */
+@Composable
+private fun FirstRun(ui: AppUi, screen: Screen, phone: Boolean, model: AppModel, nav: Nav) {
+    val choice = ui.choices.language
+    val actions = FirstRunActions(
+        startEmpty = { model.startEmpty(); nav.toPlace(Place.THIS_MONTH) },
+        import = LATER,
+        changeLanguage = { nav.go(Screen.FirstRunLanguage) },
+    )
+    val picker = @Composable {
+        FirstRunLanguagePicker(choice, ui.deviceLang, phone, onPick = { model.setLanguage(it); nav.back() }, onClose = { nav.back() })
+    }
+    when {
+        screen == Screen.FirstRunLanguage && phone -> picker()
+        screen == Screen.FirstRunLanguage -> FirstRunScreen(ui.lang, choice, actions, phone, panel = picker)
+        else -> FirstRunScreen(ui.lang, choice, actions, phone)
     }
 }
 

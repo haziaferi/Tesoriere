@@ -9,6 +9,9 @@ import kotlinx.coroutines.flow.asStateFlow
 sealed interface Screen {
     data class AtPlace(val place: Place) : Screen
     data object FirstRun : Screen
+
+    /** First run's language picker (SPEC R16 First run): on the phone a task screen, on the PC a panel beside first run. */
+    data object FirstRunLanguage : Screen
     data object Settings : Screen
     data object AddPayment : Screen
     data class Split(val paymentId: String?) : Screen

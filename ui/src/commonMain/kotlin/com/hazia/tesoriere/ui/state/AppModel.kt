@@ -5,6 +5,7 @@ import com.hazia.tesoriere.data.Update
 import com.hazia.tesoriere.engine.Clock
 import com.hazia.tesoriere.engine.LockState
 import com.hazia.tesoriere.engine.NewMonth
+import com.hazia.tesoriere.engine.SciFinRead
 import com.hazia.tesoriere.engine.Trash
 import com.hazia.tesoriere.model.Accent
 import com.hazia.tesoriere.model.AppState
@@ -193,6 +194,45 @@ class AppModel(
 
     /** The new month started by hand while the app stayed open across the 1st (SPEC R70). */
     fun startMonth() = update { NewMonth.runCatchUp(it, clock, ids).first }
+
+    /**
+     * Start empty on first run (SPEC R16 First run, R49): the first Profile, named in the language in
+     * use at that moment, with Savings unset; the look and language picked before it are kept.
+     */
+    fun startEmpty() = firstWrite { r ->
+        val held = _state.value.choices
+        val d = r.createProfile(_state.value.strings.firstProfileName, ids())
+        keep(r, d.profileId, held)
+    }
+
+    /**
+     * The Profiles of a Sci-Fin backup read whole, added as new Profiles (SPEC R19, R136); nothing is
+     * added while Confirm is off ([com.hazia.tesoriere.engine.SciFinImport.canConfirm]). On first run
+     * the look and language picked before it are kept by the first of them.
+     */
+    fun addSciFin(read: SciFinRead.Ok) = firstWrite { r ->
+        val held = _state.value.choices
+        val first = _state.value.profile == null
+        val added = r.addSciFin(read)
+        if (first && added.isNotEmpty()) keep(r, r.open()?.profileId ?: added.first().profileId, held)
+    }
+
+    /** [held], the choices made before any Profile existed, written into the app state (PR C review, M2). */
+    private suspend fun keep(r: ProfileRepository, profileId: String, held: LookChoices) {
+        r.updateWithApp(profileId) { app, d -> app.copy(lookTheme = held.theme, lookAccent = held.accent, lookLanguage = held.language) to d }
+    }
+
+    /** A write that may make the first Profile, then the store shown as it is. */
+    private fun firstWrite(block: suspend (ProfileRepository) -> Unit) {
+        pending.update { it + 1 }
+        scope.launch {
+            try {
+                guarded { r -> block(r); show(r.open(), r.appState()) }
+            } finally {
+                pending.update { it - 1 }
+            }
+        }
+    }
 
     fun setTheme(c: ThemeChoice) = choose { it.copy(theme = c) }
     fun setAccent(a: Accent) = choose { it.copy(accent = a) }

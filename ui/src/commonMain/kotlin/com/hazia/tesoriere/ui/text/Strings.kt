@@ -189,6 +189,18 @@ interface Strings {
     val importSciFinLine: String
     val tagline: String
     val change: String
+    /** The line once a language is picked by hand: it names the language in force (SPEC R16 First run). */
+    val languagePicked: String
+    val languagePickerLine: String
+    fun asTheDeviceIs(device: Lang): String
+    /** The two languages by their own names, the same in both (mockup `pick-language`). */
+    val english: String
+    val italiano: String
+    /**
+     * The name Start empty gives its Profile (SPEC R16 First run): on no screen, so not in the
+     * mockups' strings; StringsTest holds it as a stated exception.
+     */
+    val firstProfileName: String
 
     /** Two pieces of a line with the mockups' middle dot between them. */
     fun dot(a: String, b: String): String = "$a · $b"

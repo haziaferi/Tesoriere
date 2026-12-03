@@ -200,4 +200,10 @@ object It : Strings {
     override val importSciFinLine = "Porta registro, categorie, obiettivi e impostazioni."
     override val tagline = "Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo."
     override val change = "Cambia"
+    override val languagePicked = "Lingua: italiano"
+    override val languagePickerLine = "Le parole dell’app; ciò che hai scritto resta com’è"
+    override fun asTheDeviceIs(device: Lang) = "Come il dispositivo: ${if (device == Lang.IT) "italiano" else "inglese"}"
+    override val english = "English"
+    override val italiano = "Italiano"
+    override val firstProfileName = "Principale"
 }
