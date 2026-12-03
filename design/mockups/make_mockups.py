@@ -275,7 +275,9 @@ def statement_import():
     conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 3 rows: €51.00 out, €40.00 in", "Registra 3 righe: 51,00 € escono, 40,00 € entrano")}</button>'
     strip = f'<div class="small">{t("3 ticked · 2 pairs waiting for you · 1 recorded already", "3 spuntate · 2 abbinamenti in attesa · 1 già registrata")}</div>'
     phone = phone_frame(head, statement_rows(), conf, strip=strip)
-    pc = (f'{rail("this")}<main>{pc_top(t("Bank statement", "Estratto conto"), STATEMENT_LINE(), conf)}'
+    # Close top right on the PC, as R16's "Close on a review" row says (R107)
+    top = f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/import">{t("Close", "Chiudi")}</button>{conf}</div>'
+    pc = (f'{rail("this")}<main>{pc_top(t("Bank statement", "Estratto conto"), STATEMENT_LINE(), top)}'
           f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 360px"><div class="col list" style="background:var(--surface)">{statement_rows()}</div>'
           f'<div class="col" style="background:var(--surface);align-self:start">{import_summary()}</div></div></main>')
     return phone, pc
@@ -742,9 +744,10 @@ def entry_detail():
 def pair_by_hand():
     # R37: a bank row of 9 December meets receipts of that day or up to 3 days before it (owner, 2026-12-03)
     head = (f'<div class="row rule-b small">{t("Receipts from 6 to 9 December whose total is within €0.50 come first; any receipt can be picked.", "Prima gli scontrini dal 6 al 9 dicembre con un totale entro 0,50 €; si può scegliere qualsiasi scontrino.")}</div>')
+    # R37's range first, then every other receipt newest first (owner's default, 2026-12-03)
     rows = [("Farmacia Centrale", t("9 Dec · waiting", "9 dic · in attesa"), -12.00, True),
-            ("Farmacia Centrale", t("2 Dec · recorded", "2 dic · registrato"), -12.40, False),
-            ("Coop · Via Roma", t("12 Dec · waiting", "12 dic · in attesa"), -48.70, False)]
+            ("Coop · Via Roma", t("12 Dec · waiting", "12 dic · in attesa"), -48.70, False),
+            ("Farmacia Centrale", t("2 Dec · recorded", "2 dic · registrato"), -12.40, False)]
     body = head + "".join(opt(p, d, on=on, purpose="pair/pick", end=eur(v, True)) for p, d, v, on in rows)
     act = f'<button class="primary cut" data-drawn data-purpose="pair/confirm">{t("Pair with Farmacia Centrale, 9 Dec", "Abbina a Farmacia Centrale, 9 dic")}</button>'
     return task(t("Pair by hand", "Abbina a mano"), t("FARMACIA CENTRALE · 9 Dec · −€12.00", "FARMACIA CENTRALE · 9 dic · −12,00 €"), body, act)
@@ -1027,7 +1030,8 @@ def pc_receipt(panel, asking=False):
 
 def pc_statement(panel):
     conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 3 rows: €51.00 out, €40.00 in", "Registra 3 righe: 51,00 € escono, 40,00 € entrano")}</button>'
-    return (f'{rail("this")}<main>{pc_top(t("Bank statement", "Estratto conto"), STATEMENT_LINE(), "" if has_action() else conf)}'
+    top = f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/import">{t("Close", "Chiudi")}</button>{"" if has_action() else conf}</div>'
+    return (f'{rail("this")}<main>{pc_top(t("Bank statement", "Estratto conto"), STATEMENT_LINE(), top)}'
             f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 440px"><div class="col list" style="background:var(--surface)">{statement_rows()}</div>'
             f'{panel}</div></main>')
 
@@ -1556,7 +1560,9 @@ def statement_screen(rows, strip, conf, summary, note=""):
     phone = phone_frame(head, rows, (f'<div class="small" style="margin:0 0 4px">{note}</div>' if note else "") + conf,
                         strip=f'<div class="small">{strip}</div>')
     srows = "".join(f'<div class="row rule-b line2"><span>{a}</span><span class="num">{b}</span></div>' for a, b in summary)
-    pc = (f'{rail("this")}<main>{pc_top(t("Bank statement", "Estratto conto"), STATEMENT_LINE(), conf)}'
+    # Close top right on the PC, as R16's "Close on a review" row says (R107)
+    top = f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/import">{t("Close", "Chiudi")}</button>{conf}</div>'
+    pc = (f'{rail("this")}<main>{pc_top(t("Bank statement", "Estratto conto"), STATEMENT_LINE(), top)}'
           f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 360px"><div class="col list" style="background:var(--surface)">{rows}</div>'
           f'<div class="col" style="background:var(--surface);align-self:start"><div class="sec"><span>{t("This statement", "Questo estratto")}</span></div>'
           f'{srows}{f"""<div class="row small">{note}</div>""" if note else ""}</div></div></main>')

@@ -439,3 +439,5 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-03 · R16 · changed · Chatelaine receipts setup: the folder named as the device names it; the Windows folder chooser · owner
 - 2026-12-03 · R16 · changed · new row Receipts on This month: waiting, files not taken, no folder, and a Profile while another holds the folder · owner
 - 2026-12-03 · R16 · changed · Wording: count forms no mockup shows listed on the review page; 1° in short dates too · owner
+- 2026-12-03 · R26 · changed · an accepted pair is recorded at once, before Confirm, as R118 and R119 have it · owner
+- 2026-12-03 · R16 · changed · Statement import: Close top right on the PC; closing records nothing but an accepted pair · owner

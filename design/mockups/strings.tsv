@@ -502,12 +502,12 @@ phone-pair-by-hand	Receipts from 6 to 9 December whose total is within €0.50 c
 phone-pair-by-hand	Farmacia Centrale	Farmacia Centrale
 phone-pair-by-hand	−€12.00	−12,00 €
 phone-pair-by-hand	9 Dec · waiting	9 dic · in attesa
-phone-pair-by-hand	Farmacia Centrale	Farmacia Centrale
-phone-pair-by-hand	−€12.40	−12,40 €
-phone-pair-by-hand	2 Dec · recorded	2 dic · registrato
 phone-pair-by-hand	Coop · Via Roma	Coop · Via Roma
 phone-pair-by-hand	−€48.70	−48,70 €
 phone-pair-by-hand	12 Dec · waiting	12 dic · in attesa
+phone-pair-by-hand	Farmacia Centrale	Farmacia Centrale
+phone-pair-by-hand	−€12.40	−12,40 €
+phone-pair-by-hand	2 Dec · recorded	2 dic · registrato
 phone-pair-by-hand	Pair with Farmacia Centrale, 9 Dec	Abbina a Farmacia Centrale, 9 dic
 phone-pair-waiting-review	12:30	12:30
 phone-pair-waiting-review	Close	Chiudi
@@ -2399,6 +2399,7 @@ windows-file-difference	Reports	Resoconti
 windows-file-difference	Settings	Impostazioni
 windows-file-difference	Bank statement	Estratto conto
 windows-file-difference	movimenti-dicembre.csv · 1–14 December · 6 rows	movimenti-dicembre.csv · 1°–14 dicembre · 6 righe
+windows-file-difference	Close	Chiudi
 windows-file-difference	Record 3 rows: €51.00 out, €40.00 in	Registra 3 righe: 51,00 € escono, 40,00 € entrano
 windows-file-difference	COOP VIA ROMA 0412	COOP VIA ROMA 0412
 windows-file-difference	−€48.70	−48,70 €
@@ -2952,6 +2953,7 @@ windows-pair-by-hand-empty	Reports	Resoconti
 windows-pair-by-hand-empty	Settings	Impostazioni
 windows-pair-by-hand-empty	Bank statement	Estratto conto
 windows-pair-by-hand-empty	movimenti-dicembre.csv · 1–14 December · 6 rows	movimenti-dicembre.csv · 1°–14 dicembre · 6 righe
+windows-pair-by-hand-empty	Close	Chiudi
 windows-pair-by-hand-empty	Record 3 rows: €51.00 out, €40.00 in	Registra 3 righe: 51,00 € escono, 40,00 € entrano
 windows-pair-by-hand-empty	COOP VIA ROMA 0412	COOP VIA ROMA 0412
 windows-pair-by-hand-empty	−€48.70	−48,70 €
@@ -3001,6 +3003,7 @@ windows-pair-by-hand	Reports	Resoconti
 windows-pair-by-hand	Settings	Impostazioni
 windows-pair-by-hand	Bank statement	Estratto conto
 windows-pair-by-hand	movimenti-dicembre.csv · 1–14 December · 6 rows	movimenti-dicembre.csv · 1°–14 dicembre · 6 righe
+windows-pair-by-hand	Close	Chiudi
 windows-pair-by-hand	COOP VIA ROMA 0412	COOP VIA ROMA 0412
 windows-pair-by-hand	−€48.70	−48,70 €
 windows-pair-by-hand	14 Dec · Pair suggested	14 dic · Abbinamento suggerito
@@ -3044,12 +3047,12 @@ windows-pair-by-hand	Receipts from 6 to 9 December whose total is within €0.50
 windows-pair-by-hand	Farmacia Centrale	Farmacia Centrale
 windows-pair-by-hand	−€12.00	−12,00 €
 windows-pair-by-hand	9 Dec · waiting	9 dic · in attesa
-windows-pair-by-hand	Farmacia Centrale	Farmacia Centrale
-windows-pair-by-hand	−€12.40	−12,40 €
-windows-pair-by-hand	2 Dec · recorded	2 dic · registrato
 windows-pair-by-hand	Coop · Via Roma	Coop · Via Roma
 windows-pair-by-hand	−€48.70	−48,70 €
 windows-pair-by-hand	12 Dec · waiting	12 dic · in attesa
+windows-pair-by-hand	Farmacia Centrale	Farmacia Centrale
+windows-pair-by-hand	−€12.40	−12,40 €
+windows-pair-by-hand	2 Dec · recorded	2 dic · registrato
 windows-pair-by-hand	Pair with Farmacia Centrale, 9 Dec	Abbina a Farmacia Centrale, 9 dic
 windows-pair-waiting-review	T	T
 windows-pair-waiting-review	This month	Questo mese
@@ -4833,6 +4836,7 @@ windows-statement-filing	Reports	Resoconti
 windows-statement-filing	Settings	Impostazioni
 windows-statement-filing	Bank statement	Estratto conto
 windows-statement-filing	movimenti-dicembre.csv · 1–14 December · 6 rows	movimenti-dicembre.csv · 1°–14 dicembre · 6 righe
+windows-statement-filing	Close	Chiudi
 windows-statement-filing	Record 3 rows: €51.00 out, €40.00 in	Registra 3 righe: 51,00 € escono, 40,00 € entrano
 windows-statement-filing	COOP VIA ROMA 0412	COOP VIA ROMA 0412
 windows-statement-filing	−€48.70	−48,70 €
@@ -4890,6 +4894,7 @@ windows-statement-import	Reports	Resoconti
 windows-statement-import	Settings	Impostazioni
 windows-statement-import	Bank statement	Estratto conto
 windows-statement-import	movimenti-dicembre.csv · 1–14 December · 6 rows	movimenti-dicembre.csv · 1°–14 dicembre · 6 righe
+windows-statement-import	Close	Chiudi
 windows-statement-import	Record 3 rows: €51.00 out, €40.00 in	Registra 3 righe: 51,00 € escono, 40,00 € entrano
 windows-statement-import	COOP VIA ROMA 0412	COOP VIA ROMA 0412
 windows-statement-import	−€48.70	−48,70 €
@@ -5003,6 +5008,7 @@ windows-statement-nothing	Reports	Resoconti
 windows-statement-nothing	Settings	Impostazioni
 windows-statement-nothing	Bank statement	Estratto conto
 windows-statement-nothing	movimenti-dicembre.csv · 1–14 December · 6 rows	movimenti-dicembre.csv · 1°–14 dicembre · 6 righe
+windows-statement-nothing	Close	Chiudi
 windows-statement-nothing	Nothing to record	Niente da registrare
 windows-statement-nothing	COOP VIA ROMA 0412	COOP VIA ROMA 0412
 windows-statement-nothing	−€48.70	−48,70 €
@@ -5033,6 +5039,7 @@ windows-statement-pair-refused	Reports	Resoconti
 windows-statement-pair-refused	Settings	Impostazioni
 windows-statement-pair-refused	Bank statement	Estratto conto
 windows-statement-pair-refused	movimenti-dicembre.csv · 1–14 December · 6 rows	movimenti-dicembre.csv · 1°–14 dicembre · 6 righe
+windows-statement-pair-refused	Close	Chiudi
 windows-statement-pair-refused	Record 3 rows: €51.00 out, €40.00 in	Registra 3 righe: 51,00 € escono, 40,00 € entrano
 windows-statement-pair-refused	COOP VIA ROMA 0412	COOP VIA ROMA 0412
 windows-statement-pair-refused	−€48.70	−48,70 €
@@ -5090,6 +5097,7 @@ windows-statement-paired	Reports	Resoconti
 windows-statement-paired	Settings	Impostazioni
 windows-statement-paired	Bank statement	Estratto conto
 windows-statement-paired	movimenti-dicembre.csv · 1–14 December · 6 rows	movimenti-dicembre.csv · 1°–14 dicembre · 6 righe
+windows-statement-paired	Close	Chiudi
 windows-statement-paired	Record 2 rows: €51.00 out	Registra 2 righe: 51,00 € escono
 windows-statement-paired	COOP VIA ROMA 0412	COOP VIA ROMA 0412
 windows-statement-paired	−€48.70	−48,70 €
@@ -5135,6 +5143,7 @@ windows-statement-pick-category	Reports	Resoconti
 windows-statement-pick-category	Settings	Impostazioni
 windows-statement-pick-category	Bank statement	Estratto conto
 windows-statement-pick-category	movimenti-dicembre.csv · 1–14 December · 6 rows	movimenti-dicembre.csv · 1°–14 dicembre · 6 righe
+windows-statement-pick-category	Close	Chiudi
 windows-statement-pick-category	Record 3 rows: €51.00 out, €40.00 in	Registra 3 righe: 51,00 € escono, 40,00 € entrano
 windows-statement-pick-category	COOP VIA ROMA 0412	COOP VIA ROMA 0412
 windows-statement-pick-category	−€48.70	−48,70 €
