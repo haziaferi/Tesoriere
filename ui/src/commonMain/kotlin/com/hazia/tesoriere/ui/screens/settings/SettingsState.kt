@@ -5,6 +5,7 @@ import com.hazia.tesoriere.engine.LockState
 import com.hazia.tesoriere.model.AppState
 import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.receipts.PickupMode
+import com.hazia.tesoriere.receipts.Receipts
 import com.hazia.tesoriere.ui.state.DeviceState
 import com.hazia.tesoriere.ui.state.LookChoices
 import com.hazia.tesoriere.ui.text.Lang
@@ -24,7 +25,15 @@ data class CopiesLine(val every: String, val last: LocalDate?)
 data class SettingsState(
     val choices: LookChoices,
     val deviceLang: Lang,
-    /** The receipt folder as the user knows it, null while none is chosen or the open Profile is not the receipt Profile. */
+    /**
+     * Whether the Chatelaine receipts section shows: not while another Profile holds the receipt
+     * folder (SPEC R28, R112; mockup `settings-other-profile`).
+     */
+    val receipts: Boolean,
+    /**
+     * The receipt folder as the device names it (SPEC R16 Chatelaine receipts setup), null while none
+     * is chosen or the open Profile is not the receipt Profile.
+     */
     val folder: String?,
     val pickup: PickupMode?,
     val links: List<LinkLine>,
@@ -37,7 +46,10 @@ data class SettingsState(
     val reading: Boolean = false,
 )
 
-fun settingsState(d: ProfileData, app: AppState?, choices: LookChoices, deviceLang: Lang, device: DeviceState): SettingsState {
+fun settingsState(
+    d: ProfileData, app: AppState?, choices: LookChoices, deviceLang: Lang, device: DeviceState,
+    folderName: (String) -> String = { it },
+): SettingsState {
     val receipts = d.receiptSettings?.takeIf { app?.receiptProfileId == d.profileId }
     // a Chatelaine category's name is known from the receipts recorded with it
     val chatelaine = d.payments.flatMap { it.receiptLines }.associate { it.chatelaineCategoryId to it.chatelaineCategoryName }
@@ -47,7 +59,8 @@ fun settingsState(d: ProfileData, app: AppState?, choices: LookChoices, deviceLa
     return SettingsState(
         choices = choices,
         deviceLang = deviceLang,
-        folder = receipts?.folder,
+        receipts = app == null || Receipts.offersFolder(app, d.profileId),
+        folder = receipts?.folder?.let(folderName),
         pickup = receipts?.pickup,
         links = links,
         copies = CopiesLine(device.copies?.every ?: "off", AutoCopy.lastCopy(device.copies)),

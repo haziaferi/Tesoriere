@@ -39,8 +39,10 @@ import com.hazia.tesoriere.ui.screens.settings.DataRow
 import com.hazia.tesoriere.ui.screens.settings.SettingsActions
 import com.hazia.tesoriere.ui.screens.settings.SettingsScreen
 import com.hazia.tesoriere.ui.screens.settings.settingsState
+import com.hazia.tesoriere.ui.screens.thismonth.ReceiptsRefused
 import com.hazia.tesoriere.ui.screens.thismonth.ThisMonthActions
 import com.hazia.tesoriere.ui.screens.thismonth.ThisMonthScreen
+import com.hazia.tesoriere.ui.screens.thismonth.receiptsRow
 import com.hazia.tesoriere.ui.screens.thismonth.thisMonthState
 import com.hazia.tesoriere.ui.state.AppModel
 import com.hazia.tesoriere.ui.state.AppUi
@@ -187,22 +189,34 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
     val place = (stack.first() as? Screen.AtPlace)?.place ?: Place.THIS_MONTH
     val addPayment = { entry.start(ui.today); nav.go(Screen.AddPayment) }
     val reading by model.reading.collectAsState()
+    val inbox by model.receipts.waiting.collectAsState()
     val settings = @Composable {
         SettingsScreen(
-            settingsState(d, ui.app, ui.choices, ui.deviceLang, ui.device).copy(reading = reading), phone, ui.lang,
-            // the theme, language and folder steps, the links on the phone and a link's change
-            // wait for the second set of mockups (Task 5); the data rows but the import for phase 2b
-            SettingsActions(theme = LATER, accent = model::setAccent, language = LATER, folder = LATER, links = LATER,
+            settingsState(d, ui.app, ui.choices, ui.deviceLang, ui.device, model::folderName).copy(reading = reading), phone, ui.lang,
+            // the theme and language steps, the links on the phone and a link's change wait for the
+            // second set of mockups (Task 5); the data rows but the import for phase 2b. The folder
+            // row opens the system's folder picker (SPEC R28)
+            SettingsActions(theme = LATER, accent = model::setAccent, language = LATER, folder = model::chooseReceiptFolder, links = LATER,
                 link = { LATER() }, data = { if (it == DataRow.SCIFIN) openSciFinFrom(model, nav) }, nav = places),
         )
     }
-    when (screen) {
-        Screen.AtPlace(Place.THIS_MONTH) -> ThisMonthScreen(
-            // the receipt folder is read from phase 2's Task 15: until then none is counted
-            thisMonthState(d, waiting = 0, lastReceipt = null, today = ui.today), phone, ui.lang,
-            // a category's detail on the phone waits for the second set of mockups (Task 5)
-            ThisMonthActions(review = LATER, import = LATER, add = addPayment, settings = { nav.go(Screen.Settings) }, category = { LATER() }, nav = places),
+    val thisMonth = @Composable { panel: (@Composable () -> Unit)? ->
+        ThisMonthScreen(
+            thisMonthState(d, receiptsRow(d, ui.app, inbox, model::folderName), ui.today), phone, ui.lang,
+            // a category's detail on the phone waits for the second set of mockups (Task 5); the
+            // receipt review comes with Task 16
+            ThisMonthActions(review = LATER, import = LATER, add = addPayment, settings = { nav.go(Screen.Settings) }, category = { LATER() }, nav = places,
+                choose = model::chooseReceiptFolder, refused = { nav.go(Screen.ReceiptsRefused) }),
+            panel,
         )
+    }
+    when (screen) {
+        Screen.AtPlace(Place.THIS_MONTH) -> thisMonth(null)
+        // the files not taken (SPEC R30): a task screen on the phone, a panel beside This month on the PC
+        Screen.ReceiptsRefused -> {
+            val list = @Composable { ReceiptsRefused(inbox.refused, phone, onClose = { nav.back() }) }
+            if (phone) list() else thisMonth(list)
+        }
         Screen.AtPlace(Place.LEDGER) -> {
             val lines = ledgerLines(d, ui.today.ymKey())
             var picked by remember { mutableStateOf<String?>(null) }

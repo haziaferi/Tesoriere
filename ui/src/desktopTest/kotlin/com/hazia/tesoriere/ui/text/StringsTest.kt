@@ -69,6 +69,22 @@ class StringsTest {
         both(En.closeReceiptBody(1), It.closeReceiptBody(1))
     }
 
+    // SPEC:R07 SPEC:R16 SPEC:R28 SPEC:R30
+    @Test
+    fun `strings of the receipt folder on This month and the files not taken read as the fourth set of mockups`() {
+        both(En.receiptsWaiting(0), It.receiptsWaiting(0))
+        both(En.folderGone("Documents/Chatelaine"), It.folderGone("Documents/Chatelaine"))
+        both(En.folderGone("D:\\Sync\\Chatelaine"), It.folderGone("D:\\Sync\\Chatelaine"))
+        both(En.filesNotTakenCount(3), It.filesNotTakenCount(3))
+        both(En.folderFiles(3), It.folderFiles(3))
+        both(En.needsNewerFormat(2), It.needsNewerFormat(2))
+        both(En.inCurrency("USD", "EUR"), It.inCurrency("USD", "EUR"))
+        // the builder's count form for one file, and a last receipt of another year (owner's standing defaults, 2026-12-03)
+        assertEquals("1 file not taken" to "1 file non preso", En.filesNotTakenCount(1) to It.filesNotTakenCount(1))
+        assertEquals("From Chatelaine, last on 12 December 2025" to "Da Chatelaine, l’ultimo del 12 dicembre 2025",
+            En.fromChatelaineLast(En.dayAndYear("12 December", 2025)) to It.fromChatelaineLast(It.dayAndYear("12 dicembre", 2025)))
+    }
+
     // SPEC:R07 SPEC:R16
     @Test
     fun `strings with figures on the statement and the payment screens read as the mockups`() {

@@ -15,6 +15,7 @@ import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.model.ThemeChoice
 import com.hazia.tesoriere.payments.PaymentDraft
 import com.hazia.tesoriere.payments.Payments
+import com.hazia.tesoriere.receipts.Receipts
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.text.resolve
@@ -101,6 +102,9 @@ class AppModel(
     private val _state = MutableStateFlow(compose(null, null, LookChoices(), notices, loading = true))
     val state: StateFlow<AppUi> = _state.asStateFlow()
 
+    /** The receipts counted in the receipt folder (SPEC R29), scanned each time the store is shown. */
+    val receipts = ReceiptInbox(this, platform)
+
     init {
         // the open, with its month catch-up write, is counted among the writes the window's close waits for (PR D gap fixes, 4)
         track { open() }
@@ -131,6 +135,33 @@ class AppModel(
         val trashed = items.flatMap { Trash.decode(it.payload)?.categories.orEmpty() }.associate { it.id to it.name }
         val device = if (r != null) DeviceState(r.copySchedule(), r.lock().state, items.size) else DeviceState()
         _state.update { compose(profile, app, choicesOf(app, it.choices), it.notices, loading = false, trashed = trashed, device = device) }
+        // on each open, on return to the app and after a write (SPEC R29 On open)
+        receipts.scan()
+    }
+
+    /** [block] on the model's scope: the main thread in the hosts. */
+    internal fun launch(block: suspend CoroutineScope.() -> Unit): Job = scope.launch(block = block)
+
+    /** The receipt folder [ref] as the device names it (SPEC R16 Chatelaine receipts setup). */
+    fun folderName(ref: String): String = platform.folderName(ref)
+
+    private val _choosing = MutableStateFlow(false)
+
+    /**
+     * The system's folder picker, then the folder picked made the open Profile's receipt folder
+     * (SPEC R28, R112) through [Receipts.chooseFolder]; nothing changes when none is picked, or while
+     * another Profile holds the receipt folder. One picker at a time.
+     */
+    fun chooseReceiptFolder() {
+        if (!_choosing.compareAndSet(false, true)) return
+        scope.launch {
+            try {
+                val ref = platform.pickFolder() ?: return@launch
+                updateWithApp { app, d -> Receipts.chooseFolder(app, d, ref) }
+            } finally {
+                _choosing.value = false
+            }
+        }
     }
 
     /**

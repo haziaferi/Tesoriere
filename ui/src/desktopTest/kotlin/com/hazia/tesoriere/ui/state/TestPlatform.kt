@@ -19,7 +19,9 @@ class TestPlatform(override val deviceLanguage: String = "en", dark: Boolean = f
     override val deviceDark = MutableStateFlow(dark)
     override val reducedMotion = false
     override suspend fun pickFolder(): String? = null
-    override fun receiptFolder(ref: String): ReceiptFolder? = FileReceiptFolder(File(ref))
+    /** As on Windows: a folder that is not there, or is no folder, cannot be reached (SPEC R30). */
+    override fun receiptFolder(ref: String): ReceiptFolder? = File(ref).takeIf { it.isDirectory }?.let(::FileReceiptFolder)
+    override fun folderName(ref: String): String = ref
     override suspend fun openFile(kind: FileKind): OpenedFile? = null
 }
 

@@ -6,15 +6,19 @@ import com.hazia.tesoriere.ui.state.FileKind
 import com.hazia.tesoriere.ui.state.MAX_OPENED_BYTES
 import com.hazia.tesoriere.ui.state.OpenedFile
 import com.hazia.tesoriere.ui.state.Platform
+import com.hazia.tesoriere.ui.text.Lang
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.swing.Swing
 import kotlinx.coroutines.withContext
+import java.awt.Component
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
 import java.util.Locale
+import javax.swing.JFileChooser
+import javax.swing.UIManager
 
 /**
  * The PC, as the screens see it: the language of the user's Windows, and its app theme and
@@ -32,10 +36,37 @@ class DesktopPlatform : Platform {
     override val reducedMotion: Boolean =
         regString("""HKCU\Control Panel\Desktop\WindowMetrics""", "MinAnimate") == "0"
 
-    // The folder picker and the statement's file picker come with phase 2's Tasks 15 and 17.
-    override suspend fun pickFolder(): String? = null
+    /** The app's language in force, for the folder chooser's words; the host points it at the model. */
+    var language: () -> Lang = { Lang.EN }
+
+    /** The app's window, which owns the folder chooser once the host has set it. */
+    var owner: Component? = null
+
+    /**
+     * Java's folder chooser, folders only, in the Windows look and the app's language, owned by the
+     * app's window (SPEC R16 Chatelaine receipts setup, R28): the folder picked, by its absolute path,
+     * or null. The look in force before it is put back once it closes.
+     */
+    override suspend fun pickFolder(): String? = withContext(Dispatchers.Swing) {
+        val before = UIManager.getLookAndFeel()
+        try {
+            runCatching { UIManager.setLookAndFeel(WINDOWS_LOOK) }.recoverCatching { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()) }
+            val chooser = JFileChooser()
+            // the chooser's words come from its own locale, read as its look is installed
+            chooser.locale = if (language() == Lang.IT) Locale.ITALIAN else Locale.ENGLISH
+            chooser.updateUI()
+            chooser.fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
+            chooser.isAcceptAllFileFilterUsed = false
+            if (chooser.showOpenDialog(owner) == JFileChooser.APPROVE_OPTION) chooser.selectedFile?.absolutePath else null
+        } finally {
+            runCatching { UIManager.setLookAndFeel(before) }
+        }
+    }
 
     override fun receiptFolder(ref: String): ReceiptFolder? = File(ref).takeIf { it.isDirectory }?.let(::FileReceiptFolder)
+
+    /** The folder's path as Windows writes it, such as D:\Sync\Chatelaine (owner, 2026-12-03). */
+    override fun folderName(ref: String): String = File(ref).absolutePath
 
     /**
      * Windows' own Open dialog, on the window's thread, for a Sci-Fin backup (SPEC R19): a .json file,
@@ -54,6 +85,10 @@ class DesktopPlatform : Platform {
     }
 
     private fun query(key: String, value: String): String? = regQuery(key, value)
+
+    private companion object {
+        const val WINDOWS_LOOK = "com.sun.java.swing.plaf.windows.WindowsLookAndFeel"
+    }
 
     private fun regDword(key: String, value: String): Int? =
         query(key, value)?.let { Regex("""$value\s+REG_DWORD\s+0x([0-9a-fA-F]+)""").find(it) }?.groupValues?.get(1)?.toIntOrNull(16)

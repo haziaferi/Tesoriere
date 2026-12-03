@@ -2,6 +2,7 @@ package com.hazia.tesoriere.ui.screens.thismonth
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -18,7 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.engine.monthStart
 import com.hazia.tesoriere.ui.components.EntryRow
+import com.hazia.tesoriere.receipts.Refusal
 import com.hazia.tesoriere.ui.components.MoneyPanel
+import com.hazia.tesoriere.ui.components.PickerFrame
 import com.hazia.tesoriere.ui.components.PrimaryAction
 import com.hazia.tesoriere.ui.components.SecondaryButton
 import com.hazia.tesoriere.ui.components.SectionHead
@@ -40,7 +43,11 @@ import com.hazia.tesoriere.ui.text.MoneyText
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereType
 
-/** What This month's buttons do: review the receipts, import a statement, add a payment, open Settings or a category. */
+/**
+ * What This month's buttons do: review the receipts, import a statement, add a payment, open
+ * Settings or a category; [choose] the receipt folder (Choose, Choose again) and show the files
+ * not taken, [refused].
+ */
 data class ThisMonthActions(
     val review: () -> Unit,
     val import: () -> Unit,
@@ -48,15 +55,18 @@ data class ThisMonthActions(
     val settings: () -> Unit,
     val category: (String) -> Unit,
     val nav: PlaceNav,
+    val choose: () -> Unit = {},
+    val refused: () -> Unit = {},
 )
 
 /**
  * This month (SPEC R16, mockup `this-month`). On the phone, one column: Savings, the receipts and
  * the statement, then spent against plan; Settings in the header. On the PC, Savings, the inbox
- * and the latest entries on the left, spent against plan on the right.
+ * and the latest entries on the left, spent against plan on the right; a [panel], the files not
+ * taken, stands beside them (mockup `receipts-refused`).
  */
 @Composable
-fun ThisMonthScreen(s: ThisMonthState, phone: Boolean, lang: Lang, on: ThisMonthActions) {
+fun ThisMonthScreen(s: ThisMonthState, phone: Boolean, lang: Lang, on: ThisMonthActions, panel: (@Composable () -> Unit)? = null) {
     val w = LocalStrings.current
     val month = DateText.month(s.month, lang)
     val add: @Composable () -> Unit = { PrimaryAction(w.addPayment, true, onClick = on.add) }
@@ -71,7 +81,8 @@ fun ThisMonthScreen(s: ThisMonthState, phone: Boolean, lang: Lang, on: ThisMonth
     } else {
         PcFrame(w.thisMonth, month, { add() }, Place.THIS_MONTH, on.nav.onPlace, on.nav.onSettings) {
             PcCols {
-                Column(Modifier.width(400.dp).fillMaxHeight().verticalScroll(rememberScrollState())) {
+                // with the panel beside them the two columns share what is left (mockup `receipts-refused`)
+                Column((if (panel == null) Modifier.width(400.dp) else Modifier.weight(1f)).fillMaxHeight().verticalScroll(rememberScrollState())) {
                     Savings(s, lang)
                     Inbox(s, lang, on)
                     Recent(s.recent, lang)
@@ -79,6 +90,7 @@ fun ThisMonthScreen(s: ThisMonthState, phone: Boolean, lang: Lang, on: ThisMonth
                 Column(Modifier.weight(1f).fillMaxHeight().background(LocalPalette.current.surface).verticalScroll(rememberScrollState())) {
                     Spent(s, lang, on)
                 }
+                panel?.invoke()
             }
         }
     }
@@ -96,13 +108,27 @@ private fun Savings(s: ThisMonthState, lang: Lang) {
 @Composable
 private fun Inbox(s: ThisMonthState, lang: Lang, on: ThisMonthActions) {
     val w = LocalStrings.current
-    InboxRow(w.receiptsWaiting(s.receiptsWaiting), s.lastReceiptDate?.let { w.fromChatelaineLast(DateText.dayMonth(it, lang)) }, w.review, on.review)
+    when (val r = s.receipts) {
+        ReceiptsRow.Hidden -> Unit
+        ReceiptsRow.NoFolder -> InboxRow(w.chatelaineReceipts, w.noReceiptFolderChosen, w.choose, on.choose)
+        is ReceiptsRow.Unreachable -> InboxRow(w.receiptFolderNotFound, w.folderGone(r.folder), w.chooseAgain, on.choose)
+        is ReceiptsRow.Counted -> {
+            val year = s.month.substringBefore('-').toIntOrNull()
+            val last = r.last?.let { d ->
+                val day = DateText.dayMonth(d, lang)
+                w.fromChatelaineLast(if (d.year == year) day else w.dayAndYear(day, d.year))
+            }
+            // nothing waiting: nothing to review (mockup `this-month-quiet`)
+            InboxRow(w.receiptsWaiting(r.waiting), last, if (r.waiting > 0) w.review else null, on.review)
+            if (r.refused > 0) InboxRow(w.filesNotTakenCount(r.refused), w.filesStayInFolder, w.show, on.refused)
+        }
+    }
     InboxRow(w.bankStatement, s.lastStatementMonth?.let { ym -> monthStart(ym)?.let { w.lastImportedFor(DateText.monthName(it.month.ordinal + 1, lang)) } },
         w.import, on.import)
 }
 
 @Composable
-private fun InboxRow(title: String, line: String?, button: String, onClick: () -> Unit) {
+private fun InboxRow(title: String, line: String?, button: String?, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 72.dp).ruleBelow().padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -112,7 +138,26 @@ private fun InboxRow(title: String, line: String?, button: String, onClick: () -
             Txt(title, TesoriereType.strong)
             if (line != null) Txt(line, TesoriereType.small, LocalPalette.current.secondary)
         }
-        SecondaryButton(button, onClick = onClick)
+        if (button != null) SecondaryButton(button, onClick = onClick)
+    }
+}
+
+/**
+ * The files of the receipt folder not taken, each with its reason (SPEC R30, mockup
+ * `receipts-refused`): on the phone a task screen, on the PC a panel beside This month.
+ */
+@Composable
+fun ReceiptsRefused(refused: List<Pair<String, Refusal>>, phone: Boolean, onClose: () -> Unit) {
+    val w = LocalStrings.current
+    val p = LocalPalette.current
+    PickerFrame(w.filesNotTaken, w.folderFiles(refused.size), phone, onClose, width = 400.dp) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) { Txt(w.filesNotTakenNote, TesoriereType.small, p.secondary) }
+        refused.forEach { (name, why) ->
+            Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).ruleBelow().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Txt(name, TesoriereType.strong)
+                Txt(refusalText(why, w), TesoriereType.small, p.secondary)
+            }
+        }
     }
 }
 

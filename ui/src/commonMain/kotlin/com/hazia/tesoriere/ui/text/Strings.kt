@@ -35,6 +35,27 @@ interface Strings {
     fun of(plan: String): String
     fun amountOf(spent: String, plan: String): String
 
+    // the receipt folder on This month (SPEC R16 Receipts on This month, R28, R30; the fourth set of mockups)
+    val noReceiptFolderChosen: String
+    val choose: String
+    val receiptFolderNotFound: String
+    val chooseAgain: String
+    val show: String
+    val filesStayInFolder: String
+    val filesNotTaken: String
+    val filesNotTakenNote: String
+    val cannotBeRead: String
+    /** `Documents/Chatelaine is gone or no longer allowed. No receipt was recorded.` */
+    fun folderGone(folder: String): String
+    /** `3 files not taken`; one file is the builder's count form. */
+    fun filesNotTakenCount(n: Int): String
+    /** `3 of the receipt folder’s files`. */
+    fun folderFiles(n: Int): String
+    /** A file in a format above the highest Tesoriere reads (SPEC R30). */
+    fun needsNewerFormat(version: Int): String
+    /** A file in another currency than the Profile's (SPEC R30, R47). */
+    fun inCurrency(file: String, profile: String): String
+
     // receipt review
     val close: String
     val later: String

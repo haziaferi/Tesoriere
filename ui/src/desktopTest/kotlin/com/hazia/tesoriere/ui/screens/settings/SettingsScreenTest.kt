@@ -26,6 +26,7 @@ import com.hazia.tesoriere.ui.boundsOf
 import com.hazia.tesoriere.ui.checkScreen
 import com.hazia.tesoriere.ui.clickables
 import com.hazia.tesoriere.ui.frame.LocalSystemBands
+import com.hazia.tesoriere.ui.pcTest
 import com.hazia.tesoriere.ui.phoneTest
 import com.hazia.tesoriere.ui.screens.MockupData
 import com.hazia.tesoriere.ui.screens.PlaceNav
@@ -82,6 +83,35 @@ class SettingsScreenTest {
             else listOf("Aspetto e lingua", "Acciaio", "Malva", "Come il dispositivo", "Italiano, come il dispositivo", "All’apertura dell’app",
                 "2 collegate", "3 elementi", "No")
         }) { phone, lang -> SettingsScreen(state(lang), phone, lang, on) }
+
+    // SPEC:R16 SPEC:R28
+    @Test
+    fun `the receipt folder is named as the device names it`() {
+        val tree = "content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FChatelaine"
+        val s = settingsState(d.copy(receiptSettings = d.receiptSettings!!.copy(folder = tree)), app, LookChoices(), Lang.EN, DeviceState()) {
+            if (it == tree) "Documents/Chatelaine" else it
+        }
+        assertEquals("Documents/Chatelaine", s.folder)
+        assertTrue(s.receipts)
+    }
+
+    // SPEC:R28 SPEC:R112
+    @Test
+    fun `a Profile while another holds the receipt folder has no Chatelaine receipts section`() {
+        val other = settingsState(d, app.copy(receiptProfileId = "p-other"), LookChoices(), Lang.EN, DeviceState(trashItems = 3))
+        assertEquals(false, other.receipts)
+        checkScreen(FrameKind(null), texts = { lang ->
+            if (lang == Lang.EN) listOf("Look and language", "Your data", "3 items") else listOf("Aspetto e lingua", "I tuoi dati", "3 elementi")
+        }) { phone, lang -> SettingsScreen(other.copy(deviceLang = lang), phone, lang, on) }
+        phoneTest {
+            show { SettingsScreen(other, true, Lang.EN, on) }
+            for (t in listOf("Chatelaine receipts", "Receipt folder", "Pick up receipts", "Category links")) onNodeWithText(t, substring = true).assertDoesNotExist()
+        }
+        pcTest {
+            show { SettingsScreen(other, false, Lang.EN, on) }
+            onNodeWithText("Category links", substring = true).assertDoesNotExist()
+        }
+    }
 
     // SPEC:R34
     @Test

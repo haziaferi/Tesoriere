@@ -32,6 +32,12 @@ interface Platform {
     /** The receipt folder [ref] names, or null when it cannot be reached here (SPEC R28, R30). */
     fun receiptFolder(ref: String): ReceiptFolder?
 
+    /**
+     * The receipt folder [ref] as the user knows it (SPEC R16 Chatelaine receipts setup): on Android
+     * the document tree's path after its volume, on Windows the path as Windows writes it.
+     */
+    fun folderName(ref: String): String
+
     /** The system's file picker for [kind]; the file read whole, or null when none was picked. */
     suspend fun openFile(kind: FileKind): OpenedFile?
 }

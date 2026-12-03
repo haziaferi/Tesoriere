@@ -23,6 +23,9 @@ sealed interface Screen {
      */
     data class Pick(val what: Picker, val part: Int? = null) : Screen
     data object ReceiptReview : Screen
+
+    /** The receipt folder's files not taken (SPEC R30): a task screen on the phone, a panel beside This month on the PC. */
+    data object ReceiptsRefused : Screen
     data object StatementImport : Screen
     data object SciFinImport : Screen
 

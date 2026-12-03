@@ -74,7 +74,10 @@ fun main() {
     val repo = (opening as? StoreOpening.Opened)?.let { ProfileRepository(it.store, SystemClock, ids) }
     val notices = opening?.let(::startNotices) ?: listOf(StartNotice.AlreadyOpen)
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Swing)
-    val model = AppModel(repo, SystemClock, ids, DesktopPlatform(), scope, notices)
+    val platform = DesktopPlatform()
+    val model = AppModel(repo, SystemClock, ids, platform, scope, notices)
+    // the folder chooser speaks the app's language (SPEC R16 Chatelaine receipts setup)
+    platform.language = { model.state.value.lang }
     val nav = Nav()
     val fontScale = TextScale.read()
     application {
@@ -82,8 +85,10 @@ fun main() {
         var open by remember { mutableStateOf(true) }
         Window(onCloseRequest = { closeAfterWrites(model, scope, { open = false }, ::exitApplication) }, state = state, title = En.appName, visible = open) {
             window.minimumSize = Dimension(1024, 700)
+            platform.owner = window
             // back to the window: the store and the day are read again, so an app left open across
-            // the 1st shows the new month (SPEC R70), as Android does on resume
+            // the 1st shows the new month (SPEC R70), as Android does on resume, and the receipt
+            // folder is scanned once they are shown (SPEC R29 On open)
             DisposableEffect(window) {
                 val focus = object : WindowAdapter() {
                     override fun windowGainedFocus(e: WindowEvent?) = model.reload()
