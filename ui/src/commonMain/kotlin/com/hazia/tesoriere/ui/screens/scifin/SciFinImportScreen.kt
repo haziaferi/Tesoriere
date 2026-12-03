@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -99,12 +101,14 @@ fun SciFinImportScreen(
     behind: @Composable () -> Unit = {},
     panel: (@Composable () -> Unit)? = null,
     panelAction: Boolean = false,
+    /** The import's Profiles are being written: Import is off meanwhile (PR D review, M2). */
+    writing: Boolean = false,
 ) {
     when (val step = flow.step) {
         null -> behind()
         SciFinStep.NeedsPassword, is SciFinStep.WrongPassword -> Password(flow, step is SciFinStep.WrongPassword, phone, lang, on, behind)
         is SciFinStep.Refused -> Refusal(flow.name, step.problem, phone, on, behind)
-        is SciFinStep.Review -> Review(flow, step.read, phone, lang, on, panel, panelAction)
+        is SciFinStep.Review -> Review(flow, step.read, phone, lang, on, panel, panelAction, writing)
     }
 }
 
@@ -153,11 +157,14 @@ private fun Password(flow: SciFinFlow, wrong: Boolean, phone: Boolean, lang: Lan
     val s = LocalStrings.current
     val p = LocalPalette.current
     var typed by remember { mutableStateOf("") }
-    val open = @Composable { PrimaryAction(s.openTheBackup, typed.isNotEmpty(), Modifier.testTag("open")) { on.open(typed) } }
+    // off while the password is tried: the key takes a while (SPEC R133)
+    val canOpen = typed.isNotEmpty() && !flow.busy
+    val tryIt = { if (canOpen) on.open(typed) }
+    val open = @Composable { PrimaryAction(s.openTheBackup, canOpen, Modifier.testTag("open")) { tryIt() } }
     val body: @Composable ColumnScope.() -> Unit = {
         Column(Modifier.fillMaxWidth().padding(horizontal = if (phone) 16.dp else 0.dp, vertical = 12.dp)) {
             Txt(s.passwordOfBackup, TesoriereType.small, p.secondary)
-            TextEntry(typed, { typed = it }, password = true, tag = "password")
+            TextEntry(typed, { typed = it }, password = true, tag = "password", onDone = tryIt)
             if (wrong) Txt(s.wrongPassword, TesoriereType.small, modifier = Modifier.padding(top = 8.dp).testTag("wrong-password"))
         }
     }
@@ -205,12 +212,14 @@ private fun Refusal(name: String, problem: SciFinRead.Refused, phone: Boolean, o
 
 /** The review (mockups `scifin-review`, `scifin-card`): each Profile's counts, then what asks a category, and Import. */
 @Composable
-private fun Review(flow: SciFinFlow, read: SciFinRead.Ok, phone: Boolean, lang: Lang, on: SciFinActions, panel: (@Composable () -> Unit)?, panelAction: Boolean) {
+private fun Review(
+    flow: SciFinFlow, read: SciFinRead.Ok, phone: Boolean, lang: Lang, on: SciFinActions, panel: (@Composable () -> Unit)?, panelAction: Boolean, writing: Boolean,
+) {
     val s = LocalStrings.current
     val line = s.schemaLine(read.version, read.exportedAt?.let { DateText.dayMonth(it, lang) })
     val waiting = flow.waiting()
     val note = if (waiting.isNotEmpty()) s.needCategory(waiting) else null
-    val import = @Composable { PrimaryAction(s.importProfiles(read.profiles.size), flow.canConfirm, Modifier.testTag("import"), on.confirm) }
+    val import = @Composable { PrimaryAction(s.importProfiles(read.profiles.size), flow.canConfirm && !writing, Modifier.testTag("import"), on.confirm) }
     val asks = flow.asks()
     if (phone) {
         Task(s.importSciFin, line, on.close, {
@@ -246,8 +255,8 @@ private fun Counts(read: SciFinRead.Ok, lang: Lang) {
     val s = LocalStrings.current
     read.review.profiles.forEach { c ->
         SectionHead(s.arrivesAsNew(c.name))
-        // a Profile with its Savings unset shows no figure, as Savings itself does (SPEC R49)
-        FigureRow(s.savings, c.savings?.let { MoneyText.format(it, lang) } ?: "")
+        // a Profile with its Savings unset reads as Savings does then (SPEC R49; owner, 2026-12-03)
+        FigureRow(s.savings, c.savings?.let { MoneyText.format(it, lang) } ?: s.notSetYet)
         FigureRow(s.goals, c.goals.toString())
         FigureRow(s.categories, c.categories.toString())
         FigureRow(s.recurringExpenses, c.recurringExpenses.toString())
@@ -339,17 +348,17 @@ fun SciFinNewCategory(ask: SciFinAsk, phone: Boolean, lang: Lang, onAdd: (String
 
 /** A field typed into, as the payee's: the surface with an ink underline, 48 dp high. */
 @Composable
-private fun TextEntry(value: String, onValue: (String) -> Unit, password: Boolean, tag: String) {
+private fun TextEntry(value: String, onValue: (String) -> Unit, password: Boolean, tag: String, onDone: () -> Unit = {}) {
     val p = LocalPalette.current
     BasicTextField(
-        // one line, kept by taking no line break: singleLine would report an empty field cut at 200 % text
-        value, { onValue(it.replace("\n", "")) },
+        value, onValue,
         Modifier.fillMaxWidth().heightIn(min = Dims.control).testTag(tag).clip(TesoriereShapes.field).background(p.surface)
             .drawBehind { val w = 2.dp.toPx(); drawRect(p.ink, Offset(0f, size.height - w), size.copy(height = w)) },
         textStyle = TesoriereType.body.copy(color = p.ink),
-        keyboardOptions = if (password) KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false)
-        else KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-        maxLines = 1,
+        keyboardOptions = if (password) KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Done)
+        else KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        singleLine = true,
         visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
         cursorBrush = SolidColor(p.ink),
         decorationBox = { inner -> Box(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), contentAlignment = Alignment.CenterStart) { inner() } },

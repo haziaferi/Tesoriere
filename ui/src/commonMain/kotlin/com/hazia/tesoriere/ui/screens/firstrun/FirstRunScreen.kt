@@ -51,7 +51,11 @@ class FirstRunActions(val startEmpty: () -> Unit, val import: () -> Unit, val ch
  * picker, stands beside it.
  */
 @Composable
-fun FirstRunScreen(lang: Lang, languageChoice: LanguageChoice, on: FirstRunActions, phone: Boolean, panel: (@Composable () -> Unit)? = null) {
+fun FirstRunScreen(
+    lang: Lang, languageChoice: LanguageChoice, on: FirstRunActions, phone: Boolean, panel: (@Composable () -> Unit)? = null,
+    /** False while the first Profile is being written: the two ways in do nothing (PR D review, M2). */
+    enabled: Boolean = true,
+) {
     val p = LocalPalette.current
     val bands = LocalSystemBands.current
     if (phone) {
@@ -61,14 +65,14 @@ fun FirstRunScreen(lang: Lang, languageChoice: LanguageChoice, on: FirstRunActio
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = tall)
                     .padding(start = 16.dp + bands.start, end = 16.dp + bands.end, top = 24.dp + bands.top, bottom = 24.dp + bands.bottom),
                 verticalArrangement = Arrangement.Bottom,
-            ) { Body(lang, languageChoice, on) }
+            ) { Body(lang, languageChoice, on, enabled) }
         }
         return
     }
     Row(Modifier.fillMaxSize().background(p.page).padding(top = bands.top, bottom = bands.bottom, start = bands.start, end = bands.end)) {
         Box(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
             Column(Modifier.padding(top = 96.dp, bottom = 32.dp, start = 16.dp, end = 16.dp).widthIn(max = 480.dp).fillMaxWidth()) {
-                Body(lang, languageChoice, on)
+                Body(lang, languageChoice, on, enabled)
             }
         }
         panel?.invoke()
@@ -76,15 +80,15 @@ fun FirstRunScreen(lang: Lang, languageChoice: LanguageChoice, on: FirstRunActio
 }
 
 @Composable
-private fun Body(lang: Lang, languageChoice: LanguageChoice, on: FirstRunActions) {
+private fun Body(lang: Lang, languageChoice: LanguageChoice, on: FirstRunActions, enabled: Boolean) {
     val s = LocalStrings.current
     val p = LocalPalette.current
     Monogram(72.dp)
     FixedTextSize { Txt(s.appName, TesoriereType.figure, modifier = Modifier.padding(top = 24.dp)) }
     Txt(s.tagline, modifier = Modifier.padding(top = 8.dp))
     Column(Modifier.padding(top = 32.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Choice(s.startEmpty, s.startEmptyLine, on.startEmpty)
-        Choice(s.importSciFin, s.importSciFinLine, on.import)
+        Choice(s.startEmpty, s.startEmptyLine, enabled, on.startEmpty)
+        Choice(s.importSciFin, s.importSciFinLine, enabled, on.import)
     }
     Row(Modifier.padding(top = 32.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val line = if (languageChoice == LanguageChoice.DEVICE) s.languageLine(lang) else s.languagePicked
@@ -95,12 +99,12 @@ private fun Body(lang: Lang, languageChoice: LanguageChoice, on: FirstRunActions
 
 /** One way in (the mockups' `choice`): the surface with an edge, its name strong and its line under it, at least 88 dp high. */
 @Composable
-private fun Choice(title: String, line: String, onClick: () -> Unit) {
+private fun Choice(title: String, line: String, enabled: Boolean, onClick: () -> Unit) {
     val p = LocalPalette.current
     val shape = TesoriereShapes.control
     Column(
         Modifier.fillMaxWidth().heightIn(min = 88.dp)
-            .clickable(remember { MutableInteractionSource() }, LocalIndication.current, role = Role.Button, onClick = onClick)
+            .clickable(remember { MutableInteractionSource() }, LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
             .border(1.dp, p.edge, shape).clip(shape).background(p.surface).padding(16.dp),
     ) {
         Txt(title, TesoriereType.strong)

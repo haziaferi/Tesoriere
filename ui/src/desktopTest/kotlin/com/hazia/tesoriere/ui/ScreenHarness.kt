@@ -113,6 +113,8 @@ fun ComposeUiTest.overflowingText(): List<String> =
             val results = mutableListOf<TextLayoutResult>()
             n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
             val t = results.firstOrNull() ?: return@mapNotNull null
+            // an empty text cuts nothing: an empty single-line field reports its height overflowed at 200 %
+            if (t.layoutInput.text.isEmpty()) return@mapNotNull null
             // a line's own width: its left and right are placed in the paragraph, which may be wider than the box
             val linePast = (0 until t.lineCount).any { t.getLineRight(it) - t.getLineLeft(it) > t.size.width + 0.5f }
             if (t.didOverflowHeight || linePast) "${label(n)} (lines past $linePast, height ${t.didOverflowHeight})" else null

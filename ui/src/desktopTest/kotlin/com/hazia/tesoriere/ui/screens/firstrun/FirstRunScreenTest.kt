@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -134,6 +135,25 @@ class FirstRunScreenTest {
         assertEquals("Main", profiles.single().name, "SPEC R16 First run: Start empty names its Profile Main")
         assertNull(model.state.value.profile!!.savings.amount, "Savings unset (SPEC R49)")
         assertTrue(onAllNodes(hasText("This month")).fetchSemanticsNodes().isNotEmpty(), "This month is shown")
+    }
+
+    // SPEC:R16 (PR D review, M2)
+    @Test
+    fun `two taps on Start empty make one Profile`() = firstRun { model, _, repo ->
+        onNodeWithText("Start empty").performClick()
+        onNodeWithText("Start empty").performClick()
+        model.startEmpty()
+        waitUntil(timeoutMillis = 5_000) { model.state.value.profile != null }
+        runBlocking { model.awaitWrites() }
+        assertEquals(1, runBlocking { repo.profiles() }.size)
+    }
+
+    // SPEC:R16 (PR D review, M2)
+    @Test
+    fun `while the first Profile is written first run's choices are off`() = phoneTest {
+        show { FirstRunScreen(Lang.EN, LanguageChoice.DEVICE, none, true, enabled = false) }
+        onNodeWithText("Start empty").assertIsNotEnabled()
+        onNodeWithText("Import a Sci-Fin backup").assertIsNotEnabled()
     }
 
     // SPEC:R16

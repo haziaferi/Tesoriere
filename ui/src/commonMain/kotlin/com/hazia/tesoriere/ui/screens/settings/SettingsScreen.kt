@@ -38,8 +38,8 @@ import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereType
 
-/** The data rows phase 2b builds; until then each shows its state and opens nothing (phase 2 plan, provisional choices). */
-enum class DataRow { BACKUP, LOCK, PROFILES, TRASH, SCIENCE }
+/** The data rows: phase 2b builds the first five, which until then show their state and open nothing (phase 2 plan, provisional choices); [SCIFIN] opens the Sci-Fin import (SPEC R19). */
+enum class DataRow { BACKUP, LOCK, PROFILES, TRASH, SCIENCE, SCIFIN }
 
 /**
  * What Settings' rows do: [accent] switches at once; the theme, language and folder steps, the
@@ -115,6 +115,8 @@ private fun Rows(s: SettingsState, lang: Lang, on: SettingsActions, linksOpen: B
     SettingRow(w.profiles, if (!s.profilesOn) w.off else "") { on.data(DataRow.PROFILES) }
     SettingRow(w.trash, w.items(s.trashItems)) { on.data(DataRow.TRASH) }
     SettingRow(w.scienceTopics, if (!s.scienceOn) w.off else "") { on.data(DataRow.SCIENCE) }
+    // a Sci-Fin backup is read at any later time from the data settings (SPEC R19; owner, 2026-12-03)
+    SettingRow(w.importSciFin, "") { on.data(DataRow.SCIFIN) }
 }
 
 @Composable

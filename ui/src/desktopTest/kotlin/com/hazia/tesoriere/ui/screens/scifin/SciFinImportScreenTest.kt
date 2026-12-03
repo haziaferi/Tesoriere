@@ -7,7 +7,10 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import com.hazia.tesoriere.ui.FrameKind
@@ -44,6 +47,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -51,8 +55,9 @@ import kotlin.test.assertTrue
 class SciFinImportScreenTest {
     private val on = SciFinActions(close = {}, open = {}, pickAnother = {}, pick = {}, confirm = {}, nav = PlaceNav.NONE)
 
-    private fun flow(name: String, confirmable: Boolean = false) = SciFinFlow().apply {
-        open(SciFinImportStateTest.file(name))
+    private fun flowOf(file: OpenedFile) = SciFinFlow().apply { runBlocking { open(file) } }
+
+    private fun flow(name: String, confirmable: Boolean = false) = flowOf(SciFinImportStateTest.file(name)).apply {
         if (confirmable) {
             asks().filter { !it.card }.forEach { pick(it, "c-groc") }
             asks().filter { it.card }.forEach { create(it, "Card payments", "c-card") }
@@ -97,10 +102,9 @@ class SciFinImportScreenTest {
     // SPEC:R139 SPEC:R16
     @Test
     fun `a card whose payments need a category has its own section, and the note names it with the expense`() {
-        val f = SciFinFlow().apply { open(OpenedFile("card.json", SciFinImportStateTest.CARD_FILE.encodeToByteArray())) }
+        val f = flowOf(OpenedFile("card.json", SciFinImportStateTest.CARD_FILE.encodeToByteArray()))
         // each given its category, so the action's spot holds Import alone, as the bare frame's
-        val given = SciFinFlow().apply {
-            open(OpenedFile("card.json", SciFinImportStateTest.CARD_FILE.encodeToByteArray()))
+        val given = flowOf(OpenedFile("card.json", SciFinImportStateTest.CARD_FILE.encodeToByteArray())).apply {
             asks().forEach { pick(it, "c-home") }
         }
         checkScreen(FrameKind(null), texts = { lang ->
@@ -177,7 +181,7 @@ class SciFinImportScreenTest {
                 "Each Sci-Fin Profile in it arrives as a new Profile here; nothing is merged into this one.")) onNodeWithText(t).assertExists()
             assertTrue(onAllNodes(hasText("That password does not open", substring = true)).fetchSemanticsNodes().isEmpty(), "no wrong-password line before a wrong try")
         }
-        f.tryPassword("violet staircase 4")
+        runBlocking { f.tryPassword("violet staircase 4") }
         checkStep(f) { lang ->
             if (lang == Lang.EN) listOf("That password does not open this file. Nothing was imported. Try again.")
             else listOf("Questa password non apre il file. Non è stato importato nulla. Riprova.")
@@ -198,7 +202,7 @@ class SciFinImportScreenTest {
             SciFinImportStateTest.text("schema-10-encrypted.json").replace("\"encrypted\": 1", "\"encrypted\": 2") to "This backup is locked in a newer way",
         )
         for ((text, title) in others) phoneTest {
-            val f = SciFinFlow().apply { open(OpenedFile("sci-fin-backup.json", text.encodeToByteArray())); tryPassword("violet staircase 42") }
+            val f = flowOf(OpenedFile("sci-fin-backup.json", text.encodeToByteArray())).apply { runBlocking { tryPassword("violet staircase 42") } }
             show { SciFinImportScreen(f, true, Lang.EN, on) }
             onNodeWithText(title).assertExists()
             assertTrue(onAllNodes(hasText("Nothing was imported", substring = true)).fetchSemanticsNodes().isNotEmpty() ||
@@ -206,55 +210,211 @@ class SciFinImportScreenTest {
         }
     }
 
-    // SPEC:R19 SPEC:R16
+    // SPEC:R16 SPEC:R137 (PR D review, M3)
     @Test
-    fun `from first run, Import opens the backup, a new category is made in it, and Import 1 Profile opens This month`() {
+    fun `the review as it opens, Import off and three names waiting, keeps its frame with the note above Import at every size`() {
+        val f = flowOf(OpenedFile("three.json", SciFinImportStateTest.THREE_FILE.encodeToByteArray()))
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            if (lang == Lang.EN) listOf("Orbita card payment, Phone and Orbita card need a category before this can be imported.", "Import 1 Profile")
+            else listOf("Orbita card payment, Phone e Orbita card hanno bisogno di una categoria prima di importare.", "Importa 1 Profilo")
+        }) { phone, lang -> SciFinImportScreen(f, phone, lang, on) }
+    }
+
+    // SPEC:R49 SPEC:R16 (PR D review, M5)
+    @Test
+    fun `a Sci-Fin Profile with Savings unset reads Not set yet`() {
+        val f = flowOf(OpenedFile("unset.json", SciFinImportStateTest.CARD_FILE.replace("\"savings\":100000,", "").encodeToByteArray()))
+        phoneTest {
+            show { SciFinImportScreen(f, true, Lang.EN, on) }
+            onNodeWithText("Not set yet").assertExists()
+        }
+    }
+
+    /**
+     * The whole app on a fresh store (with Main when [withProfile]) whose file picker gives [picked],
+     * at the phone's size, or the PC's; [generation] composes it anew, as an Activity recreated.
+     */
+    private fun appOn(
+        picked: () -> OpenedFile?, withProfile: Boolean = false, phone: Boolean = true,
+        block: suspend DesktopComposeUiTest.(AppModel, Nav, com.hazia.tesoriere.data.ProfileRepository, androidx.compose.runtime.MutableState<Int>) -> Unit,
+    ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {
-            phoneTest {
+            val run: suspend DesktopComposeUiTest.() -> Unit = {
                 val (repo, clock) = freshStore()
+                if (withProfile) runBlocking { repo.createProfile("Main", "p-1") }
                 val device = object : Platform by TestPlatform("en") {
-                    override suspend fun openFile(kind: FileKind): OpenedFile? =
-                        if (kind == FileKind.SCIFIN_BACKUP) SciFinImportStateTest.file("schema-10.json") else null
+                    override suspend fun openFile(kind: FileKind): OpenedFile? = if (kind == FileKind.SCIFIN_BACKUP) picked() else null
                 }
                 var n = 0
                 val model = AppModel(repo, clock, { "new-${++n}" }, device, scope)
                 val nav = Nav()
-                setContent { CompositionLocalProvider(LocalSystemBands provides MOCKUP_BANDS) { TesoriereApp(model, nav) } }
-                waitUntil(timeoutMillis = 5_000) { !model.state.value.loading }
-                onNodeWithText("Import a Sci-Fin backup").performClick()
-                waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Import 1 Profile")).fetchSemanticsNodes().isNotEmpty() }
-                onNodeWithText("Import 1 Profile").assertIsNotEnabled()
-                // Rent: a new category, typed
-                onAllNodes(hasText("Pick or create a category")).fetchSemanticsNodes().size.let { assertTrue(it >= 1) }
-                onAllNodes(hasText("Pick or create a category"))[0].performClick()
-                waitForIdle()
-                onNodeWithText("New category").performClick()
-                waitForIdle()
-                onNodeWithText("Name").assertExists()
-                onAllNodes(androidx.compose.ui.test.hasSetTextAction())[0].performTextInput("Housing")
-                waitForIdle()
-                onNodeWithText("Add Housing").performClick()
-                waitForIdle()
-                // any card still asking takes Groceries, the file's own
-                while (onAllNodes(hasText("Pick or create a category")).fetchSemanticsNodes().isNotEmpty()) {
-                    onAllNodes(hasText("Pick or create a category"))[0].performClick()
-                    waitForIdle()
-                    onNodeWithText("Groceries").performClick()
-                    waitForIdle()
+                val generation = androidx.compose.runtime.mutableStateOf(0)
+                setContent {
+                    androidx.compose.runtime.key(generation.value) {
+                        CompositionLocalProvider(LocalSystemBands provides MOCKUP_BANDS) { TesoriereApp(model, nav) }
+                    }
                 }
-                onNodeWithText("Housing").assertExists()
-                onNodeWithText("Import 1 Profile").assertIsEnabled().performClick()
-                waitUntil(timeoutMillis = 5_000) { model.state.value.profile != null }
+                waitUntil(timeoutMillis = 5_000) { !model.state.value.loading }
                 waitForIdle()
-                assertEquals(listOf<Screen>(Screen.AtPlace(Place.THIS_MONTH)), nav.stack.value)
-                val d = assertNotNull(model.state.value.profile)
-                assertEquals("Casa Prova", d.profile.name)
-                assertEquals("Housing", d.categories.single { c -> c.id == d.recurringExpenses.single().categoryId }.name)
-                assertEquals(1, runBlocking { repo.profiles() }.size)
+                block(model, nav, repo, generation)
             }
+            if (phone) phoneTest(run) else pcTest(run)
         } finally {
             scope.cancel()
         }
     }
+
+    private fun DesktopComposeUiTest.waitForText(t: String) =
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText(t, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+
+    // SPEC:R19 SPEC:R16
+    @Test
+    fun `from first run, Import opens the backup, a new category is made in it, and Import 1 Profile opens This month`() =
+        appOn({ SciFinImportStateTest.file("schema-10.json") }) { model, nav, repo, _ ->
+            onNodeWithText("Import a Sci-Fin backup").performClick()
+            waitForText("Import 1 Profile")
+            onNodeWithText("Import 1 Profile").assertIsNotEnabled()
+            // Rent: a new category, typed
+            onAllNodes(hasText("Pick or create a category"))[0].performClick()
+            waitForIdle()
+            onNodeWithText("New category").performClick()
+            waitForIdle()
+            onNodeWithText("Name").assertExists()
+            onNodeWithTag("category-name").performTextInput("Housing")
+            waitForIdle()
+            onNodeWithText("Add Housing").performClick()
+            waitForIdle()
+            // any card still asking takes Groceries, the file's own
+            while (onAllNodes(hasText("Pick or create a category")).fetchSemanticsNodes().isNotEmpty()) {
+                onAllNodes(hasText("Pick or create a category"))[0].performClick()
+                waitForIdle()
+                onNodeWithText("Groceries").performClick()
+                waitForIdle()
+            }
+            onNodeWithText("Housing").assertExists()
+            onNodeWithText("Import 1 Profile").assertIsEnabled().performClick()
+            waitUntil(timeoutMillis = 5_000) { model.state.value.profile != null && nav.stack.value == listOf<Screen>(Screen.AtPlace(Place.THIS_MONTH)) }
+            waitForIdle()
+            val d = assertNotNull(model.state.value.profile)
+            assertEquals("Casa Prova", d.profile.name)
+            assertEquals("Housing", d.categories.single { c -> c.id == d.recurringExpenses.single().categoryId }.name)
+            assertEquals(1, runBlocking { repo.profiles() }.size)
+            assertFalse(model.sciFin.started, "the file and its read are let go after Import (L9)")
+        }
+
+    // SPEC:R19 SPEC:R133 (PR D review, L10)
+    @Test
+    fun `an encrypted backup opened from first run, a wrong password and Close write nothing`() =
+        appOn({ SciFinImportStateTest.file("schema-10-encrypted.json") }) { model, nav, repo, _ ->
+            onNodeWithText("Import a Sci-Fin backup").performClick()
+            waitForText("Password of the backup")
+            onNodeWithTag("open").assertIsNotEnabled()
+            onNodeWithTag("password").performTextInput("violet staircase 4")
+            onNodeWithTag("open").performClick()
+            waitForText("That password does not open this file")
+            onNodeWithTag("close").performClick()
+            waitForIdle()
+            assertEquals(listOf<Screen>(Screen.AtPlace(Place.THIS_MONTH)), nav.stack.value)
+            onNodeWithText("Start empty").assertExists()
+            model.awaitWrites()
+            assertTrue(runBlocking { repo.profiles() }.isEmpty(), "nothing written")
+            assertFalse(model.sciFin.started, "Close lets the file go (L9)")
+        }
+
+    // SPEC:R133 (PR D review, L7)
+    @Test
+    fun `Enter on the password opens the backup`() =
+        appOn({ SciFinImportStateTest.file("schema-10-encrypted.json") }) { _, _, _, _ ->
+            onNodeWithText("Import a Sci-Fin backup").performClick()
+            waitForText("Password of the backup")
+            onNodeWithTag("password").performTextInput("violet staircase 42")
+            onNodeWithTag("password").performImeAction()
+            waitForText("Profile “Casa Prova”, arrives as a new Profile")
+        }
+
+    // SPEC:R19 (PR D review, L10)
+    @Test
+    fun `a schema-11 file opened from first run is refused, and Close writes nothing`() =
+        appOn({ SciFinImportStateTest.file("schema-11.json") }) { model, nav, repo, _ ->
+            onNodeWithText("Import a Sci-Fin backup").performClick()
+            waitForText("This backup is from a newer Sci-Fin")
+            onNodeWithTag("close").performClick()
+            waitForIdle()
+            assertEquals(listOf<Screen>(Screen.AtPlace(Place.THIS_MONTH)), nav.stack.value)
+            model.awaitWrites()
+            assertTrue(runBlocking { repo.profiles() }.isEmpty(), "nothing written")
+        }
+
+    // SPEC:R16 (PR D review, H1b)
+    @Test
+    fun `an open review outlives the screen composed anew, as when Android recreates the activity`() =
+        appOn({ SciFinImportStateTest.file("schema-10.json") }) { model, nav, _, generation ->
+            onNodeWithText("Import a Sci-Fin backup").performClick()
+            waitForText("Import 1 Profile")
+            onAllNodes(hasText("Pick or create a category"))[0].performClick()
+            waitForIdle()
+            onNodeWithText("Groceries").performClick()
+            waitForIdle()
+            generation.value++
+            waitForIdle()
+            assertEquals(Screen.SciFinImport, nav.current)
+            onNodeWithText("Import 1 Profile").assertExists()
+            assertTrue(model.sciFin.asks().any { it.categoryId == "c-groc" }, "the category given is kept")
+        }
+
+    // SPEC:R16 (PR D review, H1b)
+    @Test
+    fun `the import with no file open goes back to first run`() = appOn({ null }) { _, nav, _, _ ->
+        nav.go(Screen.SciFinImport)
+        waitUntil(timeoutMillis = 5_000) { nav.current == Screen.AtPlace(Place.THIS_MONTH) }
+        waitForIdle()
+        onNodeWithText("Start empty").assertExists()
+    }
+
+    // SPEC:R16 SPEC:R19 (PR D review, M2)
+    @Test
+    fun `while Import is written the review's Import is off`() {
+        val f = flow("schema-10.json", confirmable = true)
+        for (phone in listOf(true, false)) {
+            val run: suspend DesktopComposeUiTest.() -> Unit = {
+                show { SciFinImportScreen(f, phone, Lang.EN, on, writing = true) }
+                onNodeWithText("Import 1 Profile").assertIsNotEnabled()
+            }
+            if (phone) phoneTest(run) else pcTest(run)
+        }
+    }
+
+    // SPEC:R19 SPEC:R16 (PR D review, R19 entry)
+    @Test
+    fun `Settings' Import a Sci-Fin backup adds the file's Profiles beside Main and returns to Settings`() =
+        appOn({ SciFinImportStateTest.file("schema-10.json") }, withProfile = true) { model, nav, repo, _ ->
+            nav.go(Screen.Settings)
+            waitForIdle()
+            onNodeWithText("Import a Sci-Fin backup").performScrollTo().performClick()
+            waitForText("Import 1 Profile")
+            assertEquals(Screen.SciFinImport, nav.current)
+            while (onAllNodes(hasText("Pick or create a category")).fetchSemanticsNodes().isNotEmpty()) {
+                onAllNodes(hasText("Pick or create a category"))[0].performClick()
+                waitForIdle()
+                onNodeWithText("Groceries").performClick()
+                waitForIdle()
+            }
+            onNodeWithText("Import 1 Profile").assertIsEnabled().performClick()
+            waitUntil(timeoutMillis = 5_000) { nav.current == Screen.Settings }
+            model.awaitWrites()
+            assertEquals(listOf("Casa Prova", "Main"), runBlocking { repo.profiles() }.map { it.name }.sorted())
+            assertEquals("Main", model.state.value.profile?.profile?.name, "Main stays open")
+        }
+
+    // SPEC:R16 SPEC:R19 (PR D review, R19 entry)
+    @Test
+    fun `on the PC the password from Settings is a dialog over Settings`() =
+        appOn({ SciFinImportStateTest.file("schema-10-encrypted.json") }, withProfile = true, phone = false) { _, nav, _, _ ->
+            nav.go(Screen.Settings)
+            waitForIdle()
+            onNodeWithText("Import a Sci-Fin backup").performScrollTo().performClick()
+            waitForText("Password of the backup")
+            onNodeWithText("Look and language").assertExists()
+        }
 }

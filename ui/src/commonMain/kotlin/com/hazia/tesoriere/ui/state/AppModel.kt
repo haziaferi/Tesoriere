@@ -16,6 +16,7 @@ import com.hazia.tesoriere.model.ThemeChoice
 import com.hazia.tesoriere.payments.PaymentDraft
 import com.hazia.tesoriere.payments.Payments
 import com.hazia.tesoriere.ui.screens.entry.EntryFlow
+import com.hazia.tesoriere.ui.screens.scifin.SciFinFlow
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.text.resolve
@@ -207,26 +208,56 @@ class AppModel(
      * Start empty on first run (SPEC R16 First run, R49): the first Profile, named in the language in
      * use at that moment, with Savings unset; the look and language picked before it are kept.
      */
-    fun startEmpty() = firstWrite { r ->
+    fun startEmpty() = addProfiles({}) { r ->
+        // on first run only: a second tap, or one after an import, finds a Profile and does nothing
+        if (r.profiles().isNotEmpty()) return@addProfiles false
         val held = _state.value.choices
         val d = r.createProfile(_state.value.strings.firstProfileName, ids())
         keep(r, d.profileId, held)
+        true
     }
 
     /**
      * The Profiles of a Sci-Fin backup read whole, added as new Profiles (SPEC R19, R136); nothing is
      * added while Confirm is off ([com.hazia.tesoriere.engine.SciFinImport.canConfirm]). On first run
-     * the look and language picked before it are kept by the first of them.
+     * the look and language picked before it are kept by the first of them, and a Profile already
+     * there (a second tap) adds nothing. [done] is told whether the Profiles were added (SPEC R141).
      */
-    fun addSciFin(read: SciFinRead.Ok) = firstWrite { r ->
-        val held = _state.value.choices
+    fun addSciFin(read: SciFinRead.Ok, done: (Boolean) -> Unit = {}) {
         val first = _state.value.profile == null
-        val added = r.addSciFin(read)
-        if (first && added.isNotEmpty()) keep(r, r.open()?.profileId ?: added.first().profileId, held)
+        addProfiles(done) { r ->
+            if (first && r.profiles().isNotEmpty()) return@addProfiles false
+            val held = _state.value.choices
+            val added = r.addSciFin(read)
+            if (first && added.isNotEmpty()) keep(r, r.open()?.profileId ?: added.first().profileId, held)
+            added.isNotEmpty()
+        }
     }
 
-    /** The system's file picker for [kind] (SPEC R19, R26); null when none was picked. */
-    suspend fun openFile(kind: FileKind): OpenedFile? = platform.openFile(kind)
+    /**
+     * The Sci-Fin backup open in the import (SPEC R19), held here beside the way back, above the
+     * Activity, as [entry] is (PR D review, H1b); its password is never kept.
+     */
+    val sciFin = SciFinFlow()
+
+    /** The system's file picker for a Sci-Fin backup, then the file read; [then] runs once one is picked (SPEC R19). */
+    fun openSciFin(then: () -> Unit) {
+        scope.launch {
+            val f = platform.openFile(FileKind.SCIFIN_BACKUP) ?: return@launch
+            sciFin.open(f)
+            then()
+        }
+    }
+
+    /** The backup open with [password], its key derived off the main thread (SPEC R133). */
+    fun trySciFinPassword(password: String) {
+        scope.launch { sciFin.tryPassword(password) }
+    }
+
+    private val _adding = MutableStateFlow(false)
+
+    /** A write that adds Profiles (Start empty, an import) is under way: the buttons that start one are off (PR D review, M2). */
+    val adding: StateFlow<Boolean> = _adding.asStateFlow()
 
     /** A new id from the app's source, for a record made before it is written. */
     fun newId(): String = ids()
@@ -236,9 +267,22 @@ class AppModel(
         r.updateWithApp(profileId) { app, d -> app.copy(lookTheme = held.theme, lookAccent = held.accent, lookLanguage = held.language) to d }
     }
 
-    /** A write that may make the first Profile, then the store shown as it is. */
-    private fun firstWrite(block: suspend (ProfileRepository) -> Unit) = track {
-        guarded { r -> block(r); show(r.open(), r.appState()) }
+    /**
+     * A write that adds Profiles, one at a time: while one is under way another is ignored. Then the
+     * store is shown as it is, and [done] told whether [block] added them; a store that fails adds
+     * nothing (SPEC R141).
+     */
+    private fun addProfiles(done: (Boolean) -> Unit, block: suspend (ProfileRepository) -> Boolean) {
+        if (!_adding.compareAndSet(false, true)) return
+        track {
+            var ok = false
+            try {
+                guarded { r -> ok = block(r); show(r.open(), r.appState()) }
+            } finally {
+                _adding.value = false
+            }
+            done(ok)
+        }
     }
 
     fun setTheme(c: ThemeChoice) = choose { it.copy(theme = c) }

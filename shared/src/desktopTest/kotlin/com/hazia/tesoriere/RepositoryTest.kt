@@ -282,7 +282,7 @@ class RepositoryTest {
             val on = repo.lock()
             assertEquals(StoredLock(LockState.ON, lock), on, "the one row, whatever id it was given")
             assertTrue(Pin.matches(on.row!!, "482100"))
-            repo.setLock(on.row!!.copy(failedAttempts = Pin.nextFailedCount(on.row!!.failedAttempts)))
+            repo.setLock(on.row.copy(failedAttempts = Pin.nextFailedCount(on.row.failedAttempts)))
             assertEquals(1, repo.lock().row!!.failedAttempts)
         }
         TestDb.damage(file, "UPDATE app_lock SET iterations = 'abc'")

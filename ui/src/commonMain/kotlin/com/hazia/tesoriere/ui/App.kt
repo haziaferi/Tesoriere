@@ -26,12 +26,8 @@ import com.hazia.tesoriere.ui.screens.firstrun.FirstRunLanguagePicker
 import com.hazia.tesoriere.ui.screens.firstrun.FirstRunScreen
 import com.hazia.tesoriere.ui.screens.scifin.SciFinActions
 import com.hazia.tesoriere.ui.screens.scifin.SciFinCategoryPicker
-import com.hazia.tesoriere.ui.screens.scifin.SciFinFlow
 import com.hazia.tesoriere.ui.screens.scifin.SciFinImportScreen
 import com.hazia.tesoriere.ui.screens.scifin.SciFinNewCategory
-import com.hazia.tesoriere.ui.state.FileKind
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import com.hazia.tesoriere.ui.screens.ledger.LedgerActions
 import com.hazia.tesoriere.ui.screens.ledger.LedgerScreen
 import com.hazia.tesoriere.ui.screens.ledger.ledgerLines
@@ -41,6 +37,7 @@ import com.hazia.tesoriere.ui.screens.plan.planState
 import com.hazia.tesoriere.ui.screens.reports.ReportsActions
 import com.hazia.tesoriere.ui.screens.reports.ReportsScreen
 import com.hazia.tesoriere.ui.screens.reports.reportsState
+import com.hazia.tesoriere.ui.screens.settings.DataRow
 import com.hazia.tesoriere.ui.screens.settings.SettingsActions
 import com.hazia.tesoriere.ui.screens.settings.SettingsScreen
 import com.hazia.tesoriere.ui.screens.settings.settingsState
@@ -68,15 +65,13 @@ val PHONE_MAX_WIDTH = 600.dp
 fun TesoriereApp(model: AppModel, nav: Nav) {
     val ui by model.state.collectAsState()
     val stack by nav.stack.collectAsState()
-    // the Sci-Fin backup open in the import, kept while its pickers open over the review
-    val sciFin = remember { SciFinFlow() }
     TesoriereTheme(ui.look.dark, ui.look.accent) {
         CompositionLocalProvider(LocalStrings provides ui.strings) {
             BoxWithConstraints(Modifier.fillMaxSize().background(LocalPalette.current.page)) {
                 val phone = maxWidth < PHONE_MAX_WIDTH
                 val d = ui.profile
                 if (!ui.loading && ui.storeOpen) {
-                    if (d != null) Screens(ui, d, stack, phone, model, nav, model.entry) else FirstRun(ui, stack.last(), phone, model, nav, sciFin)
+                    if (d != null) Screens(ui, d, stack, phone, model, nav, model.entry) else FirstRun(ui, stack.last(), phone, model, nav)
                 }
             }
         }
@@ -87,54 +82,90 @@ fun TesoriereApp(model: AppModel, nav: Nav) {
  * First run, while no Profile exists (SPEC R16 First run): Start empty makes the first Profile and
  * opens This month; Change opens the language picker, a task screen on the phone and a panel
  * beside first run on the PC; Import opens a Sci-Fin backup and its review (SPEC R19), whose
- * password and refusals are dialogs over first run on the PC.
+ * password and refusals are dialogs over first run on the PC. While the first Profile is written,
+ * the two ways in are off (PR D review, M2).
  */
 @Composable
-private fun FirstRun(ui: AppUi, screen: Screen, phone: Boolean, model: AppModel, nav: Nav, sciFin: SciFinFlow) {
+private fun FirstRun(ui: AppUi, screen: Screen, phone: Boolean, model: AppModel, nav: Nav) {
     val choice = ui.choices.language
-    val scope = rememberCoroutineScope()
-    // the system's file picker; none picked leaves everything as it was
-    val openBackup = { then: () -> Unit -> scope.launch { model.openFile(FileKind.SCIFIN_BACKUP)?.let { sciFin.open(it); then() } }; Unit }
+    val adding by model.adding.collectAsState()
     val actions = FirstRunActions(
         startEmpty = { model.startEmpty(); nav.toPlace(Place.THIS_MONTH) },
-        import = { openBackup { nav.go(Screen.SciFinImport) } },
+        import = { model.openSciFin { nav.go(Screen.SciFinImport) } },
         changeLanguage = { nav.go(Screen.FirstRunLanguage) },
     )
     val picker = @Composable {
         FirstRunLanguagePicker(choice, ui.deviceLang, phone, onPick = { model.setLanguage(it); nav.back() }, onClose = { nav.back() })
     }
-    val first = @Composable { FirstRunScreen(ui.lang, choice, actions, phone) }
-    val import = SciFinActions(
-        close = { nav.back() },
-        open = sciFin::tryPassword,
-        pickAnother = { openBackup {} },
-        pick = { nav.go(Screen.SciFinPick(it.id, it.card)) },
-        confirm = { sciFin.read?.let(model::addSciFin); nav.toPlace(Place.THIS_MONTH) },
-        nav = PlaceNav(onPlace = nav::toPlace, onSettings = {}),
-    )
+    val first = @Composable { FirstRunScreen(ui.lang, choice, actions, phone, enabled = !adding) }
     when (screen) {
-        Screen.FirstRunLanguage -> if (phone) picker() else FirstRunScreen(ui.lang, choice, actions, phone, panel = picker)
-        Screen.SciFinImport -> SciFinImportScreen(sciFin, phone, ui.lang, import, behind = first)
-        is Screen.SciFinPick, is Screen.SciFinNew -> {
-            val (id, card) = if (screen is Screen.SciFinPick) screen.id to screen.card else (screen as Screen.SciFinNew).id to screen.card
-            val ask = sciFin.asks().firstOrNull { it.id == id && it.card == card }
-            if (ask == null) {
-                SciFinImportScreen(sciFin, phone, ui.lang, import, behind = first)
-                return
-            }
-            val panel = @Composable {
-                if (screen is Screen.SciFinPick) {
-                    SciFinCategoryPicker(sciFin, ask, phone, ui.lang, onPick = { sciFin.pick(ask, it); nav.back() },
-                        onNew = { nav.go(Screen.SciFinNew(id, card)) }, onClose = { nav.back() })
-                } else {
-                    // the new category's id is the file's until the import gives every record a new one (SPEC R136)
-                    SciFinNewCategory(ask, phone, ui.lang, onAdd = { sciFin.create(ask, it, model.newId()); nav.back(); nav.back() }, onClose = { nav.back() })
-                }
-            }
-            if (phone) panel() else SciFinImportScreen(sciFin, phone, ui.lang, import, behind = first, panel = panel, panelAction = screen is Screen.SciFinNew)
-        }
+        Screen.FirstRunLanguage -> if (phone) picker() else FirstRunScreen(ui.lang, choice, actions, phone, panel = picker, enabled = !adding)
+        // on first run the rail's places lead nowhere: the import's review has no live ones (PR D review, L8)
+        Screen.SciFinImport, is Screen.SciFinPick, is Screen.SciFinNew ->
+            SciFinScreens(ui, screen, phone, model, nav, PlaceNav.NONE, behind = first, imported = { nav.toPlace(Place.THIS_MONTH) })
         else -> first()
     }
+}
+
+/** Leaves the Sci-Fin import for the screen it was opened from, letting the file and its read go (PR D review, L9). */
+private fun leaveSciFin(model: AppModel, nav: Nav) {
+    while (nav.current.let { it == Screen.SciFinImport || it is Screen.SciFinPick || it is Screen.SciFinNew }) {
+        if (!nav.back()) break
+    }
+    model.sciFin.clear()
+}
+
+/**
+ * The Sci-Fin import (SPEC R19), opened over [behind]: first run, or Settings' data rows. Its
+ * pickers stand beside the review on the PC; with no file open it goes back (PR D review, H1b).
+ * Import adds the file's Profiles and, once they are written, runs [imported]; a store that fails
+ * keeps the review (PR D review, L12).
+ */
+@Composable
+private fun SciFinScreens(
+    ui: AppUi, screen: Screen, phone: Boolean, model: AppModel, nav: Nav, places: PlaceNav,
+    behind: @Composable () -> Unit, imported: () -> Unit,
+) {
+    val sciFin = model.sciFin
+    if (!sciFin.started) {
+        LaunchedEffect(Unit) { leaveSciFin(model, nav) }
+        behind()
+        return
+    }
+    val adding by model.adding.collectAsState()
+    val import = SciFinActions(
+        close = { leaveSciFin(model, nav) },
+        open = model::trySciFinPassword,
+        pickAnother = { model.openSciFin {} },
+        pick = { nav.go(Screen.SciFinPick(it.id, it.card)) },
+        confirm = {
+            sciFin.read?.let { read ->
+                model.addSciFin(read) { ok -> if (ok) { imported(); leaveSciFin(model, nav) } }
+            }
+        },
+        nav = places,
+    )
+    val (id, card) = when (screen) {
+        is Screen.SciFinPick -> screen.id to screen.card
+        is Screen.SciFinNew -> screen.id to screen.card
+        else -> null to false
+    }
+    val ask = id?.let { sciFin.asks().firstOrNull { a -> a.id == it && a.card == card } }
+    if (ask == null) {
+        SciFinImportScreen(sciFin, phone, ui.lang, import, behind = behind, writing = adding)
+        return
+    }
+    val panel = @Composable {
+        if (screen is Screen.SciFinPick) {
+            SciFinCategoryPicker(sciFin, ask, phone, ui.lang, onPick = { sciFin.pick(ask, it); nav.back() },
+                onNew = { nav.go(Screen.SciFinNew(ask.id, ask.card)) }, onClose = { nav.back() })
+        } else {
+            // the new category's id is the file's until the import gives every record a new one (SPEC R136)
+            SciFinNewCategory(ask, phone, ui.lang, onAdd = { sciFin.create(ask, it, model.newId()); nav.back(); nav.back() }, onClose = { nav.back() })
+        }
+    }
+    if (phone) panel()
+    else SciFinImportScreen(sciFin, phone, ui.lang, import, behind = behind, panel = panel, panelAction = screen is Screen.SciFinNew, writing = adding)
 }
 
 /**
@@ -149,6 +180,15 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
     val places = PlaceNav(onPlace = nav::toPlace, onSettings = { nav.go(Screen.Settings) })
     val place = (stack.first() as? Screen.AtPlace)?.place ?: Place.THIS_MONTH
     val addPayment = { entry.start(ui.today); nav.go(Screen.AddPayment) }
+    val settings = @Composable {
+        SettingsScreen(
+            settingsState(d, ui.app, ui.choices, ui.deviceLang, ui.device), phone, ui.lang,
+            // the theme, language and folder steps, the links on the phone and a link's change
+            // wait for the second set of mockups (Task 5); the data rows but the import for phase 2b
+            SettingsActions(theme = LATER, accent = model::setAccent, language = LATER, folder = LATER, links = LATER,
+                link = { LATER() }, data = { if (it == DataRow.SCIFIN) model.openSciFin { nav.go(Screen.SciFinImport) } }, nav = places),
+        )
+    }
     when (screen) {
         Screen.AtPlace(Place.THIS_MONTH) -> ThisMonthScreen(
             // the receipt folder is read from phase 2's Task 15: until then none is counted
@@ -180,13 +220,9 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             reportsState(d, ui.today.ymKey(), ui.today, ui.trashed), ui.today, phone, ui.lang,
             ReportsActions(changeMonth = LATER, nav = places),
         )
-        Screen.Settings -> SettingsScreen(
-            settingsState(d, ui.app, ui.choices, ui.deviceLang, ui.device), phone, ui.lang,
-            // the theme, language and folder steps, the links on the phone and a link's change
-            // wait for the second set of mockups (Task 5); the data rows for phase 2b
-            SettingsActions(theme = LATER, accent = model::setAccent, language = LATER, folder = LATER, links = LATER,
-                link = { LATER() }, data = { LATER() }, nav = places),
-        )
+        Screen.Settings -> settings()
+        // the import from Settings' data rows (SPEC R19): Import adds the file's Profiles and comes back to Settings
+        Screen.SciFinImport, is Screen.SciFinPick, is Screen.SciFinNew -> SciFinScreens(ui, screen, phone, model, nav, places, behind = settings, imported = {})
         // no payment open, as after the process was ended: back to the place, never a payment of nothing
         Screen.AddPayment, is Screen.Split, is Screen.Pick -> if (!entry.started) LaunchedEffect(Unit) { nav.toPlace(place) } else EntryScreens(
             d, stack, entry, ui.today, place, phone, ui.lang,

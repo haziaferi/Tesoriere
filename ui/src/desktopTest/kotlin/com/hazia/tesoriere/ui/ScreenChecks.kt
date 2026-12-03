@@ -52,8 +52,8 @@ fun checkScreen(
                 if (dockGrows && phone) {
                     assertEquals(ref.copy(strip = null, dock = null), p.copy(strip = null, dock = null), "pinned elements, $where")
                     assertEquals(ref.dock!!.bottom, p.dock!!.bottom, "action's spot's foot, $where")
-                    assertEquals(ref.strip!!.bottom - ref.strip!!.top, p.strip!!.bottom - p.strip!!.top, "strip height, $where")
-                    assertEquals(p.dock!!.top, p.strip!!.bottom, "strip on the action's spot, $where")
+                    assertEquals(ref.strip!!.bottom - ref.strip.top, p.strip!!.bottom - p.strip.top, "strip height, $where")
+                    assertEquals(p.dock.top, p.strip.bottom, "strip on the action's spot, $where")
                 } else {
                     assertEquals(ref, p, "pinned elements, $where")
                 }
@@ -82,6 +82,6 @@ fun checkScreen(
         assertEquals(ref.dock!!.bottom, p.dock!!.bottom, "action's spot at 200 percent, $lang")
         if (p.bar != null) assertEquals(refBand.bottom - refBand.top, band.bottom - band.top, "bar height at 200 percent, $lang")
         else assertTrue(band.bottom - band.top >= refBand.bottom - refBand.top, "strip at least its height at 200 percent, $lang")
-        assertEquals(p.dock!!.top, band.bottom, "bar or strip on the action's spot at 200 percent, $lang")
+        assertEquals(p.dock.top, band.bottom, "bar or strip on the action's spot at 200 percent, $lang")
     }
 }

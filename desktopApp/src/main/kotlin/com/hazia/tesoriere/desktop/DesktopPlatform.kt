@@ -3,6 +3,7 @@ package com.hazia.tesoriere.desktop
 import com.hazia.tesoriere.receipts.FileReceiptFolder
 import com.hazia.tesoriere.receipts.ReceiptFolder
 import com.hazia.tesoriere.ui.state.FileKind
+import com.hazia.tesoriere.ui.state.MAX_OPENED_BYTES
 import com.hazia.tesoriere.ui.state.OpenedFile
 import com.hazia.tesoriere.ui.state.Platform
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +39,7 @@ class DesktopPlatform : Platform {
 
     /**
      * Windows' own Open dialog, on the window's thread, for a Sci-Fin backup (SPEC R19): a .json file,
-     * read whole. Its title is Windows' own, so it carries no word of the app's.
+     * read whole, or marked too large unread. Its title is Windows' own, so it carries no word of the app's.
      */
     override suspend fun openFile(kind: FileKind): OpenedFile? {
         if (kind != FileKind.SCIFIN_BACKUP) return null
@@ -49,7 +50,7 @@ class DesktopPlatform : Platform {
             dialog.isVisible = true
             dialog.files.firstOrNull().also { dialog.dispose() }
         } ?: return null
-        return withContext(Dispatchers.IO) { runCatching { OpenedFile(picked.name, picked.readBytes()) }.getOrNull() }
+        return withContext(Dispatchers.IO) { openedFile(picked) }
     }
 
     private fun query(key: String, value: String): String? = regQuery(key, value)
@@ -60,3 +61,16 @@ class DesktopPlatform : Platform {
     private fun regString(key: String, value: String): String? =
         query(key, value)?.let { Regex("""$value\s+REG_SZ\s+(\S*)""").find(it) }?.groupValues?.get(1)
 }
+
+/**
+ * [file] read whole; over [MAX_OPENED_BYTES] it is marked too large and left unread (PR D review);
+ * null when it cannot be read.
+ */
+internal fun openedFile(file: File): OpenedFile? = runCatching {
+    if (file.length() > MAX_OPENED_BYTES) OpenedFile(file.name, ByteArray(0), tooLarge = true)
+    else file.inputStream().use { input ->
+        // read no more than the cap, should the file have grown since its length was read
+        val bytes = input.readNBytes((MAX_OPENED_BYTES + 1).toInt())
+        if (bytes.size > MAX_OPENED_BYTES) OpenedFile(file.name, ByteArray(0), tooLarge = true) else OpenedFile(file.name, bytes)
+    }
+}.getOrNull()

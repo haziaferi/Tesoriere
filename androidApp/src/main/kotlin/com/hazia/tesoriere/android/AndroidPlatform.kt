@@ -7,8 +7,11 @@ import android.provider.OpenableColumns
 import android.provider.Settings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import com.hazia.tesoriere.receipts.ReceiptFolder
 import com.hazia.tesoriere.ui.state.FileKind
+import com.hazia.tesoriere.ui.state.MAX_OPENED_BYTES
 import com.hazia.tesoriere.ui.state.OpenedFile
 import com.hazia.tesoriere.ui.state.Platform
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,13 +50,30 @@ class AndroidPlatform(private val context: Context) : Platform {
         return withContext(Dispatchers.IO) {
             runCatching {
                 val resolver = context.contentResolver
-                val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-                    if (c.moveToFirst()) c.getString(0) else null
+                var size: Long? = null
+                val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
+                    if (!c.moveToFirst()) return@use null
+                    if (!c.isNull(1)) size = c.getLong(1)
+                    c.getString(0)
                 } ?: uri.lastPathSegment.orEmpty()
-                val bytes = resolver.openInputStream(uri)?.use { it.readBytes() } ?: return@runCatching null
-                OpenedFile(name, bytes)
+                // over the cap the file is refused unread (PR D review)
+                if ((size ?: 0L) > MAX_OPENED_BYTES) return@runCatching OpenedFile(name, ByteArray(0), tooLarge = true)
+                val bytes = resolver.openInputStream(uri)?.use(::readCapped) ?: return@runCatching null
+                if (bytes.size > MAX_OPENED_BYTES) OpenedFile(name, ByteArray(0), tooLarge = true) else OpenedFile(name, bytes)
             }.getOrNull()
         }
+    }
+
+    /** At most [MAX_OPENED_BYTES] and one byte of [input]: one more tells the file is over the cap, whatever its size said. */
+    private fun readCapped(input: InputStream): ByteArray {
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(64 * 1024)
+        while (out.size() <= MAX_OPENED_BYTES) {
+            val n = input.read(buffer, 0, minOf(buffer.size.toLong(), MAX_OPENED_BYTES + 1 - out.size()).toInt())
+            if (n < 0) break
+            out.write(buffer, 0, n)
+        }
+        return out.toByteArray()
     }
 
     companion object {

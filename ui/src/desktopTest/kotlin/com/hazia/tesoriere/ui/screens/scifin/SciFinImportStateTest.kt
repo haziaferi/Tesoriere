@@ -7,18 +7,26 @@ import com.hazia.tesoriere.ui.state.AppModel
 import com.hazia.tesoriere.ui.state.OpenedFile
 import com.hazia.tesoriere.ui.state.TestPlatform
 import com.hazia.tesoriere.ui.state.freshStore
+import com.hazia.tesoriere.ui.state.freshDatabase
 import com.hazia.tesoriere.ui.state.settled
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.async
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
+import com.hazia.tesoriere.ui.state.MAX_OPENED_BYTES
 import kotlinx.datetime.LocalDate
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotSame
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /** The Sci-Fin import's steps over the synthetic fixtures in shared/src/desktopTest/resources/scifin-backups/. */
@@ -97,7 +105,7 @@ class SciFinImportStateTest {
 
     // SPEC:R137 SPEC:R12
     @Test
-    fun `Confirm stays off until each recurring expense has a category`() {
+    fun `Confirm stays off until each recurring expense has a category`() = runBlocking {
         val flow = SciFinFlow()
         flow.open(file("schema-10.json"))
         // the card's payoff is filed first, so only the expense holds Confirm
@@ -115,7 +123,7 @@ class SciFinImportStateTest {
 
     // SPEC:R139 SPEC:R137
     @Test
-    fun `a card whose 40_00 sweep needs a payoff category asks for one beside its expense, and Confirm waits for both`() {
+    fun `a card whose 40_00 sweep needs a payoff category asks for one beside its expense, and Confirm waits for both`() = runBlocking {
         val flow = SciFinFlow()
         flow.open(OpenedFile("card.json", CARD_FILE.encodeToByteArray()))
         val asks = flow.asks()
@@ -129,6 +137,117 @@ class SciFinImportStateTest {
         assertEquals("c-card", flow.asks().single { it.card }.categoryId)
     }
 
+    // SPEC:R133 SPEC:R16 (PR D review, H1)
+    @Test
+    fun `the password's key is derived off the main thread, and Open is off while it runs`() {
+        val main = java.util.concurrent.Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+        try {
+            runBlocking(main) {
+                val flow = SciFinFlow()
+                flow.open(file("schema-10-encrypted.json"))
+                assertFalse(flow.busy)
+                val trying = launch { flow.tryPassword(password) }
+                yield()
+                assertTrue(flow.busy, "Open is off while the password is tried")
+                // the main thread is free while the key is derived: this runs before the try ends
+                val ranMeanwhile = async { trying.isActive }.await()
+                assertTrue(ranMeanwhile, "the main thread was held while the key was derived")
+                trying.join()
+                assertFalse(flow.busy)
+                assertIs<SciFinStep.Review>(flow.step)
+            }
+        } finally {
+            main.close()
+        }
+    }
+
+    // SPEC:R134 (PR D review, H1)
+    @Test
+    fun `a file over 50 MB is refused as no backup, unread`() = runBlocking {
+        val flow = SciFinFlow()
+        flow.open(OpenedFile("huge.json", ByteArray(0), tooLarge = true))
+        assertEquals(SciFinRefusal.NOT_A_BACKUP, assertIs<SciFinStep.Refused>(flow.step).problem.reason)
+        assertEquals(50L * 1024 * 1024, MAX_OPENED_BYTES)
+    }
+
+    // SPEC:R137 (PR D review, M6)
+    @Test
+    fun `the asks are worked out once per read`() = runBlocking {
+        val flow = SciFinFlow()
+        flow.open(OpenedFile("card.json", CARD_FILE.encodeToByteArray()))
+        val first = flow.asks()
+        assertSame(first, flow.asks(), "the same read gives the same asks")
+        flow.pick(first.single { !it.card }, "c-home")
+        assertNotSame(first, flow.asks(), "a new read, new asks")
+    }
+
+    // SPEC:R19 (PR D review, L9)
+    @Test
+    fun `clearing the import drops the file and what was read of it`() = runBlocking {
+        val flow = SciFinFlow()
+        flow.open(file("schema-10.json"))
+        assertTrue(flow.started)
+        flow.clear()
+        assertFalse(flow.started)
+        assertEquals(null, flow.step)
+        assertEquals(null, flow.read)
+        assertEquals("", flow.name)
+        assertTrue(flow.asks().isEmpty())
+    }
+
+    // SPEC:R19 SPEC:R16 (PR D review, M2)
+    @Test
+    fun `two taps on Import on first run add the file's Profiles once`() = withScope {
+        val (repo, clock) = freshStore()
+        var n = 0
+        val model = AppModel(repo, clock, { "new-${++n}" }, TestPlatform(), this)
+        model.settled { true }
+        val read = confirmed(file("schema-10.json"))
+        model.addSciFin(read)
+        model.addSciFin(read)
+        model.awaitWrites()
+        assertEquals(listOf("Casa Prova"), repo.profiles().map { it.name })
+        model.startEmpty()
+        model.awaitWrites()
+        assertEquals(listOf("Casa Prova"), repo.profiles().map { it.name }, "first run's choices do nothing once a Profile exists")
+    }
+
+    // SPEC:R141 SPEC:R19 (PR D review, L12)
+    @Test
+    fun `an import the store refuses says so, and adds nothing`() = withScope {
+        val db = freshDatabase()
+        val clock = com.hazia.tesoriere.TestClock(LocalDate(2026, 12, 12))
+        var n = 0
+        val repo = com.hazia.tesoriere.data.ProfileRepository(db, clock) { "id-${++n}" }
+        repo.createProfile("Main", "p-1")
+        // the same store under an id source that fails mid-write, as a store failing (disk full, busy): the transaction rolls back
+        val failing = com.hazia.tesoriere.data.ProfileRepository(db, clock) { error("no id") }
+        val model = AppModel(failing, clock, { "x" }, TestPlatform(), this)
+        model.settled { it.profile != null }
+        var done: Boolean? = null
+        model.addSciFin(confirmed(file("schema-10.json"))) { done = it }
+        model.awaitWrites()
+        assertEquals(false, done)
+        assertTrue(model.state.value.storeError)
+        assertEquals(listOf("Main"), repo.profiles().map { it.name })
+        var fine: Boolean? = null
+        AppModel(repo, clock, { "x-${System.nanoTime()}" }, TestPlatform(), this).apply {
+            settled { it.profile != null }
+            addSciFin(confirmed(file("schema-10.json"))) { fine = it }
+            awaitWrites()
+        }
+        assertEquals(true, fine)
+    }
+
+    /** [f] read, each ask given a new category. */
+    private suspend fun confirmed(f: OpenedFile): com.hazia.tesoriere.engine.SciFinRead.Ok {
+        val flow = SciFinFlow()
+        flow.open(f)
+        flow.asks().forEachIndexed { i, a -> flow.create(a, "Bills $i", "c-new-$i") }
+        assertTrue(flow.canConfirm)
+        return flow.read!!
+    }
+
     companion object {
         /** A linked card with no charge logged and a 40.00 sweep (SPEC R139), as SciFinImportTest's card file. */
         val CARD_FILE = """{"app":"sci-fin","schemaVersion":10,"profiles":[{"id":"p","name":"Mine","savings":100000,"settings":{},
@@ -138,6 +257,10 @@ class SciFinImportStateTest {
             "accounts":[{"id":"a-card","profileId":"p","name":"Orbita card","type":"credit","balance":4000,"linkedRecurringExpenseId":"r-card"}],
             "transactions":[{"id":"t-s0","profileId":"p","date":"2026-03-01","loggedAt":0,"payee":"Recurring sweep","amount":4000,"key":"rec:r-card","targetLabel":"x"}]}]}"""
 
+        /** [CARD_FILE] with a second recurring expense, Phone: three names wait for a category. */
+        val THREE_FILE = CARD_FILE.replace("""linkedAccountId":"a-card"}]""", """linkedAccountId":"a-card"},
+            {"id":"r-phone","profileId":"p","name":"Phone","amount":1200,"cadence":"monthly","firstDueDate":"2026-03-05","dueDate":"2026-04-05",
+              "dueDateAnchorDay":5,"dateMode":"fixedDate","lastSweptMonth":"2026-03"}]""")
 
         fun text(name: String): String {
             val root = System.getProperty("tesoriere.root") ?: error("tesoriere.root is not set")

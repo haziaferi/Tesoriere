@@ -232,6 +232,7 @@ object It : Strings {
     override val damaged = "Questo backup è danneggiato"
     override val damagedLine = "Una parte non si legge, quindi non è stato importato nulla. Esporta un nuovo backup da Sci-Fin."
     override val name = "Nome"
+    override val notSetYet = "Non ancora impostati"
     override fun schemaLine(schema: Int, exportedDay: String?) = "Schema $schema" + (exportedDay?.let { " · esportato ${il(it)}" } ?: "")
     override fun dayAndYear(day: String, year: Int) = "${first(day)} $year"
     override fun arrivesAsNew(profile: String) = "Profilo “$profile”, arriva come nuovo Profilo"

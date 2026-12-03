@@ -228,6 +228,8 @@ interface Strings {
     val damaged: String
     val damagedLine: String
     val name: String
+    /** Savings unset (SPEC R49), as the set-savings mockup words it. */
+    val notSetYet: String
     /** `Schema 10 · exported 1 December`, or the schema alone when the file names no day. */
     fun schemaLine(schema: Int, exportedDay: String?): String
     /** A day with its year, as the backup's Exported row: `1 December 2026`. */

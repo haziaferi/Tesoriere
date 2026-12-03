@@ -25,12 +25,16 @@ class TestPlatform(override val deviceLanguage: String = "en", dark: Boolean = f
 
 /** A store on a fresh temporary file, opened through the guard as the app opens it. */
 suspend fun freshStore(today: LocalDate = LocalDate(2026, 12, 12)): Pair<ProfileRepository, TestClock> {
-    val dir = Files.createTempDirectory("tesoriere-ui-test").toFile().apply { deleteOnExit() }
-    val opening = openTesoriereDatabase(File(dir, "tesoriere.db"), today, "test")
-    val db = (opening as StoreOpening.Opened<TesoriereDatabase>).store
     val clock = TestClock(today)
     var n = 0
-    return ProfileRepository(db, clock) { "id-${++n}" } to clock
+    return ProfileRepository(freshDatabase(today), clock) { "id-${++n}" } to clock
+}
+
+/** The database of a fresh store, for a test that opens it with repositories of its own. */
+suspend fun freshDatabase(today: LocalDate = LocalDate(2026, 12, 12)): TesoriereDatabase {
+    val dir = Files.createTempDirectory("tesoriere-ui-test").toFile().apply { deleteOnExit() }
+    val opening = openTesoriereDatabase(File(dir, "tesoriere.db"), today, "test")
+    return (opening as StoreOpening.Opened<TesoriereDatabase>).store
 }
 
 /** The model's state once [ready] holds, within five seconds. */

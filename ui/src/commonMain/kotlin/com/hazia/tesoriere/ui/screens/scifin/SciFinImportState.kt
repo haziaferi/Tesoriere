@@ -11,6 +11,8 @@ import com.hazia.tesoriere.model.Cadence
 import com.hazia.tesoriere.model.Money
 import com.hazia.tesoriere.ui.state.OpenedFile
 import com.hazia.tesoriere.ui.state.decodeText
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlin.math.abs
 
@@ -69,7 +71,8 @@ fun sciFinAsks(read: SciFinRead.Ok): List<SciFinAsk> {
         p.accounts.mapNotNull { a ->
             // a card asks when the engine would file rows under a payoff category for it (SPEC R139)
             val probed = SciFinImport.addCategoryForCard(read, a.id, "probe", PROBE)
-            if (probed == read) return@mapNotNull null
+            // the engine gives [read] itself back when the card asks nothing
+            if (probed === read) return@mapNotNull null
             val filed = probed.profiles.first { it.profileId == p.profileId }.transactions.filter { it.categoryId == PROBE }
             SciFinAsk(true, a.id, p.profileId, p.profile.name, a.name, filed.sumOf { abs(it.amount) }, null,
                 a.payoffCategoryId.takeIf { c -> p.categories.any { it.id == c } })
@@ -90,21 +93,58 @@ class SciFinFlow {
         private set
     var envelopeExportedAt: LocalDate? by mutableStateOf(null)
         private set
+
+    /** The file is being read or its password tried: Open stays off meanwhile. */
+    var busy: Boolean by mutableStateOf(false)
+        private set
     private var text = ""
 
-    /** [file] read as text (UTF-8, or Windows-1252) and its first step. */
-    fun open(file: OpenedFile) {
-        name = file.name
-        text = decodeText(file.bytes)
-        envelopeExportedAt = BackupCrypto.locked(text)?.exportedAt
-        step = sciFinStep(text, null)
+    /** Whether a file is open: with none, no import screen shows. */
+    val started: Boolean get() = step != null
+
+    /**
+     * [file] read as text (UTF-8, or Windows-1252) and its first step, worked out off the calling
+     * thread; a file over [com.hazia.tesoriere.ui.state.MAX_OPENED_BYTES] is no backup (PR D review).
+     */
+    suspend fun open(file: OpenedFile) {
+        busy = true
+        try {
+            val (t, day, first) = withContext(Dispatchers.Default) {
+                if (file.tooLarge) Triple("", null, SciFinStep.Refused(SciFinRead.Refused(SciFinRefusal.NOT_A_BACKUP)))
+                else decodeText(file.bytes).let { t -> Triple(t, BackupCrypto.locked(t)?.exportedAt, sciFinStep(t, null)) }
+            }
+            name = file.name
+            text = t
+            envelopeExportedAt = day
+            step = first
+        } finally {
+            busy = false
+        }
     }
 
-    /** The file opened with [password]; a wrong one again counts the tries (SPEC R133). */
-    fun tryPassword(password: String) {
-        val next = sciFinStep(text, password)
-        val before = step
-        step = if (next is SciFinStep.WrongPassword && before is SciFinStep.WrongPassword) SciFinStep.WrongPassword(before.tries + 1) else next
+    /**
+     * The file opened with [password], its key derived off the calling thread (the file sets how
+     * hard, SPEC R133); a wrong one again counts the tries.
+     */
+    suspend fun tryPassword(password: String) {
+        if (busy) return
+        busy = true
+        try {
+            val t = text
+            val next = withContext(Dispatchers.Default) { sciFinStep(t, password) }
+            val before = step
+            step = if (next is SciFinStep.WrongPassword && before is SciFinStep.WrongPassword) SciFinStep.WrongPassword(before.tries + 1) else next
+        } finally {
+            busy = false
+        }
+    }
+
+    /** The file and what was read of it let go: after Close, and once imported (PR D review, L9). */
+    fun clear() {
+        name = ""
+        text = ""
+        envelopeExportedAt = null
+        step = null
     }
 
     /** The file read whole, while the review is open. */
@@ -113,7 +153,18 @@ class SciFinFlow {
     /** Whether Confirm is on (SPEC R137, R139). */
     val canConfirm: Boolean get() = read?.let(SciFinImport::canConfirm) == true
 
-    fun asks(): List<SciFinAsk> = read?.let(::sciFinAsks).orEmpty()
+    private var asksOf: SciFinRead.Ok? = null
+    private var asksCache: List<SciFinAsk> = emptyList()
+
+    /** What asks a category, worked out once per read (PR D review, M6). */
+    fun asks(): List<SciFinAsk> {
+        val r = read ?: return emptyList()
+        if (r !== asksOf) {
+            asksCache = sciFinAsks(r)
+            asksOf = r
+        }
+        return asksCache
+    }
 
     /** The names of what still waits for a category, for the note under the review. */
     fun waiting(): List<String> = asks().filter { it.categoryId == null }.map { it.name }
