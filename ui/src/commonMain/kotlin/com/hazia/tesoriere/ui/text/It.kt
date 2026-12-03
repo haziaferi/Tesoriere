@@ -100,14 +100,13 @@ object It : Strings {
 
     override val newPayment = "Nuovo pagamento"
     override val payment = "Pagamento"
-    override val income = "Entrata"
     override val amount = "Importo"
     override val category = "Categoria"
     override val splitAcrossCategories = "Dividi tra più categorie"
     override val spentWithThisPayment = "Speso, con questo pagamento"
     override val splitThePayment = "Dividi il pagamento"
     override val parts = "Parti"
-    override val uncategorisedForNow = "Per ora senza categoria"
+    override val leftToFile = "Da archiviare"
     override val uncategorised = "Senza categoria"
     override val addAPart = "Aggiungi una parte"
     override val date = "Data"
@@ -120,9 +119,8 @@ object It : Strings {
     override val movedFromSavings = "Spostati dai Risparmi"
     override fun inAll(total: String) = "$total in tutto"
     override fun savePayment(amount: String) = "Salva pagamento, $amount"
-    override fun saveUncategorised(remainder: String) = "Salva, $remainder senza categoria"
-    override fun splitStrip(inCategories: String, uncategorised: String) =
-        "$inCategories in categorie · $uncategorised per ora senza categoria"
+    override fun splitNote(remainder: String) = "$remainder non sono ancora in una categoria. Assegnali a una parte per salvare."
+    override fun splitStrip(inCategories: String, left: String) = "$inCategories in categorie · $left da archiviare"
     override fun loggedByHandInto(month: String) = "Inserito a mano, ${a(month)}"
     override fun categoryWithPayment(category: String, spent: String, plan: String) =
         "$category questo mese, con questo pagamento: $spent di $plan"

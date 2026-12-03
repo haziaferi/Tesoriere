@@ -267,7 +267,7 @@ def split_parts():
         f'<button class="field" style="flex:1" data-purpose="part/category"><span>{c}</span><span class="caret">▾</span></button>'
         f'<button class="field" style="width:128px;justify-content:flex-end" data-purpose="part/amount"><span class="num">{eur(v)}</span></button></div>'
         for c, v in parts)
-    rem = (f'<div class="row rule-b line2" data-row><span class="strong">{t("Uncategorised for now", "Per ora senza categoria")}</span>'
+    rem = (f'<div class="row rule-b line2" data-row><span class="strong">{t("Left to file", "Da archiviare")}</span>'
            f'<span class="num">{eur(20.00)}</span></div>')
     add = f'<div class="row"><button class="secondary" data-purpose="part/add">{t("Add a part", "Aggiungi una parte")}</button></div>'
     return rows + rem + add
@@ -294,20 +294,29 @@ def pay_fields():
     return "".join(out)
 
 
+def split_save():
+    """Save stays off while a remainder is left (R23; owner, 2026-12-03)."""
+    return f'<button class="primary off" aria-disabled="true" data-purpose="split/save">{t("Save payment, €120.00", "Salva pagamento, 120,00 €")}</button>'
+
+
+def split_note():
+    return t("€20.00 is in no category yet. Give it to a part to save.", "20,00 € non sono ancora in una categoria. Assegnali a una parte per salvare.")
+
+
 def split_editor():
-    save = f'<button class="primary cut" data-drawn data-purpose="split/save">{t("Save, €20.00 uncategorised", "Salva, 20,00 € senza categoria")}</button>'
+    save = f'<div class="small" style="margin:0 0 4px">{split_note()}</div>{split_save()}'
     head = phone_head(t("Split the payment", "Dividi il pagamento"), t("Ikea San Giuliano · 11 December", "Ikea San Giuliano · 11 dicembre"), left=(t("Close", "Chiudi"), "close/split"))
     sec = f'<div class="sec"><span>{t("Parts", "Parti")}</span><span>{eur(120)} {t("in all", "in tutto")}</span></div>'
     phone = phone_frame(head, split_card() + sec + split_parts(), save,
-                        strip=f'<div class="small">{t("€100.00 in categories · €20.00 uncategorised for now", "100,00 € in categorie · 20,00 € per ora senza categoria")}</div>')
-    pc = (f'{rail("ledger")}<main>{pc_top(t("Split the payment", "Dividi il pagamento"), None, f"""<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/split">{t("Close", "Chiudi")}</button>{save}</div>""")}'
+                        strip=f'<div class="small">{t("€100.00 in categories · €20.00 left to file", "100,00 € in categorie · 20,00 € da archiviare")}</div>')
+    pc = (f'{rail("ledger")}<main>{pc_top(t("Split the payment", "Dividi il pagamento"), None, f"""<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/split">{t("Close", "Chiudi")}</button>{split_save()}</div>""")}'
           f'<div class="cols" style="grid-template-columns:360px minmax(0,1fr)"><div class="col">{split_card()}{pay_fields()}</div>'
-          f'<div class="col" style="background:var(--surface)">{sec}{split_parts()}</div></div></main>')
+          f'<div class="col" style="background:var(--surface)">{sec}{split_parts()}<div class="row small">{split_note()}</div></div></div></main>')
     return phone, pc
 
 
-def first_run():
-    body = (f'<div class="mark big cut" data-drawn>T</div>'
+def first_body():
+    return (f'<div class="mark big cut" data-drawn>T</div>'
             f'<h1 class="fig" data-text-scale="fixed" style="margin-top:24px">Tesoriere</h1>'
             f'<p style="margin-top:8px;max-width:34em">{t("Savings, categories and the receipts Chatelaine sends, kept on this device.", "Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo.")}</p>'
             f'<div style="display:flex;flex-direction:column;gap:16px;margin-top:32px" data-ctx="choices">'
@@ -318,6 +327,13 @@ def first_run():
             f'<div class="line2" style="margin-top:32px;align-items:center" data-ctx="lang"><span class="small">'
             f'{t("Language: English, as the device", "Lingua: italiano, come il dispositivo")}</span>'
             f'<button class="quiet" data-purpose="language/change">{t("Change", "Cambia")}</button></div>')
+
+
+FIRST_BODY = lambda: first_body()
+
+
+def first_run():
+    body = first_body()
     phone = (f'<div class="phone"><div class="sys-top" aria-hidden="true"><span>12:30</span></div>'
              f'<div style="flex:1;padding:24px 16px;display:flex;flex-direction:column;justify-content:flex-end">{body}</div>'
              f'<div class="sys-bottom" aria-hidden="true"><i></i></div></div>')
@@ -466,16 +482,15 @@ def settings():
     return phone, pc
 
 
-def entry_fields():
-    kind = (f'<div class="row" data-ctx="kind"><span class="seg" role="radiogroup">'
-            f'<span class="on" role="radio" data-purpose="kind/payment">{t("Payment", "Pagamento")}</span>'
-            f'<span role="radio" data-purpose="kind/income">{t("Income", "Entrata")}</span></span></div>')
+def entry_fields(amount_=23.40, source=None):
+    # Payment only in phase 2: the Payment/Income switch waits for phase 2b's Income screens (owner, 2026-12-03)
     amount = (f'<div class="row"><div class="small">{t("Amount", "Importo")}</div>'
-              f'<div class="fig" data-text-scale="fixed" style="border-bottom:2px solid var(--ink);padding-bottom:4px">{eur(23.40)}</div></div>')
+              f'<div class="fig" data-text-scale="fixed" style="border-bottom:2px solid var(--ink);padding-bottom:4px">{eur(amount_)}</div></div>')
     rows = [(t("Payee", "Beneficiario"), "Farmacia Centrale", "entry/payee"),
             (t("Date", "Data"), t("Today, Wednesday 2 December", "Oggi, mercoledì 2 dicembre"), "entry/date"),
             (t("Category", "Categoria"), t("Health", "Salute"), "entry/category"),
-            (t("From", "Da"), t("Savings", "Risparmi"), "entry/source")]
+            (t("From", "Da"), source or t("Savings", "Risparmi"), "entry/source")]
+    kind = ""
     fields = "".join(f'<div class="row"><div class="small">{lbl}</div><button class="field" data-purpose="{pur}">'
                      f'<span>{val}</span><span class="caret">▾</span></button></div>' for lbl, val, pur in rows)
     split = (f'<div class="row"><button class="secondary" data-purpose="entry/split">'
@@ -959,7 +974,7 @@ def has_action():
 
 
 def pc_split(panel):
-    save = f'<button class="primary cut" data-drawn data-purpose="split/save">{t("Save, €20.00 uncategorised", "Salva, 20,00 € senza categoria")}</button>'
+    save = split_save()
     sec = f'<div class="sec"><span>{t("Parts", "Parti")}</span><span>{eur(120)} {t("in all", "in tutto")}</span></div>'
     return (f'{rail("ledger")}<main>{pc_top(t("Split the payment", "Dividi il pagamento"), None, f"""<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/split">{t("Close", "Chiudi")}</button>{"" if has_action() else save}</div>""")}'
             f'<div class="cols" style="grid-template-columns:300px minmax(0,1fr) 380px"><div class="col list">{split_card()}{pay_fields()}</div>'
@@ -1166,6 +1181,118 @@ def ledger_labels():
     return task(t("Ledger", "Registro"), t("Rows the app writes itself", "Righe che l’app scrive da sé"), rows, rail="ledger", left=False)
 
 
+# third set (phase 2 plan, PR D, 2026-12-03): what Tasks 12–14 found no mockup for ------------------------------------
+
+def dialog(title, body, primary, primary_purpose, quiet, quiet_purpose):
+    return (f'<div class="scrim" data-ctx="dialog"><div class="dialog cut" data-drawn role="dialog" aria-modal="true">'
+            f'<h2 class="title">{title}</h2><p style="margin-top:8px">{body}</p>'
+            f'<div class="acts"><button class="primary cut" data-drawn data-purpose="{primary_purpose}">{primary}</button>'
+            f'<button class="quiet" style="align-self:flex-start" data-purpose="{quiet_purpose}">{quiet}</button></div></div></div>')
+
+
+def goal_short():
+    """R54: a payment from a Goal holding less than its total; Save asks first, and Savings pays the rest."""
+    src = t("Holiday", "Vacanze")
+    fields = entry_fields(450, src)
+    save = f'<button class="primary cut" data-purpose="entry/save">{t("Save payment, €450.00", "Salva pagamento, 450,00 €")}</button>'
+    head = phone_head(t("New payment", "Nuovo pagamento"), t("Logged by hand, into December", "Inserito a mano, a dicembre"), left=CLOSE("close/entry"))
+    phone = phone_frame(head, fields, save,
+                        strip=f'<div class="small">{t("Health this month, with this payment: €462.00 of €40.00", "Salute questo mese, con questo pagamento: 462,00 € di 40,00 €")}</div>')
+    pc = (f'{rail("this")}<main>{pc_top(t("New payment", "Nuovo pagamento"), None, f"""<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/entry">{t("Close", "Chiudi")}</button>{save}</div>""")}'
+          f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 420px"><div class="col list" style="background:var(--surface)">{fields}</div></div></main>')
+    d = dialog(t("Holiday holds €400.00", "Vacanze contiene 400,00 €"),
+               t("This payment takes all of it, and the other €50.00 comes from Savings.", "Questo pagamento lo prende tutto, e gli altri 50,00 € vengono dai Risparmi."),
+               t("Take €50.00 from Savings", "Prendi 50,00 € dai Risparmi"), "goal-short/save",
+               t("Change the payment", "Modifica il pagamento"), "goal-short/change")
+    return phone + d, pc + d
+
+
+def first_run_chosen():
+    """First run once a language is picked by hand: the line names it, no longer 'as the device'."""
+    phone, pc = first_run()
+    old = t("Language: English, as the device", "Lingua: italiano, come il dispositivo")
+    new = t("Language: English", "Lingua: italiano")
+    return phone.replace(old, new), pc.replace(old, new)
+
+
+def first_run_language():
+    """Change on first run opens the language picker: a task screen on the phone, a panel beside first run on the PC."""
+    phone, _ = pick_language()
+    _, pc = first_run()
+    pc = (f'<div style="display:grid;grid-template-columns:minmax(0,1fr) 420px;min-height:100%">'
+          f'<div style="display:flex;justify-content:center;padding-top:96px"><div style="width:480px">{FIRST_BODY()}</div></div>{side()}</div>')
+    return phone, pc
+
+
+REFUSALS = {  # SciFinRefusal: (title en, title it, line en, line it)
+    "not-a-backup": ("This is not a Sci-Fin backup", "Questo non è un backup di Sci-Fin",
+                     "Tesoriere cannot read it as a backup file. Nothing was imported.",
+                     "Tesoriere non riesce a leggerlo come file di backup. Non è stato importato nulla."),
+    "other-app": ("This backup is from another app", "Questo backup viene da un’altra app",
+                  "It was not made by Sci-Fin. Nothing was imported.",
+                  "Non è stato creato da Sci-Fin. Non è stato importato nulla."),
+    "newer-format": ("This backup is locked in a newer way", "Questo backup è cifrato in un modo più recente",
+                     "Its encryption is newer than this Tesoriere can open. Nothing was imported.",
+                     "La sua cifratura è più recente di quella che questo Tesoriere sa aprire. Non è stato importato nulla."),
+    "damaged": ("This backup is damaged", "Questo backup è danneggiato",
+                "Part of it cannot be read, so none of it was imported. Export a new backup from Sci-Fin.",
+                "Una parte non si legge, quindi non è stato importato nulla. Esporta un nuovo backup da Sci-Fin."),
+}
+
+
+def scifin_refusal(kind):
+    te, ti, le, li = REFUSALS[kind]
+    body = f'<div class="row"><div class="title">{t(te, ti)}</div><p style="margin-top:8px">{t(le, li)}</p></div>'
+    act = f'<button class="secondary" data-purpose="scifin/other">{t("Pick another file", "Scegli un altro file")}</button>'
+    return task(t("Import a Sci-Fin backup", "Importa un backup di Sci-Fin"), "sci-fin-backup-2026-12-01.json", body, act, rail="")
+
+
+def scifin_card():
+    """R139: a card whose payoff rows need a payoff category, beside the recurring expenses' ask."""
+    phone, pc = scifin_review()
+    card = (f'<div class="sec"><span>{t("A category for each card’s payments", "Una categoria per i pagamenti di ogni carta")}</span></div>'
+            f'<div class="row small">{t("Sci-Fin paid Orbita card off with no category. Its payments go into the category you give it, so what the card paid counts once.", "Sci-Fin saldava Orbita card senza categoria. I suoi pagamenti vanno nella categoria che le dai, così ciò che la carta ha pagato conta una volta sola.")}</div>'
+            f'<div class="row rule-b"><div class="line2"><span class="strong">Orbita card</span><span class="num">{eur(40)}</span></div>'
+            f'<button class="field" style="margin-top:8px" data-purpose="scifin/card-category"><span>{t("Pick or create a category", "Scegli o crea una categoria")}</span><span class="caret">▾</span></button></div>')
+    old_note = t("Car insurance needs a category before this can be imported.", "Assicurazione auto ha bisogno di una categoria prima di importare.")
+    new_note = t("Car insurance and Orbita card need a category before this can be imported.", "Assicurazione auto e Orbita card hanno bisogno di una categoria prima di importare.")
+    anchor = '<div class="dock'
+    phone = phone.replace(old_note, new_note)
+    i = phone.find("</main>")
+    phone = phone[:i] + card + phone[i:] if i >= 0 else phone
+    pc = pc.replace(old_note, new_note)
+    j = pc.rfind(f'<div class="row small">{new_note}</div>')
+    pc = pc[:j] + card + pc[j:] if j >= 0 else pc
+    return phone, pc
+
+
+def scifin_pick_category():
+    """The category picker of the import review: the backup's own categories, by name only; New category at the top."""
+    body = new_category_row() + "".join(opt(t(en, it), purpose="scifin/pick-category") for en, it, *_ in CATS)
+    return task(t("Category", "Categoria"), t("For Car insurance, €462.00 a year · in Profile “Main”", "Per Assicurazione auto, 462,00 € all’anno · nel Profilo “Main”"),
+                body, rail="")
+
+
+def scifin_new_category():
+    """New category from the import review: a name only (R137), created in the Profile being imported."""
+    body = (f'<div class="row"><div class="small">{t("Name", "Nome")}</div><div class="field" data-drawn><span>{t("Insurance", "Assicurazioni")}</span></div></div>'
+            f'<div class="row small">{t("It is created in Profile “Main” as it arrives, with a plan of €0.00.", "Viene creata nel Profilo “Main” al suo arrivo, con un piano di 0,00 €.")}</div>')
+    act = f'<button class="primary cut" data-drawn data-purpose="category/add">{t("Add Insurance", "Aggiungi Assicurazioni")}</button>'
+    return task(t("New category", "Nuova categoria"), t("For Car insurance", "Per Assicurazione auto"), body, act, rail="")
+
+
+def pc_scifin_beside(fn):
+    """A step opened from the import review: the review stays in view with the panel beside it."""
+    def make():
+        phone, _ = fn()
+        panel = side()
+        _, review = pc_scifin_review()
+        review = review.replace('grid-template-columns:minmax(0,1fr) minmax(0,1fr)"', 'grid-template-columns:minmax(0,1fr) minmax(0,1fr) 400px"', 1)
+        review = review[:review.rfind("</div></main>")] + panel + "</div></main>"
+        return phone, review
+    return make
+
+
 SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "receipt-close": lambda: receipt_review(dialog=True), "statement-import": statement_import,
            "split-editor": split_editor, "add-payment": add_payment, "first-run": first_run, "ledger": ledger, "plan": plan, "reports": reports,
@@ -1189,7 +1316,12 @@ SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "ledger-labels": pc_ledger_labels,
            "this-month-quiet": this_month_quiet, "reports-early": reports_early, "plan-cadences": pc_plan_cadences,
            "pick-cadence": beside(pick_cadence, pc_plan),
-           **{f"notice-{k}": (lambda k=k: notice(k)) for k in NOTICES}}
+           **{f"notice-{k}": (lambda k=k: notice(k)) for k in NOTICES},
+           # third set (PR D, 2026-12-03)
+           "goal-short": goal_short, "first-run-chosen": first_run_chosen, "first-run-language": first_run_language,
+           **{f"scifin-refused-{k}": over_first_run(lambda k=k: scifin_refusal(k), info=False) for k in REFUSALS},
+           "scifin-card": scifin_card, "scifin-pick-category": pc_scifin_beside(scifin_pick_category),
+           "scifin-new-category": pc_scifin_beside(scifin_new_category)}
 
 
 def main():

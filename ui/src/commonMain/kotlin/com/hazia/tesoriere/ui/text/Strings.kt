@@ -84,14 +84,13 @@ interface Strings {
     // a payment, the split editor, the ledger
     val newPayment: String
     val payment: String
-    val income: String
     val amount: String
     val category: String
     val splitAcrossCategories: String
     val spentWithThisPayment: String
     val splitThePayment: String
     val parts: String
-    val uncategorisedForNow: String
+    val leftToFile: String
     val uncategorised: String
     val addAPart: String
     val date: String
@@ -104,8 +103,8 @@ interface Strings {
     val movedFromSavings: String
     fun inAll(total: String): String
     fun savePayment(amount: String): String
-    fun saveUncategorised(remainder: String): String
-    fun splitStrip(inCategories: String, uncategorised: String): String
+    fun splitNote(remainder: String): String
+    fun splitStrip(inCategories: String, left: String): String
     fun loggedByHandInto(month: String): String
     fun categoryWithPayment(category: String, spent: String, plan: String): String
     fun categoryThisMonth(category: String): String

@@ -80,14 +80,13 @@ object En : Strings {
 
     override val newPayment = "New payment"
     override val payment = "Payment"
-    override val income = "Income"
     override val amount = "Amount"
     override val category = "Category"
     override val splitAcrossCategories = "Split across categories"
     override val spentWithThisPayment = "Spent, with this payment"
     override val splitThePayment = "Split the payment"
     override val parts = "Parts"
-    override val uncategorisedForNow = "Uncategorised for now"
+    override val leftToFile = "Left to file"
     override val uncategorised = "Uncategorised"
     override val addAPart = "Add a part"
     override val date = "Date"
@@ -100,9 +99,8 @@ object En : Strings {
     override val movedFromSavings = "Moved from Savings"
     override fun inAll(total: String) = "$total in all"
     override fun savePayment(amount: String) = "Save payment, $amount"
-    override fun saveUncategorised(remainder: String) = "Save, $remainder uncategorised"
-    override fun splitStrip(inCategories: String, uncategorised: String) =
-        "$inCategories in categories · $uncategorised uncategorised for now"
+    override fun splitNote(remainder: String) = "$remainder is in no category yet. Give it to a part to save."
+    override fun splitStrip(inCategories: String, left: String) = "$inCategories in categories · $left left to file"
     override fun loggedByHandInto(month: String) = "Logged by hand, into $month"
     override fun categoryWithPayment(category: String, spent: String, plan: String) =
         "$category this month, with this payment: $spent of $plan"
