@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
         app.platform.documents.attach(launch)
         app.platform.trees.attach(launchTree)
         onBackPressedDispatcher.addCallback(this) {
-            if (!app.nav.back()) finish()
+            if (!app.nav.systemBack()) finish()
         }
         setContent {
             val model by app.model.collectAsState()

@@ -61,12 +61,46 @@ object En : Strings {
         "${n(lines, "line", "lines")} from ${n(categories, "Chatelaine category", "Chatelaine categories")}"
     override fun unlinkedNote(lines: Int) = "New in Chatelaine, with no category of this name here. " +
         if (lines == 1) "Its line is in no category yet." else "Its $lines lines are in no category yet."
-    override fun needsCategory(name: String) = "$name needs a category before this can be recorded."
+    override fun unlinkedMovedNote(lines: Int) = "New in Chatelaine, with no category of this name here. " +
+        if (lines == 1) "Its line is in a category on this receipt; nothing is linked." else "Its $lines lines are in categories on this receipt; nothing is linked."
+    override fun needsCategory(names: List<String>) =
+        "${joined(names, "and")} ${if (names.size == 1) "needs" else "need"} a category before this can be recorded."
     override fun record(total: String) = "Record $total"
     override fun noCategoryYet(name: String) = "$name: no category yet"
-    override fun closeReceiptBody(linesMoved: Int) =
-        if (linesMoved == 1) "Your change here will be lost: 1 line moved to another category. The receipt stays waiting."
-        else "Your changes here will be lost: $linesMoved lines moved to another category. The receipt stays waiting."
+    override fun closeReceiptBody(linesMoved: Int, source: String?, links: List<Pair<String, String>>, added: List<String>): String {
+        val pieces = listOfNotNull(
+            if (linesMoved > 0) "${n(linesMoved, "line", "lines")} moved to another category" else null,
+            source?.let { "the source changed to $it" },
+        ) + links.map { (c, t) -> "$c linked to $t" } +
+            listOfNotNull(if (added.isEmpty()) null else "${joined(added, "and")} added as ${if (added.size == 1) "a category" else "categories"}")
+        val one = linesMoved + (if (source != null) 1 else 0) + links.size + added.size == 1
+        return "${if (one) "Your change here will be lost" else "Your changes here will be lost"}: ${pieces.joinToString(", ")}. The receipt stays waiting."
+    }
+    override val leaveForLater = "Leave this receipt for later?"
+    override val laterAndLose = "Later, and lose the changes"
+    override fun lineLabel(name: String, pack: String?, quantity: Int) =
+        (if (quantity > 1) "$quantity × " else "") + name + (pack?.let { ", $it" } ?: "")
+    override fun namesDiffer(chatelaine: String, category: String) = "Called $chatelaine in Chatelaine; linked here to $category."
+    override fun renameInChatelaine(chatelaine: String, category: String) =
+        "$chatelaine is linked to $category. Rename it $category in Chatelaine so the names match."
+    override fun addedAsCategory(name: String) = "$name added as a category."
+    override val bankRowToPair = "Bank row to pair"
+    override fun nameAndDay(name: String, day: String) = "$name, $day"
+    override fun fromTheBank(categories: List<String>) = "${categories.joinToString(", ")}, from the bank · pairing records it now, as one payment"
+    override fun pairsWithBankRow(text: String, day: String, amount: String) = "Pairs with the bank row $text of $day, $amount"
+    override val fileTheDifference = "File the difference"
+    override val moveALine = "Move a line"
+    override fun nowIn(category: String) = "now in $category"
+    override val inNoCategoryYet = "in no category yet"
+    override fun movesKeepsLink(chatelaine: String) = "Moves this line on this receipt only. $chatelaine from Chatelaine keeps its link."
+    override fun movesStaysUnlinked(chatelaine: String) = "Moves this line on this receipt only. $chatelaine from Chatelaine stays unlinked."
+    override fun linkNamed(name: String) = "Link $name"
+    override fun chatelaineCategoryWith(lines: Int) = "A Chatelaine category with ${n(lines, "line", "lines")} on this receipt"
+    override fun linkNote(name: String) =
+        "$name from Chatelaine goes into the category you pick, on this receipt and the next ones. You can change it in the settings."
+    override val addACategory = "Add a category"
+    override val planPerMonth = "Plan per month"
+    override fun filedHere(name: String) = "$name from Chatelaine will be filed here, on this receipt and the next ones."
 
     override val suggestedReceipt = "Suggested receipt"
     override val pair = "Pair"

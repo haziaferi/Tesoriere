@@ -73,10 +73,46 @@ interface Strings {
     fun fromChatelaineMoreWaiting(n: Int): String
     fun linesFrom(lines: Int, categories: Int): String
     fun unlinkedNote(lines: Int): String
-    fun needsCategory(name: String): String
+    /** The ask once every line of the unlinked category was moved by hand (mockup `receipt-notes`); more than one line is the builder's count form. */
+    fun unlinkedMovedNote(lines: Int): String
+    /** The note that keeps Record off, naming each unlinked category with a line in no category (mockups `receipt-review`, `receipt-two-unlinked`). */
+    fun needsCategory(names: List<String>): String
     fun record(total: String): String
     fun noCategoryYet(name: String): String
-    fun closeReceiptBody(linesMoved: Int): String
+    /**
+     * R33's dialog body (mockups `receipt-close`, `close-many`, `receipt-close-link`, `receipt-close-source`):
+     * the lines moved, the source picked, each link made (Chatelaine name to category name) and the
+     * categories added; one change reads in the singular.
+     */
+    fun closeReceiptBody(linesMoved: Int, source: String?, links: List<Pair<String, String>>, added: List<String>): String
+    val leaveForLater: String
+    val laterAndLose: String
+    /** A receipt line as Chatelaine names it: `2 × Milk, 1 l`, with its pack after a comma and its quantity when above 1. */
+    fun lineLabel(name: String, pack: String?, quantity: Int): String
+    /** R114's notes under a group (mockup `receipt-notes`). */
+    fun namesDiffer(chatelaine: String, category: String): String
+    fun renameInChatelaine(chatelaine: String, category: String): String
+    fun addedAsCategory(name: String): String
+    // the pair offered from the review (SPEC R114, R118; mockups `receipt-pair-available`, `receipt-pair-difference`)
+    val bankRowToPair: String
+    /** A bank row's text and its day: `COOP VIA ROMA 0412, 14 Dec`. */
+    fun nameAndDay(name: String, day: String): String
+    fun fromTheBank(categories: List<String>): String
+    fun pairsWithBankRow(text: String, day: String, amount: String): String
+    val fileTheDifference: String
+    // the review's steps (mockups `move-line`, `move-line-unlinked`, `link-category`, `add-chatelaine-category`)
+    val moveALine: String
+    fun nowIn(category: String): String
+    val inNoCategoryYet: String
+    fun movesKeepsLink(chatelaine: String): String
+    fun movesStaysUnlinked(chatelaine: String): String
+    fun linkNamed(name: String): String
+    /** `A Chatelaine category with 2 lines on this receipt`; one line is the builder's count form. */
+    fun chatelaineCategoryWith(lines: Int): String
+    fun linkNote(name: String): String
+    val addACategory: String
+    val planPerMonth: String
+    fun filedHere(name: String): String
 
     // statement import
     val suggestedReceipt: String

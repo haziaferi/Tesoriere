@@ -85,6 +85,14 @@ fun PickRow(label: String, sub: String?, current: Boolean, end: String? = null, 
     }
 }
 
+/** A note over a picker's list (the mockups' `row rule-b small`): small text, a rule below. */
+@Composable
+fun NoteRow(text: String) {
+    Box(Modifier.fillMaxWidth().ruleBelow().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Txt(text, TesoriereType.small, LocalPalette.current.secondary)
+    }
+}
+
 /** A secondary button on a row of its own, such as New category (the mockups' `row` holding a `secondary`). */
 @Composable
 fun ButtonRow(label: String, rule: Boolean = true, onClick: () -> Unit) {

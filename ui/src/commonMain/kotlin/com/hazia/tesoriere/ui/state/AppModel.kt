@@ -13,9 +13,13 @@ import com.hazia.tesoriere.model.CopySchedule
 import com.hazia.tesoriere.model.LanguageChoice
 import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.model.ThemeChoice
+import com.hazia.tesoriere.pairing.Pairing
 import com.hazia.tesoriere.payments.PaymentDraft
 import com.hazia.tesoriere.payments.Payments
+import com.hazia.tesoriere.receipts.ReceiptFile
+import com.hazia.tesoriere.receipts.ReceiptReview
 import com.hazia.tesoriere.receipts.Receipts
+import com.hazia.tesoriere.ui.screens.receipt.ReceiptReviewModel
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.text.resolve
@@ -104,6 +108,36 @@ class AppModel(
 
     /** The receipts counted in the receipt folder (SPEC R29), scanned each time the store is shown. */
     val receipts = ReceiptInbox(this, platform)
+
+    private val _review = MutableStateFlow<ReceiptReviewModel?>(null)
+
+    /**
+     * The receipt review open (SPEC R16 Receipt review), held here beside the way back, above the
+     * Activity, as [entry] is, so a recreated Activity finds it as it was; null when none is open.
+     */
+    val review: StateFlow<ReceiptReviewModel?> = _review.asStateFlow()
+
+    /** Opens the review on [queue], the receipts waiting now by default; false, and nothing opened, when none waits. */
+    fun startReview(queue: List<ReceiptFile> = receipts.waiting.value.ready): Boolean {
+        if (queue.isEmpty()) return false
+        _review.value?.end()
+        _review.value = ReceiptReviewModel(queue, this)
+        return true
+    }
+
+    /** The review let go: a write it started still lands, but nothing of it applies to a review (PR D review lessons). */
+    fun endReview() {
+        _review.value?.end()
+        _review.value = null
+    }
+
+    /** Records [r] as a payment (SPEC R115) through the repository's updateWithApp with [Receipts.confirm]. */
+    internal fun confirmReceipt(r: ReceiptReview): Job = write { repo, id -> repo.updateWithApp(id) { app, d -> app to Receipts.confirm(app, d, r, clock, ids()) } }
+
+    /** Pairs [r] with bank payment [paymentId] (SPEC R38, R119) through the repository's updateWithApp with [Pairing.pairReceiptWithPayment]. */
+    internal fun pairReceipt(paymentId: String, r: ReceiptReview, differenceCategoryId: String?): Job = write { repo, id ->
+        repo.updateWithApp(id) { app, d -> app to Pairing.pairReceiptWithPayment(app, d, paymentId, r, differenceCategoryId, clock, ids()) }
+    }
 
     init {
         // the open, with its month catch-up write, is counted among the writes the window's close waits for (PR D gap fixes, 4)
@@ -198,10 +232,14 @@ class AppModel(
      * Runs [step] on the open Profile as stored and writes it (SPEC R141); the screens then show what
      * was written. Nothing happens on first run, with no Profile.
      */
-    fun update(step: (ProfileData) -> ProfileData) = write { r, id -> r.update(id, step) }
+    fun update(step: (ProfileData) -> ProfileData) {
+        write { r, id -> r.update(id, step) }
+    }
 
     /** [update] for a step that changes the app's state too (SPEC R141). */
-    fun updateWithApp(step: (AppState, ProfileData) -> Pair<AppState, ProfileData>) = write { r, id -> r.updateWithApp(id, step) }
+    fun updateWithApp(step: (AppState, ProfileData) -> Pair<AppState, ProfileData>) {
+        write { r, id -> r.updateWithApp(id, step) }
+    }
 
     /** Records [draft] as a new payment (SPEC R21, R54); a draft the engine refuses changes nothing. */
     fun recordPayment(draft: PaymentDraft) = update { Payments.record(it, draft, clock, ids()) }
@@ -215,13 +253,14 @@ class AppModel(
     }
 
     /** [block] launched on the scope and counted among the writes until it ends, however it ends. */
-    private fun track(block: suspend () -> Unit) {
+    private fun track(block: suspend () -> Unit): Job {
         val job = scope.launch { block() }
         pending.update { it + job }
         job.invokeOnCompletion { pending.update { s -> s - job } }
+        return job
     }
 
-    private fun write(op: suspend (ProfileRepository, String) -> Update) = track {
+    private fun write(op: suspend (ProfileRepository, String) -> Update): Job = track {
         guarded { r ->
             val id = _state.value.profile?.profileId ?: return@guarded
             when (val u = op(r, id)) {

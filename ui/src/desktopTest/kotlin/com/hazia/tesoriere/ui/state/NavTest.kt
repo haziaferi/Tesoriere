@@ -45,4 +45,19 @@ class NavTest {
         assertFalse(nav.back())
         assertEquals(Screen.AtPlace(Place.THIS_MONTH), nav.current)
     }
+
+    // SPEC:R16 SPEC:R33
+    @Test
+    fun `the back gesture is offered to the screen shown first, and a step of the review goes back as usual`() {
+        val nav = Nav()
+        val asked = mutableListOf<Screen>()
+        nav.onSystemBack = { s -> asked += s; s == Screen.ReceiptReview }
+        nav.go(Screen.ReceiptReview)
+        nav.go(Screen.ReceiptStep(ReceiptStepKind.SOURCE))
+        assertTrue(nav.systemBack())
+        assertEquals(Screen.ReceiptReview, nav.current, "the step closes")
+        assertTrue(nav.systemBack())
+        assertEquals(Screen.ReceiptReview, nav.current, "the review took the gesture: it leaves through its own Close")
+        assertEquals(listOf(Screen.ReceiptStep(ReceiptStepKind.SOURCE), Screen.ReceiptReview), asked)
+    }
 }

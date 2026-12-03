@@ -14,7 +14,9 @@ data class CategoryChoice(val id: String, val name: String, val spent: Money, va
 /**
  * The category picker (SPEC R16, mockup `pick-category`): New category at the top, then each
  * category with `€212.40 of €300.00 this month`, the current one selected; a tap picks and closes.
- * New category opens the category editor, which comes with phase 2's Task 17b.
+ * New category opens the category editor, which comes with phase 2's Task 17b. The receipt review's
+ * pickers (mockups `move-line`, `link-category`, `file-difference`) give their own [title] and a
+ * [note] over the list, and no New category ([onNew] null): a review keeps nothing until it is recorded.
  */
 @Composable
 fun CategoryPicker(
@@ -24,13 +26,16 @@ fun CategoryPicker(
     phone: Boolean,
     lang: Lang,
     onPick: (String) -> Unit,
-    onNew: () -> Unit,
+    onNew: (() -> Unit)?,
     onClose: () -> Unit,
     width: Dp = 420.dp,
+    title: String? = null,
+    note: String? = null,
 ) {
     val s = LocalStrings.current
-    PickerFrame(s.category, line, phone, onClose, width = width) {
-        ButtonRow(s.newCategory, onClick = onNew)
+    PickerFrame(title ?: s.category, line, phone, onClose, width = width) {
+        if (note != null) NoteRow(note)
+        if (onNew != null) ButtonRow(s.newCategory, onClick = onNew)
         choices.forEach { c ->
             PickRow(c.name, s.spentThisMonth(MoneyText.format(c.spent, lang), MoneyText.format(c.plan, lang)), c.id == current) { onPick(c.id) }
         }

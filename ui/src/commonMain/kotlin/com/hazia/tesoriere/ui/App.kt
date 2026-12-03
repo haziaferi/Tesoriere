@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -28,6 +29,7 @@ import com.hazia.tesoriere.ui.screens.ledger.ledgerLines
 import com.hazia.tesoriere.ui.screens.plan.PlanActions
 import com.hazia.tesoriere.ui.screens.plan.PlanScreen
 import com.hazia.tesoriere.ui.screens.plan.planState
+import com.hazia.tesoriere.ui.screens.receipt.ReceiptReviewScreens
 import com.hazia.tesoriere.ui.screens.reports.ReportsActions
 import com.hazia.tesoriere.ui.screens.reports.ReportsScreen
 import com.hazia.tesoriere.ui.screens.reports.reportsState
@@ -71,6 +73,13 @@ fun TesoriereApp(model: AppModel, nav: Nav) {
     // (PR D whole-branch review, M2); a file still being read is let go once the read ends (PR D gap fixes, 2)
     val reading by model.reading.collectAsState()
     LaunchedEffect(stack, reading) { if (stack.none { it.isSciFin() } && !reading) model.sciFin.clear() }
+    // any way out of the receipt review lets it go; the back gesture leaves it through its Close, asking first (SPEC R33)
+    LaunchedEffect(stack) { if (stack.none { it.isReceipt() }) model.endReview() }
+    DisposableEffect(nav, model) {
+        val hook = { s: Screen -> receiptBack(model, s) }
+        nav.onSystemBack = hook
+        onDispose { if (nav.onSystemBack === hook) nav.onSystemBack = null }
+    }
     TesoriereTheme(ui.look.dark, ui.look.accent) {
         CompositionLocalProvider(LocalStrings provides ui.strings) {
             BoxWithConstraints(Modifier.fillMaxSize().background(LocalPalette.current.page)) {
@@ -177,8 +186,8 @@ private fun SciFinScreens(
 }
 
 /**
- * A button whose screen comes with a later part of phase 2 (the receipt review and the statement
- * import in PR E) or waits for the second set of mockups (Task 5): it does nothing yet.
+ * A button whose screen comes with a later part of phase 2 (the statement import in PR E) or waits
+ * for the second set of mockups (Task 5): it does nothing yet.
  */
 private val LATER: () -> Unit = {}
 
@@ -203,9 +212,9 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
     val thisMonth = @Composable { panel: (@Composable () -> Unit)? ->
         ThisMonthScreen(
             thisMonthState(d, receiptsRow(d, ui.app, inbox, model::folderName), ui.today), phone, ui.lang,
-            // a category's detail on the phone waits for the second set of mockups (Task 5); the
-            // receipt review comes with Task 16
-            ThisMonthActions(review = LATER, import = LATER, add = addPayment, settings = { nav.go(Screen.Settings) }, category = { LATER() }, nav = places,
+            // a category's detail on the phone waits for the second set of mockups (Task 5); Review
+            // opens the receipts waiting now, one at a time (SPEC R16 Receipt review)
+            ThisMonthActions(review = { if (model.startReview()) nav.go(Screen.ReceiptReview) }, import = LATER, add = addPayment, settings = { nav.go(Screen.Settings) }, category = { LATER() }, nav = places,
                 choose = model::chooseReceiptFolder, refused = { nav.go(Screen.ReceiptsRefused) }),
             panel,
         )
@@ -216,6 +225,17 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
         Screen.ReceiptsRefused -> {
             val list = @Composable { ReceiptsRefused(inbox.refused, phone, onClose = { nav.back() }) }
             if (phone) list() else thisMonth(list)
+        }
+        // the receipt review (SPEC R16): with no review open, or none left in it, back to where it was opened
+        Screen.ReceiptReview, is Screen.ReceiptStep -> {
+            val review by model.review.collectAsState()
+            val r = review
+            if (r == null || r.view(ui.app, d) == null) {
+                LaunchedEffect(Unit) { leaveReview(model, nav) }
+                thisMonth(null)
+            } else {
+                ReceiptReviewScreens(r, ui.app, d, screen, ui.today, phone, ui.lang, go = nav::go, back = { nav.back() }, nav = places)
+            }
         }
         Screen.AtPlace(Place.LEDGER) -> {
             val lines = ledgerLines(d, ui.today.ymKey())
@@ -275,4 +295,31 @@ private fun Screen.isSciFin() = this == Screen.SciFinImport || this is Screen.Sc
 private fun openSciFinFrom(model: AppModel, nav: Nav) {
     val from = nav.current
     model.openSciFin { if (nav.current == from) nav.go(Screen.SciFinImport) }
+}
+
+/** The receipt review's screens: the review and its steps. */
+private fun Screen.isReceipt() = this == Screen.ReceiptReview || this is Screen.ReceiptStep
+
+/**
+ * Leaves the receipt review for the screen it was opened from, or for the place or Settings the
+ * rail was asked for, and lets the review go.
+ */
+private fun leaveReview(model: AppModel, nav: Nav) {
+    val to = model.review.value?.exitTo
+    while (nav.current.isReceipt()) {
+        if (!nav.back()) break
+    }
+    model.endReview()
+    to?.let(nav::go)
+}
+
+/**
+ * The system's back gesture on the review (SPEC R16, R33): it leaves through Close, which asks first
+ * when the review holds changes; on a question shown, it stays in the review. A step goes back as usual.
+ */
+private fun receiptBack(model: AppModel, s: Screen): Boolean {
+    if (s != Screen.ReceiptReview) return false
+    val r = model.review.value ?: return false
+    if (r.asking != null || r.goalAsk != null) r.stay() else r.close()
+    return true
 }

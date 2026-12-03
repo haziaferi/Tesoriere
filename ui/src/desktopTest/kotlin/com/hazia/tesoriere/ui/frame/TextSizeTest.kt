@@ -44,7 +44,7 @@ class TextSizeTest {
                     MoneyPanel(s.savings, m(482000), s.savingsLine(m(61000), 2, 52))
                     SpentRow(s.splitAcrossCategories, 9610, 8000, lang) {}
                     SettingRow(s.backupAndCopies, s.weeklyLastOn("7 Dec")) {}
-                    Txt(s.closeReceiptBody(2))
+                    Txt(s.closeReceiptBody(2, null, emptyList(), emptyList()))
                 }
             }
         }
