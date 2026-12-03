@@ -2,7 +2,6 @@ package com.hazia.tesoriere.ui.screens.entry
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -13,6 +12,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,7 +34,6 @@ import com.hazia.tesoriere.ui.components.QuietButton
 import com.hazia.tesoriere.ui.components.SectionHead
 import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.components.ruleBelow
-import com.hazia.tesoriere.ui.frame.FixedTextSize
 import com.hazia.tesoriere.ui.frame.HeaderAction
 import com.hazia.tesoriere.ui.frame.PcFrame
 import com.hazia.tesoriere.ui.frame.PhoneFrame
@@ -74,7 +73,8 @@ fun SplitEditorScreen(
     val s = LocalStrings.current
     val total = entry.amount() ?: 0
     val left = splitRemainder(total, entry.parts)
-    val note = if (left != 0L) s.splitNote(MoneyText.format(left, lang)) else null
+    // the note asks for what is in no category; parts above the total are not that, and Save stays off all the same (SPEC R23)
+    val note = if (left > 0L) s.splitNote(MoneyText.format(left, lang)) else null
     SaveAsking(d, entry, editing, lang, on.save) { trySave ->
         val save: @Composable () -> Unit = {
             PrimaryAction(s.savePayment(MoneyText.format(total, lang)), entry.canSave(d, editing), Modifier.testTag("save"), trySave)
@@ -83,8 +83,8 @@ fun SplitEditorScreen(
             val line = DateText.dayMonth(entry.date, lang).let { if (entry.payee.isNotBlank()) s.dot(entry.payee, it) else it }
             PhoneFrame(
                 s.splitThePayment, line, HeaderAction(s.close, "close", on.close), emptyList(), null, {},
-                // the strip keeps its height at every text size, as the bottom bar does (SPEC R16 Text size)
-                { Box(Modifier.weight(1f)) { FixedTextSize { Txt(s.splitStrip(MoneyText.format(total - left, lang), MoneyText.format(left, lang)), TesoriereType.small) } } },
+                // the strip's text follows the text size, the strip growing upwards with it (SPEC R16 Text size)
+                { Txt(s.splitStrip(MoneyText.format(total - left, lang), MoneyText.format(left, lang)), TesoriereType.small, modifier = Modifier.weight(1f)) },
                 {
                     Column(Modifier.fillMaxWidth()) {
                         if (note != null) Txt(note, TesoriereType.small, modifier = Modifier.padding(bottom = 4.dp).testTag("split-note"))
@@ -152,7 +152,7 @@ private fun Parts(d: ProfileData, entry: EntryDraft, total: Long, left: Long, la
 private fun PartAmount(part: Part, lang: Lang, modifier: Modifier, onCents: (Long) -> Unit) {
     var text by remember { mutableStateOf(typedAmount(part.amount)) }
     // the amount changed elsewhere, as a new part taking what is left: show it
-    if ((StatementImport.amount(text) ?: 0L) != part.amount) text = typedAmount(part.amount)
+    LaunchedEffect(part.amount) { if ((StatementImport.amount(text) ?: 0L) != part.amount) text = typedAmount(part.amount) }
     AmountEntry(text, lang, { text = it; onCents(StatementImport.amount(it) ?: 0L) }, modifier)
 }
 

@@ -122,4 +122,17 @@ class AppModelTest {
         assertNull(ui.profile)
         assertEquals(listOf<StartNotice>(StartNotice.StoreBusy), ui.notices)
     }
+
+    // PR D review (M4): a write whose launch is cancelled before it starts leaves nothing to wait for
+    @Test
+    fun `a write cancelled before it starts never holds the window's close`() = runBlocking {
+        val (repo, clock) = freshStore()
+        repo.createProfile("Main", "p-1")
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val model = AppModel(repo, clock, { "x" }, TestPlatform(), scope)
+        model.settled { it.profile != null }
+        scope.cancel()
+        model.startMonth()
+        kotlinx.coroutines.withTimeout(2_000) { model.awaitWrites() }
+    }
 }

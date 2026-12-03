@@ -101,7 +101,7 @@ class AddPaymentScreenTest {
         assertEquals(before.header, typing.header, "the header stays")
         assertNull(typing.strip, "the strip steps aside")
         assertEquals((PHONE_H - 300).dp, typing.dock!!.bottom, "the action's spot on the keyboard")
-        assertEquals(before.dock!!.bottom - before.dock!!.top, typing.dock!!.bottom - typing.dock!!.top)
+        assertEquals(before.dock!!.bottom - before.dock.top, typing.dock.bottom - typing.dock.top)
         onNodeWithTag("save").assertIsEnabled()
     }
 
@@ -154,9 +154,8 @@ class AddPaymentScreenTest {
         assertEquals(1, closed)
     }
 
-    // SPEC:R16 SPEC:R21
-    @Test
-    fun `Add payment from This month records the payment typed and goes back`() {
+    /** The whole app on a fresh store with one Profile holding Health, on the phone; [generation] composes it anew, as an Activity recreated. */
+    private fun appOn(block: suspend androidx.compose.ui.test.DesktopComposeUiTest.(AppModel, Nav, com.hazia.tesoriere.data.ProfileRepository, androidx.compose.runtime.MutableState<Int>) -> Unit) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {
             phoneTest {
@@ -167,26 +166,68 @@ class AddPaymentScreenTest {
                 }
                 val model = AppModel(repo, clock, { "pay-1" }, TestPlatform("en"), scope)
                 val nav = Nav()
-                setContent { CompositionLocalProvider(LocalSystemBands provides MOCKUP_BANDS) { TesoriereApp(model, nav) } }
+                val generation = androidx.compose.runtime.mutableStateOf(0)
+                setContent {
+                    androidx.compose.runtime.key(generation.value) {
+                        CompositionLocalProvider(LocalSystemBands provides MOCKUP_BANDS) { TesoriereApp(model, nav) }
+                    }
+                }
                 waitUntil(timeoutMillis = 5_000) { model.state.value.profile != null }
-                onNodeWithText("Add payment").performClick()
-                onNodeWithTag("amount").performClick()
-                onNodeWithTag("amount").performTextInput("23,40")
-                onNodeWithTag("category").performClick()
-                onNodeWithText("Health").performClick()
-                waitForIdle()
-                assertEquals(Screen.AddPayment, nav.current)
-                onNodeWithTag("save").assertIsEnabled().performClick()
-                waitUntil(timeoutMillis = 5_000) { model.state.value.profile!!.payments.isNotEmpty() }
-                val p = runBlocking { repo.load("p-1") }!!.payments.single()
-                assertEquals(cents("23.40"), p.total)
-                assertEquals(listOf(Part("health", cents("23.40"))), p.parts)
-                assertEquals(Screen.AtPlace(Place.THIS_MONTH), nav.current)
-                assertTrue(boundsOf("bar") != null, "back on This month")
+                block(model, nav, repo, generation)
             }
         } finally {
             scope.cancel()
         }
+    }
+
+    // SPEC:R16 (PR D review, H1)
+    @Test
+    fun `a payment being typed outlives the screen composed anew, as when Android recreates the activity`() = appOn { _, nav, _, generation ->
+        onNodeWithText("Add payment").performClick()
+        onNodeWithTag("amount").performClick()
+        onNodeWithTag("amount").performTextInput("23,40")
+        waitForIdle()
+        generation.value++
+        waitForIdle()
+        assertEquals(Screen.AddPayment, nav.current)
+        assertTrue(onAllNodes(hasText("Save payment, €23.40")).fetchSemanticsNodes().isNotEmpty(), "the amount typed is kept")
+    }
+
+    // SPEC:R16 (PR D review, H1)
+    @Test
+    fun `an entry screen with no payment started goes back to its place`() = appOn { _, nav, _, _ ->
+        nav.go(Screen.AddPayment)
+        waitForIdle()
+        waitUntil(timeoutMillis = 5_000) { nav.current == Screen.AtPlace(Place.THIS_MONTH) }
+        assertTrue(onAllNodes(hasText("New payment")).fetchSemanticsNodes().isEmpty())
+    }
+
+    // SPEC:R16 SPEC:R21
+    @Test
+    fun `Add payment from This month records the payment typed and goes back`() = appOn { model, nav, repo, _ ->
+        onNodeWithText("Add payment").performClick()
+        onNodeWithTag("amount").performClick()
+        onNodeWithTag("amount").performTextInput("23,40")
+        onNodeWithTag("category").performClick()
+        onNodeWithText("Health").performClick()
+        waitForIdle()
+        assertEquals(Screen.AddPayment, nav.current)
+        onNodeWithTag("save").assertIsEnabled().performClick()
+        waitUntil(timeoutMillis = 5_000) { model.state.value.profile!!.payments.isNotEmpty() }
+        val p = runBlocking { repo.load("p-1") }!!.payments.single()
+        assertEquals(cents("23.40"), p.total)
+        assertEquals(listOf(Part("health", cents("23.40"))), p.parts)
+        assertEquals(Screen.AtPlace(Place.THIS_MONTH), nav.current)
+        assertTrue(boundsOf("bar") != null, "back on This month")
+    }
+
+    // SPEC:R16 Text size (PR D review, H2: the strip's text follows the device's text size)
+    @Test
+    fun `at 200 percent text the strip grows upwards with its text, standing on the action's spot`() = phoneTest {
+        show(fontScale = 2f) { EntryScreens(d, stack(), flow(), today, Place.THIS_MONTH, true, Lang.EN, on(), {}) }
+        val p = pinned()
+        assertTrue(p.strip!!.bottom - p.strip.top > 64.dp, "the strip grows: ${p.strip}")
+        assertEquals(p.dock!!.top, p.strip.bottom)
     }
 }
 

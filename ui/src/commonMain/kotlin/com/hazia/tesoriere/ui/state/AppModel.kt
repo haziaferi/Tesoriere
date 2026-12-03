@@ -13,19 +13,21 @@ import com.hazia.tesoriere.model.CopySchedule
 import com.hazia.tesoriere.model.LanguageChoice
 import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.model.ThemeChoice
+import com.hazia.tesoriere.payments.PaymentDraft
+import com.hazia.tesoriere.payments.Payments
+import com.hazia.tesoriere.ui.screens.entry.EntryFlow
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.text.resolve
 import com.hazia.tesoriere.ui.text.strings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
-import com.hazia.tesoriere.payments.PaymentDraft
-import com.hazia.tesoriere.payments.Payments
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -89,8 +91,14 @@ class AppModel(
     notices: List<StartNotice> = emptyList(),
 ) {
     private val writes = Mutex()
-    /** Writes started and not yet finished. */
-    private val pending = MutableStateFlow(0)
+    /** Writes launched and not yet finished; one cancelled before it starts is finished too. */
+    private val pending = MutableStateFlow<Set<Job>>(emptySet())
+
+    /**
+     * The payment open in Add payment or the split editor, held here beside the way back, above the
+     * Activity, so a rotation or a theme or language change keeps it (PR D review).
+     */
+    val entry = EntryFlow()
     private val _state = MutableStateFlow(compose(null, null, LookChoices(), notices, loading = true))
     val state: StateFlow<AppUi> = _state.asStateFlow()
 
@@ -172,22 +180,22 @@ class AppModel(
 
     /** Returns once every write started so far is stored or refused: the window's close waits for it. */
     suspend fun awaitWrites() {
-        pending.first { it == 0 }
+        pending.first { jobs -> jobs.none { it.isActive } }
     }
 
-    private fun write(op: suspend (ProfileRepository, String) -> Update) {
-        pending.update { it + 1 }
-        scope.launch {
-            try {
-                guarded { r ->
-                    val id = _state.value.profile?.profileId ?: return@guarded
-                    when (val u = op(r, id)) {
-                        is Update.Saved -> show(u.data, r.appState())
-                        is Update.Refused -> show(r.open(), r.appState())
-                    }
-                }
-            } finally {
-                pending.update { it - 1 }
+    /** [block] launched on the scope and counted among the writes until it ends, however it ends. */
+    private fun track(block: suspend () -> Unit) {
+        val job = scope.launch { block() }
+        pending.update { it + job }
+        job.invokeOnCompletion { pending.update { s -> s - job } }
+    }
+
+    private fun write(op: suspend (ProfileRepository, String) -> Update) = track {
+        guarded { r ->
+            val id = _state.value.profile?.profileId ?: return@guarded
+            when (val u = op(r, id)) {
+                is Update.Saved -> show(u.data, r.appState())
+                is Update.Refused -> show(r.open(), r.appState())
             }
         }
     }
@@ -229,15 +237,8 @@ class AppModel(
     }
 
     /** A write that may make the first Profile, then the store shown as it is. */
-    private fun firstWrite(block: suspend (ProfileRepository) -> Unit) {
-        pending.update { it + 1 }
-        scope.launch {
-            try {
-                guarded { r -> block(r); show(r.open(), r.appState()) }
-            } finally {
-                pending.update { it - 1 }
-            }
-        }
+    private fun firstWrite(block: suspend (ProfileRepository) -> Unit) = track {
+        guarded { r -> block(r); show(r.open(), r.appState()) }
     }
 
     fun setTheme(c: ThemeChoice) = choose { it.copy(theme = c) }

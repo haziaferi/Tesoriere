@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
@@ -67,8 +68,6 @@ val PHONE_MAX_WIDTH = 600.dp
 fun TesoriereApp(model: AppModel, nav: Nav) {
     val ui by model.state.collectAsState()
     val stack by nav.stack.collectAsState()
-    // the payment open in Add payment or the split editor, kept while their pickers open over them
-    val entry = remember { EntryFlow() }
     // the Sci-Fin backup open in the import, kept while its pickers open over the review
     val sciFin = remember { SciFinFlow() }
     TesoriereTheme(ui.look.dark, ui.look.accent) {
@@ -77,7 +76,7 @@ fun TesoriereApp(model: AppModel, nav: Nav) {
                 val phone = maxWidth < PHONE_MAX_WIDTH
                 val d = ui.profile
                 if (!ui.loading && ui.storeOpen) {
-                    if (d != null) Screens(ui, d, stack, phone, model, nav, entry) else FirstRun(ui, stack.last(), phone, model, nav, sciFin)
+                    if (d != null) Screens(ui, d, stack, phone, model, nav, model.entry) else FirstRun(ui, stack.last(), phone, model, nav, sciFin)
                 }
             }
         }
@@ -188,7 +187,8 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             SettingsActions(theme = LATER, accent = model::setAccent, language = LATER, folder = LATER, links = LATER,
                 link = { LATER() }, data = { LATER() }, nav = places),
         )
-        Screen.AddPayment, is Screen.Split, is Screen.Pick -> EntryScreens(
+        // no payment open, as after the process was ended: back to the place, never a payment of nothing
+        Screen.AddPayment, is Screen.Split, is Screen.Pick -> if (!entry.started) LaunchedEffect(Unit) { nav.toPlace(place) } else EntryScreens(
             d, stack, entry, ui.today, place, phone, ui.lang,
             EntryActions(
                 change = { entry.entry = it },

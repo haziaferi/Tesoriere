@@ -13,13 +13,13 @@ import com.hazia.tesoriere.ui.text.MoneyText
 data class GoalChoice(val id: String, val name: String, val saved: Money)
 
 /**
- * Where the money comes from (SPEC R16, R22, mockup `pick-source`): Savings with what it holds,
+ * Where the money comes from (SPEC R16, R22, mockup `pick-source`): Savings with what it holds, if set,
  * then the Goals with what each has saved; a tap picks and closes. Accounts wait for phase 2b.
  * [amount] names the payment's amount in the line, when one is typed.
  */
 @Composable
 fun SourcePicker(
-    savings: Money,
+    savings: Money?,
     goals: List<GoalChoice>,
     current: PaymentSource,
     amount: Money?,
@@ -31,7 +31,8 @@ fun SourcePicker(
 ) {
     val s = LocalStrings.current
     PickerFrame(s.from, amount?.let { s.comesFrom(MoneyText.format(it, lang)) }, phone, onClose, width = width) {
-        PickRow(s.savings, MoneyText.format(savings, lang), current == PaymentSource.Savings) { onPick(PaymentSource.Savings) }
+        // Savings not yet set shows no figure (SPEC R49)
+        PickRow(s.savings, savings?.let { MoneyText.format(it, lang) }, current == PaymentSource.Savings) { onPick(PaymentSource.Savings) }
         if (goals.isNotEmpty()) SectionHead(s.goals)
         goals.forEach { g ->
             val source = PaymentSource.Goal(g.id)

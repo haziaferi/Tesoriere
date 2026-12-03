@@ -100,4 +100,24 @@ class SplitEditorScreenTest {
         assertTrue(onAllNodes(hasText("€120.00 in all"), true).fetchSemanticsNodes().isNotEmpty(), "the parts stay in view")
         assertTrue(boundsOf("panel")!!.left > boundsOf("part-category-0")!!.right, "the panel stands beside the parts")
     }
+
+    // SPEC:R16 SPEC:R23 (PR D review, M3)
+    @Test
+    fun `parts above the total show the figure left with no note, and Save stays off`() = phoneTest {
+        show { EntryScreens(d, stack(), flow("60.00"), MockupData.today, Place.LEDGER, true, Lang.EN, on, {}) }
+        assertTrue(onAllNodes(hasText("Left to file"), true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(onAllNodes(hasText("−€10.00"), true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(onAllNodes(hasText("is in no category yet", substring = true), true).fetchSemanticsNodes().isEmpty(), "no note for parts above the total")
+        onNodeWithTag("save").assertIsNotEnabled()
+    }
+
+    // SPEC:R16 SPEC:R23 (PR D review, L11)
+    @Test
+    fun `with 20_00 left to file the split editor keeps its pinned elements, the note growing the action's spot upwards`() =
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            if (lang == Lang.EN) listOf("Left to file", "€20.00 is in no category yet. Give it to a part to save.")
+            else listOf("Da archiviare", "20,00 € non sono ancora in una categoria. Assegnali a una parte per salvare.")
+        }) { phone, lang ->
+            EntryScreens(d.withNames(lang), stack(), flow(), MockupData.today, Place.LEDGER, phone, lang, on, {})
+        }
 }

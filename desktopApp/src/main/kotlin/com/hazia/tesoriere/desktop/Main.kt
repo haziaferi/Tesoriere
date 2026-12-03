@@ -31,9 +31,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.swing.Swing
+import kotlinx.coroutines.withTimeoutOrNull
 import java.awt.Dimension
 import java.io.File
 import java.util.UUID
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Where the store lives: `%LOCALAPPDATA%\Tesoriere\tesoriere.db` (phase 2 plan, provisional choices).
@@ -45,13 +48,14 @@ fun dataDir(): File = System.getProperty("tesoriere.dataDir")?.let(::File)
 
 /**
  * Closing the window (PR C review, carried 2026-12-02): the window goes at once, and the process
- * ends once every save started is stored, so a payment saved just before the close is kept. It
+ * ends once every save started is stored, so a payment saved just before the close is kept, or
+ * after [wait] when a save never ends, so a hung store cannot keep the process (PR D review). It
  * waits on [scope] without blocking the window's thread, which the save may need to finish.
  */
-fun closeAfterWrites(model: AppModel, scope: CoroutineScope, hide: () -> Unit, exit: () -> Unit) {
+fun closeAfterWrites(model: AppModel, scope: CoroutineScope, hide: () -> Unit, exit: () -> Unit, wait: Duration = 10.seconds) {
     hide()
     scope.launch {
-        model.awaitWrites()
+        withTimeoutOrNull(wait) { model.awaitWrites() }
         exit()
     }
 }

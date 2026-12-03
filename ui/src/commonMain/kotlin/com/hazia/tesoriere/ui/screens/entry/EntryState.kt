@@ -123,19 +123,25 @@ fun payeesUsed(d: ProfileData, typed: String): List<PayeeUse> =
 /**
  * The payment open in Add payment or the split editor and the pickers they open, kept while those
  * screens are on the stack: [editing] names a recorded payment being split, null for a new one.
+ * The app's model holds it beside the way back, so a recreated Activity finds it as it was; until
+ * [started], no payment is open and no entry screen shows.
  */
 class EntryFlow {
     var entry: EntryDraft by mutableStateOf(newEntry(LocalDate(1970, 1, 1)))
     var editing: String? by mutableStateOf(null)
+    var started: Boolean by mutableStateOf(false)
+        private set
 
     fun start(today: LocalDate) {
         entry = newEntry(today)
         editing = null
+        started = true
     }
 
     /** Payment [p] open in the split editor. */
     fun split(p: Payment) {
         entry = entryOf(p).splitStart()
         editing = p.id
+        started = true
     }
 }
