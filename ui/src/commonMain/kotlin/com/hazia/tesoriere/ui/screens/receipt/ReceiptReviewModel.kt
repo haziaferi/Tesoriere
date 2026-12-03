@@ -20,9 +20,13 @@ import com.hazia.tesoriere.ui.screens.entry.goalShort
 import com.hazia.tesoriere.ui.state.AppModel
 import com.hazia.tesoriere.ui.state.Screen
 import kotlinx.datetime.LocalDate
+import kotlin.concurrent.Volatile
 
-/** What Close or Later did: left the receipt, or asked first because the review holds changes (SPEC R33). */
-enum class CloseOutcome { CLOSED, ASK }
+/**
+ * What Close or Later did: left the receipt, asked first because the review holds changes (SPEC
+ * R33), or nothing, [BUSY], because a Record or Pair write runs (Task 16 review, M1).
+ */
+enum class CloseOutcome { CLOSED, ASK, BUSY }
 
 /** R33's question on the screen: the one Close asks, or the one Later asks (mockups `receipt-close`, `receipt-later`). */
 enum class Asking { CLOSE, LATER }
@@ -94,7 +98,10 @@ data class ReviewView(
     val pair: PairOffer?,
     val changes: ReviewChanges,
     val goalShort: GoalShort?,
+    /** A Record or Pair write runs: every control of the review is off (Task 16 review, M1). */
     val writing: Boolean,
+    /** The Chatelaine categories of this receipt whose note shows its two answers again (SPEC R114 Change). */
+    val changing: Set<String> = emptySet(),
 ) {
     val file: ReceiptFile get() = review.file
     val canRecord: Boolean get() = problem == null && !writing
@@ -114,17 +121,28 @@ class ReceiptReviewModel(
     private val model: AppModel,
     private val data: () -> Pair<AppState?, ProfileData?> = { model.state.value.let { it.app to it.profile } },
 ) {
+    /** Where the queue is read from: the receipt shown is the first from here not recorded. */
     private var index by mutableStateOf(0)
-    private var open by mutableStateOf<ReceiptReview?>(null)
-    private var openIndex by mutableStateOf(-1)
-    private var rejected by mutableStateOf(emptySet<String>())
-    private var differenceCategory by mutableStateOf<String?>(null)
 
-    /** The Chatelaine categories whose answer is being given again: their note shows the two answers (SPEC R114 Change). */
-    var changing by mutableStateOf(emptySet<String>())
-        private set
+    /**
+     * What the user did on one receipt, kept by its id so none of it carries to another (Task 16
+     * review, H): the review as edited, the bank rows turned down, the difference's category and the
+     * Chatelaine categories being answered again.
+     */
+    private data class Held(
+        val receiptId: String,
+        val review: ReceiptReview? = null,
+        val rejected: Set<String> = emptySet(),
+        val differenceCategory: String? = null,
+        val changing: Set<String> = emptySet(),
+    )
 
-    /** A write of Record or Pair runs: both are off meanwhile. */
+    private var held by mutableStateOf<Held?>(null)
+
+    /** The Chatelaine categories of the receipt shown whose answer is being given again: their note shows the two answers (SPEC R114 Change). */
+    val changing: Set<String> get() = data().second?.let { resolve(it)?.third?.changing }.orEmpty()
+
+    /** A write of Record or Pair runs: Record, Pair, Close, Later and every change are off meanwhile (Task 16 review, M1). */
     var writing by mutableStateOf(false)
         private set
 
@@ -142,63 +160,64 @@ class ReceiptReviewModel(
     var exitTo by mutableStateOf<Screen?>(null)
         private set
 
-    /** Counts the receipts left: a write's end applies only while the count is the one it started under. */
+    /**
+     * Counts the receipts left: a write's end applies only while the count is the one it started
+     * under. Read on the thread the write ends on, so volatile (Task 16 review, lows).
+     */
+    @Volatile
     private var generation = 0
 
     /** The receipt open, the first of the queue from [index] not recorded, or null once none is left (or the review closed). */
     fun current(): ReceiptReview? = data().second?.let { resolve(it)?.second }
 
-    /** Receipt [i] (from 0) of the queue, opened unless already open; null past the last. */
-    private fun resolve(d: ProfileData): Pair<Int, ReceiptReview>? {
+    /**
+     * Receipt [i] (from 0) of the queue, the first from [index] not recorded, as the user left it if
+     * this is the receipt [held] is for, else as it opens, with nothing held; null past the last.
+     */
+    private fun resolve(d: ProfileData): Triple<Int, ReceiptReview, Held>? {
         if (done) return null
         var i = index
         while (i < queue.size && Receipts.recorded(d, queue[i].receiptId)) i++
         if (i >= queue.size) return null
-        val o = open
-        return i to (if (i == openIndex && o != null) o else Receipts.open(d, queue[i]))
+        val id = queue[i].receiptId
+        val h = held?.takeIf { it.receiptId == id } ?: Held(id)
+        return Triple(i, h.review ?: Receipts.open(d, queue[i]), h)
     }
 
-    /** [change] applied to the receipt open, which becomes the one held. */
-    private fun edit(change: (ReceiptReview, ProfileData) -> ReceiptReview) {
+    /**
+     * [change] applied to what is held for the receipt shown, [index] brought to it; nothing while a
+     * write runs (Task 16 review, M1).
+     */
+    private fun hold(change: (Held, ReceiptReview, ProfileData) -> Held) {
+        if (writing) return
         val d = data().second ?: return
-        val (i, r) = resolve(d) ?: return
-        if (i != index) skipTo(i)
-        open = change(r, d)
-        openIndex = i
-    }
-
-    /** The receipts from [index] to [i] were recorded meanwhile: whatever was held for them goes. */
-    private fun skipTo(i: Int) {
+        val (i, r, h) = resolve(d) ?: return
         index = i
-        rejected = emptySet()
-        differenceCategory = null
-        changing = emptySet()
+        held = change(h, r, d)
     }
 
     /** Line [i] moved to [categoryId] for this receipt only (SPEC R31, R114). */
-    fun moveLine(i: Int, categoryId: String) = edit { r, _ -> Receipts.moveLine(r, i, categoryId) }
+    fun moveLine(i: Int, categoryId: String) = hold { h, r, _ -> h.copy(review = Receipts.moveLine(r, i, categoryId)) }
 
     /** Chatelaine category [chatelaineId] linked to [categoryId] (SPEC R32, R114). */
-    fun link(chatelaineId: String, categoryId: String) {
-        edit { r, _ -> Receipts.link(r, chatelaineId, categoryId) }
-        changing = changing - chatelaineId
-    }
+    fun link(chatelaineId: String, categoryId: String) =
+        hold { h, r, _ -> h.copy(review = Receipts.link(r, chatelaineId, categoryId), changing = h.changing - chatelaineId) }
 
     /** Chatelaine category [chatelaineId] added as a new category, with its Chatelaine name and 0.00 planned (SPEC R114). */
-    fun addAsNew(chatelaineId: String) {
-        edit { r, d -> Receipts.addAsNew(r, chatelaineId, model.newId(), d.profileId) }
-        changing = changing - chatelaineId
-    }
+    fun addAsNew(chatelaineId: String) =
+        hold { h, r, d -> h.copy(review = Receipts.addAsNew(r, chatelaineId, model.newId(), d.profileId), changing = h.changing - chatelaineId) }
 
     /** Change under a note: the two answers shown again for [chatelaineId] (SPEC R114). */
-    fun change(chatelaineId: String) {
-        changing = changing + chatelaineId
-    }
+    fun change(chatelaineId: String) = hold { h, _, _ -> h.copy(changing = h.changing + chatelaineId) }
 
-    fun setSource(s: PaymentSource) = edit { r, _ -> Receipts.setSource(r, s) }
+    fun setSource(s: PaymentSource) = hold { h, r, _ -> h.copy(review = Receipts.setSource(r, s)) }
 
-    /** The receipt left waiting, and the next shown (SPEC R16): asks first when the review holds changes (SPEC R33). */
+    /**
+     * The receipt left waiting, and the next shown (SPEC R16): asks first when the review holds
+     * changes (SPEC R33); does nothing while a write runs, which may be recording it (Task 16 review, M1).
+     */
     fun later(): CloseOutcome {
+        if (writing) return CloseOutcome.BUSY
         val r = current() ?: return CloseOutcome.CLOSED
         if (Receipts.hasChanges(r)) {
             asking = Asking.LATER
@@ -210,16 +229,19 @@ class ReceiptReviewModel(
 
     /** Later, and lose the changes. */
     fun laterAndDiscard() {
+        if (writing) return
         asking = null
+        exitTo = null
         next()
     }
 
     /**
      * The review closed (SPEC R33): nothing is written, and the receipt stays waiting; asks first
      * when the review holds changes. [to] is where the user was going, a place or Settings from the
-     * rail, or null for back where the review was opened.
+     * rail, or null for back where the review was opened. While a write runs it does nothing (Task 16 review, M1).
      */
     fun close(to: Screen? = null): CloseOutcome {
+        if (writing) return CloseOutcome.BUSY
         val r = current()
         exitTo = to
         if (r != null && Receipts.hasChanges(r)) {
@@ -232,14 +254,16 @@ class ReceiptReviewModel(
 
     /** Close, and lose the changes. */
     fun discardAndClose() {
+        if (writing) return
         asking = null
         end()
     }
 
-    /** Stay in the review: the question goes, the changes stay. */
+    /** Stay in the review: the question goes, the changes stay, and so does the review. */
     fun stay() {
         asking = null
         goalAsk = null
+        exitTo = null
     }
 
     /** The review ended: whatever write is still under way lands in the store, but nothing of it applies here. */
@@ -254,9 +278,8 @@ class ReceiptReviewModel(
         val i = d?.let { resolve(it)?.first } ?: index
         generation++
         writing = false
-        skipTo(i + 1)
-        open = null
-        openIndex = -1
+        index = i + 1
+        held = null
     }
 
     /** Record (SPEC R115), asking first when its Goal holds less than the total (SPEC R54). */
@@ -288,8 +311,9 @@ class ReceiptReviewModel(
     fun confirm() {
         val (app, d) = data()
         if (app == null || d == null || writing) return
-        val (_, r) = resolve(d) ?: return
+        val (i, r) = resolve(d) ?: return
         if (Receipts.problem(app, d, r) != null) return
+        index = i
         write(model.confirmReceipt(r))
     }
 
@@ -301,8 +325,9 @@ class ReceiptReviewModel(
     fun pair(paymentId: String, differenceCategoryId: String?) {
         val (app, d) = data()
         if (app == null || d == null || writing) return
-        val (_, r) = resolve(d) ?: return
+        val (i, r) = resolve(d) ?: return
         if (Pairing.receiptPairProblem(app, d, paymentId, r, differenceCategoryId) != null) return
+        index = i
         write(model.pairReceipt(paymentId, r, differenceCategoryId))
     }
 
@@ -313,22 +338,17 @@ class ReceiptReviewModel(
     }
 
     /** Not this: the bank row's payment is not offered again for this receipt (SPEC R118). */
-    fun notThis(paymentId: String) {
-        rejected = rejected + paymentId
-        differenceCategory = null
-    }
+    fun notThis(paymentId: String) = hold { h, _, _ -> h.copy(rejected = h.rejected + paymentId, differenceCategory = null) }
 
-    /** The category the pair's difference is filed under (SPEC R39). */
-    fun fileDifference(categoryId: String) {
-        differenceCategory = categoryId
-    }
+    /** The category the pair's difference is filed under (SPEC R39), for the receipt shown only. */
+    fun fileDifference(categoryId: String) = hold { h, _, _ -> h.copy(differenceCategory = categoryId) }
 
     fun view(): ReviewView? = data().let { (app, d) -> view(app, d) }
 
     /** What the screen shows of the receipt open in [d], or null when none is left. */
     fun view(app: AppState?, d: ProfileData?): ReviewView? {
         if (app == null || d == null) return null
-        val (i, r) = resolve(d) ?: return null
+        val (i, r, h) = resolve(d) ?: return null
         val added = r.addedCategories.filter { a -> d.categories.none { it.id == a.id } }
         val base = d.copy(categories = d.categories + added)
         val names = base.categories.associate { it.id to it.name }
@@ -382,15 +402,15 @@ class ReceiptReviewModel(
             goalShort(base, PaymentDraft(r.file.date, r.file.totalPaid, r.source, r.file.store, Receipts.parts(r)), null) else null
 
         return ReviewView(i + 1, queue.size, r, names, groups, unplaced, asks, records, problem, blocking, unlinked.toSet(),
-            pairOffer(app, d, base, r), changes, short, writing)
+            pairOffer(app, d, base, r, h), changes, short, writing, h.changing)
     }
 
-    /** The first payment from a bank row meeting the receipt, not turned down (SPEC R118), as the box offers it. */
-    private fun pairOffer(app: AppState, d: ProfileData, base: ProfileData, r: ReceiptReview): PairOffer? {
-        val pid = Pairing.paymentCandidates(d, r.file).map { it.first }.firstOrNull { it !in rejected } ?: return null
+    /** The first payment from a bank row meeting the receipt, not turned down for it (SPEC R118), as the box offers it. */
+    private fun pairOffer(app: AppState, d: ProfileData, base: ProfileData, r: ReceiptReview, h: Held): PairOffer? {
+        val pid = Pairing.paymentCandidates(d, r.file).map { it.first }.firstOrNull { it !in h.rejected } ?: return null
         val p = d.payments.first { it.id == pid }
         val diff = Pairing.differencePart(r.file.totalPaid, p.total)
-        val cat = differenceCategory.takeIf { diff != 0L }
+        val cat = h.differenceCategory.takeIf { diff != 0L }
         val ok = Pairing.receiptPairProblem(app, d, pid, r, cat) == null
         val short = if (ok && Pairing.receiptPairNotice(d, pid, r, cat) == PaymentNotice.GOAL_SHORT)
             Pairing.receiptPairDraft(d, pid, r, cat)?.let { goalShort(base, it, pid) } else null

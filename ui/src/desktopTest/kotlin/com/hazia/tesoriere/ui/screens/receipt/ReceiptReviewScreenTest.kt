@@ -50,6 +50,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import java.io.File
@@ -106,8 +107,8 @@ class ReceiptReviewScreenTest {
 
     /** The review of [files] over [d], with [setUp] applied, as the app shows it at [screen]. */
     @Composable
-    private fun Review(d: ProfileData, files: List<ReceiptFile>, phone: Boolean, lang: Lang, screen: Screen = Screen.ReceiptReview, setUp: (ReceiptReviewModel) -> Unit = {}) {
-        val r = remember(d, files) { ReceiptReviewModel(files, writer) { app to d }.also(setUp) }
+    private fun Review(d: ProfileData, files: List<ReceiptFile>, phone: Boolean, lang: Lang, screen: Screen = Screen.ReceiptReview, w: AppModel = writer, setUp: (ReceiptReviewModel) -> Unit = {}) {
+        val r = remember(d, files) { ReceiptReviewModel(files, w) { app to d }.also(setUp) }
         ReceiptReviewScreens(r, app, d, screen, today, phone, lang, go = {}, back = {}, nav = PlaceNav.NONE)
     }
 
@@ -247,7 +248,8 @@ class ReceiptReviewScreenTest {
         )
         for ((step, texts) in cases) checkScreen(FrameKind(null), texts) { phone, lang -> Review(profile(lang), queue(lang), phone, lang, step) }
         checkScreen(FrameKind(null), { l ->
-            if (l == Lang.EN) listOf("File the difference", "+€0.30 · COOP VIA ROMA 0412, 14 Dec", "Groceries") else listOf("Archivia la differenza", "+0,30 € · COOP VIA ROMA 0412, 14 dic")
+            // the line names the receipt, as the mockup's shape does (Task 16 review, M2)
+            if (l == Lang.EN) listOf("File the difference", "+€0.30 · Coop · Via Roma, 12 Dec", "Groceries") else listOf("Archivia la differenza", "+0,30 € · Coop · Via Roma, 12 dic")
         }) { phone, lang -> Review(profile(lang, more = listOf(bankRow("49.00"))), queue(lang), phone, lang, Screen.ReceiptStep(ReceiptStepKind.DIFFERENCE)) }
     }
 
@@ -272,6 +274,34 @@ class ReceiptReviewScreenTest {
             show(lang = Lang.IT) { Review(profile(Lang.IT), queue(Lang.IT), false, Lang.IT) { it.moveLine(3, "household"); it.later() } }
             for (t in listOf("Lasciare questo scontrino per dopo?", "La modifica andrà persa: 1 riga spostata in un’altra categoria. Lo scontrino resta in attesa.",
                 "Resta nella revisione", "Dopo, e perdi le modifiche")) assertTrue(onAllNodes(hasText(t)).fetchSemanticsNodes().isNotEmpty(), t)
+        }
+    }
+
+    // SPEC:R33 (Task 16 review, M1)
+    @Test
+    fun `while Record's write runs, Close, Later, the lines and the source are off and no question shows`() {
+        val pool = java.util.concurrent.Executors.newSingleThreadExecutor()
+        val held = java.util.concurrent.CountDownLatch(1)
+        val busy = CoroutineScope(SupervisorJob() + pool.asCoroutineDispatcher())
+        try {
+            val slow = AppModel(null, TestClock(today), { "new-1" }, TestPlatform(), busy)
+            pool.submit { held.await() }
+            for (phone in listOf(true, false)) {
+                val run: suspend DesktopComposeUiTest.() -> Unit = {
+                    show { Review(profile(Lang.EN), queue(Lang.EN), phone, Lang.EN, w = slow) { it.addAsNew("ch-pet"); it.confirm() } }
+                    for (tag in listOf("close", "later", "record", "source", "line-0")) onNodeWithTag(tag).assertIsNotEnabled()
+                    onNodeWithTag("close").performClick()
+                    onNodeWithTag("later").performClick()
+                    waitForIdle()
+                    assertTrue(onAllNodes(hasText("Close this receipt?")).fetchSemanticsNodes().isEmpty())
+                    assertTrue(onAllNodes(hasText("Leave this receipt for later?")).fetchSemanticsNodes().isEmpty())
+                }
+                if (phone) phoneTest(run) else pcTest(run)
+            }
+        } finally {
+            held.countDown()
+            busy.cancel()
+            pool.shutdownNow()
         }
     }
 

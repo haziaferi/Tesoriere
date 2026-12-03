@@ -39,15 +39,16 @@ import com.hazia.tesoriere.ui.theme.TesoriereType
 
 /**
  * A field that opens a picker: [value] on the surface with an ink underline and a caret, 48 dp
- * high (SPEC R16). Its label, where the mockups show one, sits above it as small text.
+ * high (SPEC R16). Its label, where the mockups show one, sits above it as small text. While
+ * [enabled] is false it opens nothing.
  */
 @Composable
-fun Field(value: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun Field(value: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val p = LocalPalette.current
     val source = remember { MutableInteractionSource() }
     val shape = TesoriereShapes.field
     Row(
-        modifier.fillMaxWidth().heightIn(min = Dims.control).clickable(source, LocalIndication.current, role = Role.Button, onClick = onClick)
+        modifier.fillMaxWidth().heightIn(min = Dims.control).clickable(source, LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
             .clip(shape).background(p.surface)
             .drawBehind { val w = 2.dp.toPx(); drawRect(p.ink, Offset(0f, size.height - w), size.copy(height = w)) }
             .padding(horizontal = 12.dp, vertical = 8.dp),

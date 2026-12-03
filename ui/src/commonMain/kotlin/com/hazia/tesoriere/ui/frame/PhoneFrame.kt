@@ -47,8 +47,10 @@ import com.hazia.tesoriere.ui.theme.TesoriereType
  */
 val LocalKeyboard: ProvidableCompositionLocal<Dp?> = staticCompositionLocalOf { null }
 
-/** A button in a header: Close on the left on the phone; Later, Settings or Search on the right. */
-data class HeaderAction(val label: String, val testTag: String, val onClick: () -> Unit)
+/** A button in a header: Close on the left on the phone; Later, Settings or Search on the right. Off while [enabled] is false. */
+data class HeaderAction(val label: String, val testTag: String, val enabled: Boolean, val onClick: () -> Unit) {
+    constructor(label: String, testTag: String, onClick: () -> Unit) : this(label, testTag, true, onClick)
+}
 
 fun Strings.placeName(p: Place): String = when (p) {
     Place.THIS_MONTH -> thisMonth
@@ -101,10 +103,10 @@ private fun PhoneHeader(title: String, line: String?, left: HeaderAction?, right
     // 4 + 48 + 8 + 28 + 20 + 8 + the 1 dp rule = 117 dp at 100 % text (SPEC R16 Screen header)
     Column(Modifier.fillMaxWidth().testTag("header").ruleBelow().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 9.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = Dims.control), verticalAlignment = Alignment.CenterVertically) {
-            if (left != null) QuietButton(left.label, Modifier.offset(x = (-8).dp).testTag(left.testTag), left.onClick)
+            if (left != null) QuietButton(left.label, left.enabled, Modifier.offset(x = (-8).dp).testTag(left.testTag), left.onClick)
             Spacer(Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                right.forEach { QuietButton(it.label, Modifier.testTag(it.testTag), it.onClick) }
+                right.forEach { QuietButton(it.label, it.enabled, Modifier.testTag(it.testTag), it.onClick) }
             }
         }
         Txt(title, TesoriereType.title, modifier = Modifier.padding(top = 8.dp).heightIn(min = 28.dp).testTag("title"))

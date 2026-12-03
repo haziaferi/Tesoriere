@@ -234,7 +234,8 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
         Screen.ReceiptReview, is Screen.ReceiptStep -> {
             val review by model.review.collectAsState()
             val r = review
-            if (r == null || r.view(ui.app, d) == null) {
+            // only whether a receipt is left: the view itself is worked out once, by the review's screens (Task 16 review, lows)
+            if (r == null || r.done || r.current() == null) {
                 LaunchedEffect(Unit) { leaveReview(model, nav) }
                 thisMonth(null)
             } else {

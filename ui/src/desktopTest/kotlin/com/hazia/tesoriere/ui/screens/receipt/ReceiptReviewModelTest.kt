@@ -18,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import java.io.File
@@ -60,9 +61,13 @@ class ReceiptReviewModelTest {
      * A store whose Profile p-1 is the receipt Profile with [folder], holding Groceries, Household
      * and Gifts, [seed] applied; and the app's model open on it.
      */
-    private fun withModel(folder: String = "no-such-folder", seed: (ProfileData) -> ProfileData = { it }, block: suspend CoroutineScope.(AppModel, ProfileRepository) -> Unit) =
+    private fun withModel(
+        folder: String = "no-such-folder", seed: (ProfileData) -> ProfileData = { it },
+        dispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default,
+        block: suspend CoroutineScope.(AppModel, ProfileRepository) -> Unit,
+    ) =
         runBlocking {
-            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+            val scope = CoroutineScope(SupervisorJob() + dispatcher)
             try {
                 val (repo, clock) = freshStore(LocalDate(2026, 12, 14))
                 repo.createProfile("Main", "p-1")
@@ -272,5 +277,69 @@ class ReceiptReviewModelTest {
         assertNull(r.view()!!.problem, "Record stays on")
         model.awaitWrites()
         assertEquals(1, repo.load("p-1")!!.payments.size)
+    }
+
+    private fun bankRow(total: String) = MockupData.pay("bank-1", LocalDate(2026, 12, 13), total, "MERCATO LUME", Part("groceries", cents(total)), bank = true)
+
+    // SPEC:R38 SPEC:R118 SPEC:R119 (Task 16 review, H)
+    @Test
+    fun `a bank row turned down for one receipt is offered to the next receipt it meets`() = withModel(seed = { d -> d.copy(payments = listOf(bankRow("2.40"))) }) { model, repo ->
+        val r = model.open(bread("rc-1"), bread("rc-2"))
+        assertEquals("bank-1", r.view()!!.pair!!.paymentId)
+        r.notThis("bank-1")
+        r.change("ch-groc")
+        assertNull(r.view()!!.pair)
+        r.confirm()
+        model.awaitWrites()
+        model.settled { it.profile!!.payments.size == 2 }
+        assertEquals("rc-2", r.current()!!.file.receiptId)
+        assertEquals("bank-1", r.view()!!.pair?.paymentId, "the next receipt is offered the bank row")
+        assertEquals(emptySet(), r.changing, "Change was the first receipt's")
+        r.pair("bank-1", null)
+        model.awaitWrites()
+        val d = repo.load("p-1")!!
+        assertEquals(2, d.payments.size, "rc-2 completes the bank row: no third payment")
+        assertEquals("rc-2", d.payments.single { it.id == "bank-1" }.receiptId)
+    }
+
+    // SPEC:R39 (Task 16 review, H)
+    @Test
+    fun `the next receipt's File under starts empty`() = withModel(seed = { d -> d.copy(payments = listOf(bankRow("2.50"))) }) { model, _ ->
+        val r = model.open(bread("rc-1"), bread("rc-2"))
+        r.fileDifference("gifts")
+        assertEquals("gifts", r.view()!!.pair!!.differenceCategoryId)
+        r.confirm()
+        model.awaitWrites()
+        model.settled { it.profile!!.payments.size == 2 }
+        assertEquals("rc-2", r.current()!!.file.receiptId)
+        assertNull(r.view()!!.pair!!.differenceCategoryId)
+    }
+
+    // SPEC:R33 (Task 16 review, M1)
+    @Test
+    fun `while Record's write runs, Later, Close and every change do nothing and no question shows`() {
+        val pool = java.util.concurrent.Executors.newSingleThreadExecutor()
+        try {
+            withModel(dispatcher = pool.asCoroutineDispatcher()) { model, repo ->
+                val r = model.open(coop(), bread("rc-2"))
+                r.addAsNew("ch-pet")
+                val held = java.util.concurrent.CountDownLatch(1)
+                pool.submit { held.await() }
+                r.confirm()
+                assertTrue(r.writing)
+                r.later()
+                r.close()
+                r.moveLine(3, "household")
+                assertNull(r.asking, "no question while the receipt is being recorded")
+                assertTrue(!r.done)
+                assertEquals("rc-31", r.current()!!.file.receiptId)
+                assertEquals("groceries", r.current()!!.lineCategories[3])
+                held.countDown()
+                model.awaitWrites()
+                assertEquals(1, repo.load("p-1")!!.payments.size)
+            }
+        } finally {
+            pool.shutdownNow()
+        }
     }
 }

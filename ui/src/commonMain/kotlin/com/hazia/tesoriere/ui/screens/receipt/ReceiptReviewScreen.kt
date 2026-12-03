@@ -21,6 +21,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -115,7 +117,9 @@ fun ReceiptReviewScreens(
     back: () -> Unit,
     nav: PlaceNav,
 ) {
-    val v = review.view(app, d) ?: return
+    // worked out once per Profile shown and review state, not on every recomposition (Task 16 review, lows)
+    val view by remember(review, app, d) { derivedStateOf { review.view(app, d) } }
+    val v = view ?: return
     val step = screen as? Screen.ReceiptStep
     val on = ReceiptActions(
         close = { review.close() },
@@ -136,7 +140,7 @@ fun ReceiptReviewScreens(
     if (step != null && phone) return panel!!()
     val s = LocalStrings.current
     Box(Modifier.fillMaxSize()) {
-        ReceiptReviewScreen(v, d, today, phone, lang, on, review.changing, panel, panelAction = step?.what == ReceiptStepKind.ADD,
+        ReceiptReviewScreen(v, d, today, phone, lang, on, v.changing, panel, panelAction = step?.what == ReceiptStepKind.ADD,
             answering = step?.chatelaineId?.takeIf { step.what == ReceiptStepKind.LINK || step.what == ReceiptStepKind.ADD })
         review.asking?.let { a ->
             val c = v.changes
@@ -169,7 +173,7 @@ fun ReceiptReviewScreen(
     phone: Boolean,
     lang: Lang,
     on: ReceiptActions,
-    changing: Set<String> = emptySet(),
+    changing: Set<String> = v.changing,
     panel: (@Composable () -> Unit)? = null,
     panelAction: Boolean = false,
     answering: String? = null,
@@ -178,11 +182,11 @@ fun ReceiptReviewScreen(
     val total = MoneyText.format(v.file.totalPaid, lang)
     val note = if (v.blocking.isNotEmpty()) s.needsCategory(v.blocking) else null
     val record: @Composable () -> Unit = { PrimaryAction(s.record(total), v.canRecord, Modifier.testTag("record"), on.record) }
-    val source = @Composable { SourceField(sourceName(d, v.review.source, s), on.source) }
+    val source = @Composable { SourceField(sourceName(d, v.review.source, s), !v.writing, on.source) }
     if (phone) {
         PhoneFrame(
             s.receiptOf(v.position, v.count), s.fromChatelaineMoreWaiting(v.count - v.position),
-            HeaderAction(s.close, "close", on.close), listOf(HeaderAction(s.later, "later", on.later)), null, {},
+            HeaderAction(s.close, "close", !v.writing, on.close), listOf(HeaderAction(s.later, "later", !v.writing, on.later)), null, {},
             { Box(Modifier.weight(1f)) { source() } },
             {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -200,8 +204,8 @@ fun ReceiptReviewScreen(
         return
     }
     PcFrame(s.receiptOf(v.position, v.count), s.fromChatelaine, {
-        QuietButton(s.close, Modifier.testTag("close"), on.close)
-        QuietButton(s.later, Modifier.testTag("later"), on.later)
+        QuietButton(s.close, !v.writing, Modifier.testTag("close"), on.close)
+        QuietButton(s.later, !v.writing, Modifier.testTag("later"), on.later)
         if (!panelAction) record()
     }, Place.THIS_MONTH, on.nav.onPlace, on.nav.onSettings) {
         PcCols {
@@ -239,10 +243,10 @@ private fun Lines(v: ReviewView, lang: Lang, on: ReceiptActions, changing: Set<S
     val s = LocalStrings.current
     v.groups.forEach { g ->
         GroupHead(g.name ?: s.uncategorised, MoneyText.format(g.total, lang))
-        g.notes.forEach { NoteBox(it, s, on, it.chatelaineId in changing) }
+        g.notes.forEach { NoteBox(it, s, on, it.chatelaineId in changing, !v.writing) }
         g.lines.forEach { LineRow(v, it, lang, on) }
     }
-    v.looseNotes.forEach { NoteBox(it, s, on, it.chatelaineId in changing) }
+    v.looseNotes.forEach { NoteBox(it, s, on, it.chatelaineId in changing, !v.writing) }
     v.asks.forEach { a ->
         val head = if (a.allMoved) a.name else s.dot(a.name, MoneyText.format(a.total, lang))
         val text = if (a.allMoved) s.unlinkedMovedNote(a.lineCount) else s.unlinkedNote(a.lines.size)
@@ -250,7 +254,7 @@ private fun Lines(v: ReviewView, lang: Lang, on: ReceiptActions, changing: Set<S
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 Txt(head, TesoriereType.strong)
                 Txt(text, TesoriereType.small, LocalPalette.current.secondary)
-                if (a.chatelaineId != answering) Answers(a.chatelaineId, on)
+                if (a.chatelaineId != answering) Answers(a.chatelaineId, on, !v.writing)
             }
         }
         a.lines.forEach { LineRow(v, it, lang, on) }
@@ -259,11 +263,11 @@ private fun Lines(v: ReviewView, lang: Lang, on: ReceiptActions, changing: Set<S
 
 /** An unlinked category's two answers (SPEC R32, R114): add it as a category, or link it to one. */
 @Composable
-private fun Answers(chatelaineId: String, on: ReceiptActions) {
+private fun Answers(chatelaineId: String, on: ReceiptActions, enabled: Boolean) {
     val s = LocalStrings.current
     FlowRow(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SecondaryButton(s.addAsCategory, Modifier.testTag("add-$chatelaineId")) { on.add(chatelaineId) }
-        SecondaryButton(s.linkToCategory, Modifier.testTag("link-$chatelaineId")) { on.link(chatelaineId) }
+        SecondaryButton(s.addAsCategory, enabled, Modifier.testTag("add-$chatelaineId")) { on.add(chatelaineId) }
+        SecondaryButton(s.linkToCategory, enabled, Modifier.testTag("link-$chatelaineId")) { on.link(chatelaineId) }
     }
 }
 
@@ -277,7 +281,7 @@ private fun Modifier.edged(c: Color, dashed: Boolean = false): Modifier = fillMa
 
 /** R114's note under a group; Change gives the Chatelaine category's answer again, its two answers shown in its place. */
 @Composable
-private fun NoteBox(n: GroupNote, s: Strings, on: ReceiptActions, changing: Boolean) {
+private fun NoteBox(n: GroupNote, s: Strings, on: ReceiptActions, changing: Boolean, enabled: Boolean) {
     val text = when (n) {
         is GroupNote.NamesDiffer -> s.namesDiffer(n.chatelaine, n.category)
         is GroupNote.Rename -> s.renameInChatelaine(n.chatelaine, n.category)
@@ -287,9 +291,9 @@ private fun NoteBox(n: GroupNote, s: Strings, on: ReceiptActions, changing: Bool
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
             Txt(text, TesoriereType.small)
             if (n !is GroupNote.NamesDiffer) {
-                if (changing) Answers(n.chatelaineId, on)
+                if (changing) Answers(n.chatelaineId, on, enabled)
                 else Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.CenterEnd) {
-                    QuietButton(s.change, Modifier.testTag("change-${n.chatelaineId}")) { on.change(n.chatelaineId) }
+                    QuietButton(s.change, enabled, Modifier.testTag("change-${n.chatelaineId}")) { on.change(n.chatelaineId) }
                 }
             }
         }
@@ -312,7 +316,7 @@ private fun LineRow(v: ReviewView, i: Int, lang: Lang, on: ReceiptActions) {
     val source = remember { MutableInteractionSource() }
     Box(
         Modifier.fillMaxWidth().heightIn(min = 44.dp).testTag("line-$i")
-            .clickable(source, LocalIndication.current, role = Role.Button) { on.moveLine(i) }.padding(horizontal = 16.dp, vertical = 12.dp),
+            .clickable(source, LocalIndication.current, enabled = !v.writing, role = Role.Button) { on.moveLine(i) }.padding(horizontal = 16.dp, vertical = 12.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         Line2({ Txt(s.lineLabel(l.name, l.pack, l.quantity)) }, { Txt("${MoneyText.format(l.pricePaid, lang)} ›", align = TextAlign.End) })
@@ -321,13 +325,13 @@ private fun LineRow(v: ReviewView, i: Int, lang: Lang, on: ReceiptActions) {
 
 /** The source as a field (the mockups' `field` with `From` over the source's name); it opens the source picker (SPEC R35). */
 @Composable
-private fun SourceField(name: String, onClick: () -> Unit) {
+private fun SourceField(name: String, enabled: Boolean, onClick: () -> Unit) {
     val p = LocalPalette.current
     val s = LocalStrings.current
     val source = remember { MutableInteractionSource() }
     Row(
         Modifier.fillMaxWidth().heightIn(min = Dims.control).testTag("source")
-            .clickable(source, LocalIndication.current, role = Role.Button, onClick = onClick)
+            .clickable(source, LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
             .clip(TesoriereShapes.field).background(p.surface)
             .drawBehind { val w = 2.dp.toPx(); drawRect(p.ink, Offset(0f, size.height - w), size.copy(height = w)) }
             .padding(horizontal = 12.dp, vertical = 2.dp),
@@ -354,7 +358,7 @@ private fun PairBox(o: PairOffer, v: ReviewView, lang: Lang, on: ReceiptActions)
     val day = DateText.dayShort(o.day, lang)
     val acts = @Composable {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
-            QuietButton(s.notThis, Modifier.testTag("not-this")) { on.notThis(o.paymentId) }
+            QuietButton(s.notThis, !v.writing, Modifier.testTag("not-this")) { on.notThis(o.paymentId) }
             SecondaryButton(s.pair, o.canPair, Modifier.testTag("pair")) { on.pair(o.paymentId) }
         }
     }
@@ -375,7 +379,7 @@ private fun PairBox(o: PairOffer, v: ReviewView, lang: Lang, on: ReceiptActions)
                 Txt(s.pairsWithBankRow(o.bankText, day, MoneyText.format(o.amount, lang)))
                 Line2(
                     { Txt(s.difference(MoneyText.format(o.difference, lang, signed = true)), TesoriereType.small) },
-                    { Field(o.differenceCategoryId?.let(v.names::get) ?: s.fileUnder, Modifier.widthIn(min = 168.dp, max = 220.dp).testTag("difference"), on.fileDifference) },
+                    { Field(o.differenceCategoryId?.let(v.names::get) ?: s.fileUnder, Modifier.widthIn(min = 168.dp, max = 220.dp).testTag("difference"), !v.writing, on.fileDifference) },
                     Modifier.padding(top = 8.dp),
                 )
                 acts()
@@ -436,7 +440,8 @@ private fun ReceiptStep(step: Screen.ReceiptStep, v: ReviewView, review: Receipt
         )
         ReceiptStepKind.DIFFERENCE -> {
             val o = v.pair?.takeIf { it.difference != 0L } ?: return Gone(close)
-            val line = s.dot(MoneyText.format(o.difference, lang, signed = true), s.nameAndDay(o.bankText, DateText.dayShort(o.day, lang)))
+            // the line names the receipt, as the mockup's shape does: `−€0.40 · Esselunga, 9 Dec` (Task 16 review, M2)
+            val line = s.dot(MoneyText.format(o.difference, lang, signed = true), s.nameAndDay(r.file.store, DateText.dayShort(r.file.date, lang)))
             CategoryPicker(choices(false), o.differenceCategoryId, line, phone, lang,
                 onPick = { review.fileDifference(it); close() }, onNew = null, onClose = close, width = width, title = s.fileTheDifference)
         }

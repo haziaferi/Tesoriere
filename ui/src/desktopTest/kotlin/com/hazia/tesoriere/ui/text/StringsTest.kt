@@ -112,6 +112,18 @@ class StringsTest {
         assertEquals("Le modifiche andranno perse: 1 riga spostata in un’altra categoria, Cibo animali collegata a Spesa. Lo scontrino resta in attesa.",
             It.closeReceiptBody(1, null, listOf("Cibo animali" to "Spesa"), emptyList()))
         assertEquals("Si abbina alla riga bancaria COOP 0412 dell’8 dic, 9,00 €", It.pairsWithBankRow("COOP 0412", "8 dic", "9,00 €"))
+        // more builder's drafts, kept under the owner's standing defaults (Task 16 review, M2)
+        assertEquals("Le sue 2 righe hanno una categoria in questo scontrino; non viene collegato nulla.", It.unlinkedMovedNote(2).substringAfter("nome. "))
+        assertEquals("Your change here will be lost: Pet food linked to Groceries. The receipt stays waiting.",
+            En.closeReceiptBody(0, null, listOf("Pet food" to "Groceries"), emptyList()))
+        assertEquals("La modifica andrà persa: Cibo animali aggiunta come categoria. Lo scontrino resta in attesa.",
+            It.closeReceiptBody(0, null, emptyList(), listOf("Cibo animali")))
+        assertEquals("Your changes here will be lost: Pet food linked to Groceries, Garden linked to Household. The receipt stays waiting.",
+            En.closeReceiptBody(0, null, listOf("Pet food" to "Groceries", "Garden" to "Household"), emptyList()))
+        assertEquals("Pet food, Garden and Flowers need a category before this can be recorded.", En.needsCategory(listOf("Pet food", "Garden", "Flowers")))
+        assertEquals("Cibo animali, Giardino e Fiori hanno bisogno di una categoria prima di registrare.", It.needsCategory(listOf("Cibo animali", "Giardino", "Fiori")))
+        assertEquals("Your changes here will be lost: Garden, Flowers and Pet food added as categories. The receipt stays waiting.",
+            En.closeReceiptBody(0, null, emptyList(), listOf("Garden", "Flowers", "Pet food")))
     }
 
     // SPEC:R07 SPEC:R16 SPEC:R28 SPEC:R30
