@@ -7,11 +7,14 @@ object It : Strings {
     /** `a dicembre`, `ad agosto`: "a" becomes "ad" before a vowel. */
     private fun a(word: String) = if (word.firstOrNull()?.lowercaseChar()?.let { it in "aeiou" } == true) "ad $word" else "a $word"
 
-    /** `del 9 dic`, `dell’8 dic`, `dell’11 dic`: the article elides before 8 and 11, read with a vowel. */
-    private fun del(day: String) = if (elides(day)) "dell’$day" else "del $day"
+    /** `del 9 dic`, `dell’8 dic`, `dell’11 dic`, `del 1° dic`: the article elides before 8 and 11, read with a vowel. */
+    private fun del(day: String) = if (elides(day)) "dell’$day" else "del ${first(day)}"
 
-    /** `il 18 dicembre`, `l’8 marzo`. */
-    private fun il(day: String) = if (elides(day)) "l’$day" else "il $day"
+    /** `il 18 dicembre`, `l’8 marzo`, `il 1° gennaio` (owner, 2026-12-02). */
+    private fun il(day: String) = if (elides(day)) "l’$day" else "il ${first(day)}"
+
+    /** The first of a month is written `1°` (owner, 2026-12-02). */
+    private fun first(day: String) = if (day == "1" || day.startsWith("1 ")) "1°" + day.removePrefix("1") else day
 
     private fun elides(day: String) = day.startsWith("8") || day.startsWith("11 ") || day == "11"
 
@@ -55,7 +58,7 @@ object It : Strings {
     override fun receiptOf(i: Int, n: Int) = "Scontrino $i di $n"
     override fun fromChatelaineMoreWaiting(n: Int) = when (n) {
         0 -> fromChatelaine
-        1 -> "Da Chatelaine · altro 1 in attesa"
+        1 -> "Da Chatelaine · ancora 1 in attesa"
         else -> "Da Chatelaine · altri $n in attesa"
     }
     override fun linesFrom(lines: Int, categories: Int) =

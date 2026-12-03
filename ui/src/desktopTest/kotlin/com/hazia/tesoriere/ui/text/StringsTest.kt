@@ -119,6 +119,11 @@ class StringsTest {
         assertEquals("1 scontrino in attesa", It.receiptsWaiting(1))
         assertEquals("1 receipt waiting", En.receiptsWaiting(1))
         assertEquals("Inserito a mano, a ", It.loggedByHandInto(""))
+        // owner, 2026-12-02: the first of a month is "1°", and one more receipt is "ancora 1"
+        assertEquals("scade il 1° gennaio · mensile", It.dueMonthly("1 gennaio"))
+        assertEquals("Si abbina allo scontrino Coop del 1° dic, 9,00 €", It.pairsWithReceipt("Coop", "1 dic", "9,00 €"))
+        assertEquals("scade il 18 dicembre · mensile", It.dueMonthly("18 dicembre"))
+        assertEquals("Da Chatelaine · ancora 1 in attesa", It.fromChatelaineMoreWaiting(1))
     }
 
     // SPEC:R07 SPEC:R13

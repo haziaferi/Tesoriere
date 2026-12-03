@@ -1,4 +1,22 @@
 page	en	it
+phone-add-chatelaine-category	12:30	12:30
+phone-add-chatelaine-category	Close	Chiudi
+phone-add-chatelaine-category	Add a category	Aggiungi una categoria
+phone-add-chatelaine-category	From Chatelaine	Da Chatelaine
+phone-add-chatelaine-category	Name	Nome
+phone-add-chatelaine-category	Pet food	Cibo animali
+phone-add-chatelaine-category	Plan per month	Piano al mese
+phone-add-chatelaine-category	€0.00	0,00 €
+phone-add-chatelaine-category	Pet food from Chatelaine will be filed here, on this receipt and the next ones.	Cibo animali di Chatelaine verrà archiviata qui, in questo scontrino e nei prossimi.
+phone-add-chatelaine-category	Add Pet food	Aggiungi Cibo animali
+phone-add-payment-typing	12:30	12:30
+phone-add-payment-typing	Close	Chiudi
+phone-add-payment-typing	New payment	Nuovo pagamento
+phone-add-payment-typing	Logged by hand, into December	Inserito a mano, a dicembre
+phone-add-payment-typing	Amount	Importo
+phone-add-payment-typing	€23.40	23,40 €
+phone-add-payment-typing	Save payment, €23.40	Salva pagamento, 23,40 €
+phone-add-payment-typing	system keyboard	tastiera di sistema
 phone-add-payment	12:30	12:30
 phone-add-payment	Close	Chiudi
 phone-add-payment	New payment	Nuovo pagamento
@@ -22,6 +40,125 @@ phone-add-payment	▾	▾
 phone-add-payment	Split across categories	Dividi tra più categorie
 phone-add-payment	Health this month, with this payment: €35.40 of €40.00	Salute questo mese, con questo pagamento: 35,40 € di 40,00 €
 phone-add-payment	Save payment, €23.40	Salva pagamento, 23,40 €
+phone-category-detail	12:30	12:30
+phone-category-detail	Close	Chiudi
+phone-category-detail	Groceries	Spesa
+phone-category-detail	December 2026	dicembre 2026
+phone-category-detail	Spent	Speso
+phone-category-detail	€212.40	212,40 €
+phone-category-detail	of €300.00	di 300,00 €
+phone-category-detail	In December	A dicembre
+phone-category-detail	Coop · Via Roma	Coop · Via Roma
+phone-category-detail	−€11.58	−11,58 €
+phone-category-detail	12 Dec · receipt	12 dic · scontrino
+phone-category-detail	Esselunga	Esselunga
+phone-category-detail	−€38.20	−38,20 €
+phone-category-detail	9 Dec · receipt and bank	9 dic · scontrino e banca
+phone-category-detail	Edit	Modifica
+phone-category-links	12:30	12:30
+phone-category-links	Close	Chiudi
+phone-category-links	Category links	Collegamenti categorie
+phone-category-links	Chatelaine → Tesoriere	Chatelaine → Tesoriere
+phone-category-links	A change files the next receipts; receipts recorded before stay as they are.	Una modifica vale per i prossimi scontrini; quelli già registrati restano com’erano.
+phone-category-links	Groceries	Spesa
+phone-category-links	→ Groceries ›	→ Spesa ›
+phone-category-links	Cleaning	Pulizie
+phone-category-links	→ Household ›	→ Casa ›
+phone-category-links	Pet food	Cibo animali
+phone-category-links	→ Pet food ›	→ Cibo animali ›
+phone-category-links	Pharmacy	Farmacia
+phone-category-links	→ Health ›	→ Salute ›
+phone-edit-category	12:30	12:30
+phone-edit-category	Close	Chiudi
+phone-edit-category	Category	Categoria
+phone-edit-category	Spent in December: €212.40	Speso a dicembre: 212,40 €
+phone-edit-category	Name	Nome
+phone-edit-category	Groceries	Spesa
+phone-edit-category	Plan per month	Piano al mese
+phone-edit-category	€300.00	300,00 €
+phone-edit-category	Save Groceries	Salva Spesa
+phone-edit-goal	12:30	12:30
+phone-edit-goal	Close	Chiudi
+phone-edit-goal	Goal	Obiettivo
+phone-edit-goal	Money set aside out of Savings	Soldi messi da parte dai Risparmi
+phone-edit-goal	Name	Nome
+phone-edit-goal	Holiday	Vacanze
+phone-edit-goal	▾	▾
+phone-edit-goal	Target	Obiettivo
+phone-edit-goal	€1,200.00	1.200,00 €
+phone-edit-goal	▾	▾
+phone-edit-goal	Saved so far	Messi da parte finora
+phone-edit-goal	€400.00	400,00 €
+phone-edit-goal	▾	▾
+phone-edit-goal	By	Entro
+phone-edit-goal	August 2027	agosto 2027
+phone-edit-goal	▾	▾
+phone-edit-goal	Plan it by	Pianifica per
+phone-edit-goal	A date	Una data
+phone-edit-goal	A monthly amount	Un importo al mese
+phone-edit-goal	€100.00 a month, until August	100,00 € al mese, fino ad agosto
+phone-edit-goal	Save Holiday	Salva Vacanze
+phone-edit-recurring	12:30	12:30
+phone-edit-recurring	Close	Chiudi
+phone-edit-recurring	Recurring expense	Spesa ricorrente
+phone-edit-recurring	A cost known in advance	Un costo noto in anticipo
+phone-edit-recurring	Name	Nome
+phone-edit-recurring	Car insurance	Assicurazione auto
+phone-edit-recurring	▾	▾
+phone-edit-recurring	Amount	Importo
+phone-edit-recurring	€462.00	462,00 €
+phone-edit-recurring	▾	▾
+phone-edit-recurring	Every	Ogni
+phone-edit-recurring	Year, on the same date	Anno, alla stessa data
+phone-edit-recurring	▾	▾
+phone-edit-recurring	Next due	Prossima scadenza
+phone-edit-recurring	3 March 2027	3 marzo 2027
+phone-edit-recurring	▾	▾
+phone-edit-recurring	Category	Categoria
+phone-edit-recurring	Transport	Trasporti
+phone-edit-recurring	▾	▾
+phone-edit-recurring	Sets aside €38.50 a month in Transport until it is due.	Mette da parte 38,50 € al mese in Trasporti fino alla scadenza.
+phone-edit-recurring	Save Car insurance	Salva Assicurazione auto
+phone-entry-detail	12:30	12:30
+phone-entry-detail	Close	Chiudi
+phone-entry-detail	Payment	Pagamento
+phone-entry-detail	Ikea San Giuliano · 11 December	Ikea San Giuliano · 11 dicembre
+phone-entry-detail	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
+phone-entry-detail	Ikea San Giuliano	Ikea San Giuliano
+phone-entry-detail	€120.00	120,00 €
+phone-entry-detail	Parts	Parti
+phone-entry-detail	Household	Casa
+phone-entry-detail	€70.00	70,00 €
+phone-entry-detail	Gifts	Regali
+phone-entry-detail	€30.00	30,00 €
+phone-entry-detail	Uncategorised	Senza categoria
+phone-entry-detail	€20.00	20,00 €
+phone-entry-detail	Date	Data
+phone-entry-detail	Friday 11 December	venerdì 11 dicembre
+phone-entry-detail	From	Da
+phone-entry-detail	Savings	Risparmi
+phone-entry-detail	Bank row	Riga bancaria
+phone-entry-detail	none, entered by hand	nessuna, inserito a mano
+phone-entry-detail	Split	Dividi
+phone-entry-detail	Edit	Modifica
+phone-entry-detail	Move to the Trash	Sposta nel Cestino
+phone-file-difference	12:30	12:30
+phone-file-difference	Close	Chiudi
+phone-file-difference	File the difference	Archivia la differenza
+phone-file-difference	−€0.40 · Esselunga, 9 Dec	−0,40 € · Esselunga, 9 dic
+phone-file-difference	New category	Nuova categoria
+phone-file-difference	Groceries	Spesa
+phone-file-difference	€212.40 of €300.00 this month	212,40 € di 300,00 € questo mese
+phone-file-difference	Household	Casa
+phone-file-difference	€96.10 of €80.00 this month	96,10 € di 80,00 € questo mese
+phone-file-difference	Eating out	Ristoranti
+phone-file-difference	€58.50 of €50.00 this month	58,50 € di 50,00 € questo mese
+phone-file-difference	Transport	Trasporti
+phone-file-difference	€41.00 of €60.00 this month	41,00 € di 60,00 € questo mese
+phone-file-difference	Health	Salute
+phone-file-difference	€12.00 of €40.00 this month	12,00 € di 40,00 € questo mese
+phone-file-difference	Gifts	Regali
+phone-file-difference	€0.00 of €30.00 this month	0,00 € di 30,00 € questo mese
 phone-first-run	12:30	12:30
 phone-first-run	T	T
 phone-first-run	Tesoriere	Tesoriere
@@ -32,6 +169,108 @@ phone-first-run	Import a Sci-Fin backup	Importa un backup di Sci-Fin
 phone-first-run	Brings over your ledger, categories, goals and settings.	Porta registro, categorie, obiettivi e impostazioni.
 phone-first-run	Language: English, as the device	Lingua: italiano, come il dispositivo
 phone-first-run	Change	Cambia
+phone-folder-unreachable	12:30	12:30
+phone-folder-unreachable	This month	Questo mese
+phone-folder-unreachable	Settings	Impostazioni
+phone-folder-unreachable	December 2026	dicembre 2026
+phone-folder-unreachable	Savings	Risparmi
+phone-folder-unreachable	€4,820.00	4.820,00 €
+phone-folder-unreachable	€610.00 held in 2 goals · covers about 52 days	610,00 € messi da parte in 2 obiettivi · copre circa 52 giorni
+phone-folder-unreachable	Receipt folder not found	Cartella scontrini non trovata
+phone-folder-unreachable	Documents/Chatelaine is gone or no longer allowed. No receipt was recorded.	Documents/Chatelaine non c’è più o non è più consentita. Nessuno scontrino è stato registrato.
+phone-folder-unreachable	Choose again	Scegli di nuovo
+phone-folder-unreachable	Groceries	Spesa
+phone-folder-unreachable	€212.40	212,40 €
+phone-folder-unreachable	of €300.00	di 300,00 €
+phone-folder-unreachable	Household	Casa
+phone-folder-unreachable	€96.10	96,10 €
+phone-folder-unreachable	of €80.00	di 80,00 €
+phone-folder-unreachable	Eating out	Ristoranti
+phone-folder-unreachable	€58.50	58,50 €
+phone-folder-unreachable	of €50.00	di 50,00 €
+phone-folder-unreachable	This month	Questo mese
+phone-folder-unreachable	Ledger	Registro
+phone-folder-unreachable	Plan	Piano
+phone-folder-unreachable	Reports	Resoconti
+phone-folder-unreachable	Add payment	Aggiungi pagamento
+phone-ledger-labels	12:30	12:30
+phone-ledger-labels	Ledger	Registro
+phone-ledger-labels	Rows the app writes itself	Righe che l’app scrive da sé
+phone-ledger-labels	Correction	Correzione
+phone-ledger-labels	−€10.00	−10,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Starting balance	Saldo iniziale
+phone-ledger-labels	−€11.00	−11,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Auto-deposit	Deposito automatico
+phone-ledger-labels	−€12.00	−12,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Payday	Giorno di paga
+phone-ledger-labels	−€13.00	−13,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Savings	Risparmi
+phone-ledger-labels	−€14.00	−14,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Goal deleted — returned to Savings	Obiettivo eliminato — restituito ai Risparmi
+phone-ledger-labels	−€15.00	−15,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Recurring sweep	Accantonamento ricorrente
+phone-ledger-labels	−€16.00	−16,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Deletion reversal	Storno per eliminazione
+phone-ledger-labels	−€17.00	−17,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Edit reconciliation	Riconciliazione per modifica
+phone-ledger-labels	−€18.00	−18,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Account closed	Conto chiuso
+phone-ledger-labels	−€19.00	−19,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Opening balance	Saldo di apertura
+phone-ledger-labels	−€20.00	−20,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Paid off	Saldato
+phone-ledger-labels	−€21.00	−21,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Increased	Aumentato
+phone-ledger-labels	−€22.00	−22,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Loan	Prestito
+phone-ledger-labels	−€23.00	−23,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Loan payment	Rata del prestito
+phone-ledger-labels	−€24.00	−24,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Savings goal	Obiettivo di risparmio
+phone-ledger-labels	−€25.00	−25,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Loan finished	Prestito estinto
+phone-ledger-labels	−€26.00	−26,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Payment from a deleted goal	Pagamento da un obiettivo eliminato
+phone-ledger-labels	−€27.00	−27,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Payment to a deleted account	Pagamento a un conto eliminato
+phone-ledger-labels	−€28.00	−28,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Restored from the Trash	Ripristinato dal Cestino
+phone-ledger-labels	−€29.00	−29,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-labels	Statement entry	Voce dell’estratto
+phone-ledger-labels	−€30.00	−30,00 €
+phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-search	12:30	12:30
+phone-ledger-search	Close	Chiudi
+phone-ledger-search	Search	Cerca
+phone-ledger-search	Payee, category or amount	Beneficiario, categoria o importo
+phone-ledger-search	coop	coop
+phone-ledger-search	2 found, in every month	2 trovati, in tutti i mesi
+phone-ledger-search	Coop · Via Roma	Coop · Via Roma
+phone-ledger-search	−€48.70	−48,70 €
+phone-ledger-search	12 Dec · receipt	12 dic · scontrino
+phone-ledger-search	Coop · Via Roma	Coop · Via Roma
+phone-ledger-search	−€61.15	−61,15 €
+phone-ledger-search	28 Nov · receipt and bank	28 nov · scontrino e banca
 phone-ledger	12:30	12:30
 phone-ledger	Ledger	Registro
 phone-ledger	Search	Cerca
@@ -64,6 +303,306 @@ phone-ledger	Ledger	Registro
 phone-ledger	Plan	Piano
 phone-ledger	Reports	Resoconti
 phone-ledger	Add payment	Aggiungi pagamento
+phone-link-category	12:30	12:30
+phone-link-category	Close	Chiudi
+phone-link-category	Link Pet food	Collega Cibo animali
+phone-link-category	A Chatelaine category with 2 lines on this receipt	Una categoria di Chatelaine con 2 righe in questo scontrino
+phone-link-category	Pet food from Chatelaine goes into the category you pick, on this receipt and the next ones. You can change it in the settings.	Cibo animali di Chatelaine va nella categoria che scegli, in questo scontrino e nei prossimi. Puoi cambiarlo nelle impostazioni.
+phone-link-category	Groceries	Spesa
+phone-link-category	€212.40 of €300.00 this month	212,40 € di 300,00 € questo mese
+phone-link-category	Household	Casa
+phone-link-category	€96.10 of €80.00 this month	96,10 € di 80,00 € questo mese
+phone-link-category	Eating out	Ristoranti
+phone-link-category	€58.50 of €50.00 this month	58,50 € di 50,00 € questo mese
+phone-link-category	Transport	Trasporti
+phone-link-category	€41.00 of €60.00 this month	41,00 € di 60,00 € questo mese
+phone-link-category	Health	Salute
+phone-link-category	€12.00 of €40.00 this month	12,00 € di 40,00 € questo mese
+phone-link-category	Gifts	Regali
+phone-link-category	€0.00 of €30.00 this month	0,00 € di 30,00 € questo mese
+phone-move-line	12:30	12:30
+phone-move-line	Close	Chiudi
+phone-move-line	Move a line	Sposta una riga
+phone-move-line	Parmesan · €6.90 · now in Groceries	Parmigiano · 6,90 € · ora in Spesa
+phone-move-line	Moves this line on this receipt only. Groceries from Chatelaine keeps its link.	Sposta la riga solo in questo scontrino. Spesa di Chatelaine resta collegata come prima.
+phone-move-line	New category	Nuova categoria
+phone-move-line	Groceries	Spesa
+phone-move-line	€212.40 of €300.00 this month	212,40 € di 300,00 € questo mese
+phone-move-line	Household	Casa
+phone-move-line	€96.10 of €80.00 this month	96,10 € di 80,00 € questo mese
+phone-move-line	Eating out	Ristoranti
+phone-move-line	€58.50 of €50.00 this month	58,50 € di 50,00 € questo mese
+phone-move-line	Transport	Trasporti
+phone-move-line	€41.00 of €60.00 this month	41,00 € di 60,00 € questo mese
+phone-move-line	Health	Salute
+phone-move-line	€12.00 of €40.00 this month	12,00 € di 40,00 € questo mese
+phone-move-line	Gifts	Regali
+phone-move-line	€0.00 of €30.00 this month	0,00 € di 30,00 € questo mese
+phone-new-month	12:30	12:30
+phone-new-month	Plan	Piano
+phone-new-month	December 2026	dicembre 2026
+phone-new-month	Categories	Categorie
+phone-new-month	Add	Aggiungi
+phone-new-month	Groceries	Spesa
+phone-new-month	€300.00	300,00 €
+phone-new-month	/month	/mese
+phone-new-month	›	›
+phone-new-month	Household	Casa
+phone-new-month	€80.00	80,00 €
+phone-new-month	/month	/mese
+phone-new-month	›	›
+phone-new-month	Eating out	Ristoranti
+phone-new-month	€50.00	50,00 €
+phone-new-month	/month	/mese
+phone-new-month	›	›
+phone-new-month	Transport	Trasporti
+phone-new-month	€60.00	60,00 €
+phone-new-month	/month	/mese
+phone-new-month	›	›
+phone-new-month	Health	Salute
+phone-new-month	€40.00	40,00 €
+phone-new-month	/month	/mese
+phone-new-month	›	›
+phone-new-month	Gifts	Regali
+phone-new-month	€30.00	30,00 €
+phone-new-month	/month	/mese
+phone-new-month	›	›
+phone-new-month	Goals	Obiettivi
+phone-new-month	Add	Aggiungi
+phone-new-month	Holiday	Vacanze
+phone-new-month	€400.00	400,00 €
+phone-new-month	of €1,200.00	di 1.200,00 €
+phone-new-month	€100.00 a month, until August	100,00 € al mese, fino ad agosto
+phone-new-month	New laptop	Portatile nuovo
+phone-new-month	€210.00	210,00 €
+phone-new-month	of €900.00	di 900,00 €
+phone-new-month	€60.00 a month, until April 2028	60,00 € al mese, fino ad aprile 2028
+phone-new-month	Recurring expenses	Spese ricorrenti
+phone-new-month	Add	Aggiungi
+phone-new-month	Rent	Affitto
+phone-new-month	due 1 January · monthly	scade il 1° gennaio · mensile
+phone-new-month	€650.00	650,00 €
+phone-new-month	Phone	Telefono
+phone-new-month	due 18 December · monthly	scade il 18 dicembre · mensile
+phone-new-month	€12.00	12,00 €
+phone-new-month	Car insurance	Assicurazione auto
+phone-new-month	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, 38,50 € al mese
+phone-new-month	€462.00	462,00 €
+phone-new-month	This month	Questo mese
+phone-new-month	Ledger	Registro
+phone-new-month	Plan	Piano
+phone-new-month	Reports	Resoconti
+phone-new-month	Start January	Inizia gennaio
+phone-new-month	Start January?	Iniziare gennaio?
+phone-new-month	December stays as it is. January starts with every category at €0.00 spent and the same plans; Rent, €650.00, is due on 1 January.	Dicembre resta com’è. Gennaio inizia con ogni categoria a 0,00 € spesi e gli stessi piani; Affitto, 650,00 €, scade il 1° gennaio.
+phone-new-month	Start January	Inizia gennaio
+phone-new-month	Not yet	Non ancora
+phone-notice-busy	12:30	12:30
+phone-notice-busy	T	T
+phone-notice-busy	Tesoriere is already open	Tesoriere è già aperto
+phone-notice-busy	Another Tesoriere window is using your data. Close it first, then open Tesoriere here.	Un’altra finestra di Tesoriere sta usando i tuoi dati. Chiudila prima, poi apri Tesoriere qui.
+phone-notice-busy	Close	Chiudi
+phone-notice-moved	12:30	12:30
+phone-notice-moved	T	T
+phone-notice-moved	Your data file was damaged	Il file dei dati era danneggiato
+phone-notice-moved	Tesoriere set it aside as tesoriere-damaged-2026-12-02.db and started with an empty file. Nothing was deleted. Restore your latest backup to bring your data back.	Tesoriere l’ha messo da parte come tesoriere-damaged-2026-12-02.db ed è partito con un file vuoto. Non è stato cancellato nulla. Ripristina il tuo ultimo backup per riavere i dati.
+phone-notice-moved	Restore a backup	Ripristina un backup
+phone-notice-newer	12:30	12:30
+phone-notice-newer	T	T
+phone-notice-newer	Your data is from a newer Tesoriere	I tuoi dati vengono da un Tesoriere più recente
+phone-notice-newer	It was saved by a version that writes schema 3; this one reads up to schema 2. Nothing was changed. Install the newer Tesoriere.	Sono stati salvati da una versione che scrive lo schema 3; questa legge fino allo schema 2. Non è stato cambiato nulla. Installa il Tesoriere più recente.
+phone-notice-newer	Close	Chiudi
+phone-notice-no-space	12:30	12:30
+phone-notice-no-space	T	T
+phone-notice-no-space	Not enough free space	Spazio libero insufficiente
+phone-notice-no-space	Before this update Tesoriere keeps a copy of your data, and there is no room for it. Your data is as it was. Free some space, then try again.	Prima di questo aggiornamento Tesoriere tiene una copia dei tuoi dati, e non c’è spazio. I tuoi dati sono com’erano. Libera un po’ di spazio, poi riprova.
+phone-notice-no-space	Try again	Riprova
+phone-notice-not-moved	12:30	12:30
+phone-notice-not-moved	T	T
+phone-notice-not-moved	Your data file is damaged	Il file dei dati è danneggiato
+phone-notice-not-moved	Tesoriere could not set it aside, so it did not open it. Nothing was deleted. Make room on the device or move the file yourself, then open Tesoriere again.	Tesoriere non è riuscito a metterlo da parte, quindi non l’ha aperto. Non è stato cancellato nulla. Libera spazio sul dispositivo o sposta tu il file, poi riapri Tesoriere.
+phone-notice-not-moved	Try again	Riprova
+phone-notice-not-read	12:30	12:30
+phone-notice-not-read	T	T
+phone-notice-not-read	Tesoriere could not read your data	Tesoriere non è riuscito a leggere i dati
+phone-notice-not-read	The file is in place and nothing was changed. Restart the device, then open Tesoriere again.	Il file è al suo posto e non è stato cambiato nulla. Riavvia il dispositivo, poi riapri Tesoriere.
+phone-notice-not-read	Try again	Riprova
+phone-notice-update-failed	12:30	12:30
+phone-notice-update-failed	T	T
+phone-notice-update-failed	The update of your data did not finish	L’aggiornamento dei dati non è finito
+phone-notice-update-failed	Your data is as it was before, and a copy is kept beside it. Tesoriere will try again when it opens next.	I tuoi dati sono come prima, e una copia è tenuta accanto. Tesoriere riproverà alla prossima apertura.
+phone-notice-update-failed	Try again	Riprova
+phone-pair-by-hand	12:30	12:30
+phone-pair-by-hand	Close	Chiudi
+phone-pair-by-hand	Pair by hand	Abbina a mano
+phone-pair-by-hand	FARMACIA CENTRALE · 9 Dec · −€12.00	FARMACIA CENTRALE · 9 dic · −12,00 €
+phone-pair-by-hand	Receipts from 8 to 12 December whose total is within €0.50 come first; any receipt can be picked.	Prima gli scontrini dall’8 al 12 dicembre con un totale entro 0,50 €; si può scegliere qualsiasi scontrino.
+phone-pair-by-hand	Farmacia Centrale	Farmacia Centrale
+phone-pair-by-hand	−€12.00	−12,00 €
+phone-pair-by-hand	9 Dec · waiting	9 dic · in attesa
+phone-pair-by-hand	Farmacia Centrale	Farmacia Centrale
+phone-pair-by-hand	−€12.40	−12,40 €
+phone-pair-by-hand	2 Dec · recorded	2 dic · registrato
+phone-pair-by-hand	Coop · Via Roma	Coop · Via Roma
+phone-pair-by-hand	−€48.70	−48,70 €
+phone-pair-by-hand	12 Dec · waiting	12 dic · in attesa
+phone-pair-by-hand	Pair with Farmacia Centrale, 9 Dec	Abbina a Farmacia Centrale, 9 dic
+phone-payee	12:30	12:30
+phone-payee	Close	Chiudi
+phone-payee	Payee	Beneficiario
+phone-payee	Who was paid	Chi è stato pagato
+phone-payee	Payee	Beneficiario
+phone-payee	Farm	Farm
+phone-payee	Used before	Già usati
+phone-payee	Farmacia Centrale	Farmacia Centrale
+phone-payee	Health · last on 9 December	Salute · l’ultimo il 9 dicembre
+phone-payee	Farmacia Sant’Ambrogio	Farmacia Sant’Ambrogio
+phone-payee	Health · last on 2 November	Salute · l’ultimo il 2 novembre
+phone-payee	Use “Farm”	Usa “Farm”
+phone-pick-cadence	12:30	12:30
+phone-pick-cadence	Close	Chiudi
+phone-pick-cadence	Every	Ogni
+phone-pick-cadence	How often Car insurance is due	Ogni quanto scade Assicurazione auto
+phone-pick-cadence	Every week	Ogni settimana
+phone-pick-cadence	Every 2 weeks	Ogni 2 settimane
+phone-pick-cadence	Twice a month, on two days you pick	Due volte al mese, in due giorni che scegli
+phone-pick-cadence	Every month, on the same date	Ogni mese, alla stessa data
+phone-pick-cadence	Every 30 days	Ogni 30 giorni
+phone-pick-cadence	Every 2 months, on the same date	Ogni 2 mesi, alla stessa data
+phone-pick-cadence	Every 60 days	Ogni 60 giorni
+phone-pick-cadence	Every year, on the same date	Ogni anno, alla stessa data
+phone-pick-cadence	Every 365 days	Ogni 365 giorni
+phone-pick-category	12:30	12:30
+phone-pick-category	Close	Chiudi
+phone-pick-category	Category	Categoria
+phone-pick-category	Part of Ikea San Giuliano, €70.00	Parte di Ikea San Giuliano, 70,00 €
+phone-pick-category	New category	Nuova categoria
+phone-pick-category	Groceries	Spesa
+phone-pick-category	€212.40 of €300.00 this month	212,40 € di 300,00 € questo mese
+phone-pick-category	Household	Casa
+phone-pick-category	€96.10 of €80.00 this month	96,10 € di 80,00 € questo mese
+phone-pick-category	Eating out	Ristoranti
+phone-pick-category	€58.50 of €50.00 this month	58,50 € di 50,00 € questo mese
+phone-pick-category	Transport	Trasporti
+phone-pick-category	€41.00 of €60.00 this month	41,00 € di 60,00 € questo mese
+phone-pick-category	Health	Salute
+phone-pick-category	€12.00 of €40.00 this month	12,00 € di 40,00 € questo mese
+phone-pick-category	Gifts	Regali
+phone-pick-category	€0.00 of €30.00 this month	0,00 € di 30,00 € questo mese
+phone-pick-date	12:30	12:30
+phone-pick-date	Close	Chiudi
+phone-pick-date	Date	Data
+phone-pick-date	Ikea San Giuliano · now Friday 11 December	Ikea San Giuliano · ora venerdì 11 dicembre
+phone-pick-date	November	novembre
+phone-pick-date	December 2026	dicembre 2026
+phone-pick-date	January	gennaio
+phone-pick-date	M	L
+phone-pick-date	T	M
+phone-pick-date	W	M
+phone-pick-date	T	G
+phone-pick-date	F	V
+phone-pick-date	S	S
+phone-pick-date	S	D
+phone-pick-date	1	1
+phone-pick-date	2	2
+phone-pick-date	3	3
+phone-pick-date	4	4
+phone-pick-date	5	5
+phone-pick-date	6	6
+phone-pick-date	7	7
+phone-pick-date	8	8
+phone-pick-date	9	9
+phone-pick-date	10	10
+phone-pick-date	11	11
+phone-pick-date	12	12
+phone-pick-date	13	13
+phone-pick-date	14	14
+phone-pick-date	15	15
+phone-pick-date	16	16
+phone-pick-date	17	17
+phone-pick-date	18	18
+phone-pick-date	19	19
+phone-pick-date	20	20
+phone-pick-date	21	21
+phone-pick-date	22	22
+phone-pick-date	23	23
+phone-pick-date	24	24
+phone-pick-date	25	25
+phone-pick-date	26	26
+phone-pick-date	27	27
+phone-pick-date	28	28
+phone-pick-date	29	29
+phone-pick-date	30	30
+phone-pick-date	31	31
+phone-pick-date	Today, Wednesday 2 December	Oggi, mercoledì 2 dicembre
+phone-pick-language	12:30	12:30
+phone-pick-language	Close	Chiudi
+phone-pick-language	Language	Lingua
+phone-pick-language	The words of the app; what you typed stays as typed	Le parole dell’app; ciò che hai scritto resta com’è
+phone-pick-language	As the device: English	Come il dispositivo: italiano
+phone-pick-language	English	English
+phone-pick-language	Italiano	Italiano
+phone-pick-month	12:30	12:30
+phone-pick-month	Close	Chiudi
+phone-pick-month	Month	Mese
+phone-pick-month	For the reports	Per i resoconti
+phone-pick-month	December 2026, so far	dicembre 2026, finora
+phone-pick-month	€420.00 spent	420,00 € spesi
+phone-pick-month	November 2026	novembre 2026
+phone-pick-month	€1,512.00 spent	1.512,00 € spesi
+phone-pick-month	October 2026	ottobre 2026
+phone-pick-month	€1,630.00 spent	1.630,00 € spesi
+phone-pick-month	September 2026	settembre 2026
+phone-pick-month	€1,488.00 spent	1.488,00 € spesi
+phone-pick-source	12:30	12:30
+phone-pick-source	Close	Chiudi
+phone-pick-source	From	Da
+phone-pick-source	Where the €48.70 comes from	Da dove vengono i 48,70 €
+phone-pick-source	Savings	Risparmi
+phone-pick-source	€4,820.00	4.820,00 €
+phone-pick-source	Goals	Obiettivi
+phone-pick-source	Holiday	Vacanze
+phone-pick-source	€400.00 saved	400,00 € messi da parte
+phone-pick-source	New laptop	Portatile nuovo
+phone-pick-source	€210.00 saved	210,00 € messi da parte
+phone-pick-theme	12:30	12:30
+phone-pick-theme	Close	Chiudi
+phone-pick-theme	Theme	Tema
+phone-pick-theme	Light or dark	Chiaro o scuro
+phone-pick-theme	As the device	Come il dispositivo
+phone-pick-theme	Light	Chiaro
+phone-pick-theme	Dark	Scuro
+phone-plan-cadences	12:30	12:30
+phone-plan-cadences	Plan	Piano
+phone-plan-cadences	December 2026	dicembre 2026
+phone-plan-cadences	Recurring expenses	Spese ricorrenti
+phone-plan-cadences	Add	Aggiungi
+phone-plan-cadences	Cleaner	Pulizie
+phone-plan-cadences	due Friday 18 December · weekly	scade venerdì 18 dicembre · settimanale
+phone-plan-cadences	€40.00	40,00 €
+phone-plan-cadences	Swimming	Piscina
+phone-plan-cadences	due Monday 21 December · every 2 weeks	scade lunedì 21 dicembre · ogni 2 settimane
+phone-plan-cadences	€25.00	25,00 €
+phone-plan-cadences	Allowance	Paghetta
+phone-plan-cadences	due 15 December · on the 1st and the 15th	scade il 15 dicembre · il 1° e il 15
+phone-plan-cadences	€20.00	20,00 €
+phone-plan-cadences	Rent	Affitto
+phone-plan-cadences	due 1 January · monthly	scade il 1° gennaio · mensile
+phone-plan-cadences	€650.00	650,00 €
+phone-plan-cadences	Streaming	Streaming
+phone-plan-cadences	due 28 December · every 30 days	scade il 28 dicembre · ogni 30 giorni
+phone-plan-cadences	€9.00	9,00 €
+phone-plan-cadences	Water bill	Bolletta dell’acqua
+phone-plan-cadences	due 10 February · every 2 months, €21.00 a month	scade il 10 febbraio · ogni 2 mesi, 21,00 € al mese
+phone-plan-cadences	€42.00	42,00 €
+phone-plan-cadences	Car insurance	Assicurazione auto
+phone-plan-cadences	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, 38,50 € al mese
+phone-plan-cadences	€462.00	462,00 €
+phone-plan-cadences	This month	Questo mese
+phone-plan-cadences	Ledger	Registro
+phone-plan-cadences	Plan	Piano
+phone-plan-cadences	Reports	Resoconti
+phone-plan-cadences	Start January	Inizia gennaio
 phone-plan	12:30	12:30
 phone-plan	Plan	Piano
 phone-plan	December 2026	dicembre 2026
@@ -106,7 +645,7 @@ phone-plan	€60.00 a month, until April 2028	60,00 € al mese, fino ad aprile 
 phone-plan	Recurring expenses	Spese ricorrenti
 phone-plan	Add	Aggiungi
 phone-plan	Rent	Affitto
-phone-plan	due 1 January · monthly	scade il 1 gennaio · mensile
+phone-plan	due 1 January · monthly	scade il 1° gennaio · mensile
 phone-plan	€650.00	650,00 €
 phone-plan	Phone	Telefono
 phone-plan	due 18 December · monthly	scade il 18 dicembre · mensile
@@ -119,6 +658,56 @@ phone-plan	Ledger	Registro
 phone-plan	Plan	Piano
 phone-plan	Reports	Resoconti
 phone-plan	Start January	Inizia gennaio
+phone-receipt-close-many	12:30	12:30
+phone-receipt-close-many	Close	Chiudi
+phone-receipt-close-many	Receipt 1 of 3	Scontrino 1 di 3
+phone-receipt-close-many	Later	Dopo
+phone-receipt-close-many	From Chatelaine · 2 more waiting	Da Chatelaine · altri 2 in attesa
+phone-receipt-close-many	Saturday 12 December · 18:42	sabato 12 dicembre · 18:42
+phone-receipt-close-many	Coop · Via Roma	Coop · Via Roma
+phone-receipt-close-many	€48.70	48,70 €
+phone-receipt-close-many	8 lines from 3 Chatelaine categories	8 righe da 3 categorie di Chatelaine
+phone-receipt-close-many	Groceries	Spesa
+phone-receipt-close-many	€11.58	11,58 €
+phone-receipt-close-many	Milk, 1 l	Latte, 1 l
+phone-receipt-close-many	€1.29	1,29 €
+phone-receipt-close-many	›	›
+phone-receipt-close-many	Pasta, 500 g	Pasta, 500 g
+phone-receipt-close-many	€0.99	0,99 €
+phone-receipt-close-many	›	›
+phone-receipt-close-many	Tomatoes	Pomodori
+phone-receipt-close-many	€2.40	2,40 €
+phone-receipt-close-many	›	›
+phone-receipt-close-many	Parmesan	Parmigiano
+phone-receipt-close-many	€6.90	6,90 €
+phone-receipt-close-many	›	›
+phone-receipt-close-many	Household	Casa
+phone-receipt-close-many	€5.35	5,35 €
+phone-receipt-close-many	Washing-up liquid	Detersivo piatti
+phone-receipt-close-many	€2.15	2,15 €
+phone-receipt-close-many	›	›
+phone-receipt-close-many	Bin bags	Sacchi
+phone-receipt-close-many	€3.20	3,20 €
+phone-receipt-close-many	›	›
+phone-receipt-close-many	Pet food · €31.77	Cibo animali · 31,77 €
+phone-receipt-close-many	New in Chatelaine, with no category of this name here. Its 2 lines are in no category yet.	Nuova in Chatelaine, qui non c’è una categoria con questo nome. Le sue 2 righe non hanno ancora categoria.
+phone-receipt-close-many	Add as a category	Aggiungi come categoria
+phone-receipt-close-many	Link to a category	Collega a una categoria
+phone-receipt-close-many	Dry food, 2 kg	Crocchette, 2 kg
+phone-receipt-close-many	€24.90	24,90 €
+phone-receipt-close-many	›	›
+phone-receipt-close-many	Treats	Snack
+phone-receipt-close-many	€6.87	6,87 €
+phone-receipt-close-many	›	›
+phone-receipt-close-many	From	Da
+phone-receipt-close-many	Savings	Risparmi
+phone-receipt-close-many	▾	▾
+phone-receipt-close-many	Pet food needs a category before this can be recorded.	Cibo animali ha bisogno di una categoria prima di registrare.
+phone-receipt-close-many	Record €48.70	Registra 48,70 €
+phone-receipt-close-many	Close this receipt?	Chiudere questo scontrino?
+phone-receipt-close-many	Your changes here will be lost: 2 lines moved to another category, the source changed to Holiday, Pet food added as a category. The receipt stays waiting.	Le modifiche andranno perse: 2 righe spostate in un’altra categoria, la fonte cambiata in Vacanze, Cibo animali aggiunta come categoria. Lo scontrino resta in attesa.
+phone-receipt-close-many	Stay in the review	Resta nella revisione
+phone-receipt-close-many	Close and lose the changes	Chiudi e perdi le modifiche
 phone-receipt-close	12:30	12:30
 phone-receipt-close	Close	Chiudi
 phone-receipt-close	Receipt 1 of 3	Scontrino 1 di 3
@@ -215,6 +804,35 @@ phone-receipt-review	Savings	Risparmi
 phone-receipt-review	▾	▾
 phone-receipt-review	Pet food needs a category before this can be recorded.	Cibo animali ha bisogno di una categoria prima di registrare.
 phone-receipt-review	Record €48.70	Registra 48,70 €
+phone-receipts-refused	12:30	12:30
+phone-receipts-refused	Close	Chiudi
+phone-receipts-refused	Files not taken	File non presi
+phone-receipts-refused	3 of the receipt folder’s files	3 file della cartella scontrini
+phone-receipts-refused	These files stay in the folder and nothing was recorded from them.	Questi file restano nella cartella e non è stato registrato nulla.
+phone-receipts-refused	chatelaine-receipt-rc-31.json	chatelaine-receipt-rc-31.json
+phone-receipts-refused	Needs a newer Tesoriere: format 2	Serve un Tesoriere più recente: formato 2
+phone-receipts-refused	chatelaine-receipt-rc-32.json	chatelaine-receipt-rc-32.json
+phone-receipts-refused	In USD; this Profile is in EUR	In USD; questo Profilo è in EUR
+phone-receipts-refused	note.json	note.json
+phone-receipts-refused	Cannot be read	Non si può leggere
+phone-reports-early	12:30	12:30
+phone-reports-early	Reports	Resoconti
+phone-reports-early	Change month	Cambia mese
+phone-reports-early	December 2026	dicembre 2026
+phone-reports-early	Coverage	Copertura
+phone-reports-early	Not yet	Non ancora
+phone-reports-early	shown once there is spending to compare Savings with	compare quando c’è una spesa con cui confrontare i Risparmi
+phone-reports-early	Age of money	Età del denaro
+phone-reports-early	3 days	3 giorni
+phone-reports-early	days a euro waits before it is spent	giorni prima che un euro venga speso
+phone-reports-early	Spending in December	Spese di dicembre
+phone-reports-early	€12.00	12,00 €
+phone-reports-early	Health	Salute
+phone-reports-early	€12.00	12,00 €
+phone-reports-early	This month	Questo mese
+phone-reports-early	Ledger	Registro
+phone-reports-early	Plan	Piano
+phone-reports-early	Reports	Resoconti
 phone-reports	12:30	12:30
 phone-reports	Reports	Resoconti
 phone-reports	Change month	Cambia mese
@@ -254,6 +872,62 @@ phone-reports	This month	Questo mese
 phone-reports	Ledger	Registro
 phone-reports	Plan	Piano
 phone-reports	Reports	Resoconti
+phone-scifin-password	12:30	12:30
+phone-scifin-password	Close	Chiudi
+phone-scifin-password	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+phone-scifin-password	sci-fin-backup-2026-12-01.json	sci-fin-backup-2026-12-01.json
+phone-scifin-password	Password of the backup	Password del backup
+phone-scifin-password	••••••••	••••••••
+phone-scifin-password	That password does not open this file. Nothing was imported. Try again.	Questa password non apre il file. Non è stato importato nulla. Riprova.
+phone-scifin-password	Open the backup	Apri il backup
+phone-scifin-refused	12:30	12:30
+phone-scifin-refused	Close	Chiudi
+phone-scifin-refused	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+phone-scifin-refused	sci-fin-backup-2027-03-04.json	sci-fin-backup-2027-03-04.json
+phone-scifin-refused	This backup is from a newer Sci-Fin	Questo backup viene da un Sci-Fin più recente
+phone-scifin-refused	Its schema is 11; Tesoriere reads Sci-Fin backups up to schema 10. Nothing was imported.	Il suo schema è 11; Tesoriere legge i backup di Sci-Fin fino allo schema 10. Non è stato importato nulla.
+phone-scifin-refused	Pick another file	Scegli un altro file
+phone-scifin-review	12:30	12:30
+phone-scifin-review	Close	Chiudi
+phone-scifin-review	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+phone-scifin-review	Schema 10 · exported 1 December	Schema 10 · esportato il 1° dicembre
+phone-scifin-review	Profile “Main”, arrives as a new Profile	Profilo “Main”, arriva come nuovo Profilo
+phone-scifin-review	Savings	Risparmi
+phone-scifin-review	€4,820.00	4.820,00 €
+phone-scifin-review	Goals	Obiettivi
+phone-scifin-review	2	2
+phone-scifin-review	Categories	Categorie
+phone-scifin-review	6	6
+phone-scifin-review	Recurring expenses	Spese ricorrenti
+phone-scifin-review	3	3
+phone-scifin-review	Accounts	Conti
+phone-scifin-review	0	0
+phone-scifin-review	Ledger rows	Righe del registro
+phone-scifin-review	412	412
+phone-scifin-review	A category for each recurring expense	Una categoria per ogni spesa ricorrente
+phone-scifin-review	Sci-Fin kept none. Each one’s payments go into the category you give it from now on.	Sci-Fin non le teneva. I pagamenti di ognuna vanno da ora nella categoria che le dai.
+phone-scifin-review	Rent	Affitto
+phone-scifin-review	€650.00	650,00 €
+phone-scifin-review	Housing	Abitazione
+phone-scifin-review	▾	▾
+phone-scifin-review	Phone	Telefono
+phone-scifin-review	€12.00	12,00 €
+phone-scifin-review	Phone	Telefono
+phone-scifin-review	▾	▾
+phone-scifin-review	Car insurance	Assicurazione auto
+phone-scifin-review	€462.00	462,00 €
+phone-scifin-review	Pick or create a category	Scegli o crea una categoria
+phone-scifin-review	▾	▾
+phone-scifin-review	Car insurance needs a category before this can be imported.	Assicurazione auto ha bisogno di una categoria prima di importare.
+phone-scifin-review	Import 1 Profile	Importa 1 Profilo
+phone-set-savings	12:30	12:30
+phone-set-savings	Close	Chiudi
+phone-set-savings	Savings	Risparmi
+phone-set-savings	Not set yet	Non ancora impostati
+phone-set-savings	Savings	Risparmi
+phone-set-savings	€4,820.00	4.820,00 €
+phone-set-savings	The money you have, not set aside in a goal. Changing it later logs the change in the ledger.	I soldi che hai, non messi da parte in un obiettivo. Cambiarlo dopo registra la modifica nel registro.
+phone-set-savings	Set Savings, €4,820.00	Imposta i Risparmi, 4.820,00 €
 phone-settings	12:30	12:30
 phone-settings	Settings	Impostazioni
 phone-settings	Look and language	Aspetto e lingua
@@ -338,6 +1012,60 @@ phone-statement-import	−€650.00	−650,00 €
 phone-statement-import	1 Dec · Recorded already: tick only to record it again	1 dic · Già registrato: spunta solo per registrarlo di nuovo
 phone-statement-import	3 ticked · 2 pairs waiting for you · 1 recorded already	3 spuntate · 2 abbinamenti in attesa · 1 già registrata
 phone-statement-import	Record 3 rows: €51.00 out, €40.00 in	Registra 3 righe: 51,00 € escono, 40,00 € entrano
+phone-this-month-empty	12:30	12:30
+phone-this-month-empty	This month	Questo mese
+phone-this-month-empty	Settings	Impostazioni
+phone-this-month-empty	December 2026	dicembre 2026
+phone-this-month-empty	Savings	Risparmi
+phone-this-month-empty	Not set yet	Non ancora impostati
+phone-this-month-empty	Set Savings	Imposta i Risparmi
+phone-this-month-empty	Chatelaine receipts	Scontrini di Chatelaine
+phone-this-month-empty	No receipt folder chosen	Nessuna cartella scontrini scelta
+phone-this-month-empty	Choose	Scegli
+phone-this-month-empty	Spent against plan	Speso rispetto al piano
+phone-this-month-empty	No categories yet: add them in Plan.	Ancora nessuna categoria: aggiungile in Piano.
+phone-this-month-empty	This month	Questo mese
+phone-this-month-empty	Ledger	Registro
+phone-this-month-empty	Plan	Piano
+phone-this-month-empty	Reports	Resoconti
+phone-this-month-empty	Add payment	Aggiungi pagamento
+phone-this-month-quiet	12:30	12:30
+phone-this-month-quiet	This month	Questo mese
+phone-this-month-quiet	Settings	Impostazioni
+phone-this-month-quiet	December 2026	dicembre 2026
+phone-this-month-quiet	Savings	Risparmi
+phone-this-month-quiet	€4,820.00	4.820,00 €
+phone-this-month-quiet	€610.00 held in 2 goals	610,00 € messi da parte in 2 obiettivi
+phone-this-month-quiet	No receipts waiting	Nessuno scontrino in attesa
+phone-this-month-quiet	From Chatelaine, last on 12 December	Da Chatelaine, l’ultimo del 12 dicembre
+phone-this-month-quiet	Bank statement	Estratto conto
+phone-this-month-quiet	Last imported for November	Ultimo importato: novembre
+phone-this-month-quiet	Import	Importa
+phone-this-month-quiet	Spent against plan	Speso rispetto al piano
+phone-this-month-quiet	€420.00 of €560.00	420,00 € di 560,00 €
+phone-this-month-quiet	Groceries	Spesa
+phone-this-month-quiet	€212.40	212,40 €
+phone-this-month-quiet	of €300.00	di 300,00 €
+phone-this-month-quiet	Household	Casa
+phone-this-month-quiet	€96.10	96,10 €
+phone-this-month-quiet	of €80.00	di 80,00 €
+phone-this-month-quiet	Eating out	Ristoranti
+phone-this-month-quiet	€58.50	58,50 €
+phone-this-month-quiet	of €50.00	di 50,00 €
+phone-this-month-quiet	Transport	Trasporti
+phone-this-month-quiet	€41.00	41,00 €
+phone-this-month-quiet	of €60.00	di 60,00 €
+phone-this-month-quiet	Health	Salute
+phone-this-month-quiet	€12.00	12,00 €
+phone-this-month-quiet	of €40.00	di 40,00 €
+phone-this-month-quiet	Gifts	Regali
+phone-this-month-quiet	€0.00	0,00 €
+phone-this-month-quiet	of €30.00	di 30,00 €
+phone-this-month-quiet	This month	Questo mese
+phone-this-month-quiet	Ledger	Registro
+phone-this-month-quiet	Plan	Piano
+phone-this-month-quiet	Reports	Resoconti
+phone-this-month-quiet	Add payment	Aggiungi pagamento
 phone-this-month	12:30	12:30
 phone-this-month	This month	Questo mese
 phone-this-month	Settings	Impostazioni
@@ -376,6 +1104,89 @@ phone-this-month	Ledger	Registro
 phone-this-month	Plan	Piano
 phone-this-month	Reports	Resoconti
 phone-this-month	Add payment	Aggiungi pagamento
+windows-add-chatelaine-category	T	T
+windows-add-chatelaine-category	This month	Questo mese
+windows-add-chatelaine-category	Ledger	Registro
+windows-add-chatelaine-category	Plan	Piano
+windows-add-chatelaine-category	Reports	Resoconti
+windows-add-chatelaine-category	Settings	Impostazioni
+windows-add-chatelaine-category	Receipt 1 of 3	Scontrino 1 di 3
+windows-add-chatelaine-category	From Chatelaine	Da Chatelaine
+windows-add-chatelaine-category	Close	Chiudi
+windows-add-chatelaine-category	Later	Dopo
+windows-add-chatelaine-category	Saturday 12 December · 18:42	sabato 12 dicembre · 18:42
+windows-add-chatelaine-category	Coop · Via Roma	Coop · Via Roma
+windows-add-chatelaine-category	€48.70	48,70 €
+windows-add-chatelaine-category	8 lines from 3 Chatelaine categories	8 righe da 3 categorie di Chatelaine
+windows-add-chatelaine-category	Groceries	Spesa
+windows-add-chatelaine-category	€11.58	11,58 €
+windows-add-chatelaine-category	Milk, 1 l	Latte, 1 l
+windows-add-chatelaine-category	€1.29	1,29 €
+windows-add-chatelaine-category	›	›
+windows-add-chatelaine-category	Pasta, 500 g	Pasta, 500 g
+windows-add-chatelaine-category	€0.99	0,99 €
+windows-add-chatelaine-category	›	›
+windows-add-chatelaine-category	Tomatoes	Pomodori
+windows-add-chatelaine-category	€2.40	2,40 €
+windows-add-chatelaine-category	›	›
+windows-add-chatelaine-category	Parmesan	Parmigiano
+windows-add-chatelaine-category	€6.90	6,90 €
+windows-add-chatelaine-category	›	›
+windows-add-chatelaine-category	Household	Casa
+windows-add-chatelaine-category	€5.35	5,35 €
+windows-add-chatelaine-category	Washing-up liquid	Detersivo piatti
+windows-add-chatelaine-category	€2.15	2,15 €
+windows-add-chatelaine-category	›	›
+windows-add-chatelaine-category	Bin bags	Sacchi
+windows-add-chatelaine-category	€3.20	3,20 €
+windows-add-chatelaine-category	›	›
+windows-add-chatelaine-category	Pet food · €31.77	Cibo animali · 31,77 €
+windows-add-chatelaine-category	New in Chatelaine, with no category of this name here. Its 2 lines are in no category yet.	Nuova in Chatelaine, qui non c’è una categoria con questo nome. Le sue 2 righe non hanno ancora categoria.
+windows-add-chatelaine-category	Dry food, 2 kg	Crocchette, 2 kg
+windows-add-chatelaine-category	€24.90	24,90 €
+windows-add-chatelaine-category	›	›
+windows-add-chatelaine-category	Treats	Snack
+windows-add-chatelaine-category	€6.87	6,87 €
+windows-add-chatelaine-category	›	›
+windows-add-chatelaine-category	Add a category	Aggiungi una categoria
+windows-add-chatelaine-category	From Chatelaine	Da Chatelaine
+windows-add-chatelaine-category	Close	Chiudi
+windows-add-chatelaine-category	Name	Nome
+windows-add-chatelaine-category	Pet food	Cibo animali
+windows-add-chatelaine-category	Plan per month	Piano al mese
+windows-add-chatelaine-category	€0.00	0,00 €
+windows-add-chatelaine-category	Pet food from Chatelaine will be filed here, on this receipt and the next ones.	Cibo animali di Chatelaine verrà archiviata qui, in questo scontrino e nei prossimi.
+windows-add-chatelaine-category	Add Pet food	Aggiungi Cibo animali
+windows-add-payment-typing	T	T
+windows-add-payment-typing	This month	Questo mese
+windows-add-payment-typing	Ledger	Registro
+windows-add-payment-typing	Plan	Piano
+windows-add-payment-typing	Reports	Resoconti
+windows-add-payment-typing	Settings	Impostazioni
+windows-add-payment-typing	New payment	Nuovo pagamento
+windows-add-payment-typing	Close	Chiudi
+windows-add-payment-typing	Save payment, €23.40	Salva pagamento, 23,40 €
+windows-add-payment-typing	Payment	Pagamento
+windows-add-payment-typing	Income	Entrata
+windows-add-payment-typing	Amount	Importo
+windows-add-payment-typing	€23.40	23,40 €
+windows-add-payment-typing	Payee	Beneficiario
+windows-add-payment-typing	Farmacia Centrale	Farmacia Centrale
+windows-add-payment-typing	▾	▾
+windows-add-payment-typing	Date	Data
+windows-add-payment-typing	Today, Wednesday 2 December	Oggi, mercoledì 2 dicembre
+windows-add-payment-typing	▾	▾
+windows-add-payment-typing	Category	Categoria
+windows-add-payment-typing	Health	Salute
+windows-add-payment-typing	▾	▾
+windows-add-payment-typing	From	Da
+windows-add-payment-typing	Savings	Risparmi
+windows-add-payment-typing	▾	▾
+windows-add-payment-typing	Split across categories	Dividi tra più categorie
+windows-add-payment-typing	Health this month	Salute questo mese
+windows-add-payment-typing	Spent, with this payment	Speso, con questo pagamento
+windows-add-payment-typing	€35.40	35,40 €
+windows-add-payment-typing	of €40.00	di 40,00 €
 windows-add-payment	T	T
 windows-add-payment	This month	Questo mese
 windows-add-payment	Ledger	Registro
@@ -406,6 +1217,405 @@ windows-add-payment	Health this month	Salute questo mese
 windows-add-payment	Spent, with this payment	Speso, con questo pagamento
 windows-add-payment	€35.40	35,40 €
 windows-add-payment	of €40.00	di 40,00 €
+windows-category-detail	T	T
+windows-category-detail	This month	Questo mese
+windows-category-detail	Ledger	Registro
+windows-category-detail	Plan	Piano
+windows-category-detail	Reports	Resoconti
+windows-category-detail	Settings	Impostazioni
+windows-category-detail	Groceries	Spesa
+windows-category-detail	December 2026	dicembre 2026
+windows-category-detail	Close	Chiudi
+windows-category-detail	Spent against plan	Speso rispetto al piano
+windows-category-detail	€420.00 of €560.00	420,00 € di 560,00 €
+windows-category-detail	Groceries	Spesa
+windows-category-detail	€212.40	212,40 €
+windows-category-detail	of €300.00	di 300,00 €
+windows-category-detail	Household	Casa
+windows-category-detail	€96.10	96,10 €
+windows-category-detail	of €80.00	di 80,00 €
+windows-category-detail	Eating out	Ristoranti
+windows-category-detail	€58.50	58,50 €
+windows-category-detail	of €50.00	di 50,00 €
+windows-category-detail	Transport	Trasporti
+windows-category-detail	€41.00	41,00 €
+windows-category-detail	of €60.00	di 60,00 €
+windows-category-detail	Health	Salute
+windows-category-detail	€12.00	12,00 €
+windows-category-detail	of €40.00	di 40,00 €
+windows-category-detail	Gifts	Regali
+windows-category-detail	€0.00	0,00 €
+windows-category-detail	of €30.00	di 30,00 €
+windows-category-detail	Spent	Speso
+windows-category-detail	€212.40	212,40 €
+windows-category-detail	of €300.00	di 300,00 €
+windows-category-detail	In December	A dicembre
+windows-category-detail	Coop · Via Roma	Coop · Via Roma
+windows-category-detail	−€11.58	−11,58 €
+windows-category-detail	12 Dec · receipt	12 dic · scontrino
+windows-category-detail	Esselunga	Esselunga
+windows-category-detail	−€38.20	−38,20 €
+windows-category-detail	9 Dec · receipt and bank	9 dic · scontrino e banca
+windows-category-detail	Edit	Modifica
+windows-category-links	T	T
+windows-category-links	This month	Questo mese
+windows-category-links	Ledger	Registro
+windows-category-links	Plan	Piano
+windows-category-links	Reports	Resoconti
+windows-category-links	Settings	Impostazioni
+windows-category-links	Settings	Impostazioni
+windows-category-links	Look and language	Aspetto e lingua
+windows-category-links	Theme	Tema
+windows-category-links	As the device ›	Come il dispositivo ›
+windows-category-links	Accent	Colore
+windows-category-links	Steel	Acciaio
+windows-category-links	Mauve	Malva
+windows-category-links	Language	Lingua
+windows-category-links	English, as the device ›	Italiano, come il dispositivo ›
+windows-category-links	Chatelaine receipts	Scontrini di Chatelaine
+windows-category-links	Receipt folder	Cartella scontrini
+windows-category-links	Documents/Chatelaine ›	Documents/Chatelaine ›
+windows-category-links	Pick up receipts	Raccogli scontrini
+windows-category-links	When the app opens ›	All’apertura dell’app ›
+windows-category-links	Category links	Collegamenti categorie
+windows-category-links	8 linked ›	8 collegate ›
+windows-category-links	Your data	I tuoi dati
+windows-category-links	Backup and automatic copies	Backup e copie automatiche
+windows-category-links	Weekly, last on 7 Dec ›	Settimanale, l’ultimo il 7 dic ›
+windows-category-links	App lock	Blocco app
+windows-category-links	Off ›	No ›
+windows-category-links	Profiles	Profili
+windows-category-links	Off ›	No ›
+windows-category-links	Trash	Cestino
+windows-category-links	3 items ›	3 elementi ›
+windows-category-links	Science topics	Argomenti scientifici
+windows-category-links	Off ›	No ›
+windows-category-links	Category links	Collegamenti categorie
+windows-category-links	Chatelaine → Tesoriere	Chatelaine → Tesoriere
+windows-category-links	Close	Chiudi
+windows-category-links	A change files the next receipts; receipts recorded before stay as they are.	Una modifica vale per i prossimi scontrini; quelli già registrati restano com’erano.
+windows-category-links	Groceries	Spesa
+windows-category-links	→ Groceries ›	→ Spesa ›
+windows-category-links	Cleaning	Pulizie
+windows-category-links	→ Household ›	→ Casa ›
+windows-category-links	Pet food	Cibo animali
+windows-category-links	→ Pet food ›	→ Cibo animali ›
+windows-category-links	Pharmacy	Farmacia
+windows-category-links	→ Health ›	→ Salute ›
+windows-edit-category	T	T
+windows-edit-category	This month	Questo mese
+windows-edit-category	Ledger	Registro
+windows-edit-category	Plan	Piano
+windows-edit-category	Reports	Resoconti
+windows-edit-category	Settings	Impostazioni
+windows-edit-category	Plan	Piano
+windows-edit-category	December 2026	dicembre 2026
+windows-edit-category	Categories	Categorie
+windows-edit-category	Add	Aggiungi
+windows-edit-category	Groceries	Spesa
+windows-edit-category	€300.00	300,00 €
+windows-edit-category	/month	/mese
+windows-edit-category	›	›
+windows-edit-category	Household	Casa
+windows-edit-category	€80.00	80,00 €
+windows-edit-category	/month	/mese
+windows-edit-category	›	›
+windows-edit-category	Eating out	Ristoranti
+windows-edit-category	€50.00	50,00 €
+windows-edit-category	/month	/mese
+windows-edit-category	›	›
+windows-edit-category	Transport	Trasporti
+windows-edit-category	€60.00	60,00 €
+windows-edit-category	/month	/mese
+windows-edit-category	›	›
+windows-edit-category	Health	Salute
+windows-edit-category	€40.00	40,00 €
+windows-edit-category	/month	/mese
+windows-edit-category	›	›
+windows-edit-category	Gifts	Regali
+windows-edit-category	€30.00	30,00 €
+windows-edit-category	/month	/mese
+windows-edit-category	›	›
+windows-edit-category	Goals	Obiettivi
+windows-edit-category	Add	Aggiungi
+windows-edit-category	Holiday	Vacanze
+windows-edit-category	€400.00	400,00 €
+windows-edit-category	of €1,200.00	di 1.200,00 €
+windows-edit-category	€100.00 a month, until August	100,00 € al mese, fino ad agosto
+windows-edit-category	New laptop	Portatile nuovo
+windows-edit-category	€210.00	210,00 €
+windows-edit-category	of €900.00	di 900,00 €
+windows-edit-category	€60.00 a month, until April 2028	60,00 € al mese, fino ad aprile 2028
+windows-edit-category	Recurring expenses	Spese ricorrenti
+windows-edit-category	Add	Aggiungi
+windows-edit-category	Rent	Affitto
+windows-edit-category	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-edit-category	€650.00	650,00 €
+windows-edit-category	Phone	Telefono
+windows-edit-category	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-edit-category	€12.00	12,00 €
+windows-edit-category	Car insurance	Assicurazione auto
+windows-edit-category	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, 38,50 € al mese
+windows-edit-category	€462.00	462,00 €
+windows-edit-category	Category	Categoria
+windows-edit-category	Spent in December: €212.40	Speso a dicembre: 212,40 €
+windows-edit-category	Close	Chiudi
+windows-edit-category	Name	Nome
+windows-edit-category	Groceries	Spesa
+windows-edit-category	Plan per month	Piano al mese
+windows-edit-category	€300.00	300,00 €
+windows-edit-category	Save Groceries	Salva Spesa
+windows-edit-goal	T	T
+windows-edit-goal	This month	Questo mese
+windows-edit-goal	Ledger	Registro
+windows-edit-goal	Plan	Piano
+windows-edit-goal	Reports	Resoconti
+windows-edit-goal	Settings	Impostazioni
+windows-edit-goal	Plan	Piano
+windows-edit-goal	December 2026	dicembre 2026
+windows-edit-goal	Categories	Categorie
+windows-edit-goal	Add	Aggiungi
+windows-edit-goal	Groceries	Spesa
+windows-edit-goal	€300.00	300,00 €
+windows-edit-goal	/month	/mese
+windows-edit-goal	›	›
+windows-edit-goal	Household	Casa
+windows-edit-goal	€80.00	80,00 €
+windows-edit-goal	/month	/mese
+windows-edit-goal	›	›
+windows-edit-goal	Eating out	Ristoranti
+windows-edit-goal	€50.00	50,00 €
+windows-edit-goal	/month	/mese
+windows-edit-goal	›	›
+windows-edit-goal	Transport	Trasporti
+windows-edit-goal	€60.00	60,00 €
+windows-edit-goal	/month	/mese
+windows-edit-goal	›	›
+windows-edit-goal	Health	Salute
+windows-edit-goal	€40.00	40,00 €
+windows-edit-goal	/month	/mese
+windows-edit-goal	›	›
+windows-edit-goal	Gifts	Regali
+windows-edit-goal	€30.00	30,00 €
+windows-edit-goal	/month	/mese
+windows-edit-goal	›	›
+windows-edit-goal	Goals	Obiettivi
+windows-edit-goal	Add	Aggiungi
+windows-edit-goal	Holiday	Vacanze
+windows-edit-goal	€400.00	400,00 €
+windows-edit-goal	of €1,200.00	di 1.200,00 €
+windows-edit-goal	€100.00 a month, until August	100,00 € al mese, fino ad agosto
+windows-edit-goal	New laptop	Portatile nuovo
+windows-edit-goal	€210.00	210,00 €
+windows-edit-goal	of €900.00	di 900,00 €
+windows-edit-goal	€60.00 a month, until April 2028	60,00 € al mese, fino ad aprile 2028
+windows-edit-goal	Recurring expenses	Spese ricorrenti
+windows-edit-goal	Add	Aggiungi
+windows-edit-goal	Rent	Affitto
+windows-edit-goal	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-edit-goal	€650.00	650,00 €
+windows-edit-goal	Phone	Telefono
+windows-edit-goal	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-edit-goal	€12.00	12,00 €
+windows-edit-goal	Car insurance	Assicurazione auto
+windows-edit-goal	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, 38,50 € al mese
+windows-edit-goal	€462.00	462,00 €
+windows-edit-goal	Goal	Obiettivo
+windows-edit-goal	Money set aside out of Savings	Soldi messi da parte dai Risparmi
+windows-edit-goal	Close	Chiudi
+windows-edit-goal	Name	Nome
+windows-edit-goal	Holiday	Vacanze
+windows-edit-goal	▾	▾
+windows-edit-goal	Target	Obiettivo
+windows-edit-goal	€1,200.00	1.200,00 €
+windows-edit-goal	▾	▾
+windows-edit-goal	Saved so far	Messi da parte finora
+windows-edit-goal	€400.00	400,00 €
+windows-edit-goal	▾	▾
+windows-edit-goal	By	Entro
+windows-edit-goal	August 2027	agosto 2027
+windows-edit-goal	▾	▾
+windows-edit-goal	Plan it by	Pianifica per
+windows-edit-goal	A date	Una data
+windows-edit-goal	A monthly amount	Un importo al mese
+windows-edit-goal	€100.00 a month, until August	100,00 € al mese, fino ad agosto
+windows-edit-goal	Save Holiday	Salva Vacanze
+windows-edit-recurring	T	T
+windows-edit-recurring	This month	Questo mese
+windows-edit-recurring	Ledger	Registro
+windows-edit-recurring	Plan	Piano
+windows-edit-recurring	Reports	Resoconti
+windows-edit-recurring	Settings	Impostazioni
+windows-edit-recurring	Plan	Piano
+windows-edit-recurring	December 2026	dicembre 2026
+windows-edit-recurring	Categories	Categorie
+windows-edit-recurring	Add	Aggiungi
+windows-edit-recurring	Groceries	Spesa
+windows-edit-recurring	€300.00	300,00 €
+windows-edit-recurring	/month	/mese
+windows-edit-recurring	›	›
+windows-edit-recurring	Household	Casa
+windows-edit-recurring	€80.00	80,00 €
+windows-edit-recurring	/month	/mese
+windows-edit-recurring	›	›
+windows-edit-recurring	Eating out	Ristoranti
+windows-edit-recurring	€50.00	50,00 €
+windows-edit-recurring	/month	/mese
+windows-edit-recurring	›	›
+windows-edit-recurring	Transport	Trasporti
+windows-edit-recurring	€60.00	60,00 €
+windows-edit-recurring	/month	/mese
+windows-edit-recurring	›	›
+windows-edit-recurring	Health	Salute
+windows-edit-recurring	€40.00	40,00 €
+windows-edit-recurring	/month	/mese
+windows-edit-recurring	›	›
+windows-edit-recurring	Gifts	Regali
+windows-edit-recurring	€30.00	30,00 €
+windows-edit-recurring	/month	/mese
+windows-edit-recurring	›	›
+windows-edit-recurring	Goals	Obiettivi
+windows-edit-recurring	Add	Aggiungi
+windows-edit-recurring	Holiday	Vacanze
+windows-edit-recurring	€400.00	400,00 €
+windows-edit-recurring	of €1,200.00	di 1.200,00 €
+windows-edit-recurring	€100.00 a month, until August	100,00 € al mese, fino ad agosto
+windows-edit-recurring	New laptop	Portatile nuovo
+windows-edit-recurring	€210.00	210,00 €
+windows-edit-recurring	of €900.00	di 900,00 €
+windows-edit-recurring	€60.00 a month, until April 2028	60,00 € al mese, fino ad aprile 2028
+windows-edit-recurring	Recurring expenses	Spese ricorrenti
+windows-edit-recurring	Add	Aggiungi
+windows-edit-recurring	Rent	Affitto
+windows-edit-recurring	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-edit-recurring	€650.00	650,00 €
+windows-edit-recurring	Phone	Telefono
+windows-edit-recurring	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-edit-recurring	€12.00	12,00 €
+windows-edit-recurring	Car insurance	Assicurazione auto
+windows-edit-recurring	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, 38,50 € al mese
+windows-edit-recurring	€462.00	462,00 €
+windows-edit-recurring	Recurring expense	Spesa ricorrente
+windows-edit-recurring	A cost known in advance	Un costo noto in anticipo
+windows-edit-recurring	Close	Chiudi
+windows-edit-recurring	Name	Nome
+windows-edit-recurring	Car insurance	Assicurazione auto
+windows-edit-recurring	▾	▾
+windows-edit-recurring	Amount	Importo
+windows-edit-recurring	€462.00	462,00 €
+windows-edit-recurring	▾	▾
+windows-edit-recurring	Every	Ogni
+windows-edit-recurring	Year, on the same date	Anno, alla stessa data
+windows-edit-recurring	▾	▾
+windows-edit-recurring	Next due	Prossima scadenza
+windows-edit-recurring	3 March 2027	3 marzo 2027
+windows-edit-recurring	▾	▾
+windows-edit-recurring	Category	Categoria
+windows-edit-recurring	Transport	Trasporti
+windows-edit-recurring	▾	▾
+windows-edit-recurring	Sets aside €38.50 a month in Transport until it is due.	Mette da parte 38,50 € al mese in Trasporti fino alla scadenza.
+windows-edit-recurring	Save Car insurance	Salva Assicurazione auto
+windows-entry-detail	T	T
+windows-entry-detail	This month	Questo mese
+windows-entry-detail	Ledger	Registro
+windows-entry-detail	Plan	Piano
+windows-entry-detail	Reports	Resoconti
+windows-entry-detail	Settings	Impostazioni
+windows-entry-detail	Ledger	Registro
+windows-entry-detail	December 2026	dicembre 2026
+windows-entry-detail	Search	Cerca
+windows-entry-detail	Add payment	Aggiungi pagamento
+windows-entry-detail	Saturday 12 December	sabato 12 dicembre
+windows-entry-detail	Coop · Via Roma	Coop · Via Roma
+windows-entry-detail	−€48.70	−48,70 €
+windows-entry-detail	Groceries, Household, Pet food · receipt	Spesa, Casa, Cibo animali · scontrino
+windows-entry-detail	To goal: Holiday	All’obiettivo: Vacanze
+windows-entry-detail	−€100.00	−100,00 €
+windows-entry-detail	Moved from Savings	Spostati dai Risparmi
+windows-entry-detail	Friday 11 December	venerdì 11 dicembre
+windows-entry-detail	Ikea San Giuliano	Ikea San Giuliano
+windows-entry-detail	−€120.00	−120,00 €
+windows-entry-detail	Household, Gifts, Uncategorised	Casa, Regali, Senza categoria
+windows-entry-detail	Thursday 10 December	giovedì 10 dicembre
+windows-entry-detail	Trattoria Da Gino	Trattoria Da Gino
+windows-entry-detail	−€42.00	−42,00 €
+windows-entry-detail	Eating out	Ristoranti
+windows-entry-detail	Wednesday 9 December	mercoledì 9 dicembre
+windows-entry-detail	Esselunga	Esselunga
+windows-entry-detail	−€38.20	−38,20 €
+windows-entry-detail	Groceries, difference · receipt and bank	Spesa, differenza · scontrino e banca
+windows-entry-detail	Saturday 5 December	sabato 5 dicembre
+windows-entry-detail	Acme Srl	Acme Srl
+windows-entry-detail	+€1,850.00	+1.850,00 €
+windows-entry-detail	Income: salary, logged by hand	Entrata: stipendio, inserita a mano
+windows-entry-detail	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
+windows-entry-detail	Ikea San Giuliano	Ikea San Giuliano
+windows-entry-detail	€120.00	120,00 €
+windows-entry-detail	Parts	Parti
+windows-entry-detail	Household	Casa
+windows-entry-detail	€70.00	70,00 €
+windows-entry-detail	Gifts	Regali
+windows-entry-detail	€30.00	30,00 €
+windows-entry-detail	Uncategorised	Senza categoria
+windows-entry-detail	€20.00	20,00 €
+windows-entry-detail	Split	Dividi
+windows-entry-detail	Edit	Modifica
+windows-entry-detail	Move to the Trash	Sposta nel Cestino
+windows-file-difference	T	T
+windows-file-difference	This month	Questo mese
+windows-file-difference	Ledger	Registro
+windows-file-difference	Plan	Piano
+windows-file-difference	Reports	Resoconti
+windows-file-difference	Settings	Impostazioni
+windows-file-difference	Bank statement	Estratto conto
+windows-file-difference	ING · 1–14 December · 6 rows	ING · 1–14 dicembre · 6 righe
+windows-file-difference	Record 3 rows: €51.00 out, €40.00 in	Registra 3 righe: 51,00 € escono, 40,00 € entrano
+windows-file-difference	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-file-difference	−€48.70	−48,70 €
+windows-file-difference	14 Dec · Pair suggested	14 dic · Abbinamento suggerito
+windows-file-difference	Suggested receipt	Scontrino suggerito
+windows-file-difference	Coop · Via Roma, 12 Dec	Coop · Via Roma, 12 dic
+windows-file-difference	−€48.70	−48,70 €
+windows-file-difference	Groceries, Household, Pet food · pairing records it now, as one payment	Spesa, Casa, Cibo animali · abbinare lo registra subito, come un solo pagamento
+windows-file-difference	Not this	Non questo
+windows-file-difference	Pair	Abbina
+windows-file-difference	ESSELUNGA MI 22	ESSELUNGA MI 22
+windows-file-difference	−€38.20	−38,20 €
+windows-file-difference	10 Dec · Pair: file the difference to record it	10 dic · Abbinamento: archivia la differenza per registrarlo
+windows-file-difference	Pairs with the Esselunga receipt of 9 Dec, €38.60	Si abbina allo scontrino Esselunga del 9 dic, 38,60 €
+windows-file-difference	Difference −€0.40	Differenza −0,40 €
+windows-file-difference	File under…	Archivia in…
+windows-file-difference	▾	▾
+windows-file-difference	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-file-difference	−€12.00	−12,00 €
+windows-file-difference	9 Dec · To record	9 dic · Da registrare
+windows-file-difference	Pair by hand	Abbina a mano
+windows-file-difference	ATM MILANO	ATM MILANO
+windows-file-difference	−€39.00	−39,00 €
+windows-file-difference	7 Dec · To record	7 dic · Da registrare
+windows-file-difference	Pair by hand	Abbina a mano
+windows-file-difference	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-file-difference	+€40.00	+40,00 €
+windows-file-difference	5 Dec · Money in, to Savings, not income	5 dic · Entrata nei Risparmi, non reddito
+windows-file-difference	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+windows-file-difference	−€650.00	−650,00 €
+windows-file-difference	1 Dec · Recorded already: tick only to record it again	1 dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-file-difference	File the difference	Archivia la differenza
+windows-file-difference	−€0.40 · Esselunga, 9 Dec	−0,40 € · Esselunga, 9 dic
+windows-file-difference	Close	Chiudi
+windows-file-difference	New category	Nuova categoria
+windows-file-difference	Groceries	Spesa
+windows-file-difference	€212.40 of €300.00 this month	212,40 € di 300,00 € questo mese
+windows-file-difference	Household	Casa
+windows-file-difference	€96.10 of €80.00 this month	96,10 € di 80,00 € questo mese
+windows-file-difference	Eating out	Ristoranti
+windows-file-difference	€58.50 of €50.00 this month	58,50 € di 50,00 € questo mese
+windows-file-difference	Transport	Trasporti
+windows-file-difference	€41.00 of €60.00 this month	41,00 € di 60,00 € questo mese
+windows-file-difference	Health	Salute
+windows-file-difference	€12.00 of €40.00 this month	12,00 € di 40,00 € questo mese
+windows-file-difference	Gifts	Regali
+windows-file-difference	€0.00 of €30.00 this month	0,00 € di 30,00 € questo mese
 windows-first-run	T	T
 windows-first-run	Tesoriere	Tesoriere
 windows-first-run	Savings, categories and the receipts Chatelaine sends, kept on this device.	Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo.
@@ -415,6 +1625,116 @@ windows-first-run	Import a Sci-Fin backup	Importa un backup di Sci-Fin
 windows-first-run	Brings over your ledger, categories, goals and settings.	Porta registro, categorie, obiettivi e impostazioni.
 windows-first-run	Language: English, as the device	Lingua: italiano, come il dispositivo
 windows-first-run	Change	Cambia
+windows-folder-unreachable	T	T
+windows-folder-unreachable	This month	Questo mese
+windows-folder-unreachable	Ledger	Registro
+windows-folder-unreachable	Plan	Piano
+windows-folder-unreachable	Reports	Resoconti
+windows-folder-unreachable	Settings	Impostazioni
+windows-folder-unreachable	This month	Questo mese
+windows-folder-unreachable	December 2026	dicembre 2026
+windows-folder-unreachable	Add payment	Aggiungi pagamento
+windows-folder-unreachable	Savings	Risparmi
+windows-folder-unreachable	€4,820.00	4.820,00 €
+windows-folder-unreachable	€610.00 held in 2 goals · covers about 52 days	610,00 € messi da parte in 2 obiettivi · copre circa 52 giorni
+windows-folder-unreachable	Receipt folder not found	Cartella scontrini non trovata
+windows-folder-unreachable	Documents/Chatelaine is gone or no longer allowed. No receipt was recorded.	Documents/Chatelaine non c’è più o non è più consentita. Nessuno scontrino è stato registrato.
+windows-folder-unreachable	Choose again	Scegli di nuovo
+windows-folder-unreachable	Groceries	Spesa
+windows-folder-unreachable	€212.40	212,40 €
+windows-folder-unreachable	of €300.00	di 300,00 €
+windows-folder-unreachable	Household	Casa
+windows-folder-unreachable	€96.10	96,10 €
+windows-folder-unreachable	of €80.00	di 80,00 €
+windows-folder-unreachable	Eating out	Ristoranti
+windows-folder-unreachable	€58.50	58,50 €
+windows-folder-unreachable	of €50.00	di 50,00 €
+windows-folder-unreachable	Transport	Trasporti
+windows-folder-unreachable	€41.00	41,00 €
+windows-folder-unreachable	of €60.00	di 60,00 €
+windows-folder-unreachable	Health	Salute
+windows-folder-unreachable	€12.00	12,00 €
+windows-folder-unreachable	of €40.00	di 40,00 €
+windows-folder-unreachable	Gifts	Regali
+windows-folder-unreachable	€0.00	0,00 €
+windows-folder-unreachable	of €30.00	di 30,00 €
+windows-ledger-labels	T	T
+windows-ledger-labels	This month	Questo mese
+windows-ledger-labels	Ledger	Registro
+windows-ledger-labels	Plan	Piano
+windows-ledger-labels	Reports	Resoconti
+windows-ledger-labels	Settings	Impostazioni
+windows-ledger-labels	Ledger	Registro
+windows-ledger-labels	Rows the app writes itself	Righe che l’app scrive da sé
+windows-ledger-labels	Correction	Correzione
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Starting balance	Saldo iniziale
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Auto-deposit	Deposito automatico
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Payday	Giorno di paga
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Savings	Risparmi
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Goal deleted — returned to Savings	Obiettivo eliminato — restituito ai Risparmi
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Recurring sweep	Accantonamento ricorrente
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Deletion reversal	Storno per eliminazione
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Edit reconciliation	Riconciliazione per modifica
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Account closed	Conto chiuso
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Opening balance	Saldo di apertura
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Paid off	Saldato
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Increased	Aumentato
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Loan	Prestito
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Loan payment	Rata del prestito
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Savings goal	Obiettivo di risparmio
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Loan finished	Prestito estinto
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Payment from a deleted goal	Pagamento da un obiettivo eliminato
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Payment to a deleted account	Pagamento a un conto eliminato
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Restored from the Trash	Ripristinato dal Cestino
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-labels	Statement entry	Voce dell’estratto
+windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-search	T	T
+windows-ledger-search	This month	Questo mese
+windows-ledger-search	Ledger	Registro
+windows-ledger-search	Plan	Piano
+windows-ledger-search	Reports	Resoconti
+windows-ledger-search	Settings	Impostazioni
+windows-ledger-search	Search	Cerca
+windows-ledger-search	Payee, category or amount	Beneficiario, categoria o importo
+windows-ledger-search	Close	Chiudi
+windows-ledger-search	coop	coop
+windows-ledger-search	2 found, in every month	2 trovati, in tutti i mesi
+windows-ledger-search	Coop · Via Roma	Coop · Via Roma
+windows-ledger-search	−€48.70	−48,70 €
+windows-ledger-search	12 Dec · receipt	12 dic · scontrino
+windows-ledger-search	Coop · Via Roma	Coop · Via Roma
+windows-ledger-search	−€61.15	−61,15 €
+windows-ledger-search	28 Nov · receipt and bank	28 nov · scontrino e banca
+windows-ledger-search	Saturday 12 December · 18:42	sabato 12 dicembre · 18:42
+windows-ledger-search	Coop · Via Roma	Coop · Via Roma
+windows-ledger-search	€48.70	48,70 €
+windows-ledger-search	Parts	Parti
+windows-ledger-search	Groceries	Spesa
+windows-ledger-search	€11.58	11,58 €
+windows-ledger-search	Household	Casa
+windows-ledger-search	€5.35	5,35 €
+windows-ledger-search	Pet food	Cibo animali
+windows-ledger-search	€31.77	31,77 €
 windows-ledger	T	T
 windows-ledger	This month	Questo mese
 windows-ledger	Ledger	Registro
@@ -460,6 +1780,749 @@ windows-ledger	Uncategorised	Senza categoria
 windows-ledger	€20.00	20,00 €
 windows-ledger	Split	Dividi
 windows-ledger	Edit	Modifica
+windows-link-category	T	T
+windows-link-category	This month	Questo mese
+windows-link-category	Ledger	Registro
+windows-link-category	Plan	Piano
+windows-link-category	Reports	Resoconti
+windows-link-category	Settings	Impostazioni
+windows-link-category	Receipt 1 of 3	Scontrino 1 di 3
+windows-link-category	From Chatelaine	Da Chatelaine
+windows-link-category	Close	Chiudi
+windows-link-category	Later	Dopo
+windows-link-category	Record €48.70	Registra 48,70 €
+windows-link-category	Saturday 12 December · 18:42	sabato 12 dicembre · 18:42
+windows-link-category	Coop · Via Roma	Coop · Via Roma
+windows-link-category	€48.70	48,70 €
+windows-link-category	8 lines from 3 Chatelaine categories	8 righe da 3 categorie di Chatelaine
+windows-link-category	Groceries	Spesa
+windows-link-category	€11.58	11,58 €
+windows-link-category	Milk, 1 l	Latte, 1 l
+windows-link-category	€1.29	1,29 €
+windows-link-category	›	›
+windows-link-category	Pasta, 500 g	Pasta, 500 g
+windows-link-category	€0.99	0,99 €
+windows-link-category	›	›
+windows-link-category	Tomatoes	Pomodori
+windows-link-category	€2.40	2,40 €
+windows-link-category	›	›
+windows-link-category	Parmesan	Parmigiano
+windows-link-category	€6.90	6,90 €
+windows-link-category	›	›
+windows-link-category	Household	Casa
+windows-link-category	€5.35	5,35 €
+windows-link-category	Washing-up liquid	Detersivo piatti
+windows-link-category	€2.15	2,15 €
+windows-link-category	›	›
+windows-link-category	Bin bags	Sacchi
+windows-link-category	€3.20	3,20 €
+windows-link-category	›	›
+windows-link-category	Pet food · €31.77	Cibo animali · 31,77 €
+windows-link-category	New in Chatelaine, with no category of this name here. Its 2 lines are in no category yet.	Nuova in Chatelaine, qui non c’è una categoria con questo nome. Le sue 2 righe non hanno ancora categoria.
+windows-link-category	Dry food, 2 kg	Crocchette, 2 kg
+windows-link-category	€24.90	24,90 €
+windows-link-category	›	›
+windows-link-category	Treats	Snack
+windows-link-category	€6.87	6,87 €
+windows-link-category	›	›
+windows-link-category	Link Pet food	Collega Cibo animali
+windows-link-category	A Chatelaine category with 2 lines on this receipt	Una categoria di Chatelaine con 2 righe in questo scontrino
+windows-link-category	Close	Chiudi
+windows-link-category	Pet food from Chatelaine goes into the category you pick, on this receipt and the next ones. You can change it in the settings.	Cibo animali di Chatelaine va nella categoria che scegli, in questo scontrino e nei prossimi. Puoi cambiarlo nelle impostazioni.
+windows-link-category	Groceries	Spesa
+windows-link-category	€212.40 of €300.00 this month	212,40 € di 300,00 € questo mese
+windows-link-category	Household	Casa
+windows-link-category	€96.10 of €80.00 this month	96,10 € di 80,00 € questo mese
+windows-link-category	Eating out	Ristoranti
+windows-link-category	€58.50 of €50.00 this month	58,50 € di 50,00 € questo mese
+windows-link-category	Transport	Trasporti
+windows-link-category	€41.00 of €60.00 this month	41,00 € di 60,00 € questo mese
+windows-link-category	Health	Salute
+windows-link-category	€12.00 of €40.00 this month	12,00 € di 40,00 € questo mese
+windows-link-category	Gifts	Regali
+windows-link-category	€0.00 of €30.00 this month	0,00 € di 30,00 € questo mese
+windows-move-line	T	T
+windows-move-line	This month	Questo mese
+windows-move-line	Ledger	Registro
+windows-move-line	Plan	Piano
+windows-move-line	Reports	Resoconti
+windows-move-line	Settings	Impostazioni
+windows-move-line	Receipt 1 of 3	Scontrino 1 di 3
+windows-move-line	From Chatelaine	Da Chatelaine
+windows-move-line	Close	Chiudi
+windows-move-line	Later	Dopo
+windows-move-line	Record €48.70	Registra 48,70 €
+windows-move-line	Saturday 12 December · 18:42	sabato 12 dicembre · 18:42
+windows-move-line	Coop · Via Roma	Coop · Via Roma
+windows-move-line	€48.70	48,70 €
+windows-move-line	8 lines from 3 Chatelaine categories	8 righe da 3 categorie di Chatelaine
+windows-move-line	Groceries	Spesa
+windows-move-line	€11.58	11,58 €
+windows-move-line	Milk, 1 l	Latte, 1 l
+windows-move-line	€1.29	1,29 €
+windows-move-line	›	›
+windows-move-line	Pasta, 500 g	Pasta, 500 g
+windows-move-line	€0.99	0,99 €
+windows-move-line	›	›
+windows-move-line	Tomatoes	Pomodori
+windows-move-line	€2.40	2,40 €
+windows-move-line	›	›
+windows-move-line	Parmesan	Parmigiano
+windows-move-line	€6.90	6,90 €
+windows-move-line	›	›
+windows-move-line	Household	Casa
+windows-move-line	€5.35	5,35 €
+windows-move-line	Washing-up liquid	Detersivo piatti
+windows-move-line	€2.15	2,15 €
+windows-move-line	›	›
+windows-move-line	Bin bags	Sacchi
+windows-move-line	€3.20	3,20 €
+windows-move-line	›	›
+windows-move-line	Pet food · €31.77	Cibo animali · 31,77 €
+windows-move-line	New in Chatelaine, with no category of this name here. Its 2 lines are in no category yet.	Nuova in Chatelaine, qui non c’è una categoria con questo nome. Le sue 2 righe non hanno ancora categoria.
+windows-move-line	Add as a category	Aggiungi come categoria
+windows-move-line	Link to a category	Collega a una categoria
+windows-move-line	Dry food, 2 kg	Crocchette, 2 kg
+windows-move-line	€24.90	24,90 €
+windows-move-line	›	›
+windows-move-line	Treats	Snack
+windows-move-line	€6.87	6,87 €
+windows-move-line	›	›
+windows-move-line	Move a line	Sposta una riga
+windows-move-line	Parmesan · €6.90 · now in Groceries	Parmigiano · 6,90 € · ora in Spesa
+windows-move-line	Close	Chiudi
+windows-move-line	Moves this line on this receipt only. Groceries from Chatelaine keeps its link.	Sposta la riga solo in questo scontrino. Spesa di Chatelaine resta collegata come prima.
+windows-move-line	New category	Nuova categoria
+windows-move-line	Groceries	Spesa
+windows-move-line	€212.40 of €300.00 this month	212,40 € di 300,00 € questo mese
+windows-move-line	Household	Casa
+windows-move-line	€96.10 of €80.00 this month	96,10 € di 80,00 € questo mese
+windows-move-line	Eating out	Ristoranti
+windows-move-line	€58.50 of €50.00 this month	58,50 € di 50,00 € questo mese
+windows-move-line	Transport	Trasporti
+windows-move-line	€41.00 of €60.00 this month	41,00 € di 60,00 € questo mese
+windows-move-line	Health	Salute
+windows-move-line	€12.00 of €40.00 this month	12,00 € di 40,00 € questo mese
+windows-move-line	Gifts	Regali
+windows-move-line	€0.00 of €30.00 this month	0,00 € di 30,00 € questo mese
+windows-new-month	T	T
+windows-new-month	This month	Questo mese
+windows-new-month	Ledger	Registro
+windows-new-month	Plan	Piano
+windows-new-month	Reports	Resoconti
+windows-new-month	Settings	Impostazioni
+windows-new-month	Plan	Piano
+windows-new-month	December 2026	dicembre 2026
+windows-new-month	Start January	Inizia gennaio
+windows-new-month	Categories	Categorie
+windows-new-month	Add	Aggiungi
+windows-new-month	Groceries	Spesa
+windows-new-month	€300.00	300,00 €
+windows-new-month	/month	/mese
+windows-new-month	›	›
+windows-new-month	Household	Casa
+windows-new-month	€80.00	80,00 €
+windows-new-month	/month	/mese
+windows-new-month	›	›
+windows-new-month	Eating out	Ristoranti
+windows-new-month	€50.00	50,00 €
+windows-new-month	/month	/mese
+windows-new-month	›	›
+windows-new-month	Transport	Trasporti
+windows-new-month	€60.00	60,00 €
+windows-new-month	/month	/mese
+windows-new-month	›	›
+windows-new-month	Health	Salute
+windows-new-month	€40.00	40,00 €
+windows-new-month	/month	/mese
+windows-new-month	›	›
+windows-new-month	Gifts	Regali
+windows-new-month	€30.00	30,00 €
+windows-new-month	/month	/mese
+windows-new-month	›	›
+windows-new-month	Goals	Obiettivi
+windows-new-month	Add	Aggiungi
+windows-new-month	Holiday	Vacanze
+windows-new-month	€400.00	400,00 €
+windows-new-month	of €1,200.00	di 1.200,00 €
+windows-new-month	€100.00 a month, until August	100,00 € al mese, fino ad agosto
+windows-new-month	New laptop	Portatile nuovo
+windows-new-month	€210.00	210,00 €
+windows-new-month	of €900.00	di 900,00 €
+windows-new-month	€60.00 a month, until April 2028	60,00 € al mese, fino ad aprile 2028
+windows-new-month	Recurring expenses	Spese ricorrenti
+windows-new-month	Add	Aggiungi
+windows-new-month	Rent	Affitto
+windows-new-month	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-new-month	€650.00	650,00 €
+windows-new-month	Phone	Telefono
+windows-new-month	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-new-month	€12.00	12,00 €
+windows-new-month	Car insurance	Assicurazione auto
+windows-new-month	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, 38,50 € al mese
+windows-new-month	€462.00	462,00 €
+windows-new-month	Start January?	Iniziare gennaio?
+windows-new-month	December stays as it is. January starts with every category at €0.00 spent and the same plans; Rent, €650.00, is due on 1 January.	Dicembre resta com’è. Gennaio inizia con ogni categoria a 0,00 € spesi e gli stessi piani; Affitto, 650,00 €, scade il 1° gennaio.
+windows-new-month	Start January	Inizia gennaio
+windows-new-month	Not yet	Non ancora
+windows-notice-busy	T	T
+windows-notice-busy	Tesoriere is already open	Tesoriere è già aperto
+windows-notice-busy	Another Tesoriere window is using your data. Close it first, then open Tesoriere here.	Un’altra finestra di Tesoriere sta usando i tuoi dati. Chiudila prima, poi apri Tesoriere qui.
+windows-notice-busy	Close	Chiudi
+windows-notice-moved	T	T
+windows-notice-moved	Your data file was damaged	Il file dei dati era danneggiato
+windows-notice-moved	Tesoriere set it aside as tesoriere-damaged-2026-12-02.db and started with an empty file. Nothing was deleted. Restore your latest backup to bring your data back.	Tesoriere l’ha messo da parte come tesoriere-damaged-2026-12-02.db ed è partito con un file vuoto. Non è stato cancellato nulla. Ripristina il tuo ultimo backup per riavere i dati.
+windows-notice-moved	Restore a backup	Ripristina un backup
+windows-notice-newer	T	T
+windows-notice-newer	Your data is from a newer Tesoriere	I tuoi dati vengono da un Tesoriere più recente
+windows-notice-newer	It was saved by a version that writes schema 3; this one reads up to schema 2. Nothing was changed. Install the newer Tesoriere.	Sono stati salvati da una versione che scrive lo schema 3; questa legge fino allo schema 2. Non è stato cambiato nulla. Installa il Tesoriere più recente.
+windows-notice-newer	Close	Chiudi
+windows-notice-no-space	T	T
+windows-notice-no-space	Not enough free space	Spazio libero insufficiente
+windows-notice-no-space	Before this update Tesoriere keeps a copy of your data, and there is no room for it. Your data is as it was. Free some space, then try again.	Prima di questo aggiornamento Tesoriere tiene una copia dei tuoi dati, e non c’è spazio. I tuoi dati sono com’erano. Libera un po’ di spazio, poi riprova.
+windows-notice-no-space	Try again	Riprova
+windows-notice-not-moved	T	T
+windows-notice-not-moved	Your data file is damaged	Il file dei dati è danneggiato
+windows-notice-not-moved	Tesoriere could not set it aside, so it did not open it. Nothing was deleted. Make room on the device or move the file yourself, then open Tesoriere again.	Tesoriere non è riuscito a metterlo da parte, quindi non l’ha aperto. Non è stato cancellato nulla. Libera spazio sul dispositivo o sposta tu il file, poi riapri Tesoriere.
+windows-notice-not-moved	Try again	Riprova
+windows-notice-not-read	T	T
+windows-notice-not-read	Tesoriere could not read your data	Tesoriere non è riuscito a leggere i dati
+windows-notice-not-read	The file is in place and nothing was changed. Restart the device, then open Tesoriere again.	Il file è al suo posto e non è stato cambiato nulla. Riavvia il dispositivo, poi riapri Tesoriere.
+windows-notice-not-read	Try again	Riprova
+windows-notice-update-failed	T	T
+windows-notice-update-failed	The update of your data did not finish	L’aggiornamento dei dati non è finito
+windows-notice-update-failed	Your data is as it was before, and a copy is kept beside it. Tesoriere will try again when it opens next.	I tuoi dati sono come prima, e una copia è tenuta accanto. Tesoriere riproverà alla prossima apertura.
+windows-notice-update-failed	Try again	Riprova
+windows-pair-by-hand	T	T
+windows-pair-by-hand	This month	Questo mese
+windows-pair-by-hand	Ledger	Registro
+windows-pair-by-hand	Plan	Piano
+windows-pair-by-hand	Reports	Resoconti
+windows-pair-by-hand	Settings	Impostazioni
+windows-pair-by-hand	Bank statement	Estratto conto
+windows-pair-by-hand	ING · 1–14 December · 6 rows	ING · 1–14 dicembre · 6 righe
+windows-pair-by-hand	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-pair-by-hand	−€48.70	−48,70 €
+windows-pair-by-hand	14 Dec · Pair suggested	14 dic · Abbinamento suggerito
+windows-pair-by-hand	Suggested receipt	Scontrino suggerito
+windows-pair-by-hand	Coop · Via Roma, 12 Dec	Coop · Via Roma, 12 dic
+windows-pair-by-hand	−€48.70	−48,70 €
+windows-pair-by-hand	Groceries, Household, Pet food · pairing records it now, as one payment	Spesa, Casa, Cibo animali · abbinare lo registra subito, come un solo pagamento
+windows-pair-by-hand	Not this	Non questo
+windows-pair-by-hand	Pair	Abbina
+windows-pair-by-hand	ESSELUNGA MI 22	ESSELUNGA MI 22
+windows-pair-by-hand	−€38.20	−38,20 €
+windows-pair-by-hand	10 Dec · Pair: file the difference to record it	10 dic · Abbinamento: archivia la differenza per registrarlo
+windows-pair-by-hand	Pairs with the Esselunga receipt of 9 Dec, €38.60	Si abbina allo scontrino Esselunga del 9 dic, 38,60 €
+windows-pair-by-hand	Difference −€0.40	Differenza −0,40 €
+windows-pair-by-hand	File under…	Archivia in…
+windows-pair-by-hand	▾	▾
+windows-pair-by-hand	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-pair-by-hand	−€12.00	−12,00 €
+windows-pair-by-hand	9 Dec · To record	9 dic · Da registrare
+windows-pair-by-hand	Pair by hand	Abbina a mano
+windows-pair-by-hand	ATM MILANO	ATM MILANO
+windows-pair-by-hand	−€39.00	−39,00 €
+windows-pair-by-hand	7 Dec · To record	7 dic · Da registrare
+windows-pair-by-hand	Pair by hand	Abbina a mano
+windows-pair-by-hand	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-pair-by-hand	+€40.00	+40,00 €
+windows-pair-by-hand	5 Dec · Money in, to Savings, not income	5 dic · Entrata nei Risparmi, non reddito
+windows-pair-by-hand	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+windows-pair-by-hand	−€650.00	−650,00 €
+windows-pair-by-hand	1 Dec · Recorded already: tick only to record it again	1 dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-pair-by-hand	Pair by hand	Abbina a mano
+windows-pair-by-hand	FARMACIA CENTRALE · 9 Dec · −€12.00	FARMACIA CENTRALE · 9 dic · −12,00 €
+windows-pair-by-hand	Close	Chiudi
+windows-pair-by-hand	Receipts from 8 to 12 December whose total is within €0.50 come first; any receipt can be picked.	Prima gli scontrini dall’8 al 12 dicembre con un totale entro 0,50 €; si può scegliere qualsiasi scontrino.
+windows-pair-by-hand	Farmacia Centrale	Farmacia Centrale
+windows-pair-by-hand	−€12.00	−12,00 €
+windows-pair-by-hand	9 Dec · waiting	9 dic · in attesa
+windows-pair-by-hand	Farmacia Centrale	Farmacia Centrale
+windows-pair-by-hand	−€12.40	−12,40 €
+windows-pair-by-hand	2 Dec · recorded	2 dic · registrato
+windows-pair-by-hand	Coop · Via Roma	Coop · Via Roma
+windows-pair-by-hand	−€48.70	−48,70 €
+windows-pair-by-hand	12 Dec · waiting	12 dic · in attesa
+windows-pair-by-hand	Pair with Farmacia Centrale, 9 Dec	Abbina a Farmacia Centrale, 9 dic
+windows-payee	T	T
+windows-payee	This month	Questo mese
+windows-payee	Ledger	Registro
+windows-payee	Plan	Piano
+windows-payee	Reports	Resoconti
+windows-payee	Settings	Impostazioni
+windows-payee	New payment	Nuovo pagamento
+windows-payee	Close	Chiudi
+windows-payee	Payment	Pagamento
+windows-payee	Income	Entrata
+windows-payee	Amount	Importo
+windows-payee	€23.40	23,40 €
+windows-payee	Payee	Beneficiario
+windows-payee	Farmacia Centrale	Farmacia Centrale
+windows-payee	▾	▾
+windows-payee	Date	Data
+windows-payee	Today, Wednesday 2 December	Oggi, mercoledì 2 dicembre
+windows-payee	▾	▾
+windows-payee	Category	Categoria
+windows-payee	Health	Salute
+windows-payee	▾	▾
+windows-payee	From	Da
+windows-payee	Savings	Risparmi
+windows-payee	▾	▾
+windows-payee	Split across categories	Dividi tra più categorie
+windows-payee	Payee	Beneficiario
+windows-payee	Who was paid	Chi è stato pagato
+windows-payee	Close	Chiudi
+windows-payee	Payee	Beneficiario
+windows-payee	Farm	Farm
+windows-payee	Used before	Già usati
+windows-payee	Farmacia Centrale	Farmacia Centrale
+windows-payee	Health · last on 9 December	Salute · l’ultimo il 9 dicembre
+windows-payee	Farmacia Sant’Ambrogio	Farmacia Sant’Ambrogio
+windows-payee	Health · last on 2 November	Salute · l’ultimo il 2 novembre
+windows-payee	Use “Farm”	Usa “Farm”
+windows-pick-cadence	T	T
+windows-pick-cadence	This month	Questo mese
+windows-pick-cadence	Ledger	Registro
+windows-pick-cadence	Plan	Piano
+windows-pick-cadence	Reports	Resoconti
+windows-pick-cadence	Settings	Impostazioni
+windows-pick-cadence	Plan	Piano
+windows-pick-cadence	December 2026	dicembre 2026
+windows-pick-cadence	Start January	Inizia gennaio
+windows-pick-cadence	Categories	Categorie
+windows-pick-cadence	Add	Aggiungi
+windows-pick-cadence	Groceries	Spesa
+windows-pick-cadence	€300.00	300,00 €
+windows-pick-cadence	/month	/mese
+windows-pick-cadence	›	›
+windows-pick-cadence	Household	Casa
+windows-pick-cadence	€80.00	80,00 €
+windows-pick-cadence	/month	/mese
+windows-pick-cadence	›	›
+windows-pick-cadence	Eating out	Ristoranti
+windows-pick-cadence	€50.00	50,00 €
+windows-pick-cadence	/month	/mese
+windows-pick-cadence	›	›
+windows-pick-cadence	Transport	Trasporti
+windows-pick-cadence	€60.00	60,00 €
+windows-pick-cadence	/month	/mese
+windows-pick-cadence	›	›
+windows-pick-cadence	Health	Salute
+windows-pick-cadence	€40.00	40,00 €
+windows-pick-cadence	/month	/mese
+windows-pick-cadence	›	›
+windows-pick-cadence	Gifts	Regali
+windows-pick-cadence	€30.00	30,00 €
+windows-pick-cadence	/month	/mese
+windows-pick-cadence	›	›
+windows-pick-cadence	Goals	Obiettivi
+windows-pick-cadence	Add	Aggiungi
+windows-pick-cadence	Holiday	Vacanze
+windows-pick-cadence	€400.00	400,00 €
+windows-pick-cadence	of €1,200.00	di 1.200,00 €
+windows-pick-cadence	€100.00 a month, until August	100,00 € al mese, fino ad agosto
+windows-pick-cadence	New laptop	Portatile nuovo
+windows-pick-cadence	€210.00	210,00 €
+windows-pick-cadence	of €900.00	di 900,00 €
+windows-pick-cadence	€60.00 a month, until April 2028	60,00 € al mese, fino ad aprile 2028
+windows-pick-cadence	Recurring expenses	Spese ricorrenti
+windows-pick-cadence	Add	Aggiungi
+windows-pick-cadence	Rent	Affitto
+windows-pick-cadence	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-pick-cadence	€650.00	650,00 €
+windows-pick-cadence	Phone	Telefono
+windows-pick-cadence	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-pick-cadence	€12.00	12,00 €
+windows-pick-cadence	Car insurance	Assicurazione auto
+windows-pick-cadence	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, 38,50 € al mese
+windows-pick-cadence	€462.00	462,00 €
+windows-pick-cadence	Every	Ogni
+windows-pick-cadence	How often Car insurance is due	Ogni quanto scade Assicurazione auto
+windows-pick-cadence	Close	Chiudi
+windows-pick-cadence	Every week	Ogni settimana
+windows-pick-cadence	Every 2 weeks	Ogni 2 settimane
+windows-pick-cadence	Twice a month, on two days you pick	Due volte al mese, in due giorni che scegli
+windows-pick-cadence	Every month, on the same date	Ogni mese, alla stessa data
+windows-pick-cadence	Every 30 days	Ogni 30 giorni
+windows-pick-cadence	Every 2 months, on the same date	Ogni 2 mesi, alla stessa data
+windows-pick-cadence	Every 60 days	Ogni 60 giorni
+windows-pick-cadence	Every year, on the same date	Ogni anno, alla stessa data
+windows-pick-cadence	Every 365 days	Ogni 365 giorni
+windows-pick-category	T	T
+windows-pick-category	This month	Questo mese
+windows-pick-category	Ledger	Registro
+windows-pick-category	Plan	Piano
+windows-pick-category	Reports	Resoconti
+windows-pick-category	Settings	Impostazioni
+windows-pick-category	Split the payment	Dividi il pagamento
+windows-pick-category	Close	Chiudi
+windows-pick-category	Save, €20.00 uncategorised	Salva, 20,00 € senza categoria
+windows-pick-category	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
+windows-pick-category	Ikea San Giuliano	Ikea San Giuliano
+windows-pick-category	€120.00	120,00 €
+windows-pick-category	Date	Data
+windows-pick-category	Friday 11 December	venerdì 11 dicembre
+windows-pick-category	▾	▾
+windows-pick-category	Payee	Beneficiario
+windows-pick-category	Ikea San Giuliano	Ikea San Giuliano
+windows-pick-category	▾	▾
+windows-pick-category	From	Da
+windows-pick-category	Savings	Risparmi
+windows-pick-category	▾	▾
+windows-pick-category	Bank row	Riga bancaria
+windows-pick-category	none, entered by hand	nessuna, inserito a mano
+windows-pick-category	Parts	Parti
+windows-pick-category	€120.00 in all	120,00 € in tutto
+windows-pick-category	Household	Casa
+windows-pick-category	▾	▾
+windows-pick-category	€70.00	70,00 €
+windows-pick-category	Gifts	Regali
+windows-pick-category	▾	▾
+windows-pick-category	€30.00	30,00 €
+windows-pick-category	Uncategorised for now	Per ora senza categoria
+windows-pick-category	€20.00	20,00 €
+windows-pick-category	Add a part	Aggiungi una parte
+windows-pick-category	Category	Categoria
+windows-pick-category	Part of Ikea San Giuliano, €70.00	Parte di Ikea San Giuliano, 70,00 €
+windows-pick-category	Close	Chiudi
+windows-pick-category	New category	Nuova categoria
+windows-pick-category	Groceries	Spesa
+windows-pick-category	€212.40 of €300.00 this month	212,40 € di 300,00 € questo mese
+windows-pick-category	Household	Casa
+windows-pick-category	€96.10 of €80.00 this month	96,10 € di 80,00 € questo mese
+windows-pick-category	Eating out	Ristoranti
+windows-pick-category	€58.50 of €50.00 this month	58,50 € di 50,00 € questo mese
+windows-pick-category	Transport	Trasporti
+windows-pick-category	€41.00 of €60.00 this month	41,00 € di 60,00 € questo mese
+windows-pick-category	Health	Salute
+windows-pick-category	€12.00 of €40.00 this month	12,00 € di 40,00 € questo mese
+windows-pick-category	Gifts	Regali
+windows-pick-category	€0.00 of €30.00 this month	0,00 € di 30,00 € questo mese
+windows-pick-date	T	T
+windows-pick-date	This month	Questo mese
+windows-pick-date	Ledger	Registro
+windows-pick-date	Plan	Piano
+windows-pick-date	Reports	Resoconti
+windows-pick-date	Settings	Impostazioni
+windows-pick-date	New payment	Nuovo pagamento
+windows-pick-date	Close	Chiudi
+windows-pick-date	Save payment, €23.40	Salva pagamento, 23,40 €
+windows-pick-date	Payment	Pagamento
+windows-pick-date	Income	Entrata
+windows-pick-date	Amount	Importo
+windows-pick-date	€23.40	23,40 €
+windows-pick-date	Payee	Beneficiario
+windows-pick-date	Farmacia Centrale	Farmacia Centrale
+windows-pick-date	▾	▾
+windows-pick-date	Date	Data
+windows-pick-date	Today, Wednesday 2 December	Oggi, mercoledì 2 dicembre
+windows-pick-date	▾	▾
+windows-pick-date	Category	Categoria
+windows-pick-date	Health	Salute
+windows-pick-date	▾	▾
+windows-pick-date	From	Da
+windows-pick-date	Savings	Risparmi
+windows-pick-date	▾	▾
+windows-pick-date	Split across categories	Dividi tra più categorie
+windows-pick-date	Date	Data
+windows-pick-date	Ikea San Giuliano · now Friday 11 December	Ikea San Giuliano · ora venerdì 11 dicembre
+windows-pick-date	Close	Chiudi
+windows-pick-date	November	novembre
+windows-pick-date	December 2026	dicembre 2026
+windows-pick-date	January	gennaio
+windows-pick-date	M	L
+windows-pick-date	T	M
+windows-pick-date	W	M
+windows-pick-date	T	G
+windows-pick-date	F	V
+windows-pick-date	S	S
+windows-pick-date	S	D
+windows-pick-date	1	1
+windows-pick-date	2	2
+windows-pick-date	3	3
+windows-pick-date	4	4
+windows-pick-date	5	5
+windows-pick-date	6	6
+windows-pick-date	7	7
+windows-pick-date	8	8
+windows-pick-date	9	9
+windows-pick-date	10	10
+windows-pick-date	11	11
+windows-pick-date	12	12
+windows-pick-date	13	13
+windows-pick-date	14	14
+windows-pick-date	15	15
+windows-pick-date	16	16
+windows-pick-date	17	17
+windows-pick-date	18	18
+windows-pick-date	19	19
+windows-pick-date	20	20
+windows-pick-date	21	21
+windows-pick-date	22	22
+windows-pick-date	23	23
+windows-pick-date	24	24
+windows-pick-date	25	25
+windows-pick-date	26	26
+windows-pick-date	27	27
+windows-pick-date	28	28
+windows-pick-date	29	29
+windows-pick-date	30	30
+windows-pick-date	31	31
+windows-pick-date	Today, Wednesday 2 December	Oggi, mercoledì 2 dicembre
+windows-pick-language	T	T
+windows-pick-language	This month	Questo mese
+windows-pick-language	Ledger	Registro
+windows-pick-language	Plan	Piano
+windows-pick-language	Reports	Resoconti
+windows-pick-language	Settings	Impostazioni
+windows-pick-language	Settings	Impostazioni
+windows-pick-language	Look and language	Aspetto e lingua
+windows-pick-language	Theme	Tema
+windows-pick-language	As the device ›	Come il dispositivo ›
+windows-pick-language	Accent	Colore
+windows-pick-language	Steel	Acciaio
+windows-pick-language	Mauve	Malva
+windows-pick-language	Language	Lingua
+windows-pick-language	English, as the device ›	Italiano, come il dispositivo ›
+windows-pick-language	Chatelaine receipts	Scontrini di Chatelaine
+windows-pick-language	Receipt folder	Cartella scontrini
+windows-pick-language	Documents/Chatelaine ›	Documents/Chatelaine ›
+windows-pick-language	Pick up receipts	Raccogli scontrini
+windows-pick-language	When the app opens ›	All’apertura dell’app ›
+windows-pick-language	Category links	Collegamenti categorie
+windows-pick-language	8 linked ›	8 collegate ›
+windows-pick-language	Your data	I tuoi dati
+windows-pick-language	Backup and automatic copies	Backup e copie automatiche
+windows-pick-language	Weekly, last on 7 Dec ›	Settimanale, l’ultimo il 7 dic ›
+windows-pick-language	App lock	Blocco app
+windows-pick-language	Off ›	No ›
+windows-pick-language	Profiles	Profili
+windows-pick-language	Off ›	No ›
+windows-pick-language	Trash	Cestino
+windows-pick-language	3 items ›	3 elementi ›
+windows-pick-language	Science topics	Argomenti scientifici
+windows-pick-language	Off ›	No ›
+windows-pick-language	Language	Lingua
+windows-pick-language	The words of the app; what you typed stays as typed	Le parole dell’app; ciò che hai scritto resta com’è
+windows-pick-language	Close	Chiudi
+windows-pick-language	As the device: English	Come il dispositivo: italiano
+windows-pick-language	English	English
+windows-pick-language	Italiano	Italiano
+windows-pick-month	T	T
+windows-pick-month	This month	Questo mese
+windows-pick-month	Ledger	Registro
+windows-pick-month	Plan	Piano
+windows-pick-month	Reports	Resoconti
+windows-pick-month	Settings	Impostazioni
+windows-pick-month	Reports	Resoconti
+windows-pick-month	December 2026	dicembre 2026
+windows-pick-month	Spending in December	Spese di dicembre
+windows-pick-month	€420.00	420,00 €
+windows-pick-month	Groceries	Spesa
+windows-pick-month	€212.40	212,40 €
+windows-pick-month	Household	Casa
+windows-pick-month	€96.10	96,10 €
+windows-pick-month	Eating out	Ristoranti
+windows-pick-month	€58.50	58,50 €
+windows-pick-month	Transport	Trasporti
+windows-pick-month	€41.00	41,00 €
+windows-pick-month	Health	Salute
+windows-pick-month	€12.00	12,00 €
+windows-pick-month	Coverage	Copertura
+windows-pick-month	52 days	52 giorni
+windows-pick-month	of Savings at recent spending	di Risparmi alla spesa recente
+windows-pick-month	Age of money	Età del denaro
+windows-pick-month	34 days	34 giorni
+windows-pick-month	days a euro waits before it is spent; 29 three months ago	giorni prima che un euro venga speso; 29 tre mesi fa
+windows-pick-month	Income and expenses	Entrate e uscite
+windows-pick-month	December, so far	dicembre, finora
+windows-pick-month	+€1,850.00 / −€420.00	+1.850,00 € / −420,00 €
+windows-pick-month	November	novembre
+windows-pick-month	+€1,850.00 / −€1,512.00	+1.850,00 € / −1.512,00 €
+windows-pick-month	October	ottobre
+windows-pick-month	+€1,850.00 / −€1,630.00	+1.850,00 € / −1.630,00 €
+windows-pick-month	September	settembre
+windows-pick-month	+€1,850.00 / −€1,488.00	+1.850,00 € / −1.488,00 €
+windows-pick-month	August	agosto
+windows-pick-month	+€1,850.00 / −€1,702.00	+1.850,00 € / −1.702,00 €
+windows-pick-month	July	luglio
+windows-pick-month	+€1,850.00 / −€1,395.00	+1.850,00 € / −1.395,00 €
+windows-pick-month	Month	Mese
+windows-pick-month	For the reports	Per i resoconti
+windows-pick-month	Close	Chiudi
+windows-pick-month	December 2026, so far	dicembre 2026, finora
+windows-pick-month	€420.00 spent	420,00 € spesi
+windows-pick-month	November 2026	novembre 2026
+windows-pick-month	€1,512.00 spent	1.512,00 € spesi
+windows-pick-month	October 2026	ottobre 2026
+windows-pick-month	€1,630.00 spent	1.630,00 € spesi
+windows-pick-month	September 2026	settembre 2026
+windows-pick-month	€1,488.00 spent	1.488,00 € spesi
+windows-pick-source	T	T
+windows-pick-source	This month	Questo mese
+windows-pick-source	Ledger	Registro
+windows-pick-source	Plan	Piano
+windows-pick-source	Reports	Resoconti
+windows-pick-source	Settings	Impostazioni
+windows-pick-source	Receipt 1 of 3	Scontrino 1 di 3
+windows-pick-source	From Chatelaine	Da Chatelaine
+windows-pick-source	Close	Chiudi
+windows-pick-source	Later	Dopo
+windows-pick-source	Record €48.70	Registra 48,70 €
+windows-pick-source	Saturday 12 December · 18:42	sabato 12 dicembre · 18:42
+windows-pick-source	Coop · Via Roma	Coop · Via Roma
+windows-pick-source	€48.70	48,70 €
+windows-pick-source	8 lines from 3 Chatelaine categories	8 righe da 3 categorie di Chatelaine
+windows-pick-source	Groceries	Spesa
+windows-pick-source	€11.58	11,58 €
+windows-pick-source	Milk, 1 l	Latte, 1 l
+windows-pick-source	€1.29	1,29 €
+windows-pick-source	›	›
+windows-pick-source	Pasta, 500 g	Pasta, 500 g
+windows-pick-source	€0.99	0,99 €
+windows-pick-source	›	›
+windows-pick-source	Tomatoes	Pomodori
+windows-pick-source	€2.40	2,40 €
+windows-pick-source	›	›
+windows-pick-source	Parmesan	Parmigiano
+windows-pick-source	€6.90	6,90 €
+windows-pick-source	›	›
+windows-pick-source	Household	Casa
+windows-pick-source	€5.35	5,35 €
+windows-pick-source	Washing-up liquid	Detersivo piatti
+windows-pick-source	€2.15	2,15 €
+windows-pick-source	›	›
+windows-pick-source	Bin bags	Sacchi
+windows-pick-source	€3.20	3,20 €
+windows-pick-source	›	›
+windows-pick-source	Pet food · €31.77	Cibo animali · 31,77 €
+windows-pick-source	New in Chatelaine, with no category of this name here. Its 2 lines are in no category yet.	Nuova in Chatelaine, qui non c’è una categoria con questo nome. Le sue 2 righe non hanno ancora categoria.
+windows-pick-source	Add as a category	Aggiungi come categoria
+windows-pick-source	Link to a category	Collega a una categoria
+windows-pick-source	Dry food, 2 kg	Crocchette, 2 kg
+windows-pick-source	€24.90	24,90 €
+windows-pick-source	›	›
+windows-pick-source	Treats	Snack
+windows-pick-source	€6.87	6,87 €
+windows-pick-source	›	›
+windows-pick-source	From	Da
+windows-pick-source	Where the €48.70 comes from	Da dove vengono i 48,70 €
+windows-pick-source	Close	Chiudi
+windows-pick-source	Savings	Risparmi
+windows-pick-source	€4,820.00	4.820,00 €
+windows-pick-source	Goals	Obiettivi
+windows-pick-source	Holiday	Vacanze
+windows-pick-source	€400.00 saved	400,00 € messi da parte
+windows-pick-source	New laptop	Portatile nuovo
+windows-pick-source	€210.00 saved	210,00 € messi da parte
+windows-pick-theme	T	T
+windows-pick-theme	This month	Questo mese
+windows-pick-theme	Ledger	Registro
+windows-pick-theme	Plan	Piano
+windows-pick-theme	Reports	Resoconti
+windows-pick-theme	Settings	Impostazioni
+windows-pick-theme	Settings	Impostazioni
+windows-pick-theme	Look and language	Aspetto e lingua
+windows-pick-theme	Theme	Tema
+windows-pick-theme	As the device ›	Come il dispositivo ›
+windows-pick-theme	Accent	Colore
+windows-pick-theme	Steel	Acciaio
+windows-pick-theme	Mauve	Malva
+windows-pick-theme	Language	Lingua
+windows-pick-theme	English, as the device ›	Italiano, come il dispositivo ›
+windows-pick-theme	Chatelaine receipts	Scontrini di Chatelaine
+windows-pick-theme	Receipt folder	Cartella scontrini
+windows-pick-theme	Documents/Chatelaine ›	Documents/Chatelaine ›
+windows-pick-theme	Pick up receipts	Raccogli scontrini
+windows-pick-theme	When the app opens ›	All’apertura dell’app ›
+windows-pick-theme	Category links	Collegamenti categorie
+windows-pick-theme	8 linked ›	8 collegate ›
+windows-pick-theme	Your data	I tuoi dati
+windows-pick-theme	Backup and automatic copies	Backup e copie automatiche
+windows-pick-theme	Weekly, last on 7 Dec ›	Settimanale, l’ultimo il 7 dic ›
+windows-pick-theme	App lock	Blocco app
+windows-pick-theme	Off ›	No ›
+windows-pick-theme	Profiles	Profili
+windows-pick-theme	Off ›	No ›
+windows-pick-theme	Trash	Cestino
+windows-pick-theme	3 items ›	3 elementi ›
+windows-pick-theme	Science topics	Argomenti scientifici
+windows-pick-theme	Off ›	No ›
+windows-pick-theme	Theme	Tema
+windows-pick-theme	Light or dark	Chiaro o scuro
+windows-pick-theme	Close	Chiudi
+windows-pick-theme	As the device	Come il dispositivo
+windows-pick-theme	Light	Chiaro
+windows-pick-theme	Dark	Scuro
+windows-plan-cadences	T	T
+windows-plan-cadences	This month	Questo mese
+windows-plan-cadences	Ledger	Registro
+windows-plan-cadences	Plan	Piano
+windows-plan-cadences	Reports	Resoconti
+windows-plan-cadences	Settings	Impostazioni
+windows-plan-cadences	Plan	Piano
+windows-plan-cadences	December 2026	dicembre 2026
+windows-plan-cadences	Start January	Inizia gennaio
+windows-plan-cadences	Categories	Categorie
+windows-plan-cadences	Add	Aggiungi
+windows-plan-cadences	Groceries	Spesa
+windows-plan-cadences	€300.00	300,00 €
+windows-plan-cadences	/month	/mese
+windows-plan-cadences	›	›
+windows-plan-cadences	Household	Casa
+windows-plan-cadences	€80.00	80,00 €
+windows-plan-cadences	/month	/mese
+windows-plan-cadences	›	›
+windows-plan-cadences	Eating out	Ristoranti
+windows-plan-cadences	€50.00	50,00 €
+windows-plan-cadences	/month	/mese
+windows-plan-cadences	›	›
+windows-plan-cadences	Transport	Trasporti
+windows-plan-cadences	€60.00	60,00 €
+windows-plan-cadences	/month	/mese
+windows-plan-cadences	›	›
+windows-plan-cadences	Health	Salute
+windows-plan-cadences	€40.00	40,00 €
+windows-plan-cadences	/month	/mese
+windows-plan-cadences	›	›
+windows-plan-cadences	Gifts	Regali
+windows-plan-cadences	€30.00	30,00 €
+windows-plan-cadences	/month	/mese
+windows-plan-cadences	›	›
+windows-plan-cadences	Goals	Obiettivi
+windows-plan-cadences	Add	Aggiungi
+windows-plan-cadences	Holiday	Vacanze
+windows-plan-cadences	€400.00	400,00 €
+windows-plan-cadences	of €1,200.00	di 1.200,00 €
+windows-plan-cadences	€100.00 a month, until August	100,00 € al mese, fino ad agosto
+windows-plan-cadences	New laptop	Portatile nuovo
+windows-plan-cadences	€210.00	210,00 €
+windows-plan-cadences	of €900.00	di 900,00 €
+windows-plan-cadences	€60.00 a month, until April 2028	60,00 € al mese, fino ad aprile 2028
+windows-plan-cadences	Recurring expenses	Spese ricorrenti
+windows-plan-cadences	Add	Aggiungi
+windows-plan-cadences	Cleaner	Pulizie
+windows-plan-cadences	due Friday 18 December · weekly	scade venerdì 18 dicembre · settimanale
+windows-plan-cadences	€40.00	40,00 €
+windows-plan-cadences	Swimming	Piscina
+windows-plan-cadences	due Monday 21 December · every 2 weeks	scade lunedì 21 dicembre · ogni 2 settimane
+windows-plan-cadences	€25.00	25,00 €
+windows-plan-cadences	Allowance	Paghetta
+windows-plan-cadences	due 15 December · on the 1st and the 15th	scade il 15 dicembre · il 1° e il 15
+windows-plan-cadences	€20.00	20,00 €
+windows-plan-cadences	Rent	Affitto
+windows-plan-cadences	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-plan-cadences	€650.00	650,00 €
+windows-plan-cadences	Streaming	Streaming
+windows-plan-cadences	due 28 December · every 30 days	scade il 28 dicembre · ogni 30 giorni
+windows-plan-cadences	€9.00	9,00 €
+windows-plan-cadences	Water bill	Bolletta dell’acqua
+windows-plan-cadences	due 10 February · every 2 months, €21.00 a month	scade il 10 febbraio · ogni 2 mesi, 21,00 € al mese
+windows-plan-cadences	€42.00	42,00 €
+windows-plan-cadences	Car insurance	Assicurazione auto
+windows-plan-cadences	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, 38,50 € al mese
+windows-plan-cadences	€462.00	462,00 €
 windows-plan	T	T
 windows-plan	This month	Questo mese
 windows-plan	Ledger	Registro
@@ -508,7 +2571,7 @@ windows-plan	€60.00 a month, until April 2028	60,00 € al mese, fino ad april
 windows-plan	Recurring expenses	Spese ricorrenti
 windows-plan	Add	Aggiungi
 windows-plan	Rent	Affitto
-windows-plan	due 1 January · monthly	scade il 1 gennaio · mensile
+windows-plan	due 1 January · monthly	scade il 1° gennaio · mensile
 windows-plan	€650.00	650,00 €
 windows-plan	Phone	Telefono
 windows-plan	due 18 December · monthly	scade il 18 dicembre · mensile
@@ -516,6 +2579,69 @@ windows-plan	€12.00	12,00 €
 windows-plan	Car insurance	Assicurazione auto
 windows-plan	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, 38,50 € al mese
 windows-plan	€462.00	462,00 €
+windows-receipt-close-many	T	T
+windows-receipt-close-many	This month	Questo mese
+windows-receipt-close-many	Ledger	Registro
+windows-receipt-close-many	Plan	Piano
+windows-receipt-close-many	Reports	Resoconti
+windows-receipt-close-many	Settings	Impostazioni
+windows-receipt-close-many	Receipt 1 of 3	Scontrino 1 di 3
+windows-receipt-close-many	From Chatelaine	Da Chatelaine
+windows-receipt-close-many	Close	Chiudi
+windows-receipt-close-many	Later	Dopo
+windows-receipt-close-many	Record €48.70	Registra 48,70 €
+windows-receipt-close-many	Saturday 12 December · 18:42	sabato 12 dicembre · 18:42
+windows-receipt-close-many	Coop · Via Roma	Coop · Via Roma
+windows-receipt-close-many	€48.70	48,70 €
+windows-receipt-close-many	8 lines from 3 Chatelaine categories	8 righe da 3 categorie di Chatelaine
+windows-receipt-close-many	Groceries	Spesa
+windows-receipt-close-many	€11.58	11,58 €
+windows-receipt-close-many	Milk, 1 l	Latte, 1 l
+windows-receipt-close-many	€1.29	1,29 €
+windows-receipt-close-many	›	›
+windows-receipt-close-many	Pasta, 500 g	Pasta, 500 g
+windows-receipt-close-many	€0.99	0,99 €
+windows-receipt-close-many	›	›
+windows-receipt-close-many	Tomatoes	Pomodori
+windows-receipt-close-many	€2.40	2,40 €
+windows-receipt-close-many	›	›
+windows-receipt-close-many	Parmesan	Parmigiano
+windows-receipt-close-many	€6.90	6,90 €
+windows-receipt-close-many	›	›
+windows-receipt-close-many	Household	Casa
+windows-receipt-close-many	€5.35	5,35 €
+windows-receipt-close-many	Washing-up liquid	Detersivo piatti
+windows-receipt-close-many	€2.15	2,15 €
+windows-receipt-close-many	›	›
+windows-receipt-close-many	Bin bags	Sacchi
+windows-receipt-close-many	€3.20	3,20 €
+windows-receipt-close-many	›	›
+windows-receipt-close-many	Pet food · €31.77	Cibo animali · 31,77 €
+windows-receipt-close-many	New in Chatelaine, with no category of this name here. Its 2 lines are in no category yet.	Nuova in Chatelaine, qui non c’è una categoria con questo nome. Le sue 2 righe non hanno ancora categoria.
+windows-receipt-close-many	Add as a category	Aggiungi come categoria
+windows-receipt-close-many	Link to a category	Collega a una categoria
+windows-receipt-close-many	Dry food, 2 kg	Crocchette, 2 kg
+windows-receipt-close-many	€24.90	24,90 €
+windows-receipt-close-many	›	›
+windows-receipt-close-many	Treats	Snack
+windows-receipt-close-many	€6.87	6,87 €
+windows-receipt-close-many	›	›
+windows-receipt-close-many	From	Da
+windows-receipt-close-many	Savings	Risparmi
+windows-receipt-close-many	▾	▾
+windows-receipt-close-many	Records as	Si registra come
+windows-receipt-close-many	€48.70	48,70 €
+windows-receipt-close-many	Groceries	Spesa
+windows-receipt-close-many	€11.58	11,58 €
+windows-receipt-close-many	Household	Casa
+windows-receipt-close-many	€5.35	5,35 €
+windows-receipt-close-many	Pet food: no category yet	Cibo animali: ancora senza categoria
+windows-receipt-close-many	€31.77	31,77 €
+windows-receipt-close-many	Pet food needs a category before this can be recorded.	Cibo animali ha bisogno di una categoria prima di registrare.
+windows-receipt-close-many	Close this receipt?	Chiudere questo scontrino?
+windows-receipt-close-many	Your changes here will be lost: 2 lines moved to another category, the source changed to Holiday, Pet food added as a category. The receipt stays waiting.	Le modifiche andranno perse: 2 righe spostate in un’altra categoria, la fonte cambiata in Vacanze, Cibo animali aggiunta come categoria. Lo scontrino resta in attesa.
+windows-receipt-close-many	Stay in the review	Resta nella revisione
+windows-receipt-close-many	Close and lose the changes	Chiudi e perdi le modifiche
 windows-receipt-close	T	T
 windows-receipt-close	This month	Questo mese
 windows-receipt-close	Ledger	Registro
@@ -638,6 +2764,73 @@ windows-receipt-review	€5.35	5,35 €
 windows-receipt-review	Pet food: no category yet	Cibo animali: ancora senza categoria
 windows-receipt-review	€31.77	31,77 €
 windows-receipt-review	Pet food needs a category before this can be recorded.	Cibo animali ha bisogno di una categoria prima di registrare.
+windows-receipts-refused	T	T
+windows-receipts-refused	This month	Questo mese
+windows-receipts-refused	Ledger	Registro
+windows-receipts-refused	Plan	Piano
+windows-receipts-refused	Reports	Resoconti
+windows-receipts-refused	Settings	Impostazioni
+windows-receipts-refused	This month	Questo mese
+windows-receipts-refused	December 2026	dicembre 2026
+windows-receipts-refused	Add payment	Aggiungi pagamento
+windows-receipts-refused	Savings	Risparmi
+windows-receipts-refused	€4,820.00	4.820,00 €
+windows-receipts-refused	€610.00 held in 2 goals · covers about 52 days	610,00 € messi da parte in 2 obiettivi · copre circa 52 giorni
+windows-receipts-refused	3 receipts waiting	3 scontrini in attesa
+windows-receipts-refused	From Chatelaine, last on 12 December	Da Chatelaine, l’ultimo del 12 dicembre
+windows-receipts-refused	Review	Rivedi
+windows-receipts-refused	Bank statement	Estratto conto
+windows-receipts-refused	Last imported for November	Ultimo importato: novembre
+windows-receipts-refused	Import	Importa
+windows-receipts-refused	Spent against plan	Speso rispetto al piano
+windows-receipts-refused	€420.00 of €560.00	420,00 € di 560,00 €
+windows-receipts-refused	Groceries	Spesa
+windows-receipts-refused	€212.40	212,40 €
+windows-receipts-refused	of €300.00	di 300,00 €
+windows-receipts-refused	Household	Casa
+windows-receipts-refused	€96.10	96,10 €
+windows-receipts-refused	of €80.00	di 80,00 €
+windows-receipts-refused	Eating out	Ristoranti
+windows-receipts-refused	€58.50	58,50 €
+windows-receipts-refused	of €50.00	di 50,00 €
+windows-receipts-refused	Transport	Trasporti
+windows-receipts-refused	€41.00	41,00 €
+windows-receipts-refused	of €60.00	di 60,00 €
+windows-receipts-refused	Health	Salute
+windows-receipts-refused	€12.00	12,00 €
+windows-receipts-refused	of €40.00	di 40,00 €
+windows-receipts-refused	Gifts	Regali
+windows-receipts-refused	€0.00	0,00 €
+windows-receipts-refused	of €30.00	di 30,00 €
+windows-receipts-refused	Files not taken	File non presi
+windows-receipts-refused	3 of the receipt folder’s files	3 file della cartella scontrini
+windows-receipts-refused	Close	Chiudi
+windows-receipts-refused	These files stay in the folder and nothing was recorded from them.	Questi file restano nella cartella e non è stato registrato nulla.
+windows-receipts-refused	chatelaine-receipt-rc-31.json	chatelaine-receipt-rc-31.json
+windows-receipts-refused	Needs a newer Tesoriere: format 2	Serve un Tesoriere più recente: formato 2
+windows-receipts-refused	chatelaine-receipt-rc-32.json	chatelaine-receipt-rc-32.json
+windows-receipts-refused	In USD; this Profile is in EUR	In USD; questo Profilo è in EUR
+windows-receipts-refused	note.json	note.json
+windows-receipts-refused	Cannot be read	Non si può leggere
+windows-reports-early	T	T
+windows-reports-early	This month	Questo mese
+windows-reports-early	Ledger	Registro
+windows-reports-early	Plan	Piano
+windows-reports-early	Reports	Resoconti
+windows-reports-early	Settings	Impostazioni
+windows-reports-early	Reports	Resoconti
+windows-reports-early	December 2026	dicembre 2026
+windows-reports-early	Change month	Cambia mese
+windows-reports-early	Spending in December	Spese di dicembre
+windows-reports-early	€12.00	12,00 €
+windows-reports-early	Health	Salute
+windows-reports-early	€12.00	12,00 €
+windows-reports-early	Coverage	Copertura
+windows-reports-early	Not yet	Non ancora
+windows-reports-early	shown once there is spending to compare Savings with	compare quando c’è una spesa con cui confrontare i Risparmi
+windows-reports-early	Age of money	Età del denaro
+windows-reports-early	3 days	3 giorni
+windows-reports-early	days a euro waits before it is spent	giorni prima che un euro venga speso
 windows-reports	T	T
 windows-reports	This month	Questo mese
 windows-reports	Ledger	Registro
@@ -678,6 +2871,125 @@ windows-reports	August	agosto
 windows-reports	+€1,850.00 / −€1,702.00	+1.850,00 € / −1.702,00 €
 windows-reports	July	luglio
 windows-reports	+€1,850.00 / −€1,395.00	+1.850,00 € / −1.395,00 €
+windows-scifin-password	T	T
+windows-scifin-password	Tesoriere	Tesoriere
+windows-scifin-password	Savings, categories and the receipts Chatelaine sends, kept on this device.	Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo.
+windows-scifin-password	Start empty	Inizia da zero
+windows-scifin-password	Set your Savings and categories by hand.	Imposta a mano Risparmi e categorie.
+windows-scifin-password	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-scifin-password	Brings over your ledger, categories, goals and settings.	Porta registro, categorie, obiettivi e impostazioni.
+windows-scifin-password	Language: English, as the device	Lingua: italiano, come il dispositivo
+windows-scifin-password	Change	Cambia
+windows-scifin-password	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-scifin-password	sci-fin-backup-2026-12-01.json	sci-fin-backup-2026-12-01.json
+windows-scifin-password	The backup	Il backup
+windows-scifin-password	Exported	Esportato
+windows-scifin-password	1 December 2026	1° dicembre 2026
+windows-scifin-password	Encrypted	Cifrato
+windows-scifin-password	yes, with a password	sì, con una password
+windows-scifin-password	Each Sci-Fin Profile in it arrives as a new Profile here; nothing is merged into this one.	Ogni Profilo di Sci-Fin nel file arriva qui come nuovo Profilo; non viene unito nulla a questo.
+windows-scifin-password	Password of the backup	Password del backup
+windows-scifin-password	••••••••	••••••••
+windows-scifin-password	That password does not open this file. Nothing was imported. Try again.	Questa password non apre il file. Non è stato importato nulla. Riprova.
+windows-scifin-password	Open the backup	Apri il backup
+windows-scifin-password	Close	Chiudi
+windows-scifin-refused	T	T
+windows-scifin-refused	Tesoriere	Tesoriere
+windows-scifin-refused	Savings, categories and the receipts Chatelaine sends, kept on this device.	Risparmi, categorie e gli scontrini che manda Chatelaine, tenuti su questo dispositivo.
+windows-scifin-refused	Start empty	Inizia da zero
+windows-scifin-refused	Set your Savings and categories by hand.	Imposta a mano Risparmi e categorie.
+windows-scifin-refused	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-scifin-refused	Brings over your ledger, categories, goals and settings.	Porta registro, categorie, obiettivi e impostazioni.
+windows-scifin-refused	Language: English, as the device	Lingua: italiano, come il dispositivo
+windows-scifin-refused	Change	Cambia
+windows-scifin-refused	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-scifin-refused	sci-fin-backup-2027-03-04.json	sci-fin-backup-2027-03-04.json
+windows-scifin-refused	This backup is from a newer Sci-Fin	Questo backup viene da un Sci-Fin più recente
+windows-scifin-refused	Its schema is 11; Tesoriere reads Sci-Fin backups up to schema 10. Nothing was imported.	Il suo schema è 11; Tesoriere legge i backup di Sci-Fin fino allo schema 10. Non è stato importato nulla.
+windows-scifin-refused	Pick another file	Scegli un altro file
+windows-scifin-refused	Close	Chiudi
+windows-scifin-review	T	T
+windows-scifin-review	This month	Questo mese
+windows-scifin-review	Ledger	Registro
+windows-scifin-review	Plan	Piano
+windows-scifin-review	Reports	Resoconti
+windows-scifin-review	Settings	Impostazioni
+windows-scifin-review	Import a Sci-Fin backup	Importa un backup di Sci-Fin
+windows-scifin-review	Schema 10 · exported 1 December	Schema 10 · esportato il 1° dicembre
+windows-scifin-review	Close	Chiudi
+windows-scifin-review	Import 1 Profile	Importa 1 Profilo
+windows-scifin-review	Profile “Main”, arrives as a new Profile	Profilo “Main”, arriva come nuovo Profilo
+windows-scifin-review	Savings	Risparmi
+windows-scifin-review	€4,820.00	4.820,00 €
+windows-scifin-review	Goals	Obiettivi
+windows-scifin-review	2	2
+windows-scifin-review	Categories	Categorie
+windows-scifin-review	6	6
+windows-scifin-review	Recurring expenses	Spese ricorrenti
+windows-scifin-review	3	3
+windows-scifin-review	Accounts	Conti
+windows-scifin-review	0	0
+windows-scifin-review	Ledger rows	Righe del registro
+windows-scifin-review	412	412
+windows-scifin-review	A category for each recurring expense	Una categoria per ogni spesa ricorrente
+windows-scifin-review	Sci-Fin kept none. Each one’s payments go into the category you give it from now on.	Sci-Fin non le teneva. I pagamenti di ognuna vanno da ora nella categoria che le dai.
+windows-scifin-review	Rent	Affitto
+windows-scifin-review	€650.00	650,00 €
+windows-scifin-review	Housing	Abitazione
+windows-scifin-review	▾	▾
+windows-scifin-review	Phone	Telefono
+windows-scifin-review	€12.00	12,00 €
+windows-scifin-review	Phone	Telefono
+windows-scifin-review	▾	▾
+windows-scifin-review	Car insurance	Assicurazione auto
+windows-scifin-review	€462.00	462,00 €
+windows-scifin-review	Pick or create a category	Scegli o crea una categoria
+windows-scifin-review	▾	▾
+windows-scifin-review	Car insurance needs a category before this can be imported.	Assicurazione auto ha bisogno di una categoria prima di importare.
+windows-set-savings	T	T
+windows-set-savings	This month	Questo mese
+windows-set-savings	Ledger	Registro
+windows-set-savings	Plan	Piano
+windows-set-savings	Reports	Resoconti
+windows-set-savings	Settings	Impostazioni
+windows-set-savings	This month	Questo mese
+windows-set-savings	December 2026	dicembre 2026
+windows-set-savings	Savings	Risparmi
+windows-set-savings	€4,820.00	4.820,00 €
+windows-set-savings	€610.00 held in 2 goals · covers about 52 days	610,00 € messi da parte in 2 obiettivi · copre circa 52 giorni
+windows-set-savings	3 receipts waiting	3 scontrini in attesa
+windows-set-savings	From Chatelaine, last on 12 December	Da Chatelaine, l’ultimo del 12 dicembre
+windows-set-savings	Review	Rivedi
+windows-set-savings	Bank statement	Estratto conto
+windows-set-savings	Last imported for November	Ultimo importato: novembre
+windows-set-savings	Import	Importa
+windows-set-savings	Spent against plan	Speso rispetto al piano
+windows-set-savings	€420.00 of €560.00	420,00 € di 560,00 €
+windows-set-savings	Groceries	Spesa
+windows-set-savings	€212.40	212,40 €
+windows-set-savings	of €300.00	di 300,00 €
+windows-set-savings	Household	Casa
+windows-set-savings	€96.10	96,10 €
+windows-set-savings	of €80.00	di 80,00 €
+windows-set-savings	Eating out	Ristoranti
+windows-set-savings	€58.50	58,50 €
+windows-set-savings	of €50.00	di 50,00 €
+windows-set-savings	Transport	Trasporti
+windows-set-savings	€41.00	41,00 €
+windows-set-savings	of €60.00	di 60,00 €
+windows-set-savings	Health	Salute
+windows-set-savings	€12.00	12,00 €
+windows-set-savings	of €40.00	di 40,00 €
+windows-set-savings	Gifts	Regali
+windows-set-savings	€0.00	0,00 €
+windows-set-savings	of €30.00	di 30,00 €
+windows-set-savings	Savings	Risparmi
+windows-set-savings	Not set yet	Non ancora impostati
+windows-set-savings	Close	Chiudi
+windows-set-savings	Savings	Risparmi
+windows-set-savings	€4,820.00	4.820,00 €
+windows-set-savings	The money you have, not set aside in a goal. Changing it later logs the change in the ledger.	I soldi che hai, non messi da parte in un obiettivo. Cambiarlo dopo registra la modifica nel registro.
+windows-set-savings	Set Savings, €4,820.00	Imposta i Risparmi, 4.820,00 €
 windows-settings	T	T
 windows-settings	This month	Questo mese
 windows-settings	Ledger	Registro
@@ -812,6 +3124,73 @@ windows-statement-import	Pairs waiting for you	Abbinamenti in attesa
 windows-statement-import	2	2
 windows-statement-import	Recorded already	Già registrate
 windows-statement-import	1	1
+windows-this-month-empty	T	T
+windows-this-month-empty	This month	Questo mese
+windows-this-month-empty	Ledger	Registro
+windows-this-month-empty	Plan	Piano
+windows-this-month-empty	Reports	Resoconti
+windows-this-month-empty	Settings	Impostazioni
+windows-this-month-empty	This month	Questo mese
+windows-this-month-empty	December 2026	dicembre 2026
+windows-this-month-empty	Add payment	Aggiungi pagamento
+windows-this-month-empty	Savings	Risparmi
+windows-this-month-empty	Not set yet	Non ancora impostati
+windows-this-month-empty	Set Savings	Imposta i Risparmi
+windows-this-month-empty	Chatelaine receipts	Scontrini di Chatelaine
+windows-this-month-empty	No receipt folder chosen	Nessuna cartella scontrini scelta
+windows-this-month-empty	Choose	Scegli
+windows-this-month-empty	Spent against plan	Speso rispetto al piano
+windows-this-month-empty	No categories yet: add them in Plan.	Ancora nessuna categoria: aggiungile in Piano.
+windows-this-month-quiet	T	T
+windows-this-month-quiet	This month	Questo mese
+windows-this-month-quiet	Ledger	Registro
+windows-this-month-quiet	Plan	Piano
+windows-this-month-quiet	Reports	Resoconti
+windows-this-month-quiet	Settings	Impostazioni
+windows-this-month-quiet	This month	Questo mese
+windows-this-month-quiet	December 2026	dicembre 2026
+windows-this-month-quiet	Add payment	Aggiungi pagamento
+windows-this-month-quiet	Savings	Risparmi
+windows-this-month-quiet	€4,820.00	4.820,00 €
+windows-this-month-quiet	€610.00 held in 2 goals	610,00 € messi da parte in 2 obiettivi
+windows-this-month-quiet	No receipts waiting	Nessuno scontrino in attesa
+windows-this-month-quiet	From Chatelaine, last on 12 December	Da Chatelaine, l’ultimo del 12 dicembre
+windows-this-month-quiet	Bank statement	Estratto conto
+windows-this-month-quiet	Last imported for November	Ultimo importato: novembre
+windows-this-month-quiet	Import	Importa
+windows-this-month-quiet	Latest in the ledger	Ultimi nel registro
+windows-this-month-quiet	Coop · Via Roma	Coop · Via Roma
+windows-this-month-quiet	−€48.70	−48,70 €
+windows-this-month-quiet	12 Dec · receipt	12 dic · scontrino
+windows-this-month-quiet	Ikea San Giuliano	Ikea San Giuliano
+windows-this-month-quiet	−€120.00	−120,00 €
+windows-this-month-quiet	11 Dec	11 dic
+windows-this-month-quiet	Trattoria Da Gino	Trattoria Da Gino
+windows-this-month-quiet	−€42.00	−42,00 €
+windows-this-month-quiet	10 Dec	10 dic
+windows-this-month-quiet	Esselunga	Esselunga
+windows-this-month-quiet	−€38.20	−38,20 €
+windows-this-month-quiet	9 Dec · receipt and bank	9 dic · scontrino e banca
+windows-this-month-quiet	Spent against plan	Speso rispetto al piano
+windows-this-month-quiet	€420.00 of €560.00	420,00 € di 560,00 €
+windows-this-month-quiet	Groceries	Spesa
+windows-this-month-quiet	€212.40	212,40 €
+windows-this-month-quiet	of €300.00	di 300,00 €
+windows-this-month-quiet	Household	Casa
+windows-this-month-quiet	€96.10	96,10 €
+windows-this-month-quiet	of €80.00	di 80,00 €
+windows-this-month-quiet	Eating out	Ristoranti
+windows-this-month-quiet	€58.50	58,50 €
+windows-this-month-quiet	of €50.00	di 50,00 €
+windows-this-month-quiet	Transport	Trasporti
+windows-this-month-quiet	€41.00	41,00 €
+windows-this-month-quiet	of €60.00	di 60,00 €
+windows-this-month-quiet	Health	Salute
+windows-this-month-quiet	€12.00	12,00 €
+windows-this-month-quiet	of €40.00	di 40,00 €
+windows-this-month-quiet	Gifts	Regali
+windows-this-month-quiet	€0.00	0,00 €
+windows-this-month-quiet	of €30.00	di 30,00 €
 windows-this-month	T	T
 windows-this-month	This month	Questo mese
 windows-this-month	Ledger	Registro

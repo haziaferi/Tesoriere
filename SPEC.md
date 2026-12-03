@@ -360,7 +360,7 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 |---|---|---|
 | What opens first | This month: Savings, a line naming the receipts waiting, each category's spent against its plan | R01 |
 | Navigation | four fixed places, This month, Ledger, Plan (categories with their plans, goals, recurring expenses, new month) and Reports: a bottom bar on the phone, a side rail on the PC; receipts and statements open from This month; Settings from a corner | R01 |
-| Look | a sibling of Chatelaine's look: the system font, its type sizes (14, 16, 20) and 4 dp spacing grid, 6 dp corners on controls, rules between rows; Tesoriere adds a large size for headline figures, its own palette (R149) and icon, and a 12 dp cut on the top-right corner of the money surfaces (Savings, the receipt, the payment), the primary action and the selected place | R14 |
+| Look | a sibling of Chatelaine's look: the system font, its type sizes (14, 16, 20) and 4 dp spacing grid, 6 dp corners on controls, rules between rows; Tesoriere adds a large size for headline figures, its own palette (R149) and icon, a 12 dp cut on the top-right corner of the money surfaces (Savings, the receipt, the payment) and the primary action, and an 8 dp cut on the selected place | R14 |
 | Receipt review | one receipt per page: store, date and total, then the lines grouped by category with a subtotal each; tapping a line moves it to another category; a Chatelaine category with no link heads its group with the choice to add it or link it (R32); source and Confirm, which names the total, at the bottom; the next receipt follows; Later, beside Close, moves to the next receipt and leaves this one waiting, and like Close shows R33's warning first when the review holds changes; closing with changes shows R33's warning as a dialog | R31, R32, R33 |
 | Statement import | one list of bank rows; a suggested receipt sits under its row with Pair and Not this; a row with none offers Record and Pair by hand; a difference is its own line to file | R37, R38, R39, R40 |
 | Split editor | the payment's parts as rows of category and amount, with a remainder row for what is not yet assigned; Save stays on, names any remainder and files it as a part with no category (Uncategorised, R99), so the parts add up (R23) | R12, R21, R23, R24, R99 |
@@ -377,17 +377,24 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 | Text contrast | at least 7:1, 4.5:1 for large text (WCAG AAA), in both themes | R10 |
 | Text size | follows the device's text size up to 200%; rows wrap and nothing is clipped or overlaps; the place names in the bottom bar and side rail and the large headline figures keep their size, as Android itself enlarges large text far less than body text | R07 |
 | Logging a payment or income | one screen opened by Add payment: Payment or Income, the amount large, then payee, date, category and source, a way into the split editor, and Save naming the amount at the bottom; on the PC the category's spent against plan sits beside it | R01, R21, R24 |
+| Pickers on the phone | each picker (category, source, date, payee, cadence, month, theme, language) is a task screen in the one frame: Close at top left, the list, and an empty action spot, since a tap picks and closes; never a sheet sliding over the screen | R14 |
+| Typing an amount | on the phone the system keyboard takes the bottom band and the screen's one action sits on top of it; nothing else moves | R14 |
+| A payment's detail | as the PC's ledger panel: Split and Edit in the body, Move to the Trash below them; on the phone the bottom action spot stays empty | R21, R24 |
+| Start-up notices | one full screen per outcome of the data-file guard, and on Windows for a second window: what happened, that nothing was lost or deleted, and the one thing to do (Restore a backup, Try again or Close) | R144, R145 |
+| Words the app writes into the ledger | stored in English and shown in the active language, in the Italian of the ledger-labels mockup | R07 |
+| Orientation | the phone runs in portrait only | R14 |
+| PC layout | density and fit to the window come first, and a PC screen need not mirror the phone's; a picker or an editor opens as a panel beside the screen it came from, which stays in view, and a short prompt opens as a dialog over it | R14 |
 | Motion | under 200 ms, only where something moves or changes; none when the device asks for reduced motion | R14 |
 | App icon | a placeholder monogram until the refinement pass | R03 |
-| Wording | drafted in English and Italian in the mockups and reviewed by the owner with the screens | R07, R11, R12 |
+| Wording | drafted in English and Italian in the mockups and reviewed by the owner with the screens, count forms for one and many included; in Italian the first of a month is written 1° | R07, R11, R12 |
 
-**Evidence:** Owner answers of 2026-12-01 in the design interview. Scoring axes for the mockups: `design/axis-recommendations-2026-12-01.md`, scored with `tools/borrowed_axes.py`. Mockups of every screen, phone and PC, English and Italian: `design/mockups/make_mockups.py`, passing `tools/check_screens.py` on 2026-12-02; the owner saw them and ruled the cut corner, figures only and the Close placement the same day.
+**Evidence:** Owner answers of 2026-12-01 in the design interview. Scoring axes for the mockups: `design/axis-recommendations-2026-12-01.md`, scored with `tools/borrowed_axes.py`. Mockups of every screen, phone and PC, English and Italian: `design/mockups/make_mockups.py`, passing `tools/check_screens.py` on 2026-12-02; the owner saw them and ruled the cut corner, figures only and the Close placement the same day. The second set (pickers, editors, details, search, the Sci-Fin steps and the start-up notices) passed the same gates and was accepted by the owner for v1 on 2026-12-03.
 
 **Acceptance:** Each screen's mockup passes `tools/check_screens.py` (text contrast, tap targets, size consistency, look-alikes) in both themes; it is checked by hand at 200% text, where the renderer has no text-scale mode, and for valence colour and grading words (R10, R11); and the owner has seen it before it is built.
 
 **Not:** A ranked set of variants per screen in the first version: the owner set a quick first version, refined afterwards.
 
-**Since:** 2026-12-02 · owner · agreed rewording
+**Since:** 2026-12-03 · owner · agreed rewording
 
 ### D-R149 · Palette
 

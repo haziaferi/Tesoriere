@@ -425,3 +425,7 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-02 · R16 · changed · no Back button on Settings; the system back leaves it · owner
 - 2026-12-02 · R16 · changed · phone header in three rows: buttons, title, its line · owner
 - 2026-12-02 · R43 · changed · UI tests on the JVM added as a level; CI runs six levels · owner
+- 2026-12-02 · R16 · changed · the selected place has an 8 dp cut, as the mockups; 12 dp stays on money surfaces and the primary action · owner
+- 2026-12-02 · R16 · changed · Orientation row: the phone runs in portrait only (v1) · owner
+- 2026-12-02 · R16 · changed · PC layout row: density and fit first; pickers and editors as a panel beside their screen · owner
+- 2026-12-03 · R16 · changed · second set accepted for v1: rows for phone pickers, typing an amount, a payment's detail, start-up notices, the ledger's own words; 1° in Wording · owner
