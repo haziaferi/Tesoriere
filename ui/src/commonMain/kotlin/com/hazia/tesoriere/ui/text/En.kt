@@ -186,4 +186,50 @@ object En : Strings {
     override val english = "English"
     override val italiano = "Italiano"
     override val firstProfileName = "Main"
+
+    override val accounts = "Accounts"
+    override val ledgerRows = "Ledger rows"
+    override val categoryForEachExpense = "A category for each recurring expense"
+    override val sciFinKeptNone = "Sci-Fin kept none. Each one’s payments go into the category you give it from now on."
+    override val pickOrCreate = "Pick or create a category"
+    override val categoryForEachCard = "A category for each card’s payments"
+    override val passwordOfBackup = "Password of the backup"
+    override val wrongPassword = "That password does not open this file. Nothing was imported. Try again."
+    override val openTheBackup = "Open the backup"
+    override val theBackup = "The backup"
+    override val exported = "Exported"
+    override val encrypted = "Encrypted"
+    override val yesWithPassword = "yes, with a password"
+    override val eachArrivesNew = "Each Sci-Fin Profile in it arrives as a new Profile here; nothing is merged into this one."
+    override val pickAnotherFile = "Pick another file"
+    override val newerSciFin = "This backup is from a newer Sci-Fin"
+    override val notABackup = "This is not a Sci-Fin backup"
+    override val notABackupLine = "Tesoriere cannot read it as a backup file. Nothing was imported."
+    override val otherApp = "This backup is from another app"
+    override val otherAppLine = "It was not made by Sci-Fin. Nothing was imported."
+    override val newerFormat = "This backup is locked in a newer way"
+    override val newerFormatLine = "Its encryption is newer than this Tesoriere can open. Nothing was imported."
+    override val damaged = "This backup is damaged"
+    override val damagedLine = "Part of it cannot be read, so none of it was imported. Export a new backup from Sci-Fin."
+    override val name = "Name"
+    override fun schemaLine(schema: Int, exportedDay: String?) = "Schema $schema" + (exportedDay?.let { " · exported $it" } ?: "")
+    override fun dayAndYear(day: String, year: Int) = "$day $year"
+    override fun arrivesAsNew(profile: String) = "Profile “$profile”, arrives as a new Profile"
+    override fun cardPaidOff(card: String) =
+        "Sci-Fin paid $card off with no category. Its payments go into the category you give it, so what the card paid counts once."
+    override fun needCategory(names: List<String>) =
+        "${joined(names, "and")} ${if (names.size == 1) "needs" else "need"} a category before this can be imported."
+    override fun importProfiles(n: Int) = "Import ${n(n, "Profile", "Profiles")}"
+    override fun newerSchemaLine(schema: Int, highest: Int) =
+        "Its schema is $schema; Tesoriere reads Sci-Fin backups up to schema $highest. Nothing was imported."
+    override fun forItem(name: String) = "For $name"
+    override fun forAYear(name: String, amount: String) = "For $name, $amount a year"
+    override fun forAMonth(name: String, amount: String) = "For $name, $amount a month"
+    override fun inProfile(profile: String) = "in Profile “$profile”"
+    override fun createdInProfile(profile: String, plan: String) = "It is created in Profile “$profile” as it arrives, with a plan of $plan."
+    override fun addNamed(name: String) = "Add $name"
 }
+
+/** [names] as a list: `A`, `A and B`, `A, B and C`, with [and] the language's word. */
+internal fun joined(names: List<String>, and: String): String =
+    if (names.size <= 1) names.joinToString() else names.dropLast(1).joinToString(", ") + " $and " + names.last()

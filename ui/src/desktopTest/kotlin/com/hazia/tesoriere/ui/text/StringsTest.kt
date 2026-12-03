@@ -131,6 +131,33 @@ class StringsTest {
         both(En.categoryList(listOf("Groceries"), true), It.categoryList(listOf("Spesa"), true))
     }
 
+    // SPEC:R07 SPEC:R16 SPEC:R19
+    @Test
+    fun `strings with figures of the Sci-Fin import read as the mockups`() {
+        both(En.schemaLine(10, "1 December"), It.schemaLine(10, "1 dicembre"))
+        both(En.dayAndYear("1 December", 2026), It.dayAndYear("1 dicembre", 2026))
+        both(En.arrivesAsNew("Main"), It.arrivesAsNew("Main"))
+        both(En.cardPaidOff("Orbita card"), It.cardPaidOff("Orbita card"))
+        both(En.needCategory(listOf("Car insurance")), It.needCategory(listOf("Assicurazione auto")))
+        both(En.needCategory(listOf("Car insurance", "Orbita card")), It.needCategory(listOf("Assicurazione auto", "Orbita card")))
+        both(En.importProfiles(1), It.importProfiles(1))
+        both(En.newerSchemaLine(11, 10), It.newerSchemaLine(11, 10))
+        both(En.forItem("Car insurance"), It.forItem("Assicurazione auto"))
+        both(En.dot(En.forAYear("Car insurance", m(46200, Lang.EN)), En.inProfile("Main")),
+            It.dot(It.forAYear("Assicurazione auto", m(46200, Lang.IT)), It.inProfile("Main")))
+        both(En.createdInProfile("Main", m(0, Lang.EN)), It.createdInProfile("Main", m(0, Lang.IT)))
+        both(En.addNamed("Insurance"), It.addNamed("Assicurazioni"))
+        // the builder's drafts of forms no mockup shows (owner, 2026-12-03): no day, three names, two Profiles, a month
+        assertEquals("Schema 10" to "Schema 10", En.schemaLine(10, null) to It.schemaLine(10, null))
+        assertEquals("Rent, Car insurance and Orbita card need a category before this can be imported.", En.needCategory(listOf("Rent", "Car insurance", "Orbita card")))
+        assertEquals("Affitto, Assicurazione auto e Orbita card hanno bisogno di una categoria prima di importare.",
+            It.needCategory(listOf("Affitto", "Assicurazione auto", "Orbita card")))
+        assertEquals("Import 2 Profiles" to "Importa 2 Profili", En.importProfiles(2) to It.importProfiles(2))
+        assertEquals("For Rent, €650.00 a month" to "Per Affitto, 650,00 € al mese",
+            En.forAMonth("Rent", m(65000, Lang.EN)) to It.forAMonth("Affitto", m(65000, Lang.IT)))
+        assertEquals("schema 10 · esportato l’8 marzo", It.schemaLine(10, "8 marzo").lowercase())
+    }
+
     // SPEC:R07
     @Test
     fun `Italian elides before 8 and 11 and writes ad before a vowel`() {

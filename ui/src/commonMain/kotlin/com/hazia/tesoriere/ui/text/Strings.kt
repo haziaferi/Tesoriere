@@ -202,6 +202,49 @@ interface Strings {
      */
     val firstProfileName: String
 
+    // the Sci-Fin import (SPEC R16 Sci-Fin import, R19, R133, R134, R137, R139)
+    val accounts: String
+    val ledgerRows: String
+    val categoryForEachExpense: String
+    val sciFinKeptNone: String
+    val pickOrCreate: String
+    val categoryForEachCard: String
+    val passwordOfBackup: String
+    val wrongPassword: String
+    val openTheBackup: String
+    val theBackup: String
+    val exported: String
+    val encrypted: String
+    val yesWithPassword: String
+    val eachArrivesNew: String
+    val pickAnotherFile: String
+    val newerSciFin: String
+    val notABackup: String
+    val notABackupLine: String
+    val otherApp: String
+    val otherAppLine: String
+    val newerFormat: String
+    val newerFormatLine: String
+    val damaged: String
+    val damagedLine: String
+    val name: String
+    /** `Schema 10 · exported 1 December`, or the schema alone when the file names no day. */
+    fun schemaLine(schema: Int, exportedDay: String?): String
+    /** A day with its year, as the backup's Exported row: `1 December 2026`. */
+    fun dayAndYear(day: String, year: Int): String
+    fun arrivesAsNew(profile: String): String
+    fun cardPaidOff(card: String): String
+    /** The note naming every expense and card still without a category; a count form the mockups show for one and two (owner, 2026-12-03). */
+    fun needCategory(names: List<String>): String
+    fun importProfiles(n: Int): String
+    fun newerSchemaLine(schema: Int, highest: Int): String
+    fun forItem(name: String): String
+    fun forAYear(name: String, amount: String): String
+    fun forAMonth(name: String, amount: String): String
+    fun inProfile(profile: String): String
+    fun createdInProfile(profile: String, plan: String): String
+    fun addNamed(name: String): String
+
     /** Two pieces of a line with the mockups' middle dot between them. */
     fun dot(a: String, b: String): String = "$a · $b"
 }

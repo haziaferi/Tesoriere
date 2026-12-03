@@ -25,6 +25,12 @@ sealed interface Screen {
     data object ReceiptReview : Screen
     data object StatementImport : Screen
     data object SciFinImport : Screen
+
+    /** The import review's category picker for expense or card [id] (SPEC R137, R139): a task screen on the phone, a panel beside the review on the PC. */
+    data class SciFinPick(val id: String, val card: Boolean) : Screen
+
+    /** New category from that picker, a name only, made in the Profile being imported (SPEC R137). */
+    data class SciFinNew(val id: String, val card: Boolean) : Screen
 }
 
 /** The pickers a payment's fields open (SPEC R16 Pickers on the phone). */

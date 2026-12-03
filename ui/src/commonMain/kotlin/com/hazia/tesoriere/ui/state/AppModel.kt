@@ -217,6 +217,12 @@ class AppModel(
         if (first && added.isNotEmpty()) keep(r, r.open()?.profileId ?: added.first().profileId, held)
     }
 
+    /** The system's file picker for [kind] (SPEC R19, R26); null when none was picked. */
+    suspend fun openFile(kind: FileKind): OpenedFile? = platform.openFile(kind)
+
+    /** A new id from the app's source, for a record made before it is written. */
+    fun newId(): String = ids()
+
     /** [held], the choices made before any Profile existed, written into the app state (PR C review, M2). */
     private suspend fun keep(r: ProfileRepository, profileId: String, held: LookChoices) {
         r.updateWithApp(profileId) { app, d -> app.copy(lookTheme = held.theme, lookAccent = held.accent, lookLanguage = held.language) to d }

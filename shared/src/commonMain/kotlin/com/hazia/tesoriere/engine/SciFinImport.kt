@@ -110,11 +110,14 @@ data class SciFinReview(val profiles: List<SciFinProfileCounts>)
 sealed interface SciFinRead {
     /**
      * A file read whole (SPEC R134): its Profiles as Tesoriere's, still under the file's ids until
-     * [SciFinImport.addTo] gives them new ones (SPEC R136), and the Sci-Fin schema [version] it was.
+     * [SciFinImport.addTo] gives them new ones (SPEC R136), the Sci-Fin schema [version] it was, and
+     * the day it was exported, from its top-level `exportedAt`, null when absent or no day (SPEC R16
+     * Sci-Fin import: the review's line names it).
      */
-    data class Ok(val review: SciFinReview, val profiles: List<ProfileData>, val version: Int) : SciFinRead
+    data class Ok(val review: SciFinReview, val profiles: List<ProfileData>, val version: Int, val exportedAt: LocalDate? = null) : SciFinRead
 
-    data class Refused(val reason: SciFinRefusal) : SciFinRead
+    /** Why the file is refused; for [SciFinRefusal.NEWER_SCHEMA] the file's [schema], when it fits an Int, which the refusal names (SPEC R16). */
+    data class Refused(val reason: SciFinRefusal, val schema: Int? = null) : SciFinRead
 }
 
 /** A category as a Sci-Fin file holds it: its stored spent is read past, its last reset month kept for the month mark (SPEC R25, R136). */
@@ -239,7 +242,7 @@ object SciFinImport {
             if (v !is JsonPrimitive || v.isString || !WHOLE.matches(v.content) || v.content.startsWith("-")) return refused(SciFinRefusal.DAMAGED)
             // a whole number too large for an Int is still above the highest schema
             val n = v.content.toIntOrNull() ?: return refused(SciFinRefusal.NEWER_SCHEMA)
-            if (n > HIGHEST_SCHEMA) return refused(SciFinRefusal.NEWER_SCHEMA)
+            if (n > HIGHEST_SCHEMA) return SciFinRead.Refused(SciFinRefusal.NEWER_SCHEMA, schema = n)
             if (n < 1) return refused(SciFinRefusal.DAMAGED)
             n
         }
@@ -252,7 +255,9 @@ object SciFinImport {
             // a decoding failure, a day that is not one, a number past a Long: any of it is damage
             return refused(SciFinRefusal.DAMAGED)
         }
-        return SciFinRead.Ok(review(profiles), profiles, version)
+        // the export day only names the file in the review: one that is absent or no day is none, never damage
+        val exportedAt = root["exportedAt"].str()?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        return SciFinRead.Ok(review(profiles), profiles, version, exportedAt)
     }
 
     private fun review(profiles: List<ProfileData>) = SciFinReview(
