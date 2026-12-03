@@ -347,13 +347,16 @@ def ledger_rows(pick=False):
             ("Coop · Via Roma", t("Groceries, Household, Pet food · receipt", "Spesa, Casa, Cibo animali · scontrino"), -48.70),
             (t("To goal: Holiday", "All’obiettivo: Vacanze"), t("Moved from Savings", "Spostati dai Risparmi"), -100.00)]),
         (t("Friday 11 December", "venerdì 11 dicembre"), [
-            ("Ikea San Giuliano", t("Household, Gifts, Uncategorised", "Casa, Regali, Senza categoria"), -120.00)]),
+            ("Ikea San Giuliano", t("Household, Gifts", "Casa, Regali"), -120.00)]),
         (t("Thursday 10 December", "giovedì 10 dicembre"), [
             ("Trattoria Da Gino", t("Eating out", "Ristoranti"), -42.00)]),
         (t("Wednesday 9 December", "mercoledì 9 dicembre"), [
             ("Esselunga", t("Groceries, difference · receipt and bank", "Spesa, differenza · scontrino e banca"), -38.20)]),
         (t("Saturday 5 December", "sabato 5 dicembre"), [
             ("Acme Srl", t("Income: salary, logged by hand", "Entrata: stipendio, inserita a mano"), 1850.00)]),
+        # a card charge imported from Sci-Fin: one part in no category (R135); a payment entered here always has one (R21, R23)
+        (t("Tuesday 1 December", "martedì 1° dicembre"), [
+            ("Orbita card", t("Uncategorised", "Senza categoria"), -40.00)]),
     ]
     out = []
     for d, rows in days:
@@ -371,8 +374,7 @@ def ledger():
                         ledger_rows(), ADD(), place="ledger")
     detail = (f'{split_card()}<div class="sec"><span>{t("Parts", "Parti")}</span></div>'
               f'<div class="row rule-b line2"><span>{t("Household", "Casa")}</span><span class="num">{eur(70)}</span></div>'
-              f'<div class="row rule-b line2"><span>{t("Gifts", "Regali")}</span><span class="num">{eur(30)}</span></div>'
-              f'<div class="row rule-b line2"><span class="strong">{t("Uncategorised", "Senza categoria")}</span><span class="num">{eur(20)}</span></div>'
+              f'<div class="row rule-b line2"><span>{t("Gifts", "Regali")}</span><span class="num">{eur(50)}</span></div>'
               f'<div class="row" style="display:flex;gap:8px"><button class="secondary" data-purpose="entry/split">{t("Split", "Dividi")}</button>'
               f'<button class="secondary" data-purpose="entry/edit">{t("Edit", "Modifica")}</button></div>')
     pc = (f'{rail("ledger")}<main>{pc_top(t("Ledger", "Registro"), MONTH(), f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="ledger/search">{t("Search", "Cerca")}</button>{ADD()}</div>')}'
@@ -701,8 +703,7 @@ def category_detail():
 def entry_detail():
     body = (split_card() + f'<div class="sec"><span>{t("Parts", "Parti")}</span></div>'
             f'<div class="row rule-b line2"><span>{t("Household", "Casa")}</span><span class="num">{eur(70)}</span></div>'
-            f'<div class="row rule-b line2"><span>{t("Gifts", "Regali")}</span><span class="num">{eur(30)}</span></div>'
-            f'<div class="row rule-b line2"><span class="strong">{t("Uncategorised", "Senza categoria")}</span><span class="num">{eur(20)}</span></div>'
+            f'<div class="row rule-b line2"><span>{t("Gifts", "Regali")}</span><span class="num">{eur(50)}</span></div>'
             + "".join(f'<div class="row rule-b"><div class="small">{a}</div><div>{b}</div></div>' for a, b in [
                 (t("Date", "Data"), t("Friday 11 December", "venerdì 11 dicembre")), (t("From", "Da"), t("Savings", "Risparmi")),
                 (t("Bank row", "Riga bancaria"), t("none, entered by hand", "nessuna, inserito a mano"))])

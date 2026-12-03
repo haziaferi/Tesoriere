@@ -128,9 +128,7 @@ phone-entry-detail	Parts	Parti
 phone-entry-detail	Household	Casa
 phone-entry-detail	€70.00	70,00 €
 phone-entry-detail	Gifts	Regali
-phone-entry-detail	€30.00	30,00 €
-phone-entry-detail	Uncategorised	Senza categoria
-phone-entry-detail	€20.00	20,00 €
+phone-entry-detail	€50.00	50,00 €
 phone-entry-detail	Date	Data
 phone-entry-detail	Friday 11 December	venerdì 11 dicembre
 phone-entry-detail	From	Da
@@ -325,7 +323,7 @@ phone-ledger	Moved from Savings	Spostati dai Risparmi
 phone-ledger	Friday 11 December	venerdì 11 dicembre
 phone-ledger	Ikea San Giuliano	Ikea San Giuliano
 phone-ledger	−€120.00	−120,00 €
-phone-ledger	Household, Gifts, Uncategorised	Casa, Regali, Senza categoria
+phone-ledger	Household, Gifts	Casa, Regali
 phone-ledger	Thursday 10 December	giovedì 10 dicembre
 phone-ledger	Trattoria Da Gino	Trattoria Da Gino
 phone-ledger	−€42.00	−42,00 €
@@ -338,6 +336,10 @@ phone-ledger	Saturday 5 December	sabato 5 dicembre
 phone-ledger	Acme Srl	Acme Srl
 phone-ledger	+€1,850.00	+1.850,00 €
 phone-ledger	Income: salary, logged by hand	Entrata: stipendio, inserita a mano
+phone-ledger	Tuesday 1 December	martedì 1° dicembre
+phone-ledger	Orbita card	Orbita card
+phone-ledger	−€40.00	−40,00 €
+phone-ledger	Uncategorised	Senza categoria
 phone-ledger	This month	Questo mese
 phone-ledger	Ledger	Registro
 phone-ledger	Plan	Piano
@@ -1658,7 +1660,7 @@ windows-entry-detail	Moved from Savings	Spostati dai Risparmi
 windows-entry-detail	Friday 11 December	venerdì 11 dicembre
 windows-entry-detail	Ikea San Giuliano	Ikea San Giuliano
 windows-entry-detail	−€120.00	−120,00 €
-windows-entry-detail	Household, Gifts, Uncategorised	Casa, Regali, Senza categoria
+windows-entry-detail	Household, Gifts	Casa, Regali
 windows-entry-detail	Thursday 10 December	giovedì 10 dicembre
 windows-entry-detail	Trattoria Da Gino	Trattoria Da Gino
 windows-entry-detail	−€42.00	−42,00 €
@@ -1671,6 +1673,10 @@ windows-entry-detail	Saturday 5 December	sabato 5 dicembre
 windows-entry-detail	Acme Srl	Acme Srl
 windows-entry-detail	+€1,850.00	+1.850,00 €
 windows-entry-detail	Income: salary, logged by hand	Entrata: stipendio, inserita a mano
+windows-entry-detail	Tuesday 1 December	martedì 1° dicembre
+windows-entry-detail	Orbita card	Orbita card
+windows-entry-detail	−€40.00	−40,00 €
+windows-entry-detail	Uncategorised	Senza categoria
 windows-entry-detail	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
 windows-entry-detail	Ikea San Giuliano	Ikea San Giuliano
 windows-entry-detail	€120.00	120,00 €
@@ -1678,9 +1684,7 @@ windows-entry-detail	Parts	Parti
 windows-entry-detail	Household	Casa
 windows-entry-detail	€70.00	70,00 €
 windows-entry-detail	Gifts	Regali
-windows-entry-detail	€30.00	30,00 €
-windows-entry-detail	Uncategorised	Senza categoria
-windows-entry-detail	€20.00	20,00 €
+windows-entry-detail	€50.00	50,00 €
 windows-entry-detail	Split	Dividi
 windows-entry-detail	Edit	Modifica
 windows-entry-detail	Move to the Trash	Sposta nel Cestino
@@ -1930,7 +1934,7 @@ windows-ledger	Moved from Savings	Spostati dai Risparmi
 windows-ledger	Friday 11 December	venerdì 11 dicembre
 windows-ledger	Ikea San Giuliano	Ikea San Giuliano
 windows-ledger	−€120.00	−120,00 €
-windows-ledger	Household, Gifts, Uncategorised	Casa, Regali, Senza categoria
+windows-ledger	Household, Gifts	Casa, Regali
 windows-ledger	Thursday 10 December	giovedì 10 dicembre
 windows-ledger	Trattoria Da Gino	Trattoria Da Gino
 windows-ledger	−€42.00	−42,00 €
@@ -1943,6 +1947,10 @@ windows-ledger	Saturday 5 December	sabato 5 dicembre
 windows-ledger	Acme Srl	Acme Srl
 windows-ledger	+€1,850.00	+1.850,00 €
 windows-ledger	Income: salary, logged by hand	Entrata: stipendio, inserita a mano
+windows-ledger	Tuesday 1 December	martedì 1° dicembre
+windows-ledger	Orbita card	Orbita card
+windows-ledger	−€40.00	−40,00 €
+windows-ledger	Uncategorised	Senza categoria
 windows-ledger	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
 windows-ledger	Ikea San Giuliano	Ikea San Giuliano
 windows-ledger	€120.00	120,00 €
@@ -1950,9 +1958,7 @@ windows-ledger	Parts	Parti
 windows-ledger	Household	Casa
 windows-ledger	€70.00	70,00 €
 windows-ledger	Gifts	Regali
-windows-ledger	€30.00	30,00 €
-windows-ledger	Uncategorised	Senza categoria
-windows-ledger	€20.00	20,00 €
+windows-ledger	€50.00	50,00 €
 windows-ledger	Split	Dividi
 windows-ledger	Edit	Modifica
 windows-link-category	T	T
