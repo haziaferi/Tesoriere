@@ -441,4 +441,16 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-03 · R16 · changed · Wording: count forms no mockup shows listed on the review page; 1° in short dates too · owner
 - 2026-12-03 · R26 · changed · an accepted pair is recorded at once, before Confirm, as R118 and R119 have it · owner
 - 2026-12-03 · R16 · changed · Statement import: Close top right on the PC; closing records nothing but an accepted pair · owner
+- 2026-12-06 · R150 · added · statement balance check: inside the file and from the previous statement · owner
+- 2026-12-06 · R151 · added · a statement's account: ACCTID, IBAN, or asked once and kept with the header · owner
+- 2026-12-06 · R152 · added · a row the file lacks, added by hand where the balances break · owner
+- 2026-12-06 · R153 · added · a payment logged by hand suggested as its bank row's pair · owner
+- 2026-12-06 · R154 · added · setting a bank row aside with a reason · owner
+- 2026-12-06 · R107 · changed · outflow moved into a Goal; unticked rows need a reason; SET_ASIDE; money set aside · owner
+- 2026-12-06 · R26 · changed · a row set aside counts as recorded and arrives set aside · owner
+- 2026-12-06 · R108 · changed · rules listed and editable in the settings; the user's own rules · owner
+- 2026-12-06 · R118 · changed · payments logged by hand suggested after receipts' (R153) · owner
+- 2026-12-06 · R128 · changed · a hand-logged pair unpairs as R153 says · owner
+- 2026-12-06 · R129 · changed · merge takes a payment logged by hand · owner
+- 2026-12-06 · R43 · changed · statement fixtures: balances and anonymised bank exports · owner
 - 2026-12-10 · R16 · changed · Screen header: a name too long for one line is cut in the middle with …, so the header keeps its height · owner
