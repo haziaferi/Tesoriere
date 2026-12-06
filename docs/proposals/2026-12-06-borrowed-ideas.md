@@ -83,7 +83,7 @@ Owner answers, 2026-12-06: the balance check runs both checks (inside the file a
 
 ## P8 · Bank file fixtures (extends R43)
 
-**Rule:** Each bank format the owner uses gets an anonymised fixture, the owner's real export with every name, IBAN and amount replaced (no real file enters the repository). It is tested for its rows and, under P1, for its balances, as hledger and Beancount test their importers on sample files.
+**Rule:** Each bank format the owner uses gets a synthetic fixture written by hand to its layout (separator, encoding, header words, where the balances sit), named by the layout, never by the bank, and never copied or derived from a real export (owner, 2026-12-06: no sensitive or personal data ever reaches GitHub). It is tested for its rows and, under P1, for its balances, as hledger and Beancount test their importers on sample files.
 
 ## P9 · Not proposed, and why
 
@@ -111,5 +111,5 @@ Owner answers, 2026-12-06: the balance check runs both checks (inside the file a
 | P2, P4, P7 | O-R13, D-R16 | New screens and words: the account question, Add the missing row, the reasons, the rules list | Mocked and shown to the owner before building, as for every screen. |
 | P1 | D-R141, D-R130 | A stored closing balance per account is new data | Stored with the Profile and carried in the backup. Schema 1 is still edited in place until Task 19's first install (phase 2 plan), so no migration yet. |
 | P1 | D-R08 | none | Offline: read from the file. |
-| P8 | Personal data (README) | Real exports must not enter the public repository | Anonymised before commit; `publish_check` runs as for all fixtures. |
+| P8 | Personal data (README) | Real exports must not enter the public repository | Fixtures are synthetic, written by hand; real exports stay in a git-ignored folder; `publish_check` refuses the private deny-list's terms. |
 | P7 | D-R108 | A user-written rule might read as "guessing" | No contradiction: the user sets it; R108's Not is about the app guessing. |
