@@ -453,4 +453,9 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-06 · R128 · changed · a hand-logged pair unpairs as R153 says · owner
 - 2026-12-06 · R129 · changed · merge takes a payment logged by hand · owner
 - 2026-12-06 · R43 · changed · statement fixtures: balances; synthetic files in the banks' layouts, never from a real export · owner
+- 2026-12-07 · R16 · changed · amounts: "," and "€" in Italian, a typed field in the language's decimal mark · owner
+- 2026-12-07 · R155 · added · releases: GitHub and F-Droid, no Play Store; reproducible, one release key, debug id apart · owner
+- 2026-12-07 · R156 · added · the store encrypted with SQLCipher under a device key, never the PIN's · owner
+- 2026-12-07 · R144 · changed · a key not given back gives KEY_UNAVAILABLE, the store left in place (R156) · owner
+- 2026-12-07 · R146 · changed · Why: the store is encrypted with a device key, not the PIN (R156) · owner
 - 2026-12-10 · R16 · changed · Screen header: a name too long for one line is cut in the middle with …, so the header keeps its height · owner
