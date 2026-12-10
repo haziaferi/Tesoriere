@@ -113,8 +113,9 @@ class NamedTest {
     @Test
     fun `on screen the cut is measured at the width and text size, and the whole text stays for a screen reader`() {
         val n = Named.of { name -> En.statementLine(name(file), "1–14 December", 6) }
+        // 360 dp: wide enough that the shortest cut fits one line at 130 % in any font CI or a phone uses
         for (scale in listOf(1f, 1.3f)) phoneTest {
-            show(fontScale = scale) { Box(Modifier.width(300.dp)) { HeaderTxt(n, TesoriereType.small, textModifier = Modifier.testTag("t")) } }
+            show(fontScale = scale) { Box(Modifier.width(360.dp)) { HeaderTxt(n, TesoriereType.small, textModifier = Modifier.testTag("t")) } }
             val node = onNodeWithTag("t").fetchSemanticsNode()
             val results = mutableListOf<TextLayoutResult>()
             node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)

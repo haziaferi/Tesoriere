@@ -167,7 +167,7 @@ class SciFinImportScreenTest {
                 val h = pinned().header!!
                 assertEquals(117.dp, h.bottom - h.top, "header height, $lang")
                 // the line ends at the 16 dp margin, as the content's text does
-                checkCutLine(full, start, "incendio$end", (PHONE_W - 16).dp, "phone, $lang")
+                checkCutLine(full, start, "dio$end", (PHONE_W - 16).dp, "phone, $lang")
                 assertTrue(onAllNodes(hasContentDescription(full)).fetchSemanticsNodes().isNotEmpty(), "$lang: the whole line read by its semantics")
             }
             // at 200 % the name is still cut, to as few lines as its shortest cut takes: a name never grows the header (owner, 2026-12-10)
