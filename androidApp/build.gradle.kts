@@ -50,11 +50,12 @@ abstract class VerifyNoNetworkPermission : DefaultTask() {
 
 androidComponents {
     onVariants { variant ->
-        val check = tasks.register<VerifyNoNetworkPermission>(
-            "verifyNoNetworkPermission" + variant.name.replaceFirstChar { it.uppercase() },
-        ) {
+        val name = variant.name.replaceFirstChar { it.uppercase() }
+        val check = tasks.register<VerifyNoNetworkPermission>("verifyNoNetworkPermission$name") {
             manifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
         }
         tasks.named("check") { dependsOn(check) }
+        // every build of the app, not only `check`: an APK or bundle that could open a socket is never made
+        tasks.matching { it.name == "assemble$name" || it.name == "bundle$name" }.configureEach { dependsOn(check) }
     }
 }
