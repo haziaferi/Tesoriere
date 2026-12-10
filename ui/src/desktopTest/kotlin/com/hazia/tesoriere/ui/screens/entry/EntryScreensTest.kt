@@ -66,7 +66,7 @@ class EntryScreensTest {
         }
     }
 
-    // SPEC:R16 (code review 2026-12-07, H1)
+    // SPEC:R16 (code review, H1)
     @Test
     fun `a second field clicked beside an open panel replaces the panel`() {
         appOnPc { nav ->
@@ -96,7 +96,7 @@ class EntryScreensTest {
         }
     }
 
-    // SPEC:R16 (code review 2026-12-07, H1)
+    // SPEC:R16 (code review, H1)
     @Test
     fun `a stack holding two pickers draws the form under the top one`() = pcTest {
         val flow = EntryFlow().apply { start(LocalDate(2026, 12, 2)) }

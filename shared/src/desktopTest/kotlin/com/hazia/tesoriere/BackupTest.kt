@@ -320,7 +320,7 @@ class BackupTest {
         assertEquals(BackupProblem.DAMAGED, refused(text(listOf(wrapped))))
     }
 
-    // SPEC:R131, R54 (code review 2026-12-07)
+    // SPEC:R131, R54
     @Test fun `R131 a share from Savings below 0, past the total or on a source that is not a Goal, and a Goal holding below 0, are DAMAGED`() {
         val d = world()
         val cases = mapOf(

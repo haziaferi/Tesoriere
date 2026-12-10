@@ -99,7 +99,7 @@ class LedgerTest {
         assertEquals(cents("-60.00"), d1.savings.amount)
     }
 
-    // SPEC:R50 (code review 2026-12-07)
+    // SPEC:R50
     @Test fun `R50 adding 0_00 or -50_00 to a Goal changes nothing, so a Goal never goes below 0`() {
         val d0 = profile(savings = "1,000.00", goals = listOf(goal("g1", "Trip", saved = "20.00")))
         for (amount in listOf("0.00", "-50.00")) assertEquals(d0, Writes.goalQuickAdd(d0, "g1", cents(amount), null, TestClock(day), "t1"), amount)

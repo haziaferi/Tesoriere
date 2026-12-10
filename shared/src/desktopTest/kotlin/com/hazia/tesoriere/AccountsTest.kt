@@ -244,7 +244,7 @@ class AccountsTest {
         assertEquals(d0, Accounts.quickAdd(d0, "cc", cents("90.00"), Accounts.Direction.PAYMENT, null, from = Accounts.PayoffFrom.Goal("trip"), clock = clock) { ids.next() })
     }
 
-    // SPEC:R89 (code review 2026-12-07)
+    // SPEC:R89
     @Test fun `R89 a quick-add of 0_00 or -60_00 is refused with INVALID_AMOUNT, so a payoff never raises a Goal or Savings`() {
         val clock = TestClock(today); val ids = Ids()
         val d0 = world(accounts = listOf(card(balance = "100.00"))).copy(goals = listOf(Fixture.goal("trip", "Trip", saved = "80.00")))

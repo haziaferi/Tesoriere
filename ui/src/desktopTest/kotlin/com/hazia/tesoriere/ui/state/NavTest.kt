@@ -61,7 +61,7 @@ class NavTest {
         assertEquals(listOf(Screen.ReceiptStep(ReceiptStepKind.SOURCE), Screen.ReceiptReview), asked)
     }
 
-    // SPEC:R16 (code review 2026-12-07, H1)
+    // SPEC:R16 (code review, H1)
     @Test
     fun `a panel opened over a panel of its kind replaces it, and back returns to the screen under both`() {
         val nav = Nav()
