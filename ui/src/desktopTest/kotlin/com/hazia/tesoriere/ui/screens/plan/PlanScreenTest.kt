@@ -23,7 +23,7 @@ class PlanScreenTest {
     fun `Plan keeps the frame's pinned elements, its targets and its text at every size, theme and language`() =
         checkScreen(FrameKind(Place.PLAN), texts = { lang ->
             if (lang == Lang.EN) listOf("Categories", "Groceries", "€300.00", "Start January")
-            else listOf("Categorie", "300,00 €", "Inizia gennaio")
+            else listOf("Categorie", "€300,00", "Inizia gennaio")
         }) { phone, lang -> PlanScreen(state, MockupData.today, phone, lang, on) }
 
     // SPEC:R16 SPEC:R70

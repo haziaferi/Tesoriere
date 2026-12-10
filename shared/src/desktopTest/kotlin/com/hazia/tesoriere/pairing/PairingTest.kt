@@ -271,8 +271,11 @@ class PairingTest {
     // SPEC:R118
     @Test fun `R118 a refund or a payment with bank keys is never named, and of rows on 11 and 12 March only the first names the receipt`() {
         val d0 = world()
-        val refund = Payments.record(d0, com.hazia.tesoriere.payments.PaymentDraft(day, cents("-42.30"), PaymentSource.Savings, store, listOf(Part("groc", cents("-42.30")))), clock, "pay-x")
-        assertEquals(RowStatus.READY, reviewOf(refund, row("42.30", on(11))).single().status)
+        // a 0.10 refund holding a receipt is within R37's tolerance of a 0.10 row: being a refund alone keeps it unnamed
+        val refund = Payments.record(d0, com.hazia.tesoriere.payments.PaymentDraft(day, cents("-0.10"), PaymentSource.Savings, store, listOf(Part("groc", cents("-0.10")))), clock, "pay-x")
+            .let { d -> d.copy(payments = d.payments.map { it.copy(receiptId = "rc-refund") }) }
+        assertEquals(Match.WITH_DIFFERENCE, Pairing.match(day, cents("-0.10"), row("0.10", on(11))))
+        assertEquals(RowStatus.READY, reviewOf(refund, row("0.10", on(11))).single().status)
 
         val d1 = recordReceipt(d0, shop())
         val two = reviewOf(d1, row("42.30", on(12), fitid = "F-12"), row("42.30", on(11), fitid = "F-11"))

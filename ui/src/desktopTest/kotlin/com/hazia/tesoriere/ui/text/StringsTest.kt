@@ -111,7 +111,7 @@ class StringsTest {
             En.closeReceiptBody(0, null, emptyList(), listOf("Pet food")))
         assertEquals("Le modifiche andranno perse: 1 riga spostata in un’altra categoria, Cibo animali collegata a Spesa. Lo scontrino resta in attesa.",
             It.closeReceiptBody(1, null, listOf("Cibo animali" to "Spesa"), emptyList()))
-        assertEquals("Si abbina alla riga bancaria COOP 0412 dell’8 dic, 9,00 €", It.pairsWithBankRow("COOP 0412", "8 dic", "9,00 €"))
+        assertEquals("Si abbina alla riga bancaria COOP 0412 dell’8 dic, €9,00", It.pairsWithBankRow("COOP 0412", "8 dic", "€9,00"))
         // more builder's drafts, kept under the owner's standing defaults (Task 16 review, M2)
         assertEquals("Le sue 2 righe hanno una categoria in questo scontrino; non viene collegato nulla.", It.unlinkedMovedNote(2).substringAfter("nome. "))
         assertEquals("Your change here will be lost: Pet food linked to Groceries. The receipt stays waiting.",
@@ -179,18 +179,18 @@ class StringsTest {
         both(En.dot("2 Dec", En.recorded), It.dot("2 dic", It.recorded))
         both(En.dot(En.dot("FARMACIA CENTRALE", "9 Dec"), m(-1200, Lang.EN)), It.dot(It.dot("FARMACIA CENTRALE", "9 dic"), m(-1200, Lang.IT)))
         // the builder's count forms and pieces no mockup shows (owner's standing defaults, 2026-12-03)
-        assertEquals("Record 1 row: €40.00 in" to "Registra 1 riga: 40,00 € entrano", En.recordRows(1, null, m(4000, Lang.EN)) to It.recordRows(1, null, m(4000, Lang.IT)))
+        assertEquals("Record 1 row: €40.00 in" to "Registra 1 riga: €40,00 entrano", En.recordRows(1, null, m(4000, Lang.EN)) to It.recordRows(1, null, m(4000, Lang.IT)))
         assertEquals("" to "", En.statementStrip(0, 0, 0) to It.statementStrip(0, 0, 0))
         assertEquals("3 rows need a category before this can be recorded." to "3 righe hanno bisogno di una categoria prima di registrare.",
             En.rowsNeedCategory(3) to It.rowsNeedCategory(3))
         assertEquals("Household and Garden were deleted since: pick a category for their €9.35." to
-            "Casa e Giardino sono state eliminate: scegli una categoria per i loro 9,35 €.",
+            "Casa e Giardino sono state eliminate: scegli una categoria per i loro €9,35.",
             En.categoryDeletedSince(listOf("Household", "Garden"), m(935, Lang.EN)) to It.categoryDeletedSince(listOf("Casa", "Giardino"), m(935, Lang.IT)))
-        assertEquals("Prima gli scontrini dal 29 novembre al 2 dicembre con un totale entro 0,50 €; si può scegliere qualsiasi scontrino.",
+        assertEquals("Prima gli scontrini dal 29 novembre al 2 dicembre con un totale entro €0,50; si può scegliere qualsiasi scontrino.",
             It.pairByHandNote("29 novembre", "2 dicembre", m(50, Lang.IT)))
-        assertEquals("Prima gli scontrini dall’8 all’11 dicembre con un totale entro 0,50 €; si può scegliere qualsiasi scontrino.",
+        assertEquals("Prima gli scontrini dall’8 all’11 dicembre con un totale entro €0,50; si può scegliere qualsiasi scontrino.",
             It.pairByHandNote("8", "11 dicembre", m(50, Lang.IT)))
-        assertEquals("Prima gli scontrini dal 1° al 4 dicembre con un totale entro 0,50 €; si può scegliere qualsiasi scontrino.",
+        assertEquals("Prima gli scontrini dal 1° al 4 dicembre con un totale entro €0,50; si può scegliere qualsiasi scontrino.",
             It.pairByHandNote("1", "4 dicembre", m(50, Lang.IT)))
         assertEquals("Da abbinare ad ESSELUNGA MI 22, 10 dic", It.toPairWith("ESSELUNGA MI 22", "10 dic"))
     }
@@ -260,7 +260,7 @@ class StringsTest {
         assertEquals("Affitto, Assicurazione auto e Orbita card hanno bisogno di una categoria prima di importare.",
             It.needCategory(listOf("Affitto", "Assicurazione auto", "Orbita card")))
         assertEquals("Import 2 Profiles" to "Importa 2 Profili", En.importProfiles(2) to It.importProfiles(2))
-        assertEquals("For Rent, €650.00 a month" to "Per Affitto, 650,00 € al mese",
+        assertEquals("For Rent, €650.00 a month" to "Per Affitto, €650,00 al mese",
             En.forAMonth("Rent", m(65000, Lang.EN)) to It.forAMonth("Affitto", m(65000, Lang.IT)))
         assertEquals("schema 10 · esportato l’8 marzo", It.schemaLine(10, "8 marzo").lowercase())
     }
@@ -268,7 +268,7 @@ class StringsTest {
     // SPEC:R07
     @Test
     fun `Italian elides before 8 and 11 and writes ad before a vowel`() {
-        assertEquals("Si abbina allo scontrino Coop dell’8 dic, 9,00 €", It.pairsWithReceipt("Coop", "8 dic", "9,00 €"))
+        assertEquals("Si abbina allo scontrino Coop dell’8 dic, €9,00", It.pairsWithReceipt("Coop", "8 dic", "€9,00"))
         assertEquals("Da Chatelaine, l’ultimo dell’11 dicembre", It.fromChatelaineLast("11 dicembre"))
         assertEquals("scade l’8 marzo · mensile", It.dueMonthly("8 marzo"))
         assertEquals("Inserito a mano, ad aprile", It.loggedByHandInto("aprile"))
@@ -277,7 +277,7 @@ class StringsTest {
         assertEquals("Inserito a mano, a ", It.loggedByHandInto(""))
         // owner, 2026-12-02: the first of a month is "1°", and one more receipt is "ancora 1"
         assertEquals("scade il 1° gennaio · mensile", It.dueMonthly("1 gennaio"))
-        assertEquals("Si abbina allo scontrino Coop del 1° dic, 9,00 €", It.pairsWithReceipt("Coop", "1 dic", "9,00 €"))
+        assertEquals("Si abbina allo scontrino Coop del 1° dic, €9,00", It.pairsWithReceipt("Coop", "1 dic", "€9,00"))
         assertEquals("scade il 18 dicembre · mensile", It.dueMonthly("18 dicembre"))
         assertEquals("Da Chatelaine · ancora 1 in attesa", It.fromChatelaineMoreWaiting(1))
     }

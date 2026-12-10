@@ -60,6 +60,16 @@ internal object TestDb {
         }
     }
 
+    /** The text [sql]'s first row holds in its first column, as stored, read straight through SQLite. */
+    fun text(file: File, sql: String): String? {
+        val c = BundledSQLiteDriver().open(file.absolutePath)
+        try {
+            return c.prepare(sql).use { if (it.step() && !it.isNull(0)) it.getText(0) else null }
+        } finally {
+            c.close()
+        }
+    }
+
     /**
      * A store of [version] with [rows] settings rows in its write-ahead log alone and no connection
      * open, as a crash leaves it: the three files copied while their writer was still open, since
@@ -242,5 +252,74 @@ class SchemaRoundTripTest {
             assertEquals(d0.accounts, d.accounts)
             assertNull(db.dao().appState()!!.lastBackupImportDate)
         }
+    }
+
+    // SPEC:R141
+    @Test fun `R141 a Goal whose mode is stored as sideways keeps it when its Profile is written again, until it is given a mode`() {
+        val file = TestDb.file()
+        withDb(file) { db -> db.dao().save(everything()) }
+        damage(file, "UPDATE goals SET mode = 'sideways' WHERE id = 'trip'")
+        withDb(file) { db ->
+            val d = db.dao().load(p)!!
+            assertNull(d.goals[0].mode)
+            db.dao().save(d.copy(goals = listOf(d.goals[0].copy(name = "Long trip"), d.goals[1])))
+            assertEquals("Long trip", db.dao().load(p)!!.goals[0].name)
+            assertNull(db.dao().load(p)!!.goals[0].mode)
+        }
+        assertEquals("sideways", TestDb.text(file, "SELECT mode FROM goals WHERE id = 'trip'"))
+        withDb(file) { db ->
+            val d = db.dao().load(p)!!
+            db.dao().save(d.copy(goals = listOf(d.goals[0].copy(mode = GoalMode.AMOUNT), d.goals[1])))
+            assertEquals(GoalMode.AMOUNT, db.dao().load(p)!!.goals[0].mode)
+        }
+        assertEquals("amount", TestDb.text(file, "SELECT mode FROM goals WHERE id = 'trip'"))
+    }
+
+    // SPEC:R141
+    @Test fun `R141 every field that reads as nothing keeps its stored text through a write that leaves it unset`() {
+        val file = TestDb.file()
+        withDb(file) { db -> db.dao().save(everything()); db.dao().upsertAppState(AppState(activeProfileId = p)) }
+        val stored = listOf(
+            "goals" to "targetDate" to "id = 'trip'",
+            "recurring_expenses" to "dueDate2" to "id = 'ins'",
+            "recurring_expenses" to "dateMode" to "id = 'rent'",
+            "recurring_expenses" to "endDate" to "id = 'rent'",
+            "recurring_expenses" to "finishedAt" to "id = 'ins'",
+            "recurring_expenses" to "createdOn" to "id = 'rent'",
+            "accounts" to "rateType" to "id = 'loan'",
+            "accounts" to "originationDate" to "id = 'loan'",
+            "payments" to "bankKeys" to "id = 'pay-r'",
+            "settings" to "incomePayDate" to "profileId = '$p'",
+            "settings" to "incomePayDate2" to "profileId = '$p'",
+            "settings" to "incomeEnabledDate" to "profileId = '$p'",
+            "settings" to "lastIncomeDepositDate" to "profileId = '$p'",
+            "settings" to "lastIncomeLoggedDate" to "profileId = '$p'",
+            "settings" to "lastPaydayHandled" to "profileId = '$p'",
+            "import_state" to "lastImportDate" to "profileId = '$p'",
+            "app_state" to "lastBackupExportDate" to "id = 1",
+            "app_state" to "lastBackupImportDate" to "id = 1",
+        ).map { (tc, where) -> Triple(tc.first, tc.second, where) }
+        damage(file, *stored.map { (t, c, w) -> "UPDATE $t SET $c = 'odd $c' WHERE $w" }.toTypedArray())
+        withDb(file) { db ->
+            val d = db.dao().load(p)!!
+            assertNull(d.recurringExpenses[0].endDate)
+            assertNull(d.payments[0].bankKeys)
+            db.dao().save(d.copy(profile = d.profile.copy(name = "Renamed")))
+            db.dao().upsertAppState(db.dao().appState()!!.copy(profilesEnabled = true))
+            assertEquals("Renamed", db.dao().load(p)!!.profile.name)
+        }
+        for ((t, c, w) in stored) assertEquals("odd $c", TestDb.text(file, "SELECT $c FROM $t WHERE $w"), "$t.$c")
+        val keys = BankKeys("F9", "syn:2026-11-10|-42.30|MERCATO LUME")
+        withDb(file) { db ->
+            val d = db.dao().load(p)!!
+            db.dao().save(d.copy(
+                recurringExpenses = listOf(d.recurringExpenses[0].copy(endDate = LocalDate(2027, 1, 1))) + d.recurringExpenses.drop(1),
+                payments = listOf(d.payments[0].copy(bankKeys = keys)) + d.payments.drop(1),
+            ))
+            assertEquals(LocalDate(2027, 1, 1), db.dao().load(p)!!.recurringExpenses[0].endDate)
+            assertEquals(keys, db.dao().load(p)!!.payments[0].bankKeys)
+        }
+        assertEquals("2027-01-01", TestDb.text(file, "SELECT endDate FROM recurring_expenses WHERE id = 'rent'"))
+        assertEquals("odd createdOn", TestDb.text(file, "SELECT createdOn FROM recurring_expenses WHERE id = 'rent'"))
     }
 }

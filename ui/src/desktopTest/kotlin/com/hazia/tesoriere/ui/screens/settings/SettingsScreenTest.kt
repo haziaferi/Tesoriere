@@ -121,6 +121,8 @@ class SettingsScreenTest {
         assertEquals(LinkLine("ch-pet", "Pet food", "household", "Household"), links.single { it.chatelaineId == "ch-pet" })
         assertEquals(d.payments, after.payments, "the receipt recorded keeps its lines where they were filed")
         assertEquals("Cleaning", links.single { it.chatelaineId == "ch-clean" }.chatelaineName)
+        val later = Receipts.open(after, Fixture.receipt("r-2", "Coop", LocalDate(2026, 12, 2), Fixture.line("Treats", "1.20", "ch-pet", "Pet food")))
+        assertEquals(listOf<String?>("household"), later.lineCategories, "a later receipt's Pet food line is filed under Household")
     }
 
     // SPEC:R16

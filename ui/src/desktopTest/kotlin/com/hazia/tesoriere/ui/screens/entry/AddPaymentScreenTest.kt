@@ -71,7 +71,7 @@ class AddPaymentScreenTest {
         checkScreen(FrameKind(null), texts = { lang ->
             if (lang == Lang.EN) listOf("New payment", "Amount", "Farmacia Centrale", "Today, Wednesday 2 December", "Health", "Savings",
                 "Split across categories", "Save payment, €23.40")
-            else listOf("Nuovo pagamento", "Importo", "Oggi, mercoledì 2 dicembre", "Salute", "Risparmi", "Dividi tra più categorie", "Salva pagamento, 23,40 €")
+            else listOf("Nuovo pagamento", "Importo", "Oggi, mercoledì 2 dicembre", "Salute", "Risparmi", "Dividi tra più categorie", "Salva pagamento, €23,40")
         }) { phone, lang ->
             val f = flow()
             EntryScreens(d.withNames(lang), stack(), f, today, Place.THIS_MONTH, phone, lang, on(), {})
@@ -132,8 +132,8 @@ class AddPaymentScreenTest {
     @Test
     fun `each picker keeps the frame's pinned elements, its targets and its text at every size, theme and language`() {
         val cases = listOf(
-            Picker.CATEGORY to { l: Lang -> if (l == Lang.EN) listOf("Category", "New category", "€12.00 of €40.00 this month") else listOf("Nuova categoria", "12,00 € di 40,00 € questo mese") },
-            Picker.SOURCE to { l: Lang -> if (l == Lang.EN) listOf("Where the €23.40 comes from", "€4,820.00", "Goals", "€400.00 saved") else listOf("Da dove vengono i 23,40 €", "400,00 € messi da parte") },
+            Picker.CATEGORY to { l: Lang -> if (l == Lang.EN) listOf("Category", "New category", "€12.00 of €40.00 this month") else listOf("Nuova categoria", "€12,00 di €40,00 questo mese") },
+            Picker.SOURCE to { l: Lang -> if (l == Lang.EN) listOf("Where the €23.40 comes from", "€4,820.00", "Goals", "€400.00 saved") else listOf("Da dove vengono i €23,40", "€400,00 messi da parte") },
             Picker.DATE to { l: Lang -> if (l == Lang.EN) listOf("Farmacia Centrale · now Wednesday 2 December", "November", "December 2026", "January", "Today, Wednesday 2 December", "31")
                 else listOf("Farmacia Centrale · ora mercoledì 2 dicembre", "dicembre 2026", "Oggi, mercoledì 2 dicembre") },
             Picker.PAYEE to { l: Lang -> if (l == Lang.EN) listOf("Who was paid", "Used before", "Health · last on 6 December", "Use “Farmacia Centrale”")
@@ -215,7 +215,7 @@ class AddPaymentScreenTest {
         waitForIdle()
         assertEquals(Screen.AddPayment, nav.current)
         onNodeWithTag("save").assertIsEnabled().performClick()
-        waitUntil(timeoutMillis = 5_000) { model.state.value.profile!!.payments.isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { model.state.value.profile!!.payments.isNotEmpty() && nav.current == Screen.AtPlace(Place.THIS_MONTH) }
         val p = runBlocking { repo.load("p-1") }!!.payments.single()
         assertEquals(cents("23.40"), p.total)
         assertEquals(listOf(Part("health", cents("23.40"))), p.parts)
@@ -258,7 +258,7 @@ class AddPaymentScreenTest {
                 onNodeWithText("Gifts").performClick()
                 waitForIdle()
                 onNodeWithTag("save").assertIsEnabled().performClick()
-                waitUntil(timeoutMillis = 5_000) { model.state.value.profile!!.payments.single().parts.size == 2 }
+                waitUntil(timeoutMillis = 5_000) { model.state.value.profile!!.payments.single().parts.size == 2 && nav.stack.value.size == 1 }
                 val p = runBlocking { repo.load("p-1") }!!.payments.single()
                 assertEquals("ikea", p.id, "the same payment, edited (SPEC R24)")
                 assertEquals(listOf(Part("household", cents("70.00")), Part("gifts", cents("50.00"))), p.parts)

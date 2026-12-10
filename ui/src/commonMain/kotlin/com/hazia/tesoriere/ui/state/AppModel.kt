@@ -257,13 +257,14 @@ class AppModel(
     init {
         // the open, with its month catch-up write, is counted among the writes the window's close waits for (PR D gap fixes, 4)
         track { open() }
-        scope.launch { platform.deviceDark.collect { _ -> _state.update { compose(it.profile, it.app, it.choices, it.notices, it.loading, it.trashed, it.device) } } }
+        scope.launch { platform.deviceDark.collect { _ -> _state.update { compose(it.profile, it.app, it.choices, it.notices, it.loading, it.trashed, it.device, it.storeError) } } }
     }
 
     private fun compose(
         profile: ProfileData?, app: AppState?, choices: LookChoices, notices: List<StartNotice>, loading: Boolean,
         trashed: Map<String, String> = emptyMap(),
         device: DeviceState = DeviceState(),
+        storeError: Boolean = false,
     ): AppUi {
         val dark = when (choices.theme) {
             ThemeChoice.DEVICE -> platform.deviceDark.value
@@ -272,19 +273,22 @@ class AppModel(
         }
         val lang = resolve(choices.language, platform.deviceLanguage)
         return AppUi(profile, app, Look(dark, choices.accent), strings(lang), lang, notices, choices, repo != null, loading, clock.today(), trashed, device,
-            resolve(LanguageChoice.DEVICE, platform.deviceLanguage))
+            resolve(LanguageChoice.DEVICE, platform.deviceLanguage), storeError)
     }
 
     private fun choicesOf(app: AppState?, fallback: LookChoices) =
         app?.let { LookChoices(it.lookTheme, it.lookAccent, it.lookLanguage) } ?: fallback
 
-    /** The store as read or written shown; [full] (an open, a return to the app) scans the receipt folder again (SPEC R29). */
-    private suspend fun show(profile: ProfileData?, app: AppState?, full: Boolean = false) {
+    /**
+     * The store as read or written shown; [full] (an open, a return to the app) scans the receipt
+     * folder again (SPEC R29). [AppUi.storeError] stays as it was unless [written], a write that succeeded.
+     */
+    private suspend fun show(profile: ProfileData?, app: AppState?, full: Boolean = false, written: Boolean = false) {
         val r = repo
         val items = if (r != null && profile != null) r.trash().filter { it.profileId == profile.profileId } else emptyList()
         val trashed = items.flatMap { Trash.decode(it.payload)?.categories.orEmpty() }.associate { it.id to it.name }
         val device = if (r != null) DeviceState(r.copySchedule(), r.lock().state, items.size) else DeviceState()
-        _state.update { compose(profile, app, choicesOf(app, it.choices), it.notices, loading = false, trashed = trashed, device = device) }
+        _state.update { compose(profile, app, choicesOf(app, it.choices), it.notices, loading = false, trashed = trashed, device = device, storeError = it.storeError && !written) }
         // a full scan on each open, on return to the app and on a folder change; after another write, the list less what it recorded
         receipts.shown(full)
     }
@@ -371,16 +375,22 @@ class AppModel(
         write { r, id -> r.update(id, step) }
     }
 
+    /** [update], and [saved] once the step is stored: a write that fails leaves it uncalled. */
+    private fun update(step: (ProfileData) -> ProfileData, saved: () -> Unit): Job = writeThen({ r, id -> r.update(id, step) }, saved)
+
     /** [update] for a step that changes the app's state too (SPEC R141). */
     fun updateWithApp(step: (AppState, ProfileData) -> Pair<AppState, ProfileData>) {
         write { r, id -> r.updateWithApp(id, step) }
     }
 
-    /** Records [draft] as a new payment (SPEC R21, R54); a draft the engine refuses changes nothing. */
-    fun recordPayment(draft: PaymentDraft) = update { Payments.record(it, draft, clock, ids()) }
+    /**
+     * Records [draft] as a new payment (SPEC R21, R54); a draft the engine refuses changes nothing.
+     * [saved] runs once it is stored, so the form is left only then.
+     */
+    fun recordPayment(draft: PaymentDraft, saved: () -> Unit = {}): Job = update({ Payments.record(it, draft, clock, ids()) }, saved)
 
-    /** Replaces payment [id] with [draft] (SPEC R24, R54); a draft the engine refuses changes nothing. */
-    fun editPayment(id: String, draft: PaymentDraft) = update { Payments.edit(it, id, draft, clock, ids()) }
+    /** Replaces payment [id] with [draft] (SPEC R24, R54), as [recordPayment] records one. */
+    fun editPayment(id: String, draft: PaymentDraft, saved: () -> Unit = {}): Job = update({ Payments.edit(it, id, draft, clock, ids()) }, saved)
 
     /** Returns once every write started so far is stored or refused: the window's close waits for it. */
     suspend fun awaitWrites() {
@@ -406,7 +416,7 @@ class AppModel(
             guarded { r ->
                 val id = _state.value.profile?.profileId ?: return@guarded
                 when (val u = op(r, id)) {
-                    is Update.Saved -> { show(u.data, r.appState()); saved?.invoke() }
+                    is Update.Saved -> { show(u.data, r.appState(), written = true); saved?.invoke() }
                     is Update.Refused -> show(r.open(), r.appState())
                 }
             }
@@ -503,7 +513,7 @@ class AppModel(
         track {
             var ok = false
             try {
-                guarded { r -> ok = block(r); show(r.open(), r.appState()) }
+                guarded { r -> ok = block(r); show(r.open(), r.appState(), written = ok) }
             } finally {
                 _adding.value = false
             }
@@ -522,7 +532,7 @@ class AppModel(
     private fun choose(change: (LookChoices) -> LookChoices) {
         val now = _state.value
         if (now.profile == null) {
-            _state.update { compose(it.profile, it.app, change(it.choices), it.notices, it.loading, it.trashed, it.device) }
+            _state.update { compose(it.profile, it.app, change(it.choices), it.notices, it.loading, it.trashed, it.device, it.storeError) }
             return
         }
         updateWithApp { app, d ->

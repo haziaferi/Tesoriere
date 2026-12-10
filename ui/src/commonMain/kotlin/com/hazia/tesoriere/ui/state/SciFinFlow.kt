@@ -58,25 +58,38 @@ data class SciFinAsk(
 /** An id no file's category holds, to find which cards ask for a category and what their rows paid. */
 private const val PROBE = "\u0000tesoriere-probe"
 
-/** What [read] asks a category for: each recurring expense, then each card with payoff rows to file (SPEC R137, R139). */
-fun sciFinAsks(read: SciFinRead.Ok): List<SciFinAsk> {
+/**
+ * The cards of [read] with payoff rows to file (SPEC R139), by id, and what those rows paid: the
+ * probe runs the engine over the whole file once per card, so it is worked out once per file read.
+ */
+fun sciFinCardFigures(read: SciFinRead.Ok): Map<String, Money> = read.profiles.flatMap { p ->
+    p.accounts.mapNotNull { a ->
+        // a card asks when the engine would file rows under a payoff category for it (SPEC R139)
+        val probed = SciFinImport.addCategoryForCard(read, a.id, "probe", PROBE)
+        // the engine gives [read] itself back when the card asks nothing
+        if (probed === read) return@mapNotNull null
+        val filed = probed.profiles.first { it.profileId == p.profileId }.transactions.filter { it.categoryId == PROBE }
+        a.id to filed.sumOf { abs(it.amount) }
+    }
+}.toMap()
+
+/**
+ * What [read] asks a category for: each recurring expense, then each card with payoff rows to file
+ * (SPEC R137, R139), whose figures [cards] gives when already worked out for the file.
+ */
+fun sciFinAsks(read: SciFinRead.Ok, cards: Map<String, Money> = sciFinCardFigures(read)): List<SciFinAsk> {
     val expenses = read.profiles.flatMap { p ->
         p.recurringExpenses.map { e ->
             SciFinAsk(false, e.id, p.profileId, p.profile.name, e.name, e.amount, e.cadence, e.categoryId.takeIf { c -> p.categories.any { it.id == c } })
         }
     }
-    val cards = read.profiles.flatMap { p ->
+    val asking = read.profiles.flatMap { p ->
         p.accounts.mapNotNull { a ->
-            // a card asks when the engine would file rows under a payoff category for it (SPEC R139)
-            val probed = SciFinImport.addCategoryForCard(read, a.id, "probe", PROBE)
-            // the engine gives [read] itself back when the card asks nothing
-            if (probed === read) return@mapNotNull null
-            val filed = probed.profiles.first { it.profileId == p.profileId }.transactions.filter { it.categoryId == PROBE }
-            SciFinAsk(true, a.id, p.profileId, p.profile.name, a.name, filed.sumOf { abs(it.amount) }, null,
-                a.payoffCategoryId.takeIf { c -> p.categories.any { it.id == c } })
+            val figure = cards[a.id] ?: return@mapNotNull null
+            SciFinAsk(true, a.id, p.profileId, p.profile.name, a.name, figure, null, a.payoffCategoryId.takeIf { c -> p.categories.any { it.id == c } })
         }
     }
-    return expenses + cards
+    return expenses + asking
 }
 
 /**
@@ -124,6 +137,7 @@ class SciFinFlow {
             name = file.name
             text = t
             envelopeExportedAt = day
+            cards = null
             step = first
         } finally {
             if (mine == generation) busy = false
@@ -143,6 +157,7 @@ class SciFinFlow {
             val next = withContext(Dispatchers.Default) { sciFinStep(t, password) }
             if (mine != generation) return
             val before = step
+            cards = null
             step = if (next is SciFinStep.WrongPassword && before is SciFinStep.WrongPassword) SciFinStep.WrongPassword(before.tries + 1) else next
         } finally {
             if (mine == generation) busy = false
@@ -156,6 +171,7 @@ class SciFinFlow {
         name = ""
         text = ""
         envelopeExportedAt = null
+        cards = null
         step = null
     }
 
@@ -168,11 +184,15 @@ class SciFinFlow {
     private var asksOf: SciFinRead.Ok? = null
     private var asksCache: List<SciFinAsk> = emptyList()
 
-    /** What asks a category, worked out once per read (PR D review, M6). */
+    /** The cards' figures, probed once per file read: a category given changes neither which cards ask nor what they paid. */
+    private var cards: Map<String, Money>? = null
+
+    /** What asks a category, worked out once per read (PR D review, M6), the cards' probe once per file. */
     fun asks(): List<SciFinAsk> {
         val r = read ?: return emptyList()
         if (r !== asksOf) {
-            asksCache = sciFinAsks(r)
+            val c = cards ?: sciFinCardFigures(r).also { cards = it }
+            asksCache = sciFinAsks(r, c)
             asksOf = r
         }
         return asksCache

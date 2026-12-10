@@ -40,8 +40,8 @@ class ThisMonthScreenTest {
         checkScreen(FrameKind(Place.THIS_MONTH), texts = { lang ->
             if (lang == Lang.EN) listOf("3 receipts waiting", "€4,820.00", "Add payment", "€610.00 held in 2 goals · covers about 52 days",
                 "From Chatelaine, last on 12 December", "Last imported for December", "Spent against plan", "€420.00 of €560.00", "Groceries")
-            else listOf("3 scontrini in attesa", "4.820,00 €", "Aggiungi pagamento", "610,00 € messi da parte in 2 obiettivi · copre circa 52 giorni",
-                "Da Chatelaine, l’ultimo del 12 dicembre", "420,00 € di 560,00 €")
+            else listOf("3 scontrini in attesa", "€4.820,00", "Aggiungi pagamento", "€610,00 messi da parte in 2 obiettivi · copre circa 52 giorni",
+                "Da Chatelaine, l’ultimo del 12 dicembre", "€420,00 di €560,00")
         }) { phone, lang -> ThisMonthScreen(state, phone, lang, on) }
 
     // SPEC:R16 SPEC:R29 SPEC:R30

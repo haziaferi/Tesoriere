@@ -254,6 +254,8 @@ object Accounts {
 
     /** Why a quick-add cannot be logged, as a code; how it reads is the design pass's (SPEC R16). */
     enum class QuickAddProblem {
+        /** An amount of 0 or less: the direction says which way the balance moves. */
+        INVALID_AMOUNT,
         /** The Account does not exist: deleted since, say. */
         ACCOUNT_UNKNOWN,
         /** The category picked for it does not exist; it is never passed over (SPEC R89, R110). */
@@ -268,6 +270,7 @@ object Accounts {
     fun quickAddProblem(
         d: ProfileData, accountId: String, amount: Money, direction: Direction, from: PayoffFrom, categoryId: String? = null,
     ): QuickAddProblem? {
+        if (amount <= 0) return QuickAddProblem.INVALID_AMOUNT
         val a = d.accounts.firstOrNull { it.id == accountId } ?: return QuickAddProblem.ACCOUNT_UNKNOWN
         if (categoryId != null && !categoryExists(d, categoryId)) return QuickAddProblem.CATEGORY_UNKNOWN
         if (direction == Direction.INCREASE) return if (canRise(d, a, categoryId)) null else QuickAddProblem.CATEGORY_MISSING

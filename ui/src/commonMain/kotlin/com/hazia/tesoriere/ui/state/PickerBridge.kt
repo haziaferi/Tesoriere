@@ -30,13 +30,20 @@ class PickerBridge<I, T> {
         if (finishing) picked(null)
     }
 
-    /** The picker opened for [input], and what was picked; null when nothing was, or no Activity is there. */
+    /**
+     * The picker opened for [input], and what was picked; null when nothing was, no Activity is
+     * there, or the picker would not open, as on a device with no app to take it.
+     */
     suspend fun pick(input: I): T? {
         val launch = launcher ?: return null
         val wait = CompletableDeferred<T?>()
         pending?.complete(null)
         pending = wait
-        launch(input)
+        try {
+            launch(input)
+        } catch (_: RuntimeException) {
+            picked(null)
+        }
         return wait.await()
     }
 

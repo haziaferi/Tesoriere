@@ -10,6 +10,7 @@ import com.hazia.tesoriere.engine.Writes
 import com.hazia.tesoriere.engine.savingsAmount
 import com.hazia.tesoriere.model.StoredLabels
 import com.hazia.tesoriere.model.Transaction
+import com.hazia.tesoriere.payments.Spent
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -47,7 +48,12 @@ class LedgerTest {
 
     // SPEC:R51 SPEC:R25
     @Test fun `R51 a 20_00 adjustment on a category is cat with 2000 and lowers Savings by 20_00`() {
-        assertEquals(cents("-20.00"), Ledger.savingsEffect(tx("a", "cat:c", "20.00", Instant.DISTANT_PAST)))
+        val d0 = profile(savings = "1,000.00", categories = listOf(Fixture.category("c", "Groceries")))
+        val d1 = Spent.adjust(d0, "c", "2026-09", cents("20.00"), TestClock(day), "t1")
+        val row = d1.transactions.single()
+        assertEquals("cat:c" to 2000L, row.key to row.amount)
+        assertEquals(cents("-20.00"), Ledger.savingsEffect(row))
+        assertEquals(cents("980.00"), d1.savings.amount)
     }
 
     // SPEC:R51
@@ -91,6 +97,12 @@ class LedgerTest {
         assertNull(d0.savings.amount)
         val d1 = Writes.goalQuickAdd(d0, "g1", cents("60.00"), null, TestClock(day), "t1")
         assertEquals(cents("-60.00"), d1.savings.amount)
+    }
+
+    // SPEC:R50
+    @Test fun `R50 adding 0_00 or -50_00 to a Goal changes nothing, so a Goal never goes below 0`() {
+        val d0 = profile(savings = "1,000.00", goals = listOf(goal("g1", "Trip", saved = "20.00")))
+        for (amount in listOf("0.00", "-50.00")) assertEquals(d0, Writes.goalQuickAdd(d0, "g1", cents(amount), null, TestClock(day), "t1"), amount)
     }
 
     // SPEC:R51

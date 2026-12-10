@@ -22,7 +22,7 @@ def eur(v, sign=False):
     if LANG == "it":
         s = s.replace(",", "_").replace(".", ",").replace("_", ".")
     pre = ("+" if v > 0 else "−" if v < 0 else "") if sign else ("−" if v < 0 else "")
-    return f"{pre}€{s}" if LANG == "en" else f"{pre}{s} €"
+    return f"{pre}€{s}"
 
 
 MONTH = lambda: t("December 2026", "dicembre 2026")
@@ -91,7 +91,7 @@ def cat_rows(cats=CATS):
 def savings_panel():
     return (f'<section class="panel cut row" data-drawn data-ctx="savings" style="padding:16px">'
             f'<div class="small">{t("Savings", "Risparmi")}</div><div class="fig" data-text-scale="fixed">{eur(4820)}</div>'
-            f'<div class="small">{t("€610.00 held in 2 goals", "610,00 € messi da parte in 2 obiettivi")} · '
+            f'<div class="small">{t("€610.00 held in 2 goals", "€610,00 messi da parte in 2 obiettivi")} · '
             f'{t("covers about 52 days", "copre circa 52 giorni")}</div></section>')
 
 
@@ -245,7 +245,7 @@ def statement_rows(filed=True):
             f'<div class="small">{t("Groceries, Household, Pet food · pairing records it now, as one payment", "Spesa, Casa, Cibo animali · abbinare lo registra subito, come un solo pagamento")}</div>'
             f'<div class="acts"><button class="quiet" data-purpose="pair/reject">{t("Not this", "Non questo")}</button>'
             f'<button class="secondary" data-purpose="pair/accept">{t("Pair", "Abbina")}</button></div></div>')
-    diff = (f'<div class="diff" data-ctx="diff"><div><span>{t("Pairs with the Esselunga receipt of 9 Dec, €38.60", "Si abbina allo scontrino Esselunga del 9 dic, 38,60 €")}</span></div>'
+    diff = (f'<div class="diff" data-ctx="diff"><div><span>{t("Pairs with the Esselunga receipt of 9 Dec, €38.60", "Si abbina allo scontrino Esselunga del 9 dic, €38,60")}</span></div>'
             f'<div class="line2" style="margin-top:8px;align-items:center"><span class="small">{t("Difference", "Differenza")} {eur(-0.40)}</span>'
             f'<button class="field" style="width:auto;min-width:168px" data-purpose="diff/file"><span>{t("File under…", "Archivia in…")}</span><span class="caret">▾</span></button></div>'
             # the pair's own choices, as a suggestion's: Pair stays off until the difference is filed (R39, R118)
@@ -272,7 +272,7 @@ def import_summary():
 def statement_import():
     head = phone_head(t("Bank statement", "Estratto conto"), STATEMENT_LINE(),
                       left=(t("Close", "Chiudi"), "close/import"))
-    conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 3 rows: €51.00 out, €40.00 in", "Registra 3 righe: 51,00 € escono, 40,00 € entrano")}</button>'
+    conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 3 rows: €51.00 out, €40.00 in", "Registra 3 righe: €51,00 escono, €40,00 entrano")}</button>'
     strip = f'<div class="small">{t("3 ticked · 2 pairs waiting for you · 1 recorded already", "3 spuntate · 2 abbinamenti in attesa · 1 già registrata")}</div>'
     phone = phone_frame(head, statement_rows(), conf, strip=strip)
     # Close top right on the PC, as R16's "Close on a review" row says (R107)
@@ -319,11 +319,11 @@ def pay_fields():
 
 def split_save():
     """Save stays off while a remainder is left (R23; owner, 2026-12-03)."""
-    return f'<button class="primary off" aria-disabled="true" data-purpose="split/save">{t("Save payment, €120.00", "Salva pagamento, 120,00 €")}</button>'
+    return f'<button class="primary off" aria-disabled="true" data-purpose="split/save">{t("Save payment, €120.00", "Salva pagamento, €120,00")}</button>'
 
 
 def split_note():
-    return t("€20.00 is in no category yet. Give it to a part to save.", "20,00 € non sono ancora in una categoria. Assegnali a una parte per salvare.")
+    return t("€20.00 is in no category yet. Give it to a part to save.", "€20,00 non sono ancora in una categoria. Assegnali a una parte per salvare.")
 
 
 def split_editor():
@@ -331,7 +331,7 @@ def split_editor():
     head = phone_head(t("Split the payment", "Dividi il pagamento"), t("Ikea San Giuliano · 11 December", "Ikea San Giuliano · 11 dicembre"), left=(t("Close", "Chiudi"), "close/split"))
     sec = f'<div class="sec"><span>{t("Parts", "Parti")}</span><span>{eur(120)} {t("in all", "in tutto")}</span></div>'
     phone = phone_frame(head, split_card() + sec + split_parts(), save,
-                        strip=f'<div class="small">{t("€100.00 in categories · €20.00 left to file", "100,00 € in categorie · 20,00 € da archiviare")}</div>')
+                        strip=f'<div class="small">{t("€100.00 in categories · €20.00 left to file", "€100,00 in categorie · €20,00 da archiviare")}</div>')
     pc = (f'{rail("ledger")}<main>{pc_top(t("Split the payment", "Dividi il pagamento"), None, f"""<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/split">{t("Close", "Chiudi")}</button>{split_save()}</div>""")}'
           f'<div class="cols" style="grid-template-columns:360px minmax(0,1fr)"><div class="col">{split_card()}{pay_fields()}</div>'
           f'<div class="col" style="background:var(--surface)">{sec}{split_parts()}<div class="row small">{split_note()}</div></div></div></main>')
@@ -412,13 +412,13 @@ def plan_parts():
     goals = "".join(f'<div class="row tap rule-b" role="button" data-row data-purpose="goal/open"><div class="line2"><span class="strong">{n}</span>'
                     f'<span class="num">{eur(s)} <span class="small">{t("of", "di")} {eur(g)}</span></span></div>{bar(s, g)}'
                     f'<div class="small" style="margin-top:4px">{w}</div></div>'
-                    for n, s, g, w in [(t("Holiday", "Vacanze"), 400, 1200, t("€100.00 a month, until August", "100,00 € al mese, fino ad agosto")),
-                                       (t("New laptop", "Portatile nuovo"), 210, 900, t("€60.00 a month, until April 2028", "60,00 € al mese, fino ad aprile 2028"))])
+                    for n, s, g, w in [(t("Holiday", "Vacanze"), 400, 1200, t("€100.00 a month, until August", "€100,00 al mese, fino ad agosto")),
+                                       (t("New laptop", "Portatile nuovo"), 210, 900, t("€60.00 a month, until April 2028", "€60,00 al mese, fino ad aprile 2028"))])
     rec = "".join(f'<div class="row tap rule-b line2" role="button" data-row data-purpose="recurring/open"><span><span class="strong">{n}</span><br>'
                   f'<span class="small">{d}</span></span><span class="num">{eur(v)}</span></div>'
                   for n, d, v in [(t("Rent", "Affitto"), t("due 1 January · monthly", "scade il 1° gennaio · mensile"), 650),
                                   (t("Phone", "Telefono"), t("due 18 December · monthly", "scade il 18 dicembre · mensile"), 12),
-                                  (t("Car insurance", "Assicurazione auto"), t("due 3 March · yearly, €38.50 a month", "scade il 3 marzo · annuale, 38,50 € al mese"), 462)])
+                                  (t("Car insurance", "Assicurazione auto"), t("due 3 March · yearly, €38.50 a month", "scade il 3 marzo · annuale, €38,50 al mese"), 462)])
     sec = lambda a, b, p, lbl: (f'<div class="sec" style="align-items:center"><span>{a}</span>'
                                 f'<button class="quiet" data-purpose="{p}">{lbl}</button></div>')
     return (sec(t("Categories", "Categorie"), "", "add/category", t("Add", "Aggiungi")) + cats,
@@ -530,10 +530,10 @@ def entry_fields(amount_=23.40, source=None):
 
 
 def add_payment():
-    save = f'<button class="primary cut" data-purpose="entry/save">{t("Save payment, €23.40", "Salva pagamento, 23,40 €")}</button>'
+    save = f'<button class="primary cut" data-purpose="entry/save">{t("Save payment, €23.40", "Salva pagamento, €23,40")}</button>'
     head = phone_head(t("New payment", "Nuovo pagamento"), t("Logged by hand, into December", "Inserito a mano, a dicembre"), left=(t("Close", "Chiudi"), "close/entry"))
     phone = phone_frame(head, entry_fields(), save,
-                        strip=f'<div class="small">{t("Health this month, with this payment: €35.40 of €40.00", "Salute questo mese, con questo pagamento: 35,40 € di 40,00 €")}</div>')
+                        strip=f'<div class="small">{t("Health this month, with this payment: €35.40 of €40.00", "Salute questo mese, con questo pagamento: €35,40 di €40,00")}</div>')
     top = (f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/entry">'
            f'{t("Close", "Chiudi")}</button>{save}</div>')
     pc = (f'{rail("this")}<main>{pc_top(t("New payment", "Nuovo pagamento"), None, top)}'
@@ -593,13 +593,13 @@ def new_category_row():
 
 def pick_category():
     body = new_category_row() + cat_options("Household")
-    return task(t("Category", "Categoria"), t("Part of Ikea San Giuliano, €70.00", "Parte di Ikea San Giuliano, 70,00 €"),
+    return task(t("Category", "Categoria"), t("Part of Ikea San Giuliano, €70.00", "Parte di Ikea San Giuliano, €70,00"),
                 body, rail="ledger")
 
 
 def move_line():
     note = (f'<div class="row rule-b small">{t("Moves this line on this receipt only. Groceries from Chatelaine keeps its link.", "Sposta la riga solo in questo scontrino. Spesa di Chatelaine resta collegata come prima.")}</div>')
-    return task(t("Move a line", "Sposta una riga"), t("Parmesan · €6.90 · now in Groceries", "Parmigiano · 6,90 € · ora in Spesa"),
+    return task(t("Move a line", "Sposta una riga"), t("Parmesan · €6.90 · now in Groceries", "Parmigiano · €6,90 · ora in Spesa"),
                 note + cat_options("Groceries"))  # no New category inside a review (owner, 2026-12-03: R33 drops it on Close)
 
 
@@ -620,16 +620,16 @@ def add_chatelaine_category():
 
 def file_difference():
     return task(t("File the difference", "Archivia la differenza"),
-                t("−€0.40 · Esselunga, 9 Dec", "−0,40 € · Esselunga, 9 dic"),
+                t("−€0.40 · Esselunga, 9 Dec", "−€0,40 · Esselunga, 9 dic"),
                 cat_options(), rail="this")  # no New category in the import for v1 (owner, 2026-12-03)
 
 
 def pick_source():
     body = (opt(t("Savings", "Risparmi"), eur(4820), on=True, purpose="pick/source")
             + f'<div class="sec">{t("Goals", "Obiettivi")}</div>'
-            + opt(t("Holiday", "Vacanze"), t("€400.00 saved", "400,00 € messi da parte"), purpose="pick/source")
-            + opt(t("New laptop", "Portatile nuovo"), t("€210.00 saved", "210,00 € messi da parte"), purpose="pick/source"))
-    return task(t("From", "Da"), t("Where the €48.70 comes from", "Da dove vengono i 48,70 €"), body)
+            + opt(t("Holiday", "Vacanze"), t("€400.00 saved", "€400,00 messi da parte"), purpose="pick/source")
+            + opt(t("New laptop", "Portatile nuovo"), t("€210.00 saved", "€210,00 messi da parte"), purpose="pick/source"))
+    return task(t("From", "Da"), t("Where the €48.70 comes from", "Da dove vengono i €48,70"), body)
 
 
 def pick_date():
@@ -654,9 +654,9 @@ def payee():
 def typing():
     """Add payment with the amount being typed: the system keyboard takes the bottom band and the action sits on it."""
     phone_head_ = phone_head(t("New payment", "Nuovo pagamento"), t("Logged by hand, into December", "Inserito a mano, a dicembre"), left=CLOSE("close/entry"))
-    save = f'<button class="primary cut" data-drawn data-purpose="entry/save">{t("Save payment, €23.40", "Salva pagamento, 23,40 €")}</button>'
+    save = f'<button class="primary cut" data-drawn data-purpose="entry/save">{t("Save payment, €23.40", "Salva pagamento, €23,40")}</button>'
     body = (f'<div class="row"><div class="small">{t("Amount", "Importo")}</div>'
-            f'<div class="fig" data-text-scale="fixed" style="border-bottom:2px solid var(--accent);padding-bottom:4px">{eur(23.40)}</div></div>')
+            f'<div class="fig" data-text-scale="fixed" style="border-bottom:2px solid var(--accent);padding-bottom:4px">{t("23.40", "23,40")}</div></div>')
     phone = (f'<div class="phone"><div class="sys-top" aria-hidden="true"><span>12:30</span></div>{phone_head_}'
              f'<main class="list">{body}</main><div class="dock fixed-dock" data-ctx="dock">{save}</div>'
              f'<div class="sys-kbd" aria-hidden="true">{t("system keyboard", "tastiera di sistema")}</div></div>')
@@ -743,14 +743,14 @@ def entry_detail():
 
 def pair_by_hand():
     # R37: a bank row of 9 December meets receipts of that day or up to 3 days before it (owner, 2026-12-03)
-    head = (f'<div class="row rule-b small">{t("Receipts from 6 to 9 December whose total is within €0.50 come first; any receipt can be picked.", "Prima gli scontrini dal 6 al 9 dicembre con un totale entro 0,50 €; si può scegliere qualsiasi scontrino.")}</div>')
+    head = (f'<div class="row rule-b small">{t("Receipts from 6 to 9 December whose total is within €0.50 come first; any receipt can be picked.", "Prima gli scontrini dal 6 al 9 dicembre con un totale entro €0,50; si può scegliere qualsiasi scontrino.")}</div>')
     # R37's range first, then every other receipt newest first (owner's default, 2026-12-03)
     rows = [("Farmacia Centrale", t("9 Dec · waiting", "9 dic · in attesa"), -12.00, True),
             ("Coop · Via Roma", t("12 Dec · waiting", "12 dic · in attesa"), -48.70, False),
             ("Farmacia Centrale", t("2 Dec · recorded", "2 dic · registrato"), -12.40, False)]
     body = head + "".join(opt(p, d, on=on, purpose="pair/pick", end=eur(v, True)) for p, d, v, on in rows)
     act = f'<button class="primary cut" data-drawn data-purpose="pair/confirm">{t("Pair with Farmacia Centrale, 9 Dec", "Abbina a Farmacia Centrale, 9 dic")}</button>'
-    return task(t("Pair by hand", "Abbina a mano"), t("FARMACIA CENTRALE · 9 Dec · −€12.00", "FARMACIA CENTRALE · 9 dic · −12,00 €"), body, act)
+    return task(t("Pair by hand", "Abbina a mano"), t("FARMACIA CENTRALE · 9 Dec · −€12.00", "FARMACIA CENTRALE · 9 dic · −€12,00"), body, act)
 
 
 def ledger_search():
@@ -767,7 +767,7 @@ def edit_category():
     body = (f'<div class="row"><div class="small">{t("Name", "Nome")}</div><button class="field" data-purpose="category/name"><span>{t("Groceries", "Spesa")}</span></button></div>'
             f'<div class="row"><div class="small">{t("Plan per month", "Piano al mese")}</div><button class="field" data-purpose="category/plan"><span class="num">{eur(300)}</span></button></div>')
     act = f'<button class="primary cut" data-drawn data-purpose="category/save">{t("Save Groceries", "Salva Spesa")}</button>'
-    return task(t("Category", "Categoria"), t("Spent in December: €212.40", "Speso a dicembre: 212,40 €"), body, act, rail="plan")
+    return task(t("Category", "Categoria"), t("Spent in December: €212.40", "Speso a dicembre: €212,40"), body, act, rail="plan")
 
 
 def edit_goal():
@@ -778,7 +778,7 @@ def edit_goal():
             (t("Saved so far", "Messi da parte finora"), eur(400), "goal/saved"), (t("By", "Entro"), t("August 2027", "agosto 2027"), "goal/date")]
     f = "".join(f'<div class="row"><div class="small">{a}</div><button class="field" data-purpose="{p}"><span>{b}</span><span class="caret">▾</span></button></div>'
                 for a, b, p in rows)
-    note = f'<div class="row small">{t("€100.00 a month, until August", "100,00 € al mese, fino ad agosto")}</div>'
+    note = f'<div class="row small">{t("€100.00 a month, until August", "€100,00 al mese, fino ad agosto")}</div>'
     act = f'<button class="primary cut" data-drawn data-purpose="goal/save">{t("Save Holiday", "Salva Vacanze")}</button>'
     return task(t("Goal", "Obiettivo"), t("Money set aside out of Savings", "Soldi messi da parte dai Risparmi"), f + seg + note, act, rail="plan")
 
@@ -790,7 +790,7 @@ def edit_recurring():
             (t("Category", "Categoria"), t("Transport", "Trasporti"), "recurring/category")]
     f = "".join(f'<div class="row"><div class="small">{a}</div><button class="field" data-purpose="{p}"><span>{b}</span><span class="caret">▾</span></button></div>'
                 for a, b, p in rows)
-    note = f'<div class="row small">{t("Sets aside €38.50 a month in Transport until it is due.", "Mette da parte 38,50 € al mese in Trasporti fino alla scadenza.")}</div>'
+    note = f'<div class="row small">{t("Sets aside €38.50 a month in Transport until it is due.", "Mette da parte €38,50 al mese in Trasporti fino alla scadenza.")}</div>'
     act = f'<button class="primary cut" data-drawn data-purpose="recurring/save">{t("Save Car insurance", "Salva Assicurazione auto")}</button>'
     return task(t("Recurring expense", "Spesa ricorrente"), t("A cost known in advance", "Un costo noto in anticipo"), f + note, act, rail="plan")
 
@@ -799,7 +799,7 @@ def set_savings():
     body = (f'<div class="row"><div class="small">{t("Savings", "Risparmi")}</div>'
             f'<div class="fig" data-text-scale="fixed" style="border-bottom:2px solid var(--ink);padding-bottom:4px">{eur(4820)}</div></div>'
             f'<div class="row small">{t("The money you have, not set aside in a goal. Changing it later logs the change in the ledger.", "I soldi che hai, non messi da parte in un obiettivo. Cambiarlo dopo registra la modifica nel registro.")}</div>')
-    act = f'<button class="primary cut" data-drawn data-purpose="savings/save">{t("Set Savings, €4,820.00", "Imposta i Risparmi, 4.820,00 €")}</button>'
+    act = f'<button class="primary cut" data-drawn data-purpose="savings/save">{t("Set Savings, €4,820.00", "Imposta i Risparmi, €4.820,00")}</button>'
     return task(t("Savings", "Risparmi"), t("Not set yet", "Non ancora impostati"), body, act)
 
 
@@ -867,7 +867,7 @@ def new_month():
     phone, pc = plan()
     d = (f'<div class="scrim" data-ctx="dialog"><div class="dialog cut" data-drawn role="dialog" aria-modal="true">'
          f'<h2 class="title">{t("Start January?", "Iniziare gennaio?")}</h2>'
-         f'<p style="margin-top:8px">{t("December stays as it is. January starts with every category at €0.00 spent and the same plans; Rent, €650.00, is due on 1 January.", "Dicembre resta com’è. Gennaio inizia con ogni categoria a 0,00 € spesi e gli stessi piani; Affitto, 650,00 €, scade il 1° gennaio.")}</p>'
+         f'<p style="margin-top:8px">{t("December stays as it is. January starts with every category at €0.00 spent and the same plans; Rent, €650.00, is due on 1 January.", "Dicembre resta com’è. Gennaio inizia con ogni categoria a €0,00 spesi e gli stessi piani; Affitto, €650,00, scade il 1° gennaio.")}</p>'
          f'<div class="acts"><button class="primary cut" data-drawn data-purpose="month/start">{t("Start January", "Inizia gennaio")}</button>'
          f'<button class="quiet" style="align-self:flex-start" data-purpose="month/not-yet">{t("Not yet", "Non ancora")}</button></div></div></div>')
     return phone + d, pc + d
@@ -921,7 +921,7 @@ def this_month_quiet():
     """This month with the folder chosen and nothing waiting, and coverage not known yet."""
     panel = (f'<section class="panel cut row" data-drawn data-ctx="savings" style="padding:16px">'
              f'<div class="small">{t("Savings", "Risparmi")}</div><div class="fig" data-text-scale="fixed">{eur(4820)}</div>'
-             f'<div class="small">{t("€610.00 held in 2 goals", "610,00 € messi da parte in 2 obiettivi")}</div></section>')
+             f'<div class="small">{t("€610.00 held in 2 goals", "€610,00 messi da parte in 2 obiettivi")}</div></section>')
     inbox_ = (f'<div data-ctx="inbox"><div class="row rule-b head"><div><div class="strong">{t("No receipts waiting", "Nessuno scontrino in attesa")}</div>'
               f'<div class="small">{t("From Chatelaine, last on 12 December", "Da Chatelaine, l’ultimo del 12 dicembre")}</div></div></div>'
               f'<div class="row rule-b head"><div><div class="strong">{t("Bank statement", "Estratto conto")}</div>'
@@ -963,8 +963,8 @@ def plan_cadences():
             (t("Allowance", "Paghetta"), t("due 15 December · on the 1st and the 15th", "scade il 15 dicembre · il 1° e il 15"), 20),
             (t("Rent", "Affitto"), t("due 1 January · monthly", "scade il 1° gennaio · mensile"), 650),
             (t("Streaming", "Streaming"), t("due 28 December · every 30 days", "scade il 28 dicembre · ogni 30 giorni"), 9),
-            (t("Water bill", "Bolletta dell’acqua"), t("due 10 February · every 2 months, €21.00 a month", "scade il 10 febbraio · ogni 2 mesi, 21,00 € al mese"), 42),
-            (t("Car insurance", "Assicurazione auto"), t("due 3 March · yearly, €38.50 a month", "scade il 3 marzo · annuale, 38,50 € al mese"), 462)]
+            (t("Water bill", "Bolletta dell’acqua"), t("due 10 February · every 2 months, €21.00 a month", "scade il 10 febbraio · ogni 2 mesi, €21,00 al mese"), 42),
+            (t("Car insurance", "Assicurazione auto"), t("due 3 March · yearly, €38.50 a month", "scade il 3 marzo · annuale, €38,50 al mese"), 462)]
     rec = "".join(f'<div class="row tap rule-b line2" role="button" data-row data-purpose="recurring/open"><span><span class="strong">{n}</span><br>'
                   f'<span class="small">{d}</span></span><span class="num">{eur(v)}</span></div>' for n, d, v in rows)
     body = (f'<div class="sec" style="align-items:center"><span>{t("Recurring expenses", "Spese ricorrenti")}</span>'
@@ -1029,7 +1029,7 @@ def pc_receipt(panel, asking=False):
 
 
 def pc_statement(panel):
-    conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 3 rows: €51.00 out, €40.00 in", "Registra 3 righe: 51,00 € escono, 40,00 € entrano")}</button>'
+    conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 3 rows: €51.00 out, €40.00 in", "Registra 3 righe: €51,00 escono, €40,00 entrano")}</button>'
     top = f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/import">{t("Close", "Chiudi")}</button>{"" if has_action() else conf}</div>'
     return (f'{rail("this")}<main>{pc_top(t("Bank statement", "Estratto conto"), STATEMENT_LINE(), top)}'
             f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 440px"><div class="col list" style="background:var(--surface)">{statement_rows()}</div>'
@@ -1037,7 +1037,7 @@ def pc_statement(panel):
 
 
 def pc_add_payment(panel):
-    save = f'<button class="primary cut" data-purpose="entry/save">{t("Save payment, €23.40", "Salva pagamento, 23,40 €")}</button>'
+    save = f'<button class="primary cut" data-purpose="entry/save">{t("Save payment, €23.40", "Salva pagamento, €23,40")}</button>'
     top = f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/entry">{t("Close", "Chiudi")}</button>{"" if has_action() else save}</div>'
     return (f'{rail("this")}<main>{pc_top(t("New payment", "Nuovo pagamento"), None, top)}'
             f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 420px">'
@@ -1229,15 +1229,15 @@ def goal_short():
     """R54: a payment from a Goal holding less than its total; Save asks first, and Savings pays the rest."""
     src = t("Holiday", "Vacanze")
     fields = entry_fields(450, src)
-    save = f'<button class="primary cut" data-purpose="entry/save">{t("Save payment, €450.00", "Salva pagamento, 450,00 €")}</button>'
+    save = f'<button class="primary cut" data-purpose="entry/save">{t("Save payment, €450.00", "Salva pagamento, €450,00")}</button>'
     head = phone_head(t("New payment", "Nuovo pagamento"), t("Logged by hand, into December", "Inserito a mano, a dicembre"), left=CLOSE("close/entry"))
     phone = phone_frame(head, fields, save,
-                        strip=f'<div class="small">{t("Health this month, with this payment: €462.00 of €40.00", "Salute questo mese, con questo pagamento: 462,00 € di 40,00 €")}</div>')
+                        strip=f'<div class="small">{t("Health this month, with this payment: €462.00 of €40.00", "Salute questo mese, con questo pagamento: €462,00 di €40,00")}</div>')
     pc = (f'{rail("this")}<main>{pc_top(t("New payment", "Nuovo pagamento"), None, f"""<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/entry">{t("Close", "Chiudi")}</button>{save}</div>""")}'
           f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 420px"><div class="col list" style="background:var(--surface)">{fields}</div></div></main>')
-    d = dialog(t("Holiday holds €400.00", "Vacanze contiene 400,00 €"),
-               t("This payment takes all of it, and the other €50.00 comes from Savings.", "Questo pagamento lo prende tutto, e gli altri 50,00 € vengono dai Risparmi."),
-               t("Take €50.00 from Savings", "Prendi 50,00 € dai Risparmi"), "goal-short/save",
+    d = dialog(t("Holiday holds €400.00", "Vacanze contiene €400,00"),
+               t("This payment takes all of it, and the other €50.00 comes from Savings.", "Questo pagamento lo prende tutto, e gli altri €50,00 vengono dai Risparmi."),
+               t("Take €50.00 from Savings", "Prendi €50,00 dai Risparmi"), "goal-short/save",
                t("Change the payment", "Modifica il pagamento"), "goal-short/change")
     return phone + d, pc + d
 
@@ -1304,14 +1304,14 @@ def scifin_card():
 def scifin_pick_category():
     """The category picker of the import review: the backup's own categories, by name only; New category at the top."""
     body = new_category_row() + "".join(opt(t(en, it), purpose="scifin/pick-category") for en, it, *_ in CATS)
-    return task(t("Category", "Categoria"), t("For Car insurance, €462.00 a year · in Profile “Main”", "Per Assicurazione auto, 462,00 € all’anno · nel Profilo “Main”"),
+    return task(t("Category", "Categoria"), t("For Car insurance, €462.00 a year · in Profile “Main”", "Per Assicurazione auto, €462,00 all’anno · nel Profilo “Main”"),
                 body, rail="")
 
 
 def scifin_new_category():
     """New category from the import review: a name only (R137), created in the Profile being imported."""
     body = (f'<div class="row"><div class="small">{t("Name", "Nome")}</div><div class="field" data-drawn><span>{t("Insurance", "Assicurazioni")}</span></div></div>'
-            f'<div class="row small">{t("It is created in Profile “Main” as it arrives, with a plan of €0.00.", "Viene creata nel Profilo “Main” al suo arrivo, con un piano di 0,00 €.")}</div>')
+            f'<div class="row small">{t("It is created in Profile “Main” as it arrives, with a plan of €0.00.", "Viene creata nel Profilo “Main” al suo arrivo, con un piano di €0,00.")}</div>')
     act = f'<button class="primary cut" data-drawn data-purpose="category/add">{t("Add Insurance", "Aggiungi Assicurazioni")}</button>'
     return task(t("New category", "Nuova categoria"), t("For Car insurance", "Per Assicurazione auto"), body, act, rail="")
 
@@ -1441,7 +1441,7 @@ def pair_offer(diff=False):
                 f'<div class="acts"><button class="quiet" data-purpose="pair/reject">{t("Not this", "Non questo")}</button>'
                 f'<button class="secondary" data-purpose="pair/accept">{t("Pair", "Abbina")}</button></div></div>')
     return (f'<div class="diff" data-ctx="diff" style="margin:8px 16px"><div class="small">{t("Bank row to pair", "Riga bancaria da abbinare")}</div>'
-            f'<div><span>{t("Pairs with the bank row COOP VIA ROMA 0412 of 14 Dec, €49.00", "Si abbina alla riga bancaria COOP VIA ROMA 0412 del 14 dic, 49,00 €")}</span></div>'
+            f'<div><span>{t("Pairs with the bank row COOP VIA ROMA 0412 of 14 Dec, €49.00", "Si abbina alla riga bancaria COOP VIA ROMA 0412 del 14 dic, €49,00")}</span></div>'
             f'<div class="line2" style="margin-top:8px;align-items:center"><span class="small">{t("Difference", "Differenza")} {eur(0.30, True)}</span>'
             f'<button class="field" style="width:auto;min-width:168px" data-purpose="diff/file"><span>{t("File under…", "Archivia in…")}</span><span class="caret">▾</span></button></div>'
             f'<div class="acts"><button class="quiet" data-purpose="pair/reject">{t("Not this", "Non questo")}</button>'
@@ -1496,9 +1496,9 @@ def receipt_goal_short():
     """R54, R115: Record from a Goal holding less than the receipt asks first, as Save does on a payment (`goal-short`)."""
     lines, records = coop_groups()
     phone, pc = rv_screen(receipt_card(), lines, record_button(48.70), records, source=t("Christmas", "Natale"))
-    d = dialog(t("Christmas holds €30.00", "Natale contiene 30,00 €"),
-               t("This payment takes all of it, and the other €18.70 comes from Savings.", "Questo pagamento lo prende tutto, e gli altri 18,70 € vengono dai Risparmi."),
-               t("Take €18.70 from Savings", "Prendi 18,70 € dai Risparmi"), "goal-short/save",
+    d = dialog(t("Christmas holds €30.00", "Natale contiene €30,00"),
+               t("This payment takes all of it, and the other €18.70 comes from Savings.", "Questo pagamento lo prende tutto, e gli altri €18,70 vengono dai Risparmi."),
+               t("Take €18.70 from Savings", "Prendi €18,70 dai Risparmi"), "goal-short/save",
                t("Change the payment", "Modifica il pagamento"), "goal-short/change")
     return phone + d, pc + d
 
@@ -1540,7 +1540,7 @@ def receipt_later():
 
 def move_line_unlinked():
     note = (f'<div class="row rule-b small">{t("Moves this line on this receipt only. Pet food from Chatelaine stays unlinked.", "Sposta la riga solo in questo scontrino. Cibo animali di Chatelaine resta senza collegamento.")}</div>')
-    return task(t("Move a line", "Sposta una riga"), t("Dry food, 2 kg · €24.90 · in no category yet", "Crocchette, 2 kg · 24,90 € · senza categoria"),
+    return task(t("Move a line", "Sposta una riga"), t("Dry food, 2 kg · €24.90 · in no category yet", "Crocchette, 2 kg · €24,90 · senza categoria"),
                 note + cat_options())
 
 
@@ -1582,7 +1582,7 @@ def statement_filing():
     """R107: a ticked outflow with no category keeps Record off, and the note above it says so."""
     # its own purpose: off, with the Italian label on two lines, it is taller than the Record that is on
     conf = (f'<button class="primary off" aria-disabled="true" data-purpose="import/confirm-off">'
-            f'{t("Record 3 rows: €51.00 out, €40.00 in", "Registra 3 righe: 51,00 € escono, 40,00 € entrano")}</button>')
+            f'{t("Record 3 rows: €51.00 out, €40.00 in", "Registra 3 righe: €51,00 escono, €40,00 entrano")}</button>')
     return statement_screen(statement_rows(filed=False),
                             t("3 ticked · 2 pairs waiting for you · 1 recorded already", "3 spuntate · 2 abbinamenti in attesa · 1 già registrata"),
                             conf, [(S_TICKED(), "3"), (S_OUT(), eur(51.00)), (S_IN(), eur(40.00)), (S_PAIRS(), "2"), (S_DONE(), "1")],
@@ -1591,7 +1591,7 @@ def statement_filing():
 
 def statement_pick_category():
     """The category of a bank row to record: the picker with no New category (owner, 2026-12-03)."""
-    return task(t("Category", "Categoria"), t("FARMACIA CENTRALE · 9 Dec · −€12.00", "FARMACIA CENTRALE · 9 dic · −12,00 €"),
+    return task(t("Category", "Categoria"), t("FARMACIA CENTRALE · 9 Dec · −€12.00", "FARMACIA CENTRALE · 9 dic · −€12,00"),
                 cat_options("Health"), rail="this")
 
 
@@ -1605,7 +1605,7 @@ def statement_paired():
         bank(True, t("7 Dec", "7 dic"), "ATM MILANO", -39.00, TO_RECORD(), pair_hand=True, filed=t("Transport", "Trasporti")),
         bank(False, t("1 Dec", "1° dic"), "AFFITTO DICEMBRE", -650.00, DUP(), kind="dup"),
     ])
-    conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 2 rows: €51.00 out", "Registra 2 righe: 51,00 € escono")}</button>'
+    conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 2 rows: €51.00 out", "Registra 2 righe: €51,00 escono")}</button>'
     return statement_screen(rows, t("2 ticked · 1 recorded already", "2 spuntate · 1 già registrata"), conf,
                             [(S_TICKED(), "2"), (S_OUT(), eur(51.00)), (t("Paired", "Abbinate"), "1"), (S_DONE(), "1")])
 
@@ -1615,7 +1615,7 @@ def statement_pair_refused():
     sugg = (f'<div class="sugg" data-ctx="sugg"><div class="small">{t("Suggested receipt", "Scontrino suggerito")}</div>'
             f'<div class="line2"><span class="strong">Coop · Via Roma, {t("12 Dec", "12 dic")}</span><span class="num">{eur(-48.70)}</span></div>'
             f'<div class="small">{t("Groceries, Household, Pet food · pairing records it now, as one payment", "Spesa, Casa, Cibo animali · abbinare lo registra subito, come un solo pagamento")}</div>'
-            f'<div style="margin-top:8px">{t("Household was deleted since: pick a category for its €5.35.", "Casa è stata eliminata: scegli una categoria per i suoi 5,35 €.")}</div>'
+            f'<div style="margin-top:8px">{t("Household was deleted since: pick a category for its €5.35.", "Casa è stata eliminata: scegli una categoria per i suoi €5,35.")}</div>'
             f'<button class="field" style="margin-top:8px" data-purpose="pair/replace"><span>{t("File under…", "Archivia in…")}</span><span class="caret">▾</span></button>'
             f'<div class="acts"><button class="quiet" data-purpose="pair/reject">{t("Not this", "Non questo")}</button>'
             f'<button class="secondary off" aria-disabled="true" data-purpose="pair/accept">{t("Pair", "Abbina")}</button></div></div>')
@@ -1628,7 +1628,7 @@ def statement_pair_refused():
         bank(True, t("5 Dec", "5 dic"), "BONIFICO DA M. ROSSI", 40.00, t("Money in, to Savings, not income", "Entrata nei Risparmi, non reddito")),
         bank(False, t("1 Dec", "1° dic"), "AFFITTO DICEMBRE", -650.00, DUP(), kind="dup"),
     ])
-    conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 3 rows: €51.00 out, €40.00 in", "Registra 3 righe: 51,00 € escono, 40,00 € entrano")}</button>'
+    conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 3 rows: €51.00 out, €40.00 in", "Registra 3 righe: €51,00 escono, €40,00 entrano")}</button>'
     return statement_screen(rows, t("3 ticked · 1 pair waiting for you · 1 recorded already", "3 spuntate · 1 abbinamento in attesa · 1 già registrata"), conf,
                             [(S_TICKED(), "3"), (S_OUT(), eur(51.00)), (S_IN(), eur(40.00)), (S_PAIRS(), "1"), (S_DONE(), "1")])
 
@@ -1667,7 +1667,7 @@ def over_this_month(fn):
 
 
 def pair_by_hand_empty():
-    return task(t("Pair by hand", "Abbina a mano"), t("ATM MILANO · 7 Dec · −€39.00", "ATM MILANO · 7 dic · −39,00 €"),
+    return task(t("Pair by hand", "Abbina a mano"), t("ATM MILANO · 7 Dec · −€39.00", "ATM MILANO · 7 dic · −€39,00"),
                 f'<div class="row small">{t("No receipts to pair with.", "Nessuno scontrino da abbinare.")}</div>')
 
 

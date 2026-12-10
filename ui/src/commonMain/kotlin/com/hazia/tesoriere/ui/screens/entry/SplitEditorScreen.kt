@@ -154,9 +154,9 @@ private fun Parts(d: ProfileData, entry: EntryDraft, total: Long, left: Long, la
 /** A part's amount, typed; what is no amount counts as none (SPEC R20). */
 @Composable
 private fun PartAmount(part: Part, lang: Lang, modifier: Modifier, onCents: (Long) -> Unit) {
-    var text by remember { mutableStateOf(typedAmount(part.amount)) }
+    var text by remember { mutableStateOf(typedAmount(part.amount, lang)) }
     // the amount changed elsewhere, as a new part taking what is left: show it
-    LaunchedEffect(part.amount) { if ((StatementImport.amount(text) ?: 0L) != part.amount) text = typedAmount(part.amount) }
+    LaunchedEffect(part.amount) { if ((StatementImport.amount(text) ?: 0L) != part.amount) text = typedAmount(part.amount, lang) }
     AmountEntry(text, lang, { text = it; onCents(StatementImport.amount(it) ?: 0L) }, modifier)
 }
 

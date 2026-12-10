@@ -60,4 +60,21 @@ class NavTest {
         assertEquals(Screen.ReceiptReview, nav.current, "the review took the gesture: it leaves through its own Close")
         assertEquals(listOf(Screen.ReceiptStep(ReceiptStepKind.SOURCE), Screen.ReceiptReview), asked)
     }
+
+    // SPEC:R16 (code review, H1)
+    @Test
+    fun `a panel opened over a panel of its kind replaces it, and back returns to the screen under both`() {
+        val nav = Nav()
+        nav.go(Screen.ReceiptReview)
+        nav.panel(Screen.ReceiptStep(ReceiptStepKind.SOURCE))
+        nav.panel(Screen.ReceiptStep(ReceiptStepKind.LINK, chatelaineId = "c-1"))
+        assertEquals(listOf(Screen.AtPlace(Place.THIS_MONTH), Screen.ReceiptReview, Screen.ReceiptStep(ReceiptStepKind.LINK, chatelaineId = "c-1")), nav.stack.value)
+        assertTrue(nav.back())
+        assertEquals(Screen.ReceiptReview, nav.current)
+        nav.toPlace(Place.THIS_MONTH)
+        nav.go(Screen.StatementImport)
+        nav.panel(Screen.StatementStep(StatementStepKind.CATEGORY, "r-1"))
+        nav.panel(Screen.StatementStep(StatementStepKind.DIFFERENCE, "r-2"))
+        assertEquals(listOf(Screen.AtPlace(Place.THIS_MONTH), Screen.StatementImport, Screen.StatementStep(StatementStepKind.DIFFERENCE, "r-2")), nav.stack.value)
+    }
 }

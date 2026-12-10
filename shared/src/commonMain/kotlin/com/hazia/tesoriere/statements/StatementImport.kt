@@ -162,6 +162,11 @@ object StatementImport {
         // the Unicode minus and the en dash stand for a minus
         var t = s.map { if (it == '−' || it == '–') '-' else it }.joinToString("").filter { it.isDigit() || it in ".,-+()" }
         if (t.isEmpty()) return null
+        // one sign, at the start or the end: a minus inside, as in 12-03-2026, is no amount (SPEC R104, R106)
+        val signs = t.count { it in "()-+" }
+        val bracketed = t.startsWith("(") && t.endsWith(")")
+        if (bracketed && signs != 2) return null
+        if (!bracketed && (signs > 1 || (signs == 1 && t.first() !in "-+" && t.last() !in "-+"))) return null
         val neg = when (suffix) {
             "DR" -> true
             "CR" -> false

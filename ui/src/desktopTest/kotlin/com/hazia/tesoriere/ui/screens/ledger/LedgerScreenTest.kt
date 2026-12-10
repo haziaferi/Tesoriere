@@ -18,7 +18,7 @@ class LedgerScreenTest {
         checkScreen(FrameKind(Place.LEDGER), texts = { lang ->
             if (lang == Lang.EN) listOf("Saturday 12 December", "Coop · Via Roma", "Groceries, Household · receipt", "Groceries, difference · receipt and bank",
                 "−€48.70", "To goal: Holiday", "Add payment")
-            else listOf("sabato 12 dicembre", "Groceries, Household · scontrino", "−48,70 €", "All’obiettivo: Holiday", "Aggiungi pagamento")
+            else listOf("sabato 12 dicembre", "Groceries, Household · scontrino", "−€48,70", "All’obiettivo: Holiday", "Aggiungi pagamento")
         }) { phone, lang ->
             LedgerScreen(d, ledgerLines(d, "2026-12"), "ikea", MockupData.today, phone, lang, on)
         }

@@ -39,10 +39,19 @@ class EntryStateTest {
     }
 
     // SPEC:R16
+    // SPEC:R16 SPEC:R07
+    @Test
+    fun `a field being typed shows 1234_50 without grouping, in English 1234_50 and in Italian 1234,50, and reads back the same`() {
+        assertEquals("1234.50", com.hazia.tesoriere.ui.state.typedAmount(123450, Lang.EN))
+        assertEquals("1234,50", com.hazia.tesoriere.ui.state.typedAmount(123450, Lang.IT))
+        assertEquals("-0,05", com.hazia.tesoriere.ui.state.typedAmount(-5, Lang.IT))
+        for (lang in Lang.entries) assertEquals(123450L, entry(com.hazia.tesoriere.ui.state.typedAmount(123450, lang)).amount())
+    }
+
     @Test
     fun `Save names the amount, Save payment, €23_40`() {
         assertEquals("Save payment, €23.40", saveLabel(En, entry("23,40"), Lang.EN))
-        assertEquals("Salva pagamento, 23,40 €", saveLabel(It, entry("23.40"), Lang.IT))
+        assertEquals("Salva pagamento, €23,40", saveLabel(It, entry("23.40"), Lang.IT))
     }
 
     // SPEC:R16 SPEC:R23
@@ -63,7 +72,7 @@ class EntryStateTest {
         assertEquals(CategorySpent("health", "Health", cents("35.40"), cents("40.00")), f)
         // editing the 12.00 Farmacia payment to 23.40 counts the payment once
         val farm = d.payments.single { it.id == "farm" }
-        assertEquals(cents("23.40"), spentWithThisPayment(d, entryOf(farm).copy(amountText = "23.40"), "farm")!!.spent)
+        assertEquals(cents("23.40"), spentWithThisPayment(d, entryOf(farm, Lang.EN).copy(amountText = "23.40"), "farm")!!.spent)
     }
 
     // SPEC:R12 SPEC:R54

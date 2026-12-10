@@ -8,6 +8,7 @@ import com.hazia.tesoriere.engine.SystemClock
 import com.hazia.tesoriere.ui.state.AppModel
 import com.hazia.tesoriere.ui.state.Nav
 import com.hazia.tesoriere.ui.state.startNotices
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,7 +25,8 @@ import java.util.UUID
  * thread, through the guard (SPEC R144, R145).
  */
 class TesoriereApplication : Application() {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    // the last resort: a failure no step caught ends that step, never the app; the model reports store failures itself
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, _ -> })
     private val _model = MutableStateFlow<AppModel?>(null)
 
     /** The app's model once the store has been opened (or found not to open). */

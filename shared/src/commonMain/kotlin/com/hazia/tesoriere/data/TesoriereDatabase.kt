@@ -176,6 +176,58 @@ private suspend fun <T> readableOrNull(read: suspend () -> T?): T? =
 /** Whether a single row is stored ([rows] above 0) that [read] cannot read (SPEC R141). */
 private suspend fun <T> unreadableRow(rows: Int, read: suspend () -> T?): Boolean = rows > 0 && readableOrNull(read) == null
 
+/*
+ * A field that may hold nothing reads as nothing when its stored text cannot be read, and the next
+ * write keeps that text unless the user set the field (SPEC R141). These hold a row's stored text for
+ * such fields, cut by [unread] to the text its reader reads as nothing; COALESCE in the keep queries
+ * puts it back only where the write left the field empty.
+ */
+private val reader = Converters()
+
+private fun <T> unread(text: String?, read: (String) -> T?): String? = text?.takeIf { read(it) == null }
+
+internal data class GoalText(val id: String, val targetDate: String?, val mode: String?) {
+    fun unread() = GoalText(id, unread(targetDate, reader::toDayOrNull), unread(mode, reader::toGoalMode))
+    fun held() = targetDate != null || mode != null
+}
+
+internal data class ExpenseText(
+    val id: String, val dueDate2: String?, val dateMode: String?, val endDate: String?, val finishedAt: String?, val createdOn: String?,
+) {
+    fun unread() = ExpenseText(
+        id, unread(dueDate2, reader::toDayOrNull), unread(dateMode, reader::toDateMode), unread(endDate, reader::toDayOrNull),
+        unread(finishedAt, reader::toDayOrNull), unread(createdOn, reader::toDayOrNull),
+    )
+    fun held() = listOf(dueDate2, dateMode, endDate, finishedAt, createdOn).any { it != null }
+}
+
+internal data class AccountText(val id: String, val rateType: String?, val originationDate: String?) {
+    fun unread() = AccountText(id, unread(rateType, reader::toRateType), unread(originationDate, reader::toDayOrNull))
+    fun held() = rateType != null || originationDate != null
+}
+
+internal data class PaymentText(val id: String, val bankKeys: String?) {
+    fun unread() = PaymentText(id, unread(bankKeys, reader::toBankKeys))
+    fun held() = bankKeys != null
+}
+
+internal data class SettingsText(
+    val incomePayDate: String?, val incomePayDate2: String?, val incomeEnabledDate: String?,
+    val lastIncomeDepositDate: String?, val lastIncomeLoggedDate: String?, val lastPaydayHandled: String?,
+) {
+    fun unread() = SettingsText(
+        unread(incomePayDate, reader::toDayOrNull), unread(incomePayDate2, reader::toDayOrNull), unread(incomeEnabledDate, reader::toDayOrNull),
+        unread(lastIncomeDepositDate, reader::toDayOrNull), unread(lastIncomeLoggedDate, reader::toDayOrNull),
+        unread(lastPaydayHandled, reader::toDayOrNull),
+    )
+    fun held() = listOf(incomePayDate, incomePayDate2, incomeEnabledDate, lastIncomeDepositDate, lastIncomeLoggedDate, lastPaydayHandled).any { it != null }
+}
+
+internal data class AppStateText(val lastBackupExportDate: String?, val lastBackupImportDate: String?) {
+    fun unread() = AppStateText(unread(lastBackupExportDate, reader::toDayOrNull), unread(lastBackupImportDate, reader::toDayOrNull))
+    fun held() = lastBackupExportDate != null || lastBackupImportDate != null
+}
+
 /** Whether another Profile holds any of [ids], asked a few hundred at a time to stay under SQLite's limit on arguments. */
 private suspend fun taken(ids: List<String>, elsewhere: suspend (List<String>) -> List<String>): Boolean =
     ids.chunked(500).any { elsewhere(it).isNotEmpty() }
@@ -189,7 +241,15 @@ internal interface TesoriereDao {
     @Query("SELECT * FROM profiles ORDER BY name, id") suspend fun profiles(): List<Profile>
     @Query("SELECT * FROM profiles WHERE id = :id") suspend fun profile(id: String): Profile?
     @Query("SELECT * FROM app_state WHERE id = 1") suspend fun appStateRow(): AppState?
-    @Upsert suspend fun upsertAppState(s: AppState)
+    @Upsert suspend fun upsertAppStateRow(s: AppState)
+
+    /** [s] written; a backup date stored as text that reads as nothing stays as stored while [s] leaves it unset (SPEC R141). */
+    @RoomTransaction
+    suspend fun upsertAppState(s: AppState) {
+        val kept = if (appState() != null) appStateText()?.unread() else null
+        upsertAppStateRow(s)
+        if (kept != null && kept.held()) keepAppStateText(kept.lastBackupExportDate, kept.lastBackupImportDate)
+    }
     @Query("SELECT * FROM app_lock WHERE id = 1") suspend fun appLock(): AppLock?
     @Upsert suspend fun upsertAppLock(l: AppLock)
     @Query("SELECT * FROM copy_schedule WHERE id = 1") suspend fun copySchedule(): CopySchedule?
@@ -247,6 +307,48 @@ internal interface TesoriereDao {
     @Query("SELECT * FROM payments WHERE id = :id") suspend fun payment(id: String): Payment?
     @Query("SELECT id FROM payments WHERE profileId != :id AND id IN (:ids)") suspend fun paymentsElsewhere(id: String, ids: List<String>): List<String>
     @Query("DELETE FROM payments WHERE profileId = :id AND id NOT IN (:keep)") suspend fun deletePaymentsExcept(id: String, keep: List<String>)
+
+    @Query("SELECT id, targetDate, mode FROM goals WHERE profileId = :id") suspend fun goalTexts(id: String): List<GoalText>
+    @Query("UPDATE goals SET targetDate = COALESCE(targetDate, :targetDate), mode = COALESCE(mode, :mode) WHERE id = :rowId")
+    suspend fun keepGoalText(rowId: String, targetDate: String?, mode: String?)
+    @Query("SELECT id, dueDate2, dateMode, endDate, finishedAt, createdOn FROM recurring_expenses WHERE profileId = :id")
+    suspend fun expenseTexts(id: String): List<ExpenseText>
+    @Query(
+        "UPDATE recurring_expenses SET dueDate2 = COALESCE(dueDate2, :dueDate2), dateMode = COALESCE(dateMode, :dateMode), " +
+            "endDate = COALESCE(endDate, :endDate), finishedAt = COALESCE(finishedAt, :finishedAt), createdOn = COALESCE(createdOn, :createdOn) " +
+            "WHERE id = :rowId",
+    )
+    suspend fun keepExpenseText(rowId: String, dueDate2: String?, dateMode: String?, endDate: String?, finishedAt: String?, createdOn: String?)
+    @Query("SELECT id, rateType, originationDate FROM accounts WHERE profileId = :id") suspend fun accountTexts(id: String): List<AccountText>
+    @Query("UPDATE accounts SET rateType = COALESCE(rateType, :rateType), originationDate = COALESCE(originationDate, :originationDate) WHERE id = :rowId")
+    suspend fun keepAccountText(rowId: String, rateType: String?, originationDate: String?)
+    @Query("SELECT id, bankKeys FROM payments WHERE profileId = :id") suspend fun paymentTexts(id: String): List<PaymentText>
+    @Query("UPDATE payments SET bankKeys = COALESCE(bankKeys, :bankKeys) WHERE id = :rowId") suspend fun keepPaymentText(rowId: String, bankKeys: String?)
+    @Query(
+        "SELECT incomePayDate, incomePayDate2, incomeEnabledDate, lastIncomeDepositDate, lastIncomeLoggedDate, lastPaydayHandled " +
+            "FROM settings WHERE profileId = :id",
+    )
+    suspend fun settingsText(id: String): SettingsText?
+    @Query(
+        "UPDATE settings SET incomePayDate = COALESCE(incomePayDate, :incomePayDate), incomePayDate2 = COALESCE(incomePayDate2, :incomePayDate2), " +
+            "incomeEnabledDate = COALESCE(incomeEnabledDate, :incomeEnabledDate), " +
+            "lastIncomeDepositDate = COALESCE(lastIncomeDepositDate, :lastIncomeDepositDate), " +
+            "lastIncomeLoggedDate = COALESCE(lastIncomeLoggedDate, :lastIncomeLoggedDate), " +
+            "lastPaydayHandled = COALESCE(lastPaydayHandled, :lastPaydayHandled) WHERE profileId = :id",
+    )
+    suspend fun keepSettingsText(
+        id: String, incomePayDate: String?, incomePayDate2: String?, incomeEnabledDate: String?,
+        lastIncomeDepositDate: String?, lastIncomeLoggedDate: String?, lastPaydayHandled: String?,
+    )
+    @Query("SELECT lastImportDate FROM import_state WHERE profileId = :id") suspend fun importDateText(id: String): String?
+    @Query("UPDATE import_state SET lastImportDate = COALESCE(lastImportDate, :text) WHERE profileId = :id")
+    suspend fun keepImportDateText(id: String, text: String)
+    @Query("SELECT lastBackupExportDate, lastBackupImportDate FROM app_state WHERE id = 1") suspend fun appStateText(): AppStateText?
+    @Query(
+        "UPDATE app_state SET lastBackupExportDate = COALESCE(lastBackupExportDate, :lastBackupExportDate), " +
+            "lastBackupImportDate = COALESCE(lastBackupImportDate, :lastBackupImportDate) WHERE id = 1",
+    )
+    suspend fun keepAppStateText(lastBackupExportDate: String?, lastBackupImportDate: String?)
 
     @Upsert suspend fun upsertProfile(p: Profile)
     @Upsert suspend fun upsertSavings(s: Savings)
@@ -326,7 +428,8 @@ internal interface TesoriereDao {
      * in its order, so a row the engine removed is gone; a row that cannot be read is left as stored,
      * unless [d] holds one of its id. Refused with ID_TWICE when [d] holds one id twice in one kind of
      * record. Settings, import memory or receipt settings that cannot be read
-     * stay as stored while [d] holds only their defaults, or none. Refused with ID_IN_USE, writing
+     * stay as stored while [d] holds only their defaults, or none. A readable row's field that read as
+     * nothing from text that cannot be read keeps that text while [d] leaves it unset. Refused with ID_IN_USE, writing
      * nothing, when another Profile holds the id of one of [d]'s records. The Profile row is written
      * too, so this also adds a new Profile; whether one may be written is the caller's.
      */
@@ -352,27 +455,42 @@ internal interface TesoriereDao {
 
         upsertProfile(d.profile)
         upsertSavings(d.savings.copy(profileId = id))
+        val settingsKept = if (readableOrNull { settings(id) } != null) settingsText(id)?.unread() else null
         val ownSettings = d.settings.copy(profileId = id)
         if (ownSettings != Settings(profileId = id) || !unreadableRow(settingsRows(id)) { settings(id) }) upsertSettings(ownSettings)
+        settingsKept?.takeIf { it.held() }?.run {
+            keepSettingsText(id, incomePayDate, incomePayDate2, incomeEnabledDate, lastIncomeDepositDate, lastIncomeLoggedDate, lastPaydayHandled)
+        }
+        val importKept = if (readableOrNull { importState(id) } != null) unread(importDateText(id), reader::toDayOrNull) else null
         val ownImports = d.importState.copy(profileId = id)
         if (ownImports != ImportState(profileId = id) || !unreadableRow(importStateRows(id)) { importState(id) }) upsertImportState(ownImports)
+        importKept?.let { keepImportDateText(id, it) }
         when (val r = d.receiptSettings) {
             null -> if (!unreadableRow(receiptSettingsRows(id)) { receiptSettings(id) }) deleteReceiptSettings(id)
             else -> upsertReceiptSettings(r.copy(profileId = id))
         }
 
         val inGoals = d.goals.mapTo(HashSet()) { it.id }
-        deleteGoalsExcept(id, unreadable({ goals(id) }, { goalIds(id) }, { goal(it) }).filter { it !in inGoals })
+        val badGoals = unreadable({ goals(id) }, { goalIds(id) }, { goal(it) })
+        val goalsKept = goalTexts(id).filter { it.id !in badGoals }.map { it.unread() }.filter { it.held() }
+        deleteGoalsExcept(id, badGoals.filter { it !in inGoals })
         insertGoals(d.goals.map { it.copy(profileId = id) })
+        goalsKept.forEach { keepGoalText(it.id, it.targetDate, it.mode) }
         val inCategories = d.categories.mapTo(HashSet()) { it.id }
         deleteCategoriesExcept(id, unreadable({ categories(id) }, { categoryIds(id) }, { category(it) }).filter { it !in inCategories })
         insertCategories(d.categories.map { it.copy(profileId = id) })
         val inExpenses = d.recurringExpenses.mapTo(HashSet()) { it.id }
-        deleteRecurringExpensesExcept(id, unreadable({ recurringExpenses(id) }, { recurringExpenseIds(id) }, { recurringExpense(it) }).filter { it !in inExpenses })
+        val badExpenses = unreadable({ recurringExpenses(id) }, { recurringExpenseIds(id) }, { recurringExpense(it) })
+        val expensesKept = expenseTexts(id).filter { it.id !in badExpenses }.map { it.unread() }.filter { it.held() }
+        deleteRecurringExpensesExcept(id, badExpenses.filter { it !in inExpenses })
         insertRecurringExpenses(d.recurringExpenses.map { it.copy(profileId = id) })
+        expensesKept.forEach { keepExpenseText(it.id, it.dueDate2, it.dateMode, it.endDate, it.finishedAt, it.createdOn) }
         val inAccounts = d.accounts.mapTo(HashSet()) { it.id }
-        deleteAccountsExcept(id, unreadable({ accounts(id) }, { accountIds(id) }, { account(it) }, { it.finite() }).filter { it !in inAccounts })
+        val badAccounts = unreadable({ accounts(id) }, { accountIds(id) }, { account(it) }, { it.finite() })
+        val accountsKept = accountTexts(id).filter { it.id !in badAccounts }.map { it.unread() }.filter { it.held() }
+        deleteAccountsExcept(id, badAccounts.filter { it !in inAccounts })
         insertAccounts(d.accounts.map { it.copy(profileId = id) })
+        accountsKept.forEach { keepAccountText(it.id, it.rateType, it.originationDate) }
         val inTransactions = d.transactions.mapTo(HashSet()) { it.id }
         deleteTransactionsExcept(id, unreadable({ transactions(id) }, { transactionIds(id) }, { transaction(it) }, { it.finite() }).filter { it !in inTransactions })
         insertTransactions(d.transactions.map { it.copy(profileId = id) })
@@ -380,8 +498,11 @@ internal interface TesoriereDao {
         deleteShiftsExcept(id, unreadable({ shifts(id) }, { shiftIds(id) }, { shift(it) }, { it.finite() }).filter { it !in inShifts })
         insertShifts(d.shifts.map { it.copy(profileId = id) })
         val inPayments = d.payments.mapTo(HashSet()) { it.id }
-        deletePaymentsExcept(id, unreadable({ payments(id) }, { paymentIds(id) }, { payment(it) }).filter { it !in inPayments })
+        val badPayments = unreadable({ payments(id) }, { paymentIds(id) }, { payment(it) })
+        val paymentsKept = paymentTexts(id).filter { it.id !in badPayments }.map { it.unread() }.filter { it.held() }
+        deletePaymentsExcept(id, badPayments.filter { it !in inPayments })
         insertPayments(d.payments.map { it.copy(profileId = id) })
+        paymentsKept.forEach { keepPaymentText(it.id, it.bankKeys) }
         return null
     }
 

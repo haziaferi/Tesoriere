@@ -79,7 +79,7 @@ class SciFinImportScreenTest {
                 "€1,250.00", "Goals", "Ledger rows", "Accounts", "A category for each recurring expense",
                 "Sci-Fin kept none. Each one’s payments go into the category you give it from now on.", "Rent", "€950.00", "Groceries", "Import 1 Profile")
             else listOf("Importa un backup di Sci-Fin", "Schema 10 · esportato il 22 marzo", "Profilo “Casa Prova”, arriva come nuovo Profilo",
-                "1.250,00 €", "Righe del registro", "Conti", "Una categoria per ogni spesa ricorrente", "Importa 1 Profilo")
+                "€1.250,00", "Righe del registro", "Conti", "Una categoria per ogni spesa ricorrente", "Importa 1 Profilo")
         }) { phone, lang -> SciFinImportScreen(f, phone, lang, on) }
     }
 
@@ -116,7 +116,7 @@ class SciFinImportScreenTest {
         checkScreen(FrameKind(null), texts = { lang ->
             if (lang == Lang.EN) listOf("A category for each card’s payments",
                 "Sci-Fin paid Orbita card off with no category. Its payments go into the category you give it, so what the card paid counts once.", "€40.00")
-            else listOf("Una categoria per i pagamenti di ogni carta", "40,00 €")
+            else listOf("Una categoria per i pagamenti di ogni carta", "€40,00")
         }) { phone, lang -> SciFinImportScreen(given, phone, lang, on) }
         pcTest {
             show { SciFinImportScreen(f, false, Lang.EN, on) }
@@ -139,7 +139,7 @@ class SciFinImportScreenTest {
         }
         checkScreen(FrameKind(null), texts = { lang ->
             if (lang == Lang.EN) listOf("New category", "For Rent", "Name", "It is created in Profile “Casa Prova” as it arrives, with a plan of €0.00.", "Add")
-            else listOf("Nuova categoria", "Per Rent", "Nome", "Viene creata nel Profilo “Casa Prova” al suo arrivo, con un piano di 0,00 €.", "Aggiungi")
+            else listOf("Nuova categoria", "Per Rent", "Nome", "Viene creata nel Profilo “Casa Prova” al suo arrivo, con un piano di €0,00.", "Aggiungi")
         }) { phone, lang ->
             val editor = @Composable { SciFinNewCategory(rent, phone, lang, onAdd = {}, onClose = {}) }
             if (phone) editor() else SciFinImportScreen(f, false, lang, on, panel = editor, panelAction = true)
@@ -159,7 +159,7 @@ class SciFinImportScreenTest {
             if (phone) picker() else SciFinImportScreen(f, false, lang, on, panel = picker)
         }
         for (lang in Lang.entries) {
-            val end = if (lang == Lang.EN) ", €462.00 a year · in Profile “Main”" else ", 462,00 € all’anno · nel Profilo “Main”"
+            val end = if (lang == Lang.EN) ", €462.00 a year · in Profile “Main”" else ", €462,00 all’anno · nel Profilo “Main”"
             val full = (if (lang == Lang.EN) "For " else "Per ") + name + end
             val start = if (lang == Lang.EN) "For Assic" else "Per Assic"
             phoneTest {

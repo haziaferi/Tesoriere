@@ -109,6 +109,12 @@ class StatementImportTest {
             assertNull(StatementImport.amount(raw), raw)
     }
 
+    // SPEC:R104, R106
+    @Test fun `R104 one sign, at the start or the end only, so 12-03-2026 is no amount`() {
+        for (raw in listOf("12-03-2026", "12-40", "1-2-3", "--12,40", "-12,40-", "+-12,40", "12+40", "(12,40)-"))
+            assertNull(StatementImport.amount(raw), raw)
+    }
+
     // SPEC:R104
     @Test fun `R104 a three-letter currency code before or after the figure is ignored, so EUR 12,40 reads 1240`() {
         val cases = mapOf("EUR 12,40" to 1240L, "12,40 USD" to 1240L, "eur -12,40" to -1240L, "1.234,56 EUR" to 123456L, "12,40 EUR DR" to -1240L)
@@ -127,7 +133,7 @@ class StatementImportTest {
     // SPEC:R26
     @Test fun `R26 a -12_40 row spaced with two spaces, a tab or a non-breaking space keys as syn_2026-03-03 -12_40 pos mercato verde 0412`() {
         val key = "syn:2026-03-03|-12.40|pos mercato verde 0412"
-        for (desc in listOf("POS  MERCATO VERDE 0412", "POS\tMERCATO VERDE 0412", "POS MERCATO VERDE 0412", " POS MERCATO VERDE 0412  ", "POS \t MERCATO VERDE 0412"))
+        for (desc in listOf("POS  MERCATO VERDE 0412", "POS\tMERCATO VERDE 0412", "POS MERCATO\u00A0VERDE 0412", " POS MERCATO VERDE 0412  ", "POS \t\u00A0MERCATO VERDE 0412"))
             assertEquals(key, StatementImport.keys(BankRow(LocalDate(2026, 3, 3), -1240, desc, null)).synKey, desc)
         // 40 characters are taken after the spacing is made one
         val long = StatementImport.keys(BankRow(LocalDate(2026, 3, 3), -1240, "A    B C D E F G H I J K L M N O P Q R S T U V", null)).synKey
@@ -138,7 +144,7 @@ class StatementImportTest {
     @Test fun `R26 a CSV row spaced differently from the recorded OFX row arrives as already recorded`() {
         val d = world()
         val after = StatementImport.confirm(d, marchFiled(d), clock, ids::next)
-        val csv = StatementImport.parseCsv("Date;Description;Amount\n03/03/2026;POS  MERCATO VERDE\t0412;-12,40\n")
+        val csv = StatementImport.parseCsv("Date;Description;Amount\n03/03/2026;POS  MERCATO\u00A0VERDE\t0412;-12,40\n")
         val review = StatementImport.review(after, csv, clock.today)
         assertEquals(RowStatus.DUPLICATE, review.single().status)
         assertFalse(review.single().include)

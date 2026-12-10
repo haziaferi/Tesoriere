@@ -67,6 +67,22 @@ class PickerBridgeTest {
         assertEquals("content://backup.json", waiting.await())
     }
 
+    // SPEC:R19 (code review, M1: no app on the device opens documents)
+    @Test
+    fun `a launcher that throws gives null and frees the wait`() = runBlocking {
+        val bridge = PickerBridge<String, String>()
+        var fail = true
+        val launched = mutableListOf<String>()
+        bridge.attach { if (fail) throw IllegalStateException("no app takes the picker") else launched += it }
+        assertNull(bridge.pick("*/*"))
+        fail = false
+        val again = async { bridge.pick("x") }
+        yield()
+        assertEquals(listOf("x"), launched)
+        bridge.picked("y")
+        assertEquals("y", again.await())
+    }
+
     // SPEC:R19 (PR D re-review, Low: an old Activity must not end the new one's pick)
     @Test
     fun `an old Activity finishing after a new one started a pick leaves that pick open`() = runBlocking {

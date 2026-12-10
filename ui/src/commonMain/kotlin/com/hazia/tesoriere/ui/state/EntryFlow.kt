@@ -8,6 +8,7 @@ import com.hazia.tesoriere.payments.Part
 import com.hazia.tesoriere.payments.Payment
 import com.hazia.tesoriere.payments.PaymentSource
 import com.hazia.tesoriere.statements.StatementImport
+import com.hazia.tesoriere.ui.text.Lang
 import kotlinx.datetime.LocalDate
 
 /**
@@ -28,18 +29,22 @@ data class EntryDraft(
 fun newEntry(today: LocalDate) = EntryDraft("", "", today, null, PaymentSource.Savings, emptyList())
 
 /**
- * A recorded payment as the editor holds it, to split or change it (SPEC R24): one part is its one
- * category, which follows the amount, and more are its split.
+ * A recorded payment as the editor holds it, to split or change it (SPEC R24), its amount typed in
+ * [lang]: one part is its one category, which follows the amount, and more are its split.
  */
-fun entryOf(p: Payment) = EntryDraft(
-    typedAmount(p.total), p.payee ?: "", p.date, p.parts.firstOrNull()?.categoryId, p.source,
+fun entryOf(p: Payment, lang: Lang) = EntryDraft(
+    typedAmount(p.total, lang), p.payee ?: "", p.date, p.parts.firstOrNull()?.categoryId, p.source,
     if (p.parts.size > 1 || p.parts.any { it.difference }) p.parts else emptyList(),
 )
 
-/** Cents as a figure to type over, `120.00`, which [StatementImport.amount] reads back the same. */
-fun typedAmount(c: Money): String {
+/**
+ * Cents as a figure to type over, with no grouping and the decimal mark of [lang]: `120.00`, Italian
+ * `120,00` (SPEC R16 Amounts), which [StatementImport.amount] reads back the same.
+ */
+fun typedAmount(c: Money, lang: Lang): String {
     val abs = if (c < 0) -c else c
-    return "${if (c < 0) "-" else ""}${abs / 100}.${(abs % 100).toString().padStart(2, '0')}"
+    val mark = if (lang == Lang.IT) ',' else '.'
+    return "${if (c < 0) "-" else ""}${abs / 100}$mark${(abs % 100).toString().padStart(2, '0')}"
 }
 
 /** The amount typed, in cents, read as a statement's amount is (SPEC R20); null for what is no amount. */
@@ -61,16 +66,21 @@ class EntryFlow {
     var started: Boolean by mutableStateOf(false)
         private set
 
+    /** A Save is being written: a second one waits for it, and the form is left only once it is stored. */
+    var saving: Boolean by mutableStateOf(false)
+
     fun start(today: LocalDate) {
         entry = newEntry(today)
         editing = null
         started = true
+        saving = false
     }
 
-    /** Payment [p] open in the split editor. */
-    fun split(p: Payment) {
-        entry = entryOf(p).splitStart()
+    /** Payment [p] open in the split editor, its amount typed in [lang]. */
+    fun split(p: Payment, lang: Lang) {
+        entry = entryOf(p, lang).splitStart()
         editing = p.id
         started = true
+        saving = false
     }
 }
