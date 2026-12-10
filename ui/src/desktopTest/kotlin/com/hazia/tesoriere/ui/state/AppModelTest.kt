@@ -100,6 +100,48 @@ class AppModelTest {
         assertFalse(again.storeError, "the next write that succeeds clears it")
     }
 
+    // SPEC:R141 SPEC:R145 (code review, L2)
+    @Test
+    fun `storeError survives a device theme change and a reload, and only a write that succeeds clears it`() = withScope {
+        val (repo, clock) = freshStore()
+        repo.createProfile("Main", "p-1")
+        val device = TestPlatform(dark = false)
+        val model = AppModel(repo, clock, { "x" }, device, this)
+        model.settled { it.profile != null }
+        model.update { error("disk full") }
+        model.settled { it.storeError }
+        device.deviceDark.value = true
+        assertTrue(model.settled { it.look.dark }.storeError, "the device's theme changing is no write")
+        clock.setDay(kotlinx.datetime.LocalDate(2027, 1, 1))
+        model.reload()
+        assertTrue(model.settled { it.today.year == 2027 }.storeError, "a read is no write")
+        model.setAccent(Accent.MAUVE)
+        assertFalse(model.settled { it.look.accent == Accent.MAUVE }.storeError)
+    }
+
+    // SPEC:R141 SPEC:R21 (code review: Save leaves the form on success only)
+    @Test
+    fun `a payment's saved callback runs once it is stored, and not when the write fails`() = withScope {
+        val (repo, clock) = freshStore()
+        repo.createProfile("Main", "p-1")
+        repo.update("p-1") { it.copy(categories = listOf(com.hazia.tesoriere.Fixture.category("groc", "Groceries").copy(profileId = "p-1"))) }
+        var n = 0
+        var failing = false
+        // an id that cannot be had stands for the store failing mid-write
+        val model = AppModel(repo, clock, { if (failing) error("disk full") else "pay-${++n}" }, TestPlatform(), this)
+        model.settled { it.profile != null }
+        val draft = com.hazia.tesoriere.payments.PaymentDraft(clock.today(), 1240, com.hazia.tesoriere.payments.PaymentSource.Savings, "Shop",
+            listOf(com.hazia.tesoriere.payments.Part("groc", 1240)))
+        var saved = 0
+        model.recordPayment(draft) { saved++ }.join()
+        assertEquals(1, saved)
+        assertEquals(1, repo.load("p-1")!!.payments.size)
+        failing = true
+        model.recordPayment(draft) { saved++ }.join()
+        assertEquals(1, saved, "a write that fails leaves the form where it is")
+        assertTrue(model.state.value.storeError)
+    }
+
     // SPEC:R16 SPEC:R20
     @Test
     fun `a reload reads the day again`() = withScope {

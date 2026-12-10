@@ -61,10 +61,14 @@ class EntryFlow {
     var started: Boolean by mutableStateOf(false)
         private set
 
+    /** A Save is being written: a second one waits for it, and the form is left only once it is stored. */
+    var saving: Boolean by mutableStateOf(false)
+
     fun start(today: LocalDate) {
         entry = newEntry(today)
         editing = null
         started = true
+        saving = false
     }
 
     /** Payment [p] open in the split editor. */
@@ -72,5 +76,6 @@ class EntryFlow {
         entry = entryOf(p).splitStart()
         editing = p.id
         started = true
+        saving = false
     }
 }

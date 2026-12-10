@@ -215,7 +215,7 @@ class AddPaymentScreenTest {
         waitForIdle()
         assertEquals(Screen.AddPayment, nav.current)
         onNodeWithTag("save").assertIsEnabled().performClick()
-        waitUntil(timeoutMillis = 5_000) { model.state.value.profile!!.payments.isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { model.state.value.profile!!.payments.isNotEmpty() && nav.current == Screen.AtPlace(Place.THIS_MONTH) }
         val p = runBlocking { repo.load("p-1") }!!.payments.single()
         assertEquals(cents("23.40"), p.total)
         assertEquals(listOf(Part("health", cents("23.40"))), p.parts)
@@ -258,7 +258,7 @@ class AddPaymentScreenTest {
                 onNodeWithText("Gifts").performClick()
                 waitForIdle()
                 onNodeWithTag("save").assertIsEnabled().performClick()
-                waitUntil(timeoutMillis = 5_000) { model.state.value.profile!!.payments.single().parts.size == 2 }
+                waitUntil(timeoutMillis = 5_000) { model.state.value.profile!!.payments.single().parts.size == 2 && nav.stack.value.size == 1 }
                 val p = runBlocking { repo.load("p-1") }!!.payments.single()
                 assertEquals("ikea", p.id, "the same payment, edited (SPEC R24)")
                 assertEquals(listOf(Part("household", cents("70.00")), Part("gifts", cents("50.00"))), p.parts)
