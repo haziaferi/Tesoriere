@@ -320,6 +320,19 @@ class BackupTest {
         assertEquals(BackupProblem.DAMAGED, refused(text(listOf(wrapped))))
     }
 
+    // SPEC:R131, R54 (code review 2026-12-07)
+    @Test fun `R131 a share from Savings below 0, past the total or on a source that is not a Goal, and a Goal holding below 0, are DAMAGED`() {
+        val d = world()
+        val cases = mapOf(
+            "from Savings -1.00" to d.copy(payments = listOf(goalPayment.copy(fromSavings = cents("-1.00")))),
+            "from Savings past the 20.20 total" to d.copy(payments = listOf(goalPayment.copy(fromSavings = cents("20.21")))),
+            "from Savings on a Savings payment" to d.copy(payments = listOf(receiptPayment.copy(fromSavings = cents("1.00")))),
+            "a Goal holding -0.01" to d.copy(goals = listOf(goal("trip", "Trip", saved = "-0.01"))),
+        )
+        for ((case, p) in cases) assertEquals(BackupProblem.DAMAGED, refused(text(listOf(p))), case)
+        assertIs<BackupResult.Ok>(Backup.validate(text(listOf(d.copy(payments = listOf(goalPayment.copy(fromSavings = cents("20.20"))))))))
+    }
+
     // SPEC:R131
     @Test fun `R131 an id used twice by one kind of record across the file is DAMAGED`() {
         val a = world()

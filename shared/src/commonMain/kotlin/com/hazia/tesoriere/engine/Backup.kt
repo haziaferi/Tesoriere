@@ -22,6 +22,7 @@ import com.hazia.tesoriere.model.TrashItem
 import com.hazia.tesoriere.payments.Part
 import com.hazia.tesoriere.payments.Payment
 import com.hazia.tesoriere.payments.Payments
+import com.hazia.tesoriere.payments.PaymentSource
 import com.hazia.tesoriere.receipts.ReceiptSettings
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
@@ -507,13 +508,15 @@ object Backup {
         )
     }
 
-    /** One Profile's records, in the file or in its Trash: each id new to its kind, each row's key read, each payment's parts as SPEC R23 says. */
+    /** One Profile's records, in the file or in its Trash: each id new to its kind, each row's key read, each payment as [payments] says, no Goal below 0. */
     private fun records(
         seen: Seen, id: String, goals: List<Goal>, categories: List<Category>, expenses: List<RecurringExpense>,
         accounts: List<Account>, transactions: List<Transaction>, shifts: List<Shift>, payments: List<Payment>,
     ) {
         rows(transactions)
         payments(payments)
+        // a Goal never holds less than nothing (SPEC R50, R52)
+        if (goals.any { it.saved < 0 }) throw Damaged()
         seen.add("profile", listOf(id)); seen.add("goal", goals.map { it.id }); seen.add("category", categories.map { it.id })
         seen.add("recurring expense", expenses.map { it.id }); seen.add("account", accounts.map { it.id })
         seen.add("transaction", transactions.map { it.id }); seen.add("shift", shifts.map { it.id })
@@ -523,7 +526,12 @@ object Backup {
     /** Every row's key is one the ledger reads (SPEC R51): every Savings figure reads them. */
     private fun rows(transactions: List<Transaction>) = transactions.forEach { if (TransactionKey.parse(it.key) == null) throw Damaged() }
 
-    private fun payments(payments: List<Payment>) = payments.forEach { if (!Payments.partsAddUp(it.total, it.parts)) throw Damaged() }
+    /** Each payment's parts add up (SPEC R23), and its share from Savings lies within its total, on a Goal's payment only (SPEC R54). */
+    private fun payments(payments: List<Payment>) = payments.forEach {
+        if (!Payments.partsAddUp(it.total, it.parts)) throw Damaged()
+        val most = if (it.source is PaymentSource.Goal) maxOf(0L, it.total) else 0L
+        if (it.fromSavings !in 0..most) throw Damaged()
+    }
 
     /**
      * The file's Trash (SPEC R130, R131), and how many of its items are left out: an item whose

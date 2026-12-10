@@ -15,8 +15,12 @@ import kotlinx.datetime.LocalDate
  */
 object Writes {
 
-    /** Money into a Goal; Savings moves by the opposite (SPEC R50). A Goal that does not exist gives [d] back unchanged. */
+    /**
+     * Money into a Goal; Savings moves by the opposite (SPEC R50). A Goal that does not exist, or an
+     * amount of 0 or less, which could take a Goal below 0, gives [d] back unchanged.
+     */
     fun goalQuickAdd(d: ProfileData, goalId: String, amount: Money, payee: String?, clock: Clock, txId: String, date: LocalDate? = null): ProfileData {
+        if (amount <= 0) return d
         val g = d.goals.firstOrNull { it.id == goalId } ?: return d
         val next = d.copy(goals = d.goals.map { if (it.id == goalId) it.copy(saved = it.saved + amount) else it })
         val note = payee ?: StoredLabels.fill(StoredLabels.TOWARD, g.name)
