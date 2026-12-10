@@ -59,4 +59,9 @@ tasks.withType<Test>().configureEach {
     systemProperty("user.language", "en")
     systemProperty("user.country", "US")
     systemProperty("tesoriere.root", rootProject.projectDir.absolutePath)
+    // a failure's own message reaches the CI log, which keeps no test report
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
 }
