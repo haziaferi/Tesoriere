@@ -373,7 +373,7 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 | Charts | every bar in the one bar colour (R149), each labelled with its category and amount, sorted by size, with no legend | R10, R149 |
 | Spent against plan | each category shows its spent and planned figures and one bar; the part past the plan is hatched in the same bar colour; no words for under or over the plan | R10, R11 |
 | Close on a review | top-left on the phone, top-right on the PC; the two need not match | R31, R107 |
-| Screen header | one shape on every screen; on the phone three rows: a button row (Close on the left, the screen's other buttons such as Later, Settings or Search on the right), then the title, then the line under it, each always there, empty or not, so the header keeps one height (117 dp) and the title one place at the left margin; on the PC the title and its line with the buttons on the right (96 dp); it grows only with the text size; no screen has a Back button: the system back gesture or button leaves Settings, as it leaves every other screen | R14 |
+| Screen header | one shape on every screen; on the phone three rows: a button row (Close on the left, the screen's other buttons such as Later, Settings or Search on the right), then the title, then the line under it, each always there, empty or not, so the header keeps one height (117 dp) and the title one place at the left margin; on the PC the title and its line with the buttons on the right (96 dp); it grows only with the text size; a name the user, a bank or another app gave (a payee, a category, an expense, a file name) that would make the title or its line take more than one line is cut in the middle with "…", keeping its start and end, so the header keeps its height (owner, 2026-12-10); no screen has a Back button: the system back gesture or button leaves Settings, as it leaves every other screen | R14 |
 | Bottom action and system bands | on the phone the screen's one action sits in one spot at the very bottom of every screen, the same size and place everywhere; above it the bottom bar on This month, Ledger, Plan and Reports, or on a task screen a strip of the same height holding that task's controls or totals; at larger text the strip grows upward with its text, as the header does, its foot staying on the action's spot; while a note above the action says what keeps it off (money left to file, a category still missing in an import), the spot grows upward to hold the note, its foot staying in place; a screen with no action leaves the spot empty; everything else moves around them; nothing tappable sits in the status bar's band at the top or the gesture bar's band at the bottom, whose sizes the app reads from the device (32 and 24 dp in the mockups, 48 dp for a 3-button bar) | R14 |
 | Themes | light and dark, following the device, with an override in the settings | R10 |
 | Tap targets | at least 40 dp on phone and PC, Chatelaine's floor | R14 |
@@ -397,7 +397,7 @@ Sci-Fin is a budgeting app built against the failure modes of typical budgeting 
 
 **Not:** A ranked set of variants per screen in the first version: the owner set a quick first version, refined afterwards.
 
-**Since:** 2026-12-03 · owner · agreed rewording
+**Since:** 2026-12-10 · owner · agreed rewording
 
 ### D-R149 · Palette
 

@@ -441,3 +441,4 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-03 · R16 · changed · Wording: count forms no mockup shows listed on the review page; 1° in short dates too · owner
 - 2026-12-03 · R26 · changed · an accepted pair is recorded at once, before Confirm, as R118 and R119 have it · owner
 - 2026-12-03 · R16 · changed · Statement import: Close top right on the PC; closing records nothing but an accepted pair · owner
+- 2026-12-10 · R16 · changed · Screen header: a name too long for one line is cut in the middle with …, so the header keeps its height · owner
