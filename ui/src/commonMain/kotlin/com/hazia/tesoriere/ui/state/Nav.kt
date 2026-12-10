@@ -74,6 +74,16 @@ class Nav(start: Screen = Screen.AtPlace(Place.THIS_MONTH)) {
     }
 
     /**
+     * Opens the picker or step [s]; one of its kind already shown is replaced, not stacked: on the PC
+     * the screen beside a panel stays clickable, so a second field can be opened from it (SPEC R16).
+     */
+    fun panel(s: Screen) {
+        val st = _stack.value
+        val top = st.last()
+        _stack.value = if (top::class == s::class) st.dropLast(1) + s else st + s
+    }
+
+    /**
      * Asked first by [systemBack] with the screen shown: true when it took the gesture itself, as the
      * receipt review does, leaving through its Close (SPEC R33). Set by the app while it is shown.
      */

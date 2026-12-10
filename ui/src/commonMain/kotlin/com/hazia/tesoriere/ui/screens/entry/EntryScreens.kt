@@ -97,7 +97,8 @@ fun EntryScreens(
 ) {
     val top = stack.last()
     val pick = top as? Screen.Pick
-    val under = if (pick != null) stack.getOrNull(stack.size - 2) else top
+    // the form is the last screen that is not a picker, even if pickers ever stack
+    val under = stack.lastOrNull { it !is Screen.Pick } ?: top
     val width = if (under is Screen.Split) 380.dp else 420.dp
     // New category opens the category editor, which comes with phase 2's Task 17b
     val picker: @Composable (Boolean) -> Unit = { ph -> pick?.let { EntryPicker(it, d, flow, today, ph, lang, back, newCategory = {}, width) } }

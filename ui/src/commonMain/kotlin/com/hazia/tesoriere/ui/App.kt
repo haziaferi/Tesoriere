@@ -242,7 +242,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
                 LaunchedEffect(Unit) { leaveReview(model, nav) }
                 thisMonth(null)
             } else {
-                ReceiptReviewScreens(r, ui.app, d, screen, ui.today, phone, ui.lang, go = nav::go, back = { nav.back() }, nav = places)
+                ReceiptReviewScreens(r, ui.app, d, screen, ui.today, phone, ui.lang, go = nav::panel, back = { nav.back() }, nav = places)
             }
         }
         // the statement import (SPEC R16 Statement import): with no import open, or once it ended, back to This month
@@ -256,7 +256,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
                 // a place or Settings from the rail leaves as Close does; nothing while a write runs
                 val exit = { to: Screen -> if (m.close() == CloseOutcome.CLOSED) { leaveStatement(model, nav); nav.go(to) } }
                 StatementScreens(
-                    m, d, ui.trashed, screen, ui.today, phone, ui.lang, go = nav::go, back = { nav.back() },
+                    m, d, ui.trashed, screen, ui.today, phone, ui.lang, go = nav::panel, back = { nav.back() },
                     nav = PlaceNav(onPlace = { exit(Screen.AtPlace(it)) }, onSettings = { exit(Screen.Settings) }),
                     behind = { thisMonth(null) }, pickAnother = { model.openStatement {} },
                     openWaiting = { f, t -> if (model.startPairReview(f, t)) nav.go(Screen.ReceiptReview) }, waiting = inbox.ready,
@@ -295,7 +295,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             d, stack, entry, ui.today, place, phone, ui.lang,
             EntryActions(
                 change = { entry.entry = it },
-                pick = { what, part -> nav.go(Screen.Pick(what, part)) },
+                pick = { what, part -> nav.panel(Screen.Pick(what, part)) },
                 split = { entry.entry = entry.entry.splitStart(); nav.go(Screen.Split(entry.editing)) },
                 save = { draft ->
                     entry.editing?.let { model.editPayment(it, draft) } ?: model.recordPayment(draft)
