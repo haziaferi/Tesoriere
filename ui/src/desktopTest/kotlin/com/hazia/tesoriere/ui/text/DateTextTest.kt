@@ -26,4 +26,21 @@ class DateTextTest {
         assertEquals("Wednesday 30 December 2026", DateText.dayLong(LocalDate(2026, 12, 30), Lang.EN, currentYear = 2027))
         assertEquals("mercoledì 30 dicembre 2026", DateText.dayLong(LocalDate(2026, 12, 30), Lang.IT, currentYear = 2027))
     }
+
+    // SPEC:R07 SPEC:R16
+    @Test
+    fun `a statement's days read as one month, across months and across years`() {
+        val d = { m: Int, n: Int -> LocalDate(2026, m, n) }
+        assertEquals("1–14 December", DateText.range(d(12, 1), d(12, 14), Lang.EN))
+        assertEquals("1°–14 dicembre", DateText.range(d(12, 1), d(12, 14), Lang.IT))
+        assertEquals("28 November–14 December", DateText.range(d(11, 28), d(12, 14), Lang.EN))
+        assertEquals("28 novembre–14 dicembre", DateText.range(d(11, 28), d(12, 14), Lang.IT))
+        assertEquals("28 December 2025–14 January 2026", DateText.range(LocalDate(2025, 12, 28), d(1, 14), Lang.EN))
+        assertEquals("28 dicembre 2025–14 gennaio 2026", DateText.range(LocalDate(2025, 12, 28), d(1, 14), Lang.IT))
+        assertEquals("14 December", DateText.range(d(12, 14), d(12, 14), Lang.EN))
+        // a row's day: the first of a month is 1° in Italian, as the mockups' rows write it
+        assertEquals("1° dic", DateText.rowDay(d(12, 1), Lang.IT))
+        assertEquals("1 Dec", DateText.rowDay(d(12, 1), Lang.EN))
+        assertEquals("14 dic", DateText.rowDay(d(12, 14), Lang.IT))
+    }
 }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -28,6 +29,7 @@ import com.hazia.tesoriere.ui.screens.ledger.ledgerLines
 import com.hazia.tesoriere.ui.screens.plan.PlanActions
 import com.hazia.tesoriere.ui.screens.plan.PlanScreen
 import com.hazia.tesoriere.ui.screens.plan.planState
+import com.hazia.tesoriere.ui.screens.receipt.ReceiptReviewScreens
 import com.hazia.tesoriere.ui.screens.reports.ReportsActions
 import com.hazia.tesoriere.ui.screens.reports.ReportsScreen
 import com.hazia.tesoriere.ui.screens.reports.reportsState
@@ -39,11 +41,15 @@ import com.hazia.tesoriere.ui.screens.settings.DataRow
 import com.hazia.tesoriere.ui.screens.settings.SettingsActions
 import com.hazia.tesoriere.ui.screens.settings.SettingsScreen
 import com.hazia.tesoriere.ui.screens.settings.settingsState
+import com.hazia.tesoriere.ui.screens.statement.StatementScreens
+import com.hazia.tesoriere.ui.screens.thismonth.ReceiptsRefused
 import com.hazia.tesoriere.ui.screens.thismonth.ThisMonthActions
 import com.hazia.tesoriere.ui.screens.thismonth.ThisMonthScreen
+import com.hazia.tesoriere.ui.screens.thismonth.receiptsRow
 import com.hazia.tesoriere.ui.screens.thismonth.thisMonthState
 import com.hazia.tesoriere.ui.state.AppModel
 import com.hazia.tesoriere.ui.state.AppUi
+import com.hazia.tesoriere.ui.state.CloseOutcome
 import com.hazia.tesoriere.ui.state.EntryFlow
 import com.hazia.tesoriere.ui.state.Nav
 import com.hazia.tesoriere.ui.state.Screen
@@ -69,6 +75,16 @@ fun TesoriereApp(model: AppModel, nav: Nav) {
     // (PR D whole-branch review, M2); a file still being read is let go once the read ends (PR D gap fixes, 2)
     val reading by model.reading.collectAsState()
     LaunchedEffect(stack, reading) { if (stack.none { it.isSciFin() } && !reading) model.sciFin.clear() }
+    // any way out of the receipt review lets it go; the back gesture leaves it through its Close, asking first (SPEC R33)
+    LaunchedEffect(stack) { if (stack.none { it.isReceipt() }) model.endReview() }
+    // any way out of the statement import lets it go; a statement being read is let go once its read ends
+    val statementReading by model.statementReading.collectAsState()
+    LaunchedEffect(stack, statementReading) { if (stack.none { it.isStatement() } && !statementReading) model.endStatement() }
+    DisposableEffect(nav, model) {
+        val hook = { s: Screen -> receiptBack(model, s) }
+        nav.onSystemBack = hook
+        onDispose { if (nav.onSystemBack === hook) nav.onSystemBack = null }
+    }
     TesoriereTheme(ui.look.dark, ui.look.accent) {
         CompositionLocalProvider(LocalStrings provides ui.strings) {
             BoxWithConstraints(Modifier.fillMaxSize().background(LocalPalette.current.page)) {
@@ -174,10 +190,7 @@ private fun SciFinScreens(
     else SciFinImportScreen(sciFin, phone, ui.lang, import, behind = behind, panel = panel, panelAction = screen is Screen.SciFinNew, writing = adding, railPlaces = places != null)
 }
 
-/**
- * A button whose screen comes with a later part of phase 2 (the receipt review and the statement
- * import in PR E) or waits for the second set of mockups (Task 5): it does nothing yet.
- */
+/** A button whose screen waits for a later part of phase 2 or the second set of mockups (Task 5): it does nothing yet. */
 private val LATER: () -> Unit = {}
 
 @Composable
@@ -187,22 +200,69 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
     val place = (stack.first() as? Screen.AtPlace)?.place ?: Place.THIS_MONTH
     val addPayment = { entry.start(ui.today); nav.go(Screen.AddPayment) }
     val reading by model.reading.collectAsState()
+    val statementReading by model.statementReading.collectAsState()
+    val inbox by model.receipts.waiting.collectAsState()
+    // the folder named once per reference, not on every composition (Task 15 review, L6)
+    val folderRef = d.receiptSettings?.folder
+    val folderShown = remember(folderRef) { folderRef?.let(model::folderName) }
     val settings = @Composable {
         SettingsScreen(
-            settingsState(d, ui.app, ui.choices, ui.deviceLang, ui.device).copy(reading = reading), phone, ui.lang,
-            // the theme, language and folder steps, the links on the phone and a link's change
-            // wait for the second set of mockups (Task 5); the data rows but the import for phase 2b
-            SettingsActions(theme = LATER, accent = model::setAccent, language = LATER, folder = LATER, links = LATER,
+            settingsState(d, ui.app, ui.choices, ui.deviceLang, ui.device) { ref -> if (ref == folderRef) folderShown ?: ref else model.folderName(ref) }
+                .copy(reading = reading), phone, ui.lang,
+            // the theme and language steps, the links on the phone and a link's change wait for the
+            // second set of mockups (Task 5); the data rows but the import for phase 2b. The folder
+            // row opens the system's folder picker (SPEC R28)
+            SettingsActions(theme = LATER, accent = model::setAccent, language = LATER, folder = model::chooseReceiptFolder, links = LATER,
                 link = { LATER() }, data = { if (it == DataRow.SCIFIN) openSciFinFrom(model, nav) }, nav = places),
         )
     }
-    when (screen) {
-        Screen.AtPlace(Place.THIS_MONTH) -> ThisMonthScreen(
-            // the receipt folder is read from phase 2's Task 15: until then none is counted
-            thisMonthState(d, waiting = 0, lastReceipt = null, today = ui.today), phone, ui.lang,
-            // a category's detail on the phone waits for the second set of mockups (Task 5)
-            ThisMonthActions(review = LATER, import = LATER, add = addPayment, settings = { nav.go(Screen.Settings) }, category = { LATER() }, nav = places),
+    val thisMonth = @Composable { panel: (@Composable () -> Unit)? ->
+        ThisMonthScreen(
+            thisMonthState(d, receiptsRow(d, ui.app, inbox), ui.today), phone, ui.lang,
+            // a category's detail on the phone waits for the second set of mockups (Task 5); Review
+            // opens the receipts waiting now, one at a time (SPEC R16 Receipt review)
+            ThisMonthActions(review = { if (model.startReview()) nav.go(Screen.ReceiptReview) }, import = { openStatementFrom(model, nav) }, add = addPayment, settings = { nav.go(Screen.Settings) }, category = { LATER() }, nav = places,
+                choose = model::chooseReceiptFolder, refused = { nav.go(Screen.ReceiptsRefused) }, busy = statementReading),
+            panel,
         )
+    }
+    when (screen) {
+        Screen.AtPlace(Place.THIS_MONTH) -> thisMonth(null)
+        // the files not taken (SPEC R30): a task screen on the phone, a panel beside This month on the PC
+        Screen.ReceiptsRefused -> {
+            val list = @Composable { ReceiptsRefused(inbox.refused, phone, onClose = { nav.back() }) }
+            if (phone) list() else thisMonth(list)
+        }
+        // the receipt review (SPEC R16): with no review open, or none left in it, back to where it was opened
+        Screen.ReceiptReview, is Screen.ReceiptStep -> {
+            val review by model.review.collectAsState()
+            val r = review
+            // only whether a receipt is left: the view itself is worked out once, by the review's screens (Task 16 review, lows)
+            if (r == null || r.done || r.current() == null) {
+                LaunchedEffect(Unit) { leaveReview(model, nav) }
+                thisMonth(null)
+            } else {
+                ReceiptReviewScreens(r, ui.app, d, screen, ui.today, phone, ui.lang, go = nav::go, back = { nav.back() }, nav = places)
+            }
+        }
+        // the statement import (SPEC R16 Statement import): with no import open, or once it ended, back to This month
+        Screen.StatementImport, is Screen.StatementStep -> {
+            val open by model.statement.collectAsState()
+            val m = open
+            if (m == null || m.done) {
+                LaunchedEffect(Unit) { leaveStatement(model, nav) }
+                thisMonth(null)
+            } else {
+                // a place or Settings from the rail leaves as Close does; nothing while a write runs
+                val exit = { to: Screen -> if (m.close() == CloseOutcome.CLOSED) { leaveStatement(model, nav); nav.go(to) } }
+                StatementScreens(
+                    m, d, ui.trashed, screen, ui.today, phone, ui.lang, go = nav::go, back = { nav.back() },
+                    nav = PlaceNav(onPlace = { exit(Screen.AtPlace(it)) }, onSettings = { exit(Screen.Settings) }),
+                    behind = { thisMonth(null) }, pickAnother = { model.openStatement {} },
+                    openWaiting = { f, t -> if (model.startPairReview(f, t)) nav.go(Screen.ReceiptReview) }, waiting = inbox.ready,
+                )
+            }
+        }
         Screen.AtPlace(Place.LEDGER) -> {
             val lines = ledgerLines(d, ui.today.ymKey())
             var picked by remember { mutableStateOf<String?>(null) }
@@ -246,7 +306,6 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             ),
             back = { nav.back() },
         )
-        // the screens of PR E
         else -> Unit
     }
 }
@@ -261,4 +320,59 @@ private fun Screen.isSciFin() = this == Screen.SciFinImport || this is Screen.Sc
 private fun openSciFinFrom(model: AppModel, nav: Nav) {
     val from = nav.current
     model.openSciFin { if (nav.current == from) nav.go(Screen.SciFinImport) }
+}
+
+/** The statement import's screens: the rows and their steps. */
+private fun Screen.isStatement() = this == Screen.StatementImport || this is Screen.StatementStep
+
+/**
+ * Opens a bank statement from the screen shown, and the import over it once the file is read; a
+ * place picked meanwhile on the PC's rail stays shown, and the file is let go.
+ */
+private fun openStatementFrom(model: AppModel, nav: Nav) {
+    val from = nav.current
+    model.openStatement { if (nav.current == from) nav.go(Screen.StatementImport) }
+}
+
+/** Leaves the statement import for the screen it was opened from, and lets it go. */
+private fun leaveStatement(model: AppModel, nav: Nav) {
+    while (nav.current.isStatement()) {
+        if (!nav.back()) break
+    }
+    model.endStatement()
+}
+
+/** The receipt review's screens: the review and its steps. */
+private fun Screen.isReceipt() = this == Screen.ReceiptReview || this is Screen.ReceiptStep
+
+/**
+ * Leaves the receipt review for the screen it was opened from, or for the place or Settings the
+ * rail was asked for, and lets the review go.
+ */
+private fun leaveReview(model: AppModel, nav: Nav) {
+    val to = model.review.value?.exitTo
+    while (nav.current.isReceipt()) {
+        if (!nav.back()) break
+    }
+    model.endReview()
+    to?.let(nav::go)
+}
+
+/**
+ * The system's back gesture on the review (SPEC R16, R33): it leaves through Close, which asks first
+ * when the review holds changes; on a question shown, it stays in the review. A step goes back as usual.
+ * On the statement import it asks nothing (SPEC R16), but does nothing while a write runs, and a
+ * Goal-short question shown goes first.
+ */
+private fun receiptBack(model: AppModel, s: Screen): Boolean {
+    if (s == Screen.StatementImport) {
+        // the import asks nothing on the way out (SPEC R16), but waits for a write under way, and a question shown goes first
+        val m = model.statement.value ?: return false
+        if (m.goalAsk != null) { m.stay(); return true }
+        return m.close() == CloseOutcome.BUSY
+    }
+    if (s != Screen.ReceiptReview) return false
+    val r = model.review.value ?: return false
+    if (r.asking != null || r.goalAsk != null) r.stay() else r.close()
+    return true
 }

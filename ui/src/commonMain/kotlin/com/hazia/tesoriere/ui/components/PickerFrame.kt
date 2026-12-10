@@ -38,8 +38,8 @@ import androidx.compose.foundation.layout.heightIn
  */
 @Composable
 fun PickerFrame(
-    title: String,
-    line: String?,
+    title: CharSequence,
+    line: CharSequence?,
     phone: Boolean,
     onClose: () -> Unit,
     action: (@Composable () -> Unit)? = null,
@@ -60,8 +60,9 @@ fun PickerFrame(
     ) {
         Row(Modifier.fillMaxWidth().ruleBelow().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
-                Txt(title, TesoriereType.title)
-                Txt(line ?: "", TesoriereType.small, p.secondary)
+                // the PC panel has no pinned height: its title and line wrap, names whole (SPEC R16 Screen header covers the screen's header)
+                Txt(title.toString(), TesoriereType.title)
+                Txt(line?.toString() ?: "", TesoriereType.small, p.secondary)
             }
             QuietButton(s.close, Modifier.testTag("close"), onClose)
         }
@@ -82,6 +83,14 @@ fun PickRow(label: String, sub: String?, current: Boolean, end: String? = null, 
     TapRow(onClick, if (current) Modifier.background(p.selected).drawBehind { drawRect(ink, size = size.copy(width = 3.dp.toPx())) } else Modifier) {
         Line2({ Txt(label, TesoriereType.strong) }, { if (end != null) Txt(end, TesoriereType.strong, align = TextAlign.End) })
         if (sub != null) Txt(sub, TesoriereType.small, p.secondary)
+    }
+}
+
+/** A note over a picker's list (the mockups' `row rule-b small`): small text, a rule below. */
+@Composable
+fun NoteRow(text: String) {
+    Box(Modifier.fillMaxWidth().ruleBelow().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Txt(text, TesoriereType.small, LocalPalette.current.secondary)
     }
 }
 

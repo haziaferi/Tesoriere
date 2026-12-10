@@ -33,9 +33,23 @@ object It : Strings {
     override val addPayment = "Aggiungi pagamento"
     override val spentAgainstPlan = "Speso rispetto al piano"
     override val latestInLedger = "Ultimi nel registro"
-    override fun receiptsWaiting(n: Int) = "${n(n, "scontrino", "scontrini")} in attesa"
+    override fun receiptsWaiting(n: Int) = if (n == 0) "Nessuno scontrino in attesa" else "${n(n, "scontrino", "scontrini")} in attesa"
     override fun fromChatelaineLast(day: String) = "Da Chatelaine, l’ultimo ${del(day)}"
     override fun lastImportedFor(month: String) = "Ultimo importato: $month"
+    override val noReceiptFolderChosen = "Nessuna cartella scontrini scelta"
+    override val choose = "Scegli"
+    override val receiptFolderNotFound = "Cartella scontrini non trovata"
+    override val chooseAgain = "Scegli di nuovo"
+    override val show = "Mostra"
+    override val filesStayInFolder = "Restano nella cartella; non è stato registrato nulla."
+    override val filesNotTaken = "File non presi"
+    override val filesNotTakenNote = "Questi file restano nella cartella e non è stato registrato nulla."
+    override val cannotBeRead = "Non si può leggere"
+    override fun folderGone(folder: String) = "$folder non c’è più o non è più consentita. Nessuno scontrino è stato registrato."
+    override fun filesNotTakenCount(n: Int) = "$n file ${if (n == 1) "non preso" else "non presi"}"
+    override fun folderFiles(n: Int) = "$n file della cartella scontrini"
+    override fun needsNewerFormat(version: Int) = "Serve un Tesoriere più recente: formato $version"
+    override fun inCurrency(file: String, profile: String) = "In $file; questo Profilo è in $profile"
     override fun savingsLine(held: String, goals: Int, coverageDays: Int?) = listOfNotNull(
         if (goals > 0) "$held messi da parte in ${n(goals, "obiettivo", "obiettivi")}" else null,
         coverageDays?.let { "copre circa ${days(it)}" },
@@ -65,12 +79,48 @@ object It : Strings {
         "${n(lines, "riga", "righe")} da ${n(categories, "categoria", "categorie")} di Chatelaine"
     override fun unlinkedNote(lines: Int) = "Nuova in Chatelaine, qui non c’è una categoria con questo nome. " +
         if (lines == 1) "La sua riga non ha ancora categoria." else "Le sue $lines righe non hanno ancora categoria."
-    override fun needsCategory(name: String) = "$name ha bisogno di una categoria prima di registrare."
+    override fun unlinkedMovedNote(lines: Int) = "Nuova in Chatelaine, qui non c’è una categoria con questo nome. " +
+        if (lines == 1) "La sua riga ha una categoria in questo scontrino; non viene collegato nulla."
+        else "Le sue $lines righe hanno una categoria in questo scontrino; non viene collegato nulla."
+    override fun needsCategory(names: List<String>) =
+        "${joined(names, "e")} ${if (names.size == 1) "ha" else "hanno"} bisogno di una categoria prima di registrare."
     override fun record(total: String) = "Registra $total"
     override fun noCategoryYet(name: String) = "$name: ancora senza categoria"
-    override fun closeReceiptBody(linesMoved: Int) =
-        if (linesMoved == 1) "La modifica andrà persa: 1 riga spostata in un’altra categoria. Lo scontrino resta in attesa."
-        else "Le modifiche andranno perse: $linesMoved righe spostate in un’altra categoria. Lo scontrino resta in attesa."
+    override fun closeReceiptBody(linesMoved: Int, source: String?, links: List<Pair<String, String>>, added: List<String>): String {
+        val pieces = listOfNotNull(
+            if (linesMoved == 1) "1 riga spostata in un’altra categoria" else if (linesMoved > 1) "$linesMoved righe spostate in un’altra categoria" else null,
+            source?.let { "la fonte cambiata in $it" },
+        ) + links.map { (c, t) -> "$c collegata a $t" } +
+            listOfNotNull(if (added.isEmpty()) null else "${joined(added, "e")} ${if (added.size == 1) "aggiunta come categoria" else "aggiunte come categorie"}")
+        val one = linesMoved + (if (source != null) 1 else 0) + links.size + added.size == 1
+        return "${if (one) "La modifica andrà persa" else "Le modifiche andranno perse"}: ${pieces.joinToString(", ")}. Lo scontrino resta in attesa."
+    }
+    override val leaveForLater = "Lasciare questo scontrino per dopo?"
+    override val laterAndLose = "Dopo, e perdi le modifiche"
+    override fun lineLabel(name: String, pack: String?, quantity: Int) =
+        (if (quantity > 1) "$quantity × " else "") + name + (pack?.let { ", $it" } ?: "")
+    override fun namesDiffer(chatelaine: String, category: String) = "In Chatelaine si chiama $chatelaine; qui è collegata a $category."
+    override fun renameInChatelaine(chatelaine: String, category: String) =
+        "$chatelaine è collegata a $category. Rinominala $category in Chatelaine perché i nomi coincidano."
+    override fun addedAsCategory(name: String) = "$name aggiunta come categoria."
+    override val bankRowToPair = "Riga bancaria da abbinare"
+    override fun nameAndDay(name: String, day: String) = "$name, $day"
+    override fun fromTheBank(categories: List<String>) =
+        "${categories.joinToString(", ")}, dalla banca · abbinare lo registra subito, come un solo pagamento"
+    override fun pairsWithBankRow(text: String, day: String, amount: String) = "Si abbina alla riga bancaria $text ${del(day)}, $amount"
+    override val fileTheDifference = "Archivia la differenza"
+    override val moveALine = "Sposta una riga"
+    override fun nowIn(category: String) = "ora in $category"
+    override val inNoCategoryYet = "senza categoria"
+    override fun movesKeepsLink(chatelaine: String) = "Sposta la riga solo in questo scontrino. $chatelaine di Chatelaine resta collegata come prima."
+    override fun movesStaysUnlinked(chatelaine: String) = "Sposta la riga solo in questo scontrino. $chatelaine di Chatelaine resta senza collegamento."
+    override fun linkNamed(name: String) = "Collega $name"
+    override fun chatelaineCategoryWith(lines: Int) = "Di Chatelaine · ${n(lines, "riga", "righe")} in questo scontrino"
+    override fun linkNote(name: String) =
+        "$name di Chatelaine va nella categoria che scegli, in questo scontrino e nei prossimi. Puoi cambiarlo nelle impostazioni."
+    override val addACategory = "Aggiungi una categoria"
+    override val planPerMonth = "Piano al mese"
+    override fun filedHere(name: String) = "$name di Chatelaine verrà archiviata qui, in questo scontrino e nei prossimi."
 
     override val suggestedReceipt = "Scontrino suggerito"
     override val pair = "Abbina"
@@ -88,11 +138,36 @@ object It : Strings {
     override val statusToRecord = "Da registrare"
     override val statusMoneyIn = "Entrata nei Risparmi, non reddito"
     override val statusRecordedAlready = "Già registrato: spunta solo per registrarlo di nuovo"
-    override fun statementLine(bank: String, range: String, rows: Int) = "$bank · $range · ${n(rows, "riga", "righe")}"
-    override fun recordRows(n: Int, out: String, inn: String) = "Registra ${n(n, "riga", "righe")}: $out escono, $inn entrano"
-    override fun statementStrip(ticked: Int, pairs: Int, recorded: Int) =
-        "${n(ticked, "spuntata", "spuntate")} · ${n(pairs, "abbinamento", "abbinamenti")} in attesa · " +
-            n(recorded, "già registrata", "già registrate")
+    override fun statementLine(file: String, range: String, rows: Int) = "$file · $range · ${n(rows, "riga", "righe")}"
+    override fun recordRows(n: Int, out: String?, inn: String?) =
+        "Registra ${n(n, "riga", "righe")}: " + listOfNotNull(out?.let { "$it escono" }, inn?.let { "$it entrano" }).joinToString(", ")
+    override fun statementStrip(ticked: Int, pairs: Int, recorded: Int) = listOfNotNull(
+        n(ticked, "spuntata", "spuntate").takeIf { ticked > 0 },
+        "${n(pairs, "abbinamento", "abbinamenti")} in attesa".takeIf { pairs > 0 },
+        n(recorded, "già registrata", "già registrate").takeIf { recorded > 0 },
+    ).joinToString(" · ")
+    override val statusPaired = "Abbinato: registrato come un solo pagamento"
+    override val statusRecurring = "Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo"
+    override val paired = "Abbinate"
+    override val nothingToRecord = "Niente da registrare"
+    override val noBankRowsFound = "Nessuna riga bancaria trovata"
+    override val statementFormats = "Tesoriere legge estratti CSV con una colonna di data e una di importo, ed estratti OFX. Non è stato registrato nulla."
+    override val pairGone = "Questo abbinamento non si può più registrare."
+    override val noReceiptsToPair = "Nessuno scontrino da abbinare."
+    override val waiting = "in attesa"
+    override val recorded = "registrato"
+    override val receipt = "Scontrino"
+    override fun rowsNeedCategory(n: Int) =
+        "${n(n, "riga", "righe")} ${if (n == 1) "ha" else "hanno"} bisogno di una categoria prima di registrare."
+    override fun categoryDeletedSince(names: List<String>, amount: String) =
+        if (names.size == 1) "${names.single()} è stata eliminata: scegli una categoria per i suoi $amount."
+        else "${joined(names, "e")} sono state eliminate: scegli una categoria per i loro $amount."
+    /** `dal 6 al 9 dicembre`, `dall’8 all’11 dicembre`, `dal 1° al 3 dicembre`. */
+    override fun pairByHandNote(from: String, to: String, within: String) =
+        "Prima gli scontrini ${if (elides(from)) "dall’$from" else "dal ${first(from)}"} ${if (elides(to)) "all’$to" else "al ${first(to)}"} " +
+            "con un totale entro $within; si può scegliere qualsiasi scontrino."
+    override fun pairWith(store: String, day: String) = "Abbina ${a(store)}, $day"
+    override fun toPairWith(text: String, day: String) = "Da abbinare ${a(text)}, $day"
     override fun pairsWithReceipt(store: String, day: String, total: String) = "Si abbina allo scontrino $store ${del(day)}, $total"
     override fun difference(amount: String) = "Differenza $amount"
     override fun suggestionLine(categories: List<String>) =

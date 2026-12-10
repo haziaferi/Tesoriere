@@ -13,14 +13,21 @@ import com.hazia.tesoriere.model.CopySchedule
 import com.hazia.tesoriere.model.LanguageChoice
 import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.model.ThemeChoice
+import com.hazia.tesoriere.pairing.Pairing
 import com.hazia.tesoriere.payments.PaymentDraft
 import com.hazia.tesoriere.payments.Payments
+import com.hazia.tesoriere.receipts.ReceiptFile
+import com.hazia.tesoriere.receipts.ReceiptReview
+import com.hazia.tesoriere.receipts.Receipts
+import com.hazia.tesoriere.statements.ReviewRow
+import com.hazia.tesoriere.statements.StatementImport
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.text.resolve
 import com.hazia.tesoriere.ui.text.strings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +38,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
+import kotlin.concurrent.Volatile
 
 /** The colours in force: dark or light, and the accent (SPEC R16 Themes, R149). */
 data class Look(val dark: Boolean, val accent: Accent)
@@ -101,6 +109,151 @@ class AppModel(
     private val _state = MutableStateFlow(compose(null, null, LookChoices(), notices, loading = true))
     val state: StateFlow<AppUi> = _state.asStateFlow()
 
+    /** The receipts counted in the receipt folder (SPEC R29): scanned on open, on return and on a folder change. */
+    val receipts = ReceiptInbox(this, platform)
+
+    private val _review = MutableStateFlow<ReceiptReviewModel?>(null)
+
+    /**
+     * The receipt review open (SPEC R16 Receipt review), held here beside the way back, above the
+     * Activity, as [entry] is, so a recreated Activity finds it as it was; null when none is open.
+     */
+    val review: StateFlow<ReceiptReviewModel?> = _review.asStateFlow()
+
+    /** Opens the review on [queue], the receipts waiting now by default; false, and nothing opened, when none waits. */
+    fun startReview(queue: List<ReceiptFile> = receipts.waiting.value.ready): Boolean {
+        if (queue.isEmpty()) return false
+        _review.value?.end()
+        _review.value = ReceiptReviewModel(queue, this)
+        return true
+    }
+
+    /** The review let go: a write it started still lands, but nothing of it applies to a review (PR D review lessons). */
+    fun endReview() {
+        _review.value?.end()
+        _review.value = null
+    }
+
+    /**
+     * Records [r] as a payment (SPEC R115) through the repository's updateWithApp with [Receipts.confirm].
+     * Here and in the writes below, [finished] runs inside the write's job as it ends, so the write is
+     * over for its model before [awaitWrites] returns (PR E review, L2).
+     */
+    internal fun confirmReceipt(r: ReceiptReview, finished: () -> Unit = {}): Job =
+        writeThen({ repo, id -> repo.updateWithApp(id) { app, d -> app to Receipts.confirm(app, d, r, clock, ids()) } }, null, finished)
+
+    /** Pairs [r] with bank payment [paymentId] (SPEC R38, R119) through the repository's updateWithApp with [Pairing.pairReceiptWithPayment]. */
+    internal fun pairReceipt(paymentId: String, r: ReceiptReview, differenceCategoryId: String?, finished: () -> Unit = {}): Job = writeThen({ repo, id ->
+        repo.updateWithApp(id) { app, d -> app to Pairing.pairReceiptWithPayment(app, d, paymentId, r, differenceCategoryId, clock, ids()) }
+    }, null, finished)
+
+    /**
+     * Opens the review of [file], a receipt waiting, from the statement's Pair by hand (SPEC R40):
+     * its Record records it and pairs it with [target]'s bank row in one write.
+     */
+    fun startPairReview(file: ReceiptFile, target: BankPairTarget): Boolean {
+        _review.value?.end()
+        _review.value = ReceiptReviewModel(listOf(file), this, target)
+        return true
+    }
+
+    /**
+     * Records [r] (SPEC R115) and pairs its payment with bank row [row] of import review [review]
+     * (SPEC R40, R119) in one updateWithApp: [Receipts.confirm], then [Pairing.pairBankWithPayment].
+     * Should either be refused, nothing is written. [paired] is told the review the engine gives back.
+     */
+    internal fun confirmReceiptAndPairBank(
+        r: ReceiptReview, row: ReviewRow, review: List<ReviewRow>, differenceCategoryId: String?, finished: () -> Unit = {},
+        paired: (List<ReviewRow>) -> Unit,
+    ): Job {
+        var named: List<ReviewRow>? = null
+        return writeThen({ repo, id ->
+            repo.updateWithApp(id) { app, d ->
+                val pid = ids()
+                val recorded = Receipts.confirm(app, d, r, clock, pid)
+                if (recorded === d) return@updateWithApp app to d
+                val p = Pairing.pairBankWithPayment(recorded, pid, row, differenceCategoryId, clock, ids(), review)
+                if (p.data === recorded) app to d else { named = p.review; app to p.data }
+            }
+        }, { named?.let(paired) }, finished)
+    }
+
+    /**
+     * Pairs bank row [row] of import review [review] with receipt payment [paymentId] (SPEC R38,
+     * R40, R119) through [Pairing.pairBankWithPayment], written at once as the engine and the
+     * mockups have it ("pairing records it now"); [paired] is told the review the engine gives back.
+     */
+    internal fun pairBankRow(
+        paymentId: String, row: ReviewRow, review: List<ReviewRow>, differenceCategoryId: String?, replacementCategoryId: String?,
+        finished: () -> Unit = {}, paired: (List<ReviewRow>) -> Unit,
+    ): Job {
+        var named: List<ReviewRow>? = null
+        return writeThen({ repo, id ->
+            repo.update(id) { d ->
+                val p = Pairing.pairBankWithPayment(d, paymentId, row, differenceCategoryId, clock, ids(), review, replacementCategoryId)
+                if (p.data !== d) named = p.review
+                p.data
+            }
+        }, { named?.let(paired) }, finished)
+    }
+
+    /** Records the ticked [rows] of an import review (SPEC R107) through [StatementImport.confirm]; [recorded] runs once they are stored. */
+    internal fun recordStatement(rows: List<ReviewRow>, finished: () -> Unit = {}, recorded: () -> Unit): Job {
+        var changed = false
+        return writeThen({ repo, id -> repo.update(id) { d -> StatementImport.confirm(d, rows, clock, ids).also { changed = it !== d } } }, {
+            if (changed) recorded()
+        }, finished)
+    }
+
+    private val _statement = MutableStateFlow<StatementModel?>(null)
+
+    /**
+     * The bank statement open in the import (SPEC R16 Statement import), held here beside the way
+     * back, above the Activity, as [review] is; null when none is open. It is set once the file is
+     * read, so the import never shows a file half read.
+     */
+    val statement: StateFlow<StatementModel?> = _statement.asStateFlow()
+
+    private val _statementReading = MutableStateFlow(false)
+
+    /** A statement is being picked or read: a second Import does nothing meanwhile. */
+    val statementReading: StateFlow<Boolean> = _statementReading.asStateFlow()
+
+    /** Counts the imports let go: a statement read after one was let go is dropped. */
+    @Volatile
+    private var statementGen = 0
+
+    /**
+     * The system's file picker for a bank statement (SPEC R26, R103), then the file read and its
+     * review built off the main thread; [then] runs once it is ready to show, the review or the
+     * refusal. It takes the place of any statement open; a read that ends after the import was let
+     * go is dropped.
+     */
+    fun openStatement(then: () -> Unit) {
+        if (!_statementReading.compareAndSet(false, true)) return
+        val mine = statementGen
+        scope.launch {
+            try {
+                val f = platform.openFile(FileKind.STATEMENT) ?: return@launch
+                val m = StatementModel(f, this@AppModel)
+                m.read()
+                if (mine != statementGen || m.step == StatementStep.READING) return@launch
+                _statement.value?.end()
+                _statement.value = m
+                then()
+            } finally {
+                _statementReading.value = false
+            }
+        }
+    }
+
+    /** The import let go: a write it started still lands, but nothing of it applies to an import. */
+    fun endStatement() {
+        statementGen++
+        _statement.value?.end()
+        _statement.value = null
+    }
+
     init {
         // the open, with its month catch-up write, is counted among the writes the window's close waits for (PR D gap fixes, 4)
         track { open() }
@@ -125,12 +278,50 @@ class AppModel(
     private fun choicesOf(app: AppState?, fallback: LookChoices) =
         app?.let { LookChoices(it.lookTheme, it.lookAccent, it.lookLanguage) } ?: fallback
 
-    private suspend fun show(profile: ProfileData?, app: AppState?) {
+    /** The store as read or written shown; [full] (an open, a return to the app) scans the receipt folder again (SPEC R29). */
+    private suspend fun show(profile: ProfileData?, app: AppState?, full: Boolean = false) {
         val r = repo
         val items = if (r != null && profile != null) r.trash().filter { it.profileId == profile.profileId } else emptyList()
         val trashed = items.flatMap { Trash.decode(it.payload)?.categories.orEmpty() }.associate { it.id to it.name }
         val device = if (r != null) DeviceState(r.copySchedule(), r.lock().state, items.size) else DeviceState()
         _state.update { compose(profile, app, choicesOf(app, it.choices), it.notices, loading = false, trashed = trashed, device = device) }
+        // a full scan on each open, on return to the app and on a folder change; after another write, the list less what it recorded
+        receipts.shown(full)
+    }
+
+    /** [block] on the model's scope: the main thread in the hosts. */
+    internal fun launch(start: CoroutineStart = CoroutineStart.DEFAULT, block: suspend CoroutineScope.() -> Unit): Job =
+        scope.launch(start = start, block = block)
+
+    /** The receipt folder [ref] as the device names it (SPEC R16 Chatelaine receipts setup). */
+    fun folderName(ref: String): String = platform.folderName(ref)
+
+    private val _choosing = MutableStateFlow(false)
+
+    /**
+     * The system's folder picker, then the folder picked made the open Profile's receipt folder
+     * (SPEC R28, R112) through [Receipts.chooseFolder]; nothing changes when none is picked, or while
+     * another Profile holds the receipt folder. One picker at a time. Once written, the folder left
+     * is let go; when nothing was written, the one just picked is, unless it is the folder held
+     * (Task 15 review, L3). Its job, the pick, the write and the release, is given back, as [ReceiptInbox.scan]'s
+     * is; null when a picker is already open.
+     */
+    fun chooseReceiptFolder(): Job? {
+        if (!_choosing.compareAndSet(false, true)) return null
+        return scope.launch {
+            try {
+                val ref = platform.pickFolder() ?: return@launch
+                val before = heldFolder()
+                write { r, id -> r.updateWithApp(id) { app, d -> Receipts.chooseFolder(app, d, ref) } }.join()
+                val now = heldFolder()
+                when {
+                    now == ref -> if (before != null && before != ref) platform.releaseFolder(before)
+                    else -> platform.releaseFolder(ref)
+                }
+            } finally {
+                _choosing.value = false
+            }
+        }
     }
 
     /**
@@ -151,26 +342,39 @@ class AppModel(
         }
     }
 
+    /**
+     * The folder the receipt Profile holds as stored, whichever Profile is open (SPEC R112), read
+     * alone among the store's reads and writes.
+     */
+    private suspend fun heldFolder(): String? {
+        val r = repo ?: return null
+        return writes.withLock { runCatching { r.appState()?.receiptProfileId?.let { r.load(it) }?.receiptSettings?.folder }.getOrNull() }
+    }
+
     private suspend fun open() = guarded { r ->
         val opened = r.open()
         // SPEC R70: each open processes the months since the last one processed
         val d = opened?.let { o -> (r.update(o.profileId) { NewMonth.runCatchUp(it, clock, ids).first } as? Update.Saved)?.data ?: o }
-        show(d, r.appState())
+        show(d, r.appState(), full = true)
     }
 
     /** Reads the store again, and the day: after a write made elsewhere, or when the app comes back to the front. */
     fun reload() {
-        scope.launch { guarded { r -> show(r.open(), r.appState()) } }
+        scope.launch { guarded { r -> show(r.open(), r.appState(), full = true) } }
     }
 
     /**
      * Runs [step] on the open Profile as stored and writes it (SPEC R141); the screens then show what
      * was written. Nothing happens on first run, with no Profile.
      */
-    fun update(step: (ProfileData) -> ProfileData) = write { r, id -> r.update(id, step) }
+    fun update(step: (ProfileData) -> ProfileData) {
+        write { r, id -> r.update(id, step) }
+    }
 
     /** [update] for a step that changes the app's state too (SPEC R141). */
-    fun updateWithApp(step: (AppState, ProfileData) -> Pair<AppState, ProfileData>) = write { r, id -> r.updateWithApp(id, step) }
+    fun updateWithApp(step: (AppState, ProfileData) -> Pair<AppState, ProfileData>) {
+        write { r, id -> r.updateWithApp(id, step) }
+    }
 
     /** Records [draft] as a new payment (SPEC R21, R54); a draft the engine refuses changes nothing. */
     fun recordPayment(draft: PaymentDraft) = update { Payments.record(it, draft, clock, ids()) }
@@ -184,19 +388,30 @@ class AppModel(
     }
 
     /** [block] launched on the scope and counted among the writes until it ends, however it ends. */
-    private fun track(block: suspend () -> Unit) {
+    private fun track(block: suspend () -> Unit): Job {
         val job = scope.launch { block() }
         pending.update { it + job }
         job.invokeOnCompletion { pending.update { s -> s - job } }
+        return job
     }
 
-    private fun write(op: suspend (ProfileRepository, String) -> Update) = track {
-        guarded { r ->
-            val id = _state.value.profile?.profileId ?: return@guarded
-            when (val u = op(r, id)) {
-                is Update.Saved -> show(u.data, r.appState())
-                is Update.Refused -> show(r.open(), r.appState())
+    private fun write(op: suspend (ProfileRepository, String) -> Update): Job = writeThen(op, null)
+
+    /**
+     * [op] written alone, as [write]; [saved], when given, runs once a Saved write is shown, and
+     * [finished] last, inside the job, however the write ended (PR E review, L2).
+     */
+    private fun writeThen(op: suspend (ProfileRepository, String) -> Update, saved: (() -> Unit)?, finished: () -> Unit = {}): Job = track {
+        try {
+            guarded { r ->
+                val id = _state.value.profile?.profileId ?: return@guarded
+                when (val u = op(r, id)) {
+                    is Update.Saved -> { show(u.data, r.appState()); saved?.invoke() }
+                    is Update.Refused -> show(r.open(), r.appState())
+                }
             }
+        } finally {
+            finished()
         }
     }
 

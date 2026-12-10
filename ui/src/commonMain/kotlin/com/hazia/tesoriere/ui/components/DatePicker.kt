@@ -46,7 +46,7 @@ import kotlinx.datetime.plus
 fun DatePicker(
     selected: LocalDate,
     today: LocalDate,
-    line: String?,
+    line: CharSequence?,
     phone: Boolean,
     lang: Lang,
     onPick: (LocalDate) -> Unit,

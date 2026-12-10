@@ -434,3 +434,11 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-03 · R16 · changed · third set accepted: First run's language picker and Profile name; new Sci-Fin import row · owner
 - 2026-12-03 · R16 · changed · Sci-Fin import from the settings: a row in Your data, as R19's any-time import · owner
 - 2026-12-03 · R16 · changed · Bottom action: the strip grows with large text; the spot grows to hold a note on why the action is off · owner
+- 2026-12-03 · R16 · changed · Receipt review: day only, a pair offered, notes with Change, a short Goal asks first, Later's own warning, no New category · owner
+- 2026-12-03 · R16 · changed · Statement import: the file's name, filing a row, the note while one has no category, paired rows, a page for a file with no rows · owner
+- 2026-12-03 · R16 · changed · Chatelaine receipts setup: the folder named as the device names it; the Windows folder chooser · owner
+- 2026-12-03 · R16 · changed · new row Receipts on This month: waiting, files not taken, no folder, and a Profile while another holds the folder · owner
+- 2026-12-03 · R16 · changed · Wording: count forms no mockup shows listed on the review page; 1° in short dates too · owner
+- 2026-12-03 · R26 · changed · an accepted pair is recorded at once, before Confirm, as R118 and R119 have it · owner
+- 2026-12-03 · R16 · changed · Statement import: Close top right on the PC; closing records nothing but an accepted pair · owner
+- 2026-12-10 · R16 · changed · Screen header: a name too long for one line is cut in the middle with …, so the header keeps its height · owner

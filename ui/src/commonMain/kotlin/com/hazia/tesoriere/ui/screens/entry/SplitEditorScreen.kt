@@ -49,6 +49,7 @@ import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.text.MoneyText
+import com.hazia.tesoriere.ui.text.Named
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereType
 import kotlinx.datetime.LocalDate
@@ -83,7 +84,7 @@ fun SplitEditorScreen(
             PrimaryAction(s.savePayment(MoneyText.format(total, lang)), entry.canSave(d, editing), Modifier.testTag("save"), trySave)
         }
         if (phone) {
-            val line = DateText.dayMonth(entry.date, lang).let { if (entry.payee.isNotBlank()) s.dot(entry.payee, it) else it }
+            val line = DateText.dayMonth(entry.date, lang).let { day -> if (entry.payee.isNotBlank()) Named.of { s.dot(it(entry.payee), day) } else day }
             PhoneFrame(
                 s.splitThePayment, line, HeaderAction(s.close, "close", on.close), emptyList(), null, {},
                 // the strip's text follows the text size, the strip growing upwards with it (SPEC R16 Text size)

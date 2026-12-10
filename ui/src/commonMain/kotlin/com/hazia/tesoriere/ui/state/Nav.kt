@@ -23,7 +23,23 @@ sealed interface Screen {
      */
     data class Pick(val what: Picker, val part: Int? = null) : Screen
     data object ReceiptReview : Screen
+
+    /**
+     * A step of the receipt review (SPEC R16 Receipt review): a task screen on the phone, a panel
+     * beside the review on the PC. [line] is the line moved, [chatelaineId] the Chatelaine category
+     * linked or added.
+     */
+    data class ReceiptStep(val what: ReceiptStepKind, val line: Int = -1, val chatelaineId: String = "") : Screen
+
+    /** The receipt folder's files not taken (SPEC R30): a task screen on the phone, a panel beside This month on the PC. */
+    data object ReceiptsRefused : Screen
     data object StatementImport : Screen
+
+    /**
+     * A step of the statement import (SPEC R16 Statement import) for the row under [key]: a task
+     * screen on the phone, a panel beside the rows on the PC.
+     */
+    data class StatementStep(val what: StatementStepKind, val key: String) : Screen
     data object SciFinImport : Screen
 
     /** The import review's category picker for expense or card [id] (SPEC R137, R139): a task screen on the phone, a panel beside the review on the PC. */
@@ -35,6 +51,12 @@ sealed interface Screen {
 
 /** The pickers a payment's fields open (SPEC R16 Pickers on the phone). */
 enum class Picker { CATEGORY, SOURCE, DATE, PAYEE }
+
+/** The statement import's steps (mockups `statement-pick-category`, `file-difference`, `pair-by-hand`): a row's category, its pair's difference, a category in place of one deleted, Pair by hand. */
+enum class StatementStepKind { CATEGORY, DIFFERENCE, REPLACE, PAIR_BY_HAND }
+
+/** The receipt review's steps (mockups `move-line`, `link-category`, `add-chatelaine-category`, `pick-source`, `file-difference`). */
+enum class ReceiptStepKind { MOVE_LINE, LINK, ADD, SOURCE, DIFFERENCE }
 
 /**
  * The way back (SPEC R16: no Back button; the system's back gesture on Android). A place is the
@@ -50,6 +72,15 @@ class Nav(start: Screen = Screen.AtPlace(Place.THIS_MONTH)) {
     fun go(s: Screen) {
         if (s is Screen.AtPlace) toPlace(s.place) else _stack.value = _stack.value + s
     }
+
+    /**
+     * Asked first by [systemBack] with the screen shown: true when it took the gesture itself, as the
+     * receipt review does, leaving through its Close (SPEC R33). Set by the app while it is shown.
+     */
+    var onSystemBack: ((Screen) -> Boolean)? = null
+
+    /** The system's back gesture (Android): the screen shown may take it; otherwise [back]. */
+    fun systemBack(): Boolean = onSystemBack?.invoke(current) == true || back()
 
     /** One screen back; false when a place is shown, so the host leaves the app. */
     fun back(): Boolean {

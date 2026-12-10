@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -73,6 +74,13 @@ fun SettingsScreen(s: SettingsState, phone: Boolean, lang: Lang, on: SettingsAct
         PcFrame(w.settings, null, {}, null, on.nav.onPlace, on.nav.onSettings) {
             val surface = LocalPalette.current.surface
             PcCols {
+                // with no receipts section, no links column: one column at most 560 dp wide (mockup `settings-other-profile`)
+                if (!s.receipts) {
+                    Column(Modifier.widthIn(max = 560.dp).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) {
+                        Rows(s, lang, on, linksOpen = false)
+                    }
+                    return@PcCols
+                }
                 Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) { Rows(s, lang, on, linksOpen = true) }
                 Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) {
                     SectionHead(w.categoryLinksHeader)
@@ -99,10 +107,12 @@ private fun Rows(s: SettingsState, lang: Lang, on: SettingsActions, linksOpen: B
     AccentRow(s.choices.accent, on.accent)
     SettingRow(w.language, if (s.choices.language == LanguageChoice.DEVICE) w.languageValue(s.deviceLang) else "", onClick = on.language)
 
-    SectionHead(w.chatelaineReceipts)
-    SettingRow(w.receiptFolder, s.folder ?: "", onClick = on.folder)
-    SettingRow(w.pickUpReceipts, if (s.pickup == PickupMode.ON_OPEN) w.whenTheAppOpens else "") {}
-    SettingRow(w.categoryLinks, w.linked(s.links.size), open = linksOpen, onClick = on.links)
+    if (s.receipts) {
+        SectionHead(w.chatelaineReceipts)
+        SettingRow(w.receiptFolder, s.folder ?: "", onClick = on.folder)
+        SettingRow(w.pickUpReceipts, if (s.pickup == PickupMode.ON_OPEN) w.whenTheAppOpens else "") {}
+        SettingRow(w.categoryLinks, w.linked(s.links.size), open = linksOpen, onClick = on.links)
+    }
 
     SectionHead(w.yourData)
     val copies = when {

@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.hazia.tesoriere.ui.components.HeaderTxt
 import com.hazia.tesoriere.ui.components.QuietButton
 import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.components.ruleAbove
@@ -47,8 +48,10 @@ import com.hazia.tesoriere.ui.theme.TesoriereType
  */
 val LocalKeyboard: ProvidableCompositionLocal<Dp?> = staticCompositionLocalOf { null }
 
-/** A button in a header: Close on the left on the phone; Later, Settings or Search on the right. */
-data class HeaderAction(val label: String, val testTag: String, val onClick: () -> Unit)
+/** A button in a header: Close on the left on the phone; Later, Settings or Search on the right. Off while [enabled] is false. */
+data class HeaderAction(val label: String, val testTag: String, val enabled: Boolean, val onClick: () -> Unit) {
+    constructor(label: String, testTag: String, onClick: () -> Unit) : this(label, testTag, true, onClick)
+}
 
 fun Strings.placeName(p: Place): String = when (p) {
     Place.THIS_MONTH -> thisMonth
@@ -66,8 +69,8 @@ fun Strings.placeName(p: Place): String = when (p) {
  */
 @Composable
 fun PhoneFrame(
-    title: String,
-    line: String?,
+    title: CharSequence,
+    line: CharSequence?,
     left: HeaderAction?,
     right: List<HeaderAction>,
     place: Place?,
@@ -96,19 +99,21 @@ fun PhoneFrame(
 }
 
 @Composable
-private fun PhoneHeader(title: String, line: String?, left: HeaderAction?, right: List<HeaderAction>) {
+private fun PhoneHeader(title: CharSequence, line: CharSequence?, left: HeaderAction?, right: List<HeaderAction>) {
     val p = LocalPalette.current
     // 4 + 48 + 8 + 28 + 20 + 8 + the 1 dp rule = 117 dp at 100 % text (SPEC R16 Screen header)
     Column(Modifier.fillMaxWidth().testTag("header").ruleBelow().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 9.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = Dims.control), verticalAlignment = Alignment.CenterVertically) {
-            if (left != null) QuietButton(left.label, Modifier.offset(x = (-8).dp).testTag(left.testTag), left.onClick)
+            if (left != null) QuietButton(left.label, left.enabled, Modifier.offset(x = (-8).dp).testTag(left.testTag), left.onClick)
             Spacer(Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                right.forEach { QuietButton(it.label, Modifier.testTag(it.testTag), it.onClick) }
+                right.forEach { QuietButton(it.label, it.enabled, Modifier.testTag(it.testTag), it.onClick) }
             }
         }
-        Txt(title, TesoriereType.title, modifier = Modifier.padding(top = 8.dp).heightIn(min = 28.dp).testTag("title"))
-        Txt(line ?: "", TesoriereType.small, p.secondary, Modifier.heightIn(min = 20.dp).testTag("header-line"))
+        // a name too long for one line is cut in the middle, so the header keeps its height (SPEC R16
+        // Screen header); the title and line end at the 16 dp margin, the buttons' row 8 dp further
+        HeaderTxt(title, TesoriereType.title, modifier = Modifier.padding(top = 8.dp, end = 8.dp).heightIn(min = 28.dp), textModifier = Modifier.testTag("title"))
+        HeaderTxt(line ?: "", TesoriereType.small, p.secondary, Modifier.padding(end = 8.dp).heightIn(min = 20.dp), Modifier.testTag("header-line"))
     }
 }
 

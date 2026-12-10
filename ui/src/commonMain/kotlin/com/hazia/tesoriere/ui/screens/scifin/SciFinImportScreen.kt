@@ -1,9 +1,6 @@
 package com.hazia.tesoriere.ui.screens.scifin
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -12,14 +9,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,10 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.dialog
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -47,10 +39,10 @@ import com.hazia.tesoriere.model.Cadence
 import com.hazia.tesoriere.ui.components.ButtonRow
 import com.hazia.tesoriere.ui.components.Field
 import com.hazia.tesoriere.ui.components.Line2
-import com.hazia.tesoriere.ui.components.LocalPrimaryWidth
 import com.hazia.tesoriere.ui.components.PickRow
 import com.hazia.tesoriere.ui.components.PickerFrame
 import com.hazia.tesoriere.ui.components.PrimaryAction
+import com.hazia.tesoriere.ui.components.PromptDialog
 import com.hazia.tesoriere.ui.components.QuietButton
 import com.hazia.tesoriere.ui.components.SecondaryButton
 import com.hazia.tesoriere.ui.components.SectionHead
@@ -70,6 +62,7 @@ import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.text.MoneyText
+import com.hazia.tesoriere.ui.text.Named
 import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereShapes
@@ -119,40 +112,10 @@ fun SciFinImportScreen(
 
 /** A step on the phone: the one frame with Close, the body and the step's action at the foot. */
 @Composable
-private fun Task(title: String, line: String?, onClose: () -> Unit, action: (@Composable () -> Unit)?, body: @Composable ColumnScope.() -> Unit) {
+private fun Task(title: String, line: CharSequence?, onClose: () -> Unit, action: (@Composable () -> Unit)?, body: @Composable ColumnScope.() -> Unit) {
     val s = LocalStrings.current
     PhoneFrame(title, line, HeaderAction(s.close, "close", onClose), emptyList(), null, {}, null, action) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), content = body)
-    }
-}
-
-/**
- * A short prompt on the PC (SPEC R16 PC layout): a dialog over the screen it came from, sized to its
- * content: title, line, the body, then the action and Close.
- */
-@Composable
-private fun Dialog(title: String, line: String, action: @Composable () -> Unit, onClose: () -> Unit, behind: @Composable () -> Unit, body: @Composable ColumnScope.() -> Unit) {
-    val p = LocalPalette.current
-    val s = LocalStrings.current
-    Box(Modifier.fillMaxSize()) {
-        behind()
-        Box(
-            Modifier.fillMaxSize().background(p.scrim).pointerInput(Unit) { detectTapGestures {} }.padding(24.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(
-                Modifier.widthIn(max = 520.dp).fillMaxWidth().clip(TesoriereShapes.cut).background(p.surface)
-                    .border(1.dp, p.edge, TesoriereShapes.cut).semantics { dialog() }.verticalScroll(rememberScrollState()).padding(24.dp),
-            ) {
-                Txt(title, TesoriereType.title)
-                Txt(line, TesoriereType.small, p.secondary)
-                body()
-                Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    CompositionLocalProvider(LocalPrimaryWidth provides Modifier.fillMaxWidth()) { action() }
-                    QuietButton(s.close, Modifier.testTag("close"), onClose)
-                }
-            }
-        }
     }
 }
 
@@ -174,10 +137,10 @@ private fun Password(flow: SciFinFlow, wrong: Boolean, phone: Boolean, lang: Lan
         }
     }
     if (phone) {
-        Task(s.importSciFin, flow.name, on.close, open, body)
+        Task(s.importSciFin, Named.of { it(flow.name) }, on.close, open, body)
         return
     }
-    Dialog(s.importSciFin, flow.name, open, on.close, behind) {
+    PromptDialog(s.importSciFin, flow.name, open, on.close, behind) {
         // what the file says outside its envelope, before any password (mockup `scifin-password` on Windows)
         SectionHead(s.theBackup, modifier = Modifier.padding(top = 4.dp))
         flow.envelopeExportedAt?.let { FigureRow(s.exported, s.dayAndYear(DateText.dayMonth(it, lang), it.year)) }
@@ -209,10 +172,10 @@ private fun Refusal(name: String, problem: SciFinRead.Refused, phone: Boolean, o
         }
     }
     if (phone) {
-        Task(s.importSciFin, name, on.close, { SecondaryButton(s.pickAnotherFile, Modifier.fillMaxWidth().testTag("pick-another"), on.pickAnother) }, body)
+        Task(s.importSciFin, Named.of { it(name) }, on.close, { SecondaryButton(s.pickAnotherFile, Modifier.fillMaxWidth().testTag("pick-another"), on.pickAnother) }, body)
         return
     }
-    Dialog(s.importSciFin, name, { PrimaryAction(s.pickAnotherFile, true, Modifier.testTag("pick-another"), on.pickAnother) }, on.close, behind, body)
+    PromptDialog(s.importSciFin, name, { PrimaryAction(s.pickAnotherFile, true, Modifier.testTag("pick-another"), on.pickAnother) }, on.close, behind, body)
 }
 
 /** The review (mockups `scifin-review`, `scifin-card`): each Profile's counts, then what asks a category, and Import. */
@@ -306,14 +269,14 @@ private fun categoryName(read: SciFinRead.Ok, ask: SciFinAsk): String? =
     ask.categoryId?.let { id -> read.profiles.firstOrNull { it.profileId == ask.profileId }?.categories?.firstOrNull { it.id == id }?.name }
 
 /** What a picker's line names: the expense or card, its figure for a year or a month where the mockups word it, and its Profile. */
-private fun askLine(s: Strings, ask: SciFinAsk, lang: Lang): String {
+private fun askLine(s: Strings, ask: SciFinAsk, lang: Lang): Named = Named.of { n ->
     val amount = MoneyText.format(ask.figure, lang)
     val what = when (ask.cadence) {
-        Cadence.YEARLY -> s.forAYear(ask.name, amount)
-        Cadence.MONTHLY -> s.forAMonth(ask.name, amount)
-        else -> s.forItem(ask.name)
+        Cadence.YEARLY -> s.forAYear(n(ask.name), amount)
+        Cadence.MONTHLY -> s.forAMonth(n(ask.name), amount)
+        else -> s.forItem(n(ask.name))
     }
-    return s.dot(what, s.inProfile(ask.profileName))
+    s.dot(what, s.inProfile(n(ask.profileName)))
 }
 
 /**
@@ -343,7 +306,7 @@ fun SciFinNewCategory(ask: SciFinAsk, phone: Boolean, lang: Lang, onAdd: (String
     var typed by remember { mutableStateOf("") }
     val name = typed.trim()
     val add = @Composable { PrimaryAction(if (name.isEmpty()) s.add else s.addNamed(name), name.isNotEmpty(), Modifier.testTag("add-category")) { onAdd(name) } }
-    PickerFrame(s.newCategory, s.forItem(ask.name), phone, onClose, add, width = 400.dp) {
+    PickerFrame(s.newCategory, Named.of { s.forItem(it(ask.name)) }, phone, onClose, add, width = 400.dp) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
             Txt(s.name, TesoriereType.small, p.secondary)
             TextEntry(typed, { typed = it }, password = false, tag = "category-name")

@@ -27,7 +27,9 @@ import com.hazia.tesoriere.ui.state.startNotices
 import com.hazia.tesoriere.ui.text.En
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.swing.Swing
@@ -36,6 +38,7 @@ import java.awt.Dimension
 import java.io.File
 import java.util.UUID
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -60,6 +63,22 @@ fun closeAfterWrites(model: AppModel, scope: CoroutineScope, hide: () -> Unit, e
     }
 }
 
+/** How long the window's focus stays still before the store and the receipt folder are read again. */
+val FOCUS_QUIET: Duration = 300.milliseconds
+
+/** [action] run on [scope] once calls to [run] have stopped for [quiet]: a burst of calls runs it once. */
+class Debounced(private val scope: CoroutineScope, private val quiet: Duration, private val action: () -> Unit) {
+    private var pending: Job? = null
+
+    fun run() {
+        pending?.cancel()
+        pending = scope.launch {
+            delay(quiet)
+            action()
+        }
+    }
+}
+
 /**
  * The Windows host (SPEC R06, R16): one instance at a time, the store opened through the guard
  * (SPEC R144, R145) before the window, which opens at 1280 x 800 dp and no smaller than
@@ -74,7 +93,10 @@ fun main() {
     val repo = (opening as? StoreOpening.Opened)?.let { ProfileRepository(it.store, SystemClock, ids) }
     val notices = opening?.let(::startNotices) ?: listOf(StartNotice.AlreadyOpen)
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Swing)
-    val model = AppModel(repo, SystemClock, ids, DesktopPlatform(), scope, notices)
+    val platform = DesktopPlatform()
+    val model = AppModel(repo, SystemClock, ids, platform, scope, notices)
+    // the folder chooser speaks the app's language (SPEC R16 Chatelaine receipts setup)
+    platform.language = { model.state.value.lang }
     val nav = Nav()
     val fontScale = TextScale.read()
     application {
@@ -82,11 +104,15 @@ fun main() {
         var open by remember { mutableStateOf(true) }
         Window(onCloseRequest = { closeAfterWrites(model, scope, { open = false }, ::exitApplication) }, state = state, title = En.appName, visible = open) {
             window.minimumSize = Dimension(1024, 700)
+            platform.owner = window
             // back to the window: the store and the day are read again, so an app left open across
-            // the 1st shows the new month (SPEC R70), as Android does on resume
+            // the 1st shows the new month (SPEC R70), as Android does on resume, and the receipt
+            // folder is scanned once they are shown (SPEC R29 On open)
             DisposableEffect(window) {
+                // a burst of focus events (a dialog closing, a click through) reads once (Task 15 review, M1)
+                val again = Debounced(scope, FOCUS_QUIET, model::reload)
                 val focus = object : WindowAdapter() {
-                    override fun windowGainedFocus(e: WindowEvent?) = model.reload()
+                    override fun windowGainedFocus(e: WindowEvent?) = again.run()
                 }
                 window.addWindowFocusListener(focus)
                 onDispose { window.removeWindowFocusListener(focus) }

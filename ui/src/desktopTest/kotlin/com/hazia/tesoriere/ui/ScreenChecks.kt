@@ -1,8 +1,16 @@
 package com.hazia.tesoriere.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.ui.frame.PcFrame
 import com.hazia.tesoriere.ui.frame.PhoneFrame
 import com.hazia.tesoriere.ui.frame.Place
@@ -84,4 +92,25 @@ fun checkScreen(
         else assertTrue(band.bottom - band.top >= refBand.bottom - refBand.top, "strip at least its height at 200 percent, $lang")
         assertEquals(p.dock.top, band.bottom, "bar or strip on the action's spot at 200 percent, $lang")
     }
+}
+
+/**
+ * The header's line holding a name cut in the middle (SPEC R16 Screen header, owner 2026-12-10):
+ * one "…" in it, the line's [start] and [end] kept, the whole [full] text its content description,
+ * at most [lines] lines, and its right edge at or before [right]. Returns the line shown.
+ */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.checkCutLine(full: String, start: String, end: String, right: Dp, where: String, lines: Int = 1): String {
+    val node = onAllNodes(hasTestTag("header-line"), useUnmergedTree = true).fetchSemanticsNodes().single()
+    val results = mutableListOf<TextLayoutResult>()
+    node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
+    val layout = results.single()
+    val shown = layout.layoutInput.text.text
+    assertEquals(1, shown.count { it == '…' }, "one cut, $where: $shown")
+    assertTrue(shown.startsWith(start) && shown.endsWith(end), "start and end kept, $where: $shown")
+    assertTrue(layout.lineCount <= lines, "at most $lines line(s), $where: ${layout.lineCount}, $shown")
+    assertEquals(listOf(full), node.config.getOrNull(SemanticsProperties.ContentDescription), "the whole line read, $where")
+    val r = dp(node).right
+    assertTrue(r <= right + 0.5.dp, "line ends at $r, past $right, $where: $shown")
+    return shown
 }

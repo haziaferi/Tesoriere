@@ -256,3 +256,9 @@ nav.bottom { min-height: 64px; align-items: center; padding: 4px; }
 .side-body { flex: 1 1 0; min-height: 0; }
 .side-act { padding: 16px; border-top: 1px solid var(--rule); }
 .side-act .primary { width: 100%; }
+
+/* fourth set, 2026-12-03: a pair's own Not this and Pair under a difference; a button that is off */
+.diff .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; flex-wrap: wrap; }
+.secondary.off { border-style: dashed; color: var(--sub); cursor: not-allowed; }
+.note-l { margin: 0 16px 8px; padding: 8px 12px; border-left: 3px solid var(--edge); background: var(--surface); }
+.note-l .acts { display: flex; justify-content: flex-end; margin-top: 4px; }

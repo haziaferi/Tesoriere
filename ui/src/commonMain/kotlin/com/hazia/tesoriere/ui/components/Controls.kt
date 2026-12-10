@@ -39,15 +39,16 @@ import com.hazia.tesoriere.ui.theme.TesoriereType
 
 /**
  * A field that opens a picker: [value] on the surface with an ink underline and a caret, 48 dp
- * high (SPEC R16). Its label, where the mockups show one, sits above it as small text.
+ * high (SPEC R16). Its label, where the mockups show one, sits above it as small text. While
+ * [enabled] is false it opens nothing.
  */
 @Composable
-fun Field(value: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun Field(value: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val p = LocalPalette.current
     val source = remember { MutableInteractionSource() }
     val shape = TesoriereShapes.field
     Row(
-        modifier.fillMaxWidth().heightIn(min = Dims.control).clickable(source, LocalIndication.current, role = Role.Button, onClick = onClick)
+        modifier.fillMaxWidth().heightIn(min = Dims.control).clickable(source, LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
             .clip(shape).background(p.surface)
             .drawBehind { val w = 2.dp.toPx(); drawRect(p.ink, Offset(0f, size.height - w), size.copy(height = w)) }
             .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -90,12 +91,12 @@ fun Seg(options: List<String>, selected: Int, modifier: Modifier = Modifier, onS
 
 /**
  * A row's tick, 48 dp with a 24 dp box (SPEC R16 Statement import): ticked, an ink box with a
- * check in the page colour; [duplicate], a dashed box for a row recorded already.
+ * check in the page colour; [duplicate], a dashed box for a row recorded already. Off while [enabled] is false.
  */
 @Composable
-fun Tick(checked: Boolean, modifier: Modifier = Modifier, duplicate: Boolean = false, onToggle: (Boolean) -> Unit) {
+fun Tick(checked: Boolean, modifier: Modifier = Modifier, duplicate: Boolean = false, enabled: Boolean = true, onToggle: (Boolean) -> Unit) {
     val p = LocalPalette.current
-    Box(modifier.size(Dims.control).toggleable(checked, role = Role.Checkbox, onValueChange = onToggle), contentAlignment = Alignment.Center) {
+    Box(modifier.size(Dims.control).toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = onToggle), contentAlignment = Alignment.Center) {
         Box(
             Modifier.size(24.dp).drawBehind {
                 val r = CornerRadius(4.dp.toPx())

@@ -24,6 +24,7 @@ import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.text.MoneyText
+import com.hazia.tesoriere.ui.text.Named
 import kotlinx.datetime.LocalDate
 
 /**
@@ -39,7 +40,7 @@ fun EntryPicker(pick: Screen.Pick, d: ProfileData, flow: EntryFlow, today: Local
             val i = pick.part
             val part = i?.let { e.parts.getOrNull(it) }
             val ym = e.date.ymKey()
-            val line = if (part != null && e.payee.isNotBlank()) s.partOf(e.payee, MoneyText.format(part.amount, lang)) else null
+            val line = if (part != null && e.payee.isNotBlank()) Named.of { s.partOf(it(e.payee), MoneyText.format(part.amount, lang)) } else null
             CategoryPicker(
                 d.categories.map { CategoryChoice(it.id, it.name, Spent.of(d, it.id, ym), it.planned) },
                 if (i != null) part?.categoryId else e.categoryId, line, phone, lang,
@@ -61,7 +62,7 @@ fun EntryPicker(pick: Screen.Pick, d: ProfileData, flow: EntryFlow, today: Local
         )
         Picker.DATE -> {
             val now = s.nowOn(DateText.dayLong(e.date, lang, today.year))
-            DatePicker(e.date, today, if (e.payee.isNotBlank()) s.dot(e.payee, now) else now, phone, lang,
+            DatePicker(e.date, today, if (e.payee.isNotBlank()) Named.of { s.dot(it(e.payee), now) } else now, phone, lang,
                 onPick = { flow.entry = e.copy(date = it); close() }, onClose = close, width = width)
         }
         Picker.PAYEE -> PayeePicker(

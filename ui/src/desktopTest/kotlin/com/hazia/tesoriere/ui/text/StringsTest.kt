@@ -63,16 +63,89 @@ class StringsTest {
         both(En.fromChatelaineMoreWaiting(2), It.fromChatelaineMoreWaiting(2))
         both(En.linesFrom(8, 3), It.linesFrom(8, 3))
         both(En.unlinkedNote(2), It.unlinkedNote(2))
-        both(En.needsCategory("Pet food"), It.needsCategory("Cibo animali"))
+        both(En.needsCategory(listOf("Pet food")), It.needsCategory(listOf("Cibo animali")))
         both(En.record(m(4870, Lang.EN)), It.record(m(4870, Lang.IT)))
         both(En.noCategoryYet("Pet food"), It.noCategoryYet("Cibo animali"))
-        both(En.closeReceiptBody(1), It.closeReceiptBody(1))
+        both(En.closeReceiptBody(1, null, emptyList(), emptyList()), It.closeReceiptBody(1, null, emptyList(), emptyList()))
+    }
+
+    // SPEC:R07 SPEC:R16 SPEC:R33 SPEC:R114 SPEC:R118
+    @Test
+    fun `strings of the receipt review's notes, pair, steps and dialogs read as the fourth set of mockups`() {
+        both(En.unlinkedMovedNote(1), It.unlinkedMovedNote(1))
+        both(En.unlinkedNote(1), It.unlinkedNote(1))
+        both(En.needsCategory(listOf("Pet food", "Garden")), It.needsCategory(listOf("Cibo animali", "Giardino")))
+        // R33's dialog for each change kind the mockups word
+        both(En.closeReceiptBody(2, "Holiday", emptyList(), listOf("Pet food")), It.closeReceiptBody(2, "Vacanze", emptyList(), listOf("Cibo animali")))
+        both(En.closeReceiptBody(0, null, listOf("Pet food" to "Groceries"), listOf("Garden", "Flowers")),
+            It.closeReceiptBody(0, null, listOf("Cibo animali" to "Spesa"), listOf("Giardino", "Fiori")))
+        both(En.closeReceiptBody(0, "Holiday", emptyList(), emptyList()), It.closeReceiptBody(0, "Vacanze", emptyList(), emptyList()))
+        both(En.leaveForLater, It.leaveForLater)
+        both(En.laterAndLose, It.laterAndLose)
+        both(En.lineLabel("Milk", "1 l", 2), It.lineLabel("Latte", "1 l", 2))
+        both(En.lineLabel("Milk", "1 l", 1), It.lineLabel("Latte", "1 l", 1))
+        both(En.lineLabel("Tomatoes", null, 1), It.lineLabel("Pomodori", null, 1))
+        both(En.namesDiffer("Cleaning", "Household"), It.namesDiffer("Pulizie", "Casa"))
+        both(En.renameInChatelaine("Flowers", "Gifts"), It.renameInChatelaine("Fiori", "Regali"))
+        both(En.addedAsCategory("Pet food"), It.addedAsCategory("Cibo animali"))
+        both(En.nameAndDay("COOP VIA ROMA 0412", "14 Dec"), It.nameAndDay("COOP VIA ROMA 0412", "14 dic"))
+        both(En.fromTheBank(listOf("Groceries")), It.fromTheBank(listOf("Spesa")))
+        both(En.pairsWithBankRow("COOP VIA ROMA 0412", "14 Dec", m(4900, Lang.EN)), It.pairsWithBankRow("COOP VIA ROMA 0412", "14 dic", m(4900, Lang.IT)))
+        both(En.difference(MoneyText.format(30, Lang.EN, true)), It.difference(MoneyText.format(30, Lang.IT, true)))
+        both(En.dot(En.dot("Parmesan", m(690, Lang.EN)), En.nowIn("Groceries")), It.dot(It.dot("Parmigiano", m(690, Lang.IT)), It.nowIn("Spesa")))
+        both(En.dot(En.dot("Dry food, 2 kg", m(2490, Lang.EN)), En.inNoCategoryYet), It.dot(It.dot("Crocchette, 2 kg", m(2490, Lang.IT)), It.inNoCategoryYet))
+        both(En.movesKeepsLink("Groceries"), It.movesKeepsLink("Spesa"))
+        both(En.movesStaysUnlinked("Pet food"), It.movesStaysUnlinked("Cibo animali"))
+        both(En.linkNamed("Pet food"), It.linkNamed("Cibo animali"))
+        both(En.chatelaineCategoryWith(2), It.chatelaineCategoryWith(2))
+        both(En.linkNote("Pet food"), It.linkNote("Cibo animali"))
+        both(En.filedHere("Pet food"), It.filedHere("Cibo animali"))
+        both(En.addNamed("Pet food"), It.addNamed("Cibo animali"))
+        both(En.dot(MoneyText.format(-40, Lang.EN, true), En.nameAndDay("Esselunga", "9 Dec")),
+            It.dot(MoneyText.format(-40, Lang.IT, true), It.nameAndDay("Esselunga", "9 dic")))
+        // the builder's count forms and single changes no mockup shows (owner's standing defaults, 2026-12-03)
+        assertEquals("New in Chatelaine, with no category of this name here. Its 2 lines are in categories on this receipt; nothing is linked.", En.unlinkedMovedNote(2))
+        assertEquals("A Chatelaine category with 1 line on this receipt" to "Di Chatelaine · 1 riga in questo scontrino",
+            En.chatelaineCategoryWith(1) to It.chatelaineCategoryWith(1))
+        assertEquals("Your change here will be lost: Pet food added as a category. The receipt stays waiting.",
+            En.closeReceiptBody(0, null, emptyList(), listOf("Pet food")))
+        assertEquals("Le modifiche andranno perse: 1 riga spostata in un’altra categoria, Cibo animali collegata a Spesa. Lo scontrino resta in attesa.",
+            It.closeReceiptBody(1, null, listOf("Cibo animali" to "Spesa"), emptyList()))
+        assertEquals("Si abbina alla riga bancaria COOP 0412 dell’8 dic, 9,00 €", It.pairsWithBankRow("COOP 0412", "8 dic", "9,00 €"))
+        // more builder's drafts, kept under the owner's standing defaults (Task 16 review, M2)
+        assertEquals("Le sue 2 righe hanno una categoria in questo scontrino; non viene collegato nulla.", It.unlinkedMovedNote(2).substringAfter("nome. "))
+        assertEquals("Your change here will be lost: Pet food linked to Groceries. The receipt stays waiting.",
+            En.closeReceiptBody(0, null, listOf("Pet food" to "Groceries"), emptyList()))
+        assertEquals("La modifica andrà persa: Cibo animali aggiunta come categoria. Lo scontrino resta in attesa.",
+            It.closeReceiptBody(0, null, emptyList(), listOf("Cibo animali")))
+        assertEquals("Your changes here will be lost: Pet food linked to Groceries, Garden linked to Household. The receipt stays waiting.",
+            En.closeReceiptBody(0, null, listOf("Pet food" to "Groceries", "Garden" to "Household"), emptyList()))
+        assertEquals("Pet food, Garden and Flowers need a category before this can be recorded.", En.needsCategory(listOf("Pet food", "Garden", "Flowers")))
+        assertEquals("Cibo animali, Giardino e Fiori hanno bisogno di una categoria prima di registrare.", It.needsCategory(listOf("Cibo animali", "Giardino", "Fiori")))
+        assertEquals("Your changes here will be lost: Garden, Flowers and Pet food added as categories. The receipt stays waiting.",
+            En.closeReceiptBody(0, null, emptyList(), listOf("Garden", "Flowers", "Pet food")))
+    }
+
+    // SPEC:R07 SPEC:R16 SPEC:R28 SPEC:R30
+    @Test
+    fun `strings of the receipt folder on This month and the files not taken read as the fourth set of mockups`() {
+        both(En.receiptsWaiting(0), It.receiptsWaiting(0))
+        both(En.folderGone("Documents/Chatelaine"), It.folderGone("Documents/Chatelaine"))
+        both(En.folderGone("D:\\Sync\\Chatelaine"), It.folderGone("D:\\Sync\\Chatelaine"))
+        both(En.filesNotTakenCount(3), It.filesNotTakenCount(3))
+        both(En.folderFiles(3), It.folderFiles(3))
+        both(En.needsNewerFormat(2), It.needsNewerFormat(2))
+        both(En.inCurrency("USD", "EUR"), It.inCurrency("USD", "EUR"))
+        // the builder's count form for one file, and a last receipt of another year (owner's standing defaults, 2026-12-03)
+        assertEquals("1 file not taken" to "1 file non preso", En.filesNotTakenCount(1) to It.filesNotTakenCount(1))
+        assertEquals("From Chatelaine, last on 12 December 2025" to "Da Chatelaine, l’ultimo del 12 dicembre 2025",
+            En.fromChatelaineLast(En.dayAndYear("12 December", 2025)) to It.fromChatelaineLast(It.dayAndYear("12 dicembre", 2025)))
     }
 
     // SPEC:R07 SPEC:R16
     @Test
     fun `strings with figures on the statement and the payment screens read as the mockups`() {
-        both(En.statementLine("ING", "1–14 December", 6), It.statementLine("ING", "1–14 dicembre", 6))
+        both(En.statementLine("movimenti-dicembre.csv", "1–14 December", 6), It.statementLine("movimenti-dicembre.csv", "1°–14 dicembre", 6))
         both(En.recordRows(3, m(5100, Lang.EN), m(4000, Lang.EN)), It.recordRows(3, m(5100, Lang.IT), m(4000, Lang.IT)))
         both(En.statementStrip(3, 2, 1), It.statementStrip(3, 2, 1))
         both(En.pairsWithReceipt("Esselunga", "9 Dec", m(3860, Lang.EN)), It.pairsWithReceipt("Esselunga", "9 dic", m(3860, Lang.IT)))
@@ -87,6 +160,39 @@ class StringsTest {
         both(En.categoryWithPayment("Health", m(3540, Lang.EN), m(4000, Lang.EN)), It.categoryWithPayment("Salute", m(3540, Lang.IT), m(4000, Lang.IT)))
         both(En.categoryThisMonth("Health"), It.categoryThisMonth("Salute"))
         both(En.today("Wednesday 2 December"), It.today("mercoledì 2 dicembre"))
+    }
+
+    // SPEC:R07 SPEC:R16 SPEC:R26 SPEC:R37 SPEC:R40 SPEC:R107 SPEC:R119
+    @Test
+    fun `strings of the statement's states, Pair by hand and the waiting receipt's review read as the fourth set of mockups`() {
+        // a figure at zero left out (mockup `statement-paired`), and every count at zero but one (mockup `statement-nothing`)
+        both(En.recordRows(2, m(5100, Lang.EN), null), It.recordRows(2, m(5100, Lang.IT), null))
+        both(En.statementStrip(2, 0, 1), It.statementStrip(2, 0, 1))
+        both(En.statementStrip(0, 0, 6), It.statementStrip(0, 0, 6))
+        both(En.statementStrip(3, 1, 1), It.statementStrip(3, 1, 1))
+        both(En.rowsNeedCategory(1), It.rowsNeedCategory(1))
+        both(En.categoryDeletedSince(listOf("Household"), m(535, Lang.EN)), It.categoryDeletedSince(listOf("Casa"), m(535, Lang.IT)))
+        both(En.pairByHandNote("6", "9 December", m(50, Lang.EN)), It.pairByHandNote("6", "9 dicembre", m(50, Lang.IT)))
+        both(En.pairWith("Farmacia Centrale", "9 Dec"), It.pairWith("Farmacia Centrale", "9 dic"))
+        both(En.toPairWith("FARMACIA CENTRALE", "9 Dec"), It.toPairWith("FARMACIA CENTRALE", "9 dic"))
+        both(En.dot("9 Dec", En.waiting), It.dot("9 dic", It.waiting))
+        both(En.dot("2 Dec", En.recorded), It.dot("2 dic", It.recorded))
+        both(En.dot(En.dot("FARMACIA CENTRALE", "9 Dec"), m(-1200, Lang.EN)), It.dot(It.dot("FARMACIA CENTRALE", "9 dic"), m(-1200, Lang.IT)))
+        // the builder's count forms and pieces no mockup shows (owner's standing defaults, 2026-12-03)
+        assertEquals("Record 1 row: €40.00 in" to "Registra 1 riga: 40,00 € entrano", En.recordRows(1, null, m(4000, Lang.EN)) to It.recordRows(1, null, m(4000, Lang.IT)))
+        assertEquals("" to "", En.statementStrip(0, 0, 0) to It.statementStrip(0, 0, 0))
+        assertEquals("3 rows need a category before this can be recorded." to "3 righe hanno bisogno di una categoria prima di registrare.",
+            En.rowsNeedCategory(3) to It.rowsNeedCategory(3))
+        assertEquals("Household and Garden were deleted since: pick a category for their €9.35." to
+            "Casa e Giardino sono state eliminate: scegli una categoria per i loro 9,35 €.",
+            En.categoryDeletedSince(listOf("Household", "Garden"), m(935, Lang.EN)) to It.categoryDeletedSince(listOf("Casa", "Giardino"), m(935, Lang.IT)))
+        assertEquals("Prima gli scontrini dal 29 novembre al 2 dicembre con un totale entro 0,50 €; si può scegliere qualsiasi scontrino.",
+            It.pairByHandNote("29 novembre", "2 dicembre", m(50, Lang.IT)))
+        assertEquals("Prima gli scontrini dall’8 all’11 dicembre con un totale entro 0,50 €; si può scegliere qualsiasi scontrino.",
+            It.pairByHandNote("8", "11 dicembre", m(50, Lang.IT)))
+        assertEquals("Prima gli scontrini dal 1° al 4 dicembre con un totale entro 0,50 €; si può scegliere qualsiasi scontrino.",
+            It.pairByHandNote("1", "4 dicembre", m(50, Lang.IT)))
+        assertEquals("Da abbinare ad ESSELUNGA MI 22, 10 dic", It.toPairWith("ESSELUNGA MI 22", "10 dic"))
     }
 
     // SPEC:R07 SPEC:R16 SPEC:R54

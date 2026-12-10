@@ -35,14 +35,19 @@ class MainActivity : ComponentActivity() {
     private val openDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> platform.documents.picked(uri) }
     private val launch: (Array<String>) -> Unit = { types -> openDocument.launch(types) }
 
+    /** The system's folder picker for the receipt folder (SPEC R28); its result goes to the platform's wait, as the document picker's does. */
+    private val openTree = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> platform.trees.picked(uri) }
+    private val launchTree: (android.net.Uri?) -> Unit = { start -> openTree.launch(start) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val app = application as TesoriereApplication
         app.platform.deviceDark.value = AndroidPlatform.isNight(resources.configuration)
         app.platform.documents.attach(launch)
+        app.platform.trees.attach(launchTree)
         onBackPressedDispatcher.addCallback(this) {
-            if (!app.nav.back()) finish()
+            if (!app.nav.systemBack()) finish()
         }
         setContent {
             val model by app.model.collectAsState()
@@ -67,12 +72,14 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         // finishing, a picker left open gives nothing; recreated or reclaimed, the next Activity takes its result
         platform.documents.detach(launch, finishing = isFinishing)
+        platform.trees.detach(launchTree, finishing = isFinishing)
         super.onDestroy()
     }
 
     override fun onResume() {
         super.onResume()
-        // back to the front: what changed while away, and the day, are read again
+        // back to the front: what changed while away, and the day, are read again, and the
+        // receipt folder scanned once they are shown (SPEC R29 On open)
         (application as TesoriereApplication).model.value?.reload()
     }
 }

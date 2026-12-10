@@ -82,15 +82,26 @@ fun PrimaryAction(label: String, enabled: Boolean, modifier: Modifier = Modifier
 
 /** An outlined button, 48 dp high (SPEC R16). */
 @Composable
-fun SecondaryButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun SecondaryButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) = SecondaryButton(label, true, modifier, onClick)
+
+/**
+ * [SecondaryButton], doing nothing while [enabled] is false: its edge dashed and its label
+ * secondary (mockup.css `.secondary.off`).
+ */
+@Composable
+fun SecondaryButton(label: String, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val p = LocalPalette.current
     val source = remember { MutableInteractionSource() }
     val shape = TesoriereShapes.control
+    val edge = if (enabled) Modifier.border(1.dp, p.edge, shape) else Modifier.drawBehind {
+        drawRoundRect(p.edge, cornerRadius = CornerRadius(6.dp.toPx()),
+            style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))))
+    }
     Box(
-        modifier.heightIn(min = Dims.control).clickable(source, LocalIndication.current, role = Role.Button, onClick = onClick)
-            .border(1.dp, p.edge, shape).clip(shape).padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier.heightIn(min = Dims.control).clickable(source, LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
+            .then(edge).clip(shape).padding(horizontal = 16.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
-    ) { Txt(label, TesoriereType.strong) }
+    ) { Txt(label, TesoriereType.strong, if (enabled) p.ink else p.secondary) }
 }
 
 /** A text button, underlined, at least 40 dp both ways (SPEC R16 Tap targets). */

@@ -1,8 +1,10 @@
 package com.hazia.tesoriere.android
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.provider.Settings
 import kotlinx.coroutines.Dispatchers
@@ -32,10 +34,56 @@ class AndroidPlatform(private val context: Context) : Platform {
     override val reducedMotion: Boolean
         get() = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
 
-    // The system pickers need an Activity's result launchers: the receipt folder's document tree
-    // comes with phase 2's Task 15, the statement's file picker with Task 17.
-    override suspend fun pickFolder(): String? = null
-    override fun receiptFolder(ref: String): ReceiptFolder? = null
+    /**
+     * The system's folder picker (ACTION_OPEN_DOCUMENT_TREE), opened by the Activity in front and
+     * awaited here, as [documents] is, so a pick survives the Activity recreated.
+     */
+    val trees = PickerBridge<Uri?, Uri>()
+
+    /**
+     * The receipt folder picked as a document tree (SPEC R28), with a persisted read permission taken
+     * on it so it is read again after a restart; the reference stored is the tree's URI. A tree whose
+     * permission cannot be kept counts as none picked.
+     */
+    override suspend fun pickFolder(): String? {
+        val tree = trees.pick(null) ?: return null
+        return try {
+            context.contentResolver.takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            tree.toString()
+        } catch (_: SecurityException) {
+            null
+        }
+    }
+
+    /**
+     * The document tree [ref] names, while the app still holds its read permission and the tree is
+     * there; otherwise null, which This month shows as the folder gone (SPEC R30).
+     */
+    override fun receiptFolder(ref: String): ReceiptFolder? = try {
+        val tree = Uri.parse(ref)
+        val allowed = context.contentResolver.persistedUriPermissions.any { it.uri == tree && it.isReadPermission }
+        val root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        val there = allowed && context.contentResolver.query(root, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)
+            ?.use { it.moveToFirst() } == true
+        if (there) SafReceiptFolder(context, tree) else null
+    } catch (_: Exception) {
+        null
+    }
+
+    /**
+     * The tree's document id after its volume (SPEC D-R16 Chatelaine receipts setup):
+     * `primary:Documents/Chatelaine` reads `Documents/Chatelaine`; the id itself when nothing
+     * follows the volume (a volume's root).
+     */
+    override fun folderName(ref: String): String {
+        val id = runCatching { DocumentsContract.getTreeDocumentId(Uri.parse(ref)) }.getOrNull() ?: return ref
+        return id.substringAfter(':').ifEmpty { id }
+    }
+
+    /** The tree's persisted read permission given back (Task 15 review, L3). */
+    override fun releaseFolder(ref: String) {
+        runCatching { context.contentResolver.releasePersistableUriPermission(Uri.parse(ref), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+    }
 
     /**
      * The system's document picker (ACTION_OPEN_DOCUMENT), opened by the Activity in front, its result
@@ -44,11 +92,11 @@ class AndroidPlatform(private val context: Context) : Platform {
     val documents = PickerBridge<Array<String>, Uri>()
 
     /**
-     * A Sci-Fin backup (SPEC R19) picked through the system's document picker and read whole. Any
-     * file is offered: what is no backup the import refuses itself.
+     * A Sci-Fin backup (SPEC R19) or a bank statement (SPEC R26, R103) picked through the system's
+     * document picker and read whole. Any file is offered: what is no backup, or gives no bank row,
+     * the import refuses itself.
      */
     override suspend fun openFile(kind: FileKind): OpenedFile? {
-        if (kind != FileKind.SCIFIN_BACKUP) return null
         val uri = documents.pick(arrayOf("*/*")) ?: return null
         return withContext(Dispatchers.IO) {
             runCatching {

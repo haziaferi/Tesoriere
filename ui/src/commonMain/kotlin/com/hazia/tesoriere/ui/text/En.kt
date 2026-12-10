@@ -19,9 +19,23 @@ object En : Strings {
     override val addPayment = "Add payment"
     override val spentAgainstPlan = "Spent against plan"
     override val latestInLedger = "Latest in the ledger"
-    override fun receiptsWaiting(n: Int) = "${n(n, "receipt", "receipts")} waiting"
+    override fun receiptsWaiting(n: Int) = if (n == 0) "No receipts waiting" else "${n(n, "receipt", "receipts")} waiting"
     override fun fromChatelaineLast(day: String) = "From Chatelaine, last on $day"
     override fun lastImportedFor(month: String) = "Last imported for $month"
+    override val noReceiptFolderChosen = "No receipt folder chosen"
+    override val choose = "Choose"
+    override val receiptFolderNotFound = "Receipt folder not found"
+    override val chooseAgain = "Choose again"
+    override val show = "Show"
+    override val filesStayInFolder = "They stay in the folder; nothing was recorded from them."
+    override val filesNotTaken = "Files not taken"
+    override val filesNotTakenNote = "These files stay in the folder and nothing was recorded from them."
+    override val cannotBeRead = "Cannot be read"
+    override fun folderGone(folder: String) = "$folder is gone or no longer allowed. No receipt was recorded."
+    override fun filesNotTakenCount(n: Int) = "${n(n, "file", "files")} not taken"
+    override fun folderFiles(n: Int) = "$n of the receipt folder’s files"
+    override fun needsNewerFormat(version: Int) = "Needs a newer Tesoriere: format $version"
+    override fun inCurrency(file: String, profile: String) = "In $file; this Profile is in $profile"
     override fun savingsLine(held: String, goals: Int, coverageDays: Int?) = listOfNotNull(
         if (goals > 0) "$held held in ${n(goals, "goal", "goals")}" else null,
         coverageDays?.let { "covers about ${days(it)}" },
@@ -47,12 +61,46 @@ object En : Strings {
         "${n(lines, "line", "lines")} from ${n(categories, "Chatelaine category", "Chatelaine categories")}"
     override fun unlinkedNote(lines: Int) = "New in Chatelaine, with no category of this name here. " +
         if (lines == 1) "Its line is in no category yet." else "Its $lines lines are in no category yet."
-    override fun needsCategory(name: String) = "$name needs a category before this can be recorded."
+    override fun unlinkedMovedNote(lines: Int) = "New in Chatelaine, with no category of this name here. " +
+        if (lines == 1) "Its line is in a category on this receipt; nothing is linked." else "Its $lines lines are in categories on this receipt; nothing is linked."
+    override fun needsCategory(names: List<String>) =
+        "${joined(names, "and")} ${if (names.size == 1) "needs" else "need"} a category before this can be recorded."
     override fun record(total: String) = "Record $total"
     override fun noCategoryYet(name: String) = "$name: no category yet"
-    override fun closeReceiptBody(linesMoved: Int) =
-        if (linesMoved == 1) "Your change here will be lost: 1 line moved to another category. The receipt stays waiting."
-        else "Your changes here will be lost: $linesMoved lines moved to another category. The receipt stays waiting."
+    override fun closeReceiptBody(linesMoved: Int, source: String?, links: List<Pair<String, String>>, added: List<String>): String {
+        val pieces = listOfNotNull(
+            if (linesMoved > 0) "${n(linesMoved, "line", "lines")} moved to another category" else null,
+            source?.let { "the source changed to $it" },
+        ) + links.map { (c, t) -> "$c linked to $t" } +
+            listOfNotNull(if (added.isEmpty()) null else "${joined(added, "and")} added as ${if (added.size == 1) "a category" else "categories"}")
+        val one = linesMoved + (if (source != null) 1 else 0) + links.size + added.size == 1
+        return "${if (one) "Your change here will be lost" else "Your changes here will be lost"}: ${pieces.joinToString(", ")}. The receipt stays waiting."
+    }
+    override val leaveForLater = "Leave this receipt for later?"
+    override val laterAndLose = "Later, and lose the changes"
+    override fun lineLabel(name: String, pack: String?, quantity: Int) =
+        (if (quantity > 1) "$quantity × " else "") + name + (pack?.let { ", $it" } ?: "")
+    override fun namesDiffer(chatelaine: String, category: String) = "Called $chatelaine in Chatelaine; linked here to $category."
+    override fun renameInChatelaine(chatelaine: String, category: String) =
+        "$chatelaine is linked to $category. Rename it $category in Chatelaine so the names match."
+    override fun addedAsCategory(name: String) = "$name added as a category."
+    override val bankRowToPair = "Bank row to pair"
+    override fun nameAndDay(name: String, day: String) = "$name, $day"
+    override fun fromTheBank(categories: List<String>) = "${categories.joinToString(", ")}, from the bank · pairing records it now, as one payment"
+    override fun pairsWithBankRow(text: String, day: String, amount: String) = "Pairs with the bank row $text of $day, $amount"
+    override val fileTheDifference = "File the difference"
+    override val moveALine = "Move a line"
+    override fun nowIn(category: String) = "now in $category"
+    override val inNoCategoryYet = "in no category yet"
+    override fun movesKeepsLink(chatelaine: String) = "Moves this line on this receipt only. $chatelaine from Chatelaine keeps its link."
+    override fun movesStaysUnlinked(chatelaine: String) = "Moves this line on this receipt only. $chatelaine from Chatelaine stays unlinked."
+    override fun linkNamed(name: String) = "Link $name"
+    override fun chatelaineCategoryWith(lines: Int) = "A Chatelaine category with ${n(lines, "line", "lines")} on this receipt"
+    override fun linkNote(name: String) =
+        "$name from Chatelaine goes into the category you pick, on this receipt and the next ones. You can change it in the settings."
+    override val addACategory = "Add a category"
+    override val planPerMonth = "Plan per month"
+    override fun filedHere(name: String) = "$name from Chatelaine will be filed here, on this receipt and the next ones."
 
     override val suggestedReceipt = "Suggested receipt"
     override val pair = "Pair"
@@ -70,13 +118,37 @@ object En : Strings {
     override val statusToRecord = "To record"
     override val statusMoneyIn = "Money in, to Savings, not income"
     override val statusRecordedAlready = "Recorded already: tick only to record it again"
-    override fun statementLine(bank: String, range: String, rows: Int) = "$bank · $range · ${n(rows, "row", "rows")}"
-    override fun recordRows(n: Int, out: String, inn: String) = "Record ${n(n, "row", "rows")}: $out out, $inn in"
-    override fun statementStrip(ticked: Int, pairs: Int, recorded: Int) =
-        "$ticked ticked · ${n(pairs, "pair", "pairs")} waiting for you · $recorded recorded already"
+    override fun statementLine(file: String, range: String, rows: Int) = "$file · $range · ${n(rows, "row", "rows")}"
+    override fun recordRows(n: Int, out: String?, inn: String?) =
+        "Record ${n(n, "row", "rows")}: " + listOfNotNull(out?.let { "$it out" }, inn?.let { "$it in" }).joinToString(", ")
+    override fun statementStrip(ticked: Int, pairs: Int, recorded: Int) = listOfNotNull(
+        "$ticked ticked".takeIf { ticked > 0 },
+        "${n(pairs, "pair", "pairs")} waiting for you".takeIf { pairs > 0 },
+        "$recorded recorded already".takeIf { recorded > 0 },
+    ).joinToString(" · ")
     override fun pairsWithReceipt(store: String, day: String, total: String) = "Pairs with the $store receipt of $day, $total"
     override fun difference(amount: String) = "Difference $amount"
     override fun suggestionLine(categories: List<String>) = "${categories.joinToString(", ")} · pairing records it now, as one payment"
+    override val statusPaired = "Paired: recorded as one payment"
+    override val statusRecurring = "Recurring expense, paid already: tick only to record it again"
+    override val paired = "Paired"
+    override val nothingToRecord = "Nothing to record"
+    override val noBankRowsFound = "No bank rows found"
+    override val statementFormats = "Tesoriere reads CSV statements with a date and an amount column, and OFX statements. Nothing was recorded."
+    override val pairGone = "This pair can no longer be recorded."
+    override val noReceiptsToPair = "No receipts to pair with."
+    override val waiting = "waiting"
+    override val recorded = "recorded"
+    override val receipt = "Receipt"
+    override fun rowsNeedCategory(n: Int) =
+        "${n(n, "row", "rows")} ${if (n == 1) "needs" else "need"} a category before this can be recorded."
+    override fun categoryDeletedSince(names: List<String>, amount: String) =
+        if (names.size == 1) "${names.single()} was deleted since: pick a category for its $amount."
+        else "${joined(names, "and")} were deleted since: pick a category for their $amount."
+    override fun pairByHandNote(from: String, to: String, within: String) =
+        "Receipts from $from to $to whose total is within $within come first; any receipt can be picked."
+    override fun pairWith(store: String, day: String) = "Pair with $store, $day"
+    override fun toPairWith(text: String, day: String) = "To pair with $text, $day"
 
     override val newPayment = "New payment"
     override val payment = "Payment"

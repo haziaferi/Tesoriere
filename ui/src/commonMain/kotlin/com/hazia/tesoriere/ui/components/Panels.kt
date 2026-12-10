@@ -6,12 +6,16 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,6 +27,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hazia.tesoriere.ui.frame.FixedTextSize
+import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereShapes
 import com.hazia.tesoriere.ui.theme.TesoriereType
@@ -74,6 +79,37 @@ fun ConfirmDialog(title: String, body: String, stay: String, leave: String, onSt
             Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 PrimaryAction(stay, true, onClick = onStay)
                 QuietButton(leave, onClick = onLeave)
+            }
+        }
+    }
+}
+
+/**
+ * A short prompt on the PC (SPEC R16 PC layout): a dialog over the screen it came from, sized to its
+ * content: title, line, the body, then the action and Close. The Sci-Fin import's password and
+ * refusals and the statement's refusal (mockups `scifin-*`, `statement-no-rows`).
+ */
+@Composable
+fun PromptDialog(title: String, line: String, action: @Composable () -> Unit, onClose: () -> Unit, behind: @Composable () -> Unit, body: @Composable ColumnScope.() -> Unit) {
+    val p = LocalPalette.current
+    val s = LocalStrings.current
+    Box(Modifier.fillMaxSize()) {
+        behind()
+        Box(
+            Modifier.fillMaxSize().background(p.scrim).pointerInput(Unit) { detectTapGestures {} }.padding(24.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                Modifier.widthIn(max = 520.dp).fillMaxWidth().clip(TesoriereShapes.cut).background(p.surface)
+                    .border(1.dp, p.edge, TesoriereShapes.cut).semantics { dialog() }.verticalScroll(rememberScrollState()).padding(24.dp),
+            ) {
+                Txt(title, TesoriereType.title)
+                Txt(line, TesoriereType.small, p.secondary)
+                body()
+                Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    CompositionLocalProvider(LocalPrimaryWidth provides Modifier.fillMaxWidth()) { action() }
+                    QuietButton(s.close, Modifier.testTag("close"), onClose)
+                }
             }
         }
     }
