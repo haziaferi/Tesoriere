@@ -230,12 +230,12 @@ class ReceiptReviewScreenTest {
             },
             Screen.ReceiptStep(ReceiptStepKind.MOVE_LINE, line = 6) to { l: Lang ->
                 if (l == Lang.EN) listOf("Dry food, 2 kg · €24.90 · in no category yet", "Moves this line on this receipt only. Pet food from Chatelaine stays unlinked.")
-                else listOf("Crocchette, 2 kg · 24,90 € · ancora senza categoria", "Sposta la riga solo in questo scontrino. Cibo animali di Chatelaine resta senza collegamento.")
+                else listOf("Crocchette, 2 kg · 24,90 € · senza categoria", "Sposta la riga solo in questo scontrino. Cibo animali di Chatelaine resta senza collegamento.")
             },
             Screen.ReceiptStep(ReceiptStepKind.LINK, chatelaineId = "ch-pet") to { l: Lang ->
                 if (l == Lang.EN) listOf("Link Pet food", "A Chatelaine category with 2 lines on this receipt",
                     "Pet food from Chatelaine goes into the category you pick, on this receipt and the next ones. You can change it in the settings.", "Gifts")
-                else listOf("Collega Cibo animali", "Una categoria di Chatelaine con 2 righe in questo scontrino")
+                else listOf("Collega Cibo animali", "Di Chatelaine · 2 righe in questo scontrino")
             },
             Screen.ReceiptStep(ReceiptStepKind.ADD, chatelaineId = "ch-pet") to { l: Lang ->
                 if (l == Lang.EN) listOf("Add a category", "From Chatelaine", "Name", "Pet food", "Plan per month", "€0.00",

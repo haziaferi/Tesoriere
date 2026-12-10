@@ -347,7 +347,7 @@ phone-ledger	Add payment	Aggiungi pagamento
 phone-link-category	12:30	12:30
 phone-link-category	Close	Chiudi
 phone-link-category	Link Pet food	Collega Cibo animali
-phone-link-category	A Chatelaine category with 2 lines on this receipt	Una categoria di Chatelaine con 2 righe in questo scontrino
+phone-link-category	A Chatelaine category with 2 lines on this receipt	Di Chatelaine · 2 righe in questo scontrino
 phone-link-category	Pet food from Chatelaine goes into the category you pick, on this receipt and the next ones. You can change it in the settings.	Cibo animali di Chatelaine va nella categoria che scegli, in questo scontrino e nei prossimi. Puoi cambiarlo nelle impostazioni.
 phone-link-category	Groceries	Spesa
 phone-link-category	€212.40 of €300.00 this month	212,40 € di 300,00 € questo mese
@@ -364,7 +364,7 @@ phone-link-category	€0.00 of €30.00 this month	0,00 € di 30,00 € questo 
 phone-move-line-unlinked	12:30	12:30
 phone-move-line-unlinked	Close	Chiudi
 phone-move-line-unlinked	Move a line	Sposta una riga
-phone-move-line-unlinked	Dry food, 2 kg · €24.90 · in no category yet	Crocchette, 2 kg · 24,90 € · ancora senza categoria
+phone-move-line-unlinked	Dry food, 2 kg · €24.90 · in no category yet	Crocchette, 2 kg · 24,90 € · senza categoria
 phone-move-line-unlinked	Moves this line on this receipt only. Pet food from Chatelaine stays unlinked.	Sposta la riga solo in questo scontrino. Cibo animali di Chatelaine resta senza collegamento.
 phone-move-line-unlinked	Groceries	Spesa
 phone-move-line-unlinked	€212.40 of €300.00 this month	212,40 € di 300,00 € questo mese
@@ -2716,7 +2716,7 @@ windows-link-category	Treats	Snack
 windows-link-category	€6.87	6,87 €
 windows-link-category	›	›
 windows-link-category	Link Pet food	Collega Cibo animali
-windows-link-category	A Chatelaine category with 2 lines on this receipt	Una categoria di Chatelaine con 2 righe in questo scontrino
+windows-link-category	A Chatelaine category with 2 lines on this receipt	Di Chatelaine · 2 righe in questo scontrino
 windows-link-category	Close	Chiudi
 windows-link-category	Pet food from Chatelaine goes into the category you pick, on this receipt and the next ones. You can change it in the settings.	Cibo animali di Chatelaine va nella categoria che scegli, in questo scontrino e nei prossimi. Puoi cambiarlo nelle impostazioni.
 windows-link-category	Groceries	Spesa
@@ -2779,7 +2779,7 @@ windows-move-line-unlinked	Treats	Snack
 windows-move-line-unlinked	€6.87	6,87 €
 windows-move-line-unlinked	›	›
 windows-move-line-unlinked	Move a line	Sposta una riga
-windows-move-line-unlinked	Dry food, 2 kg · €24.90 · in no category yet	Crocchette, 2 kg · 24,90 € · ancora senza categoria
+windows-move-line-unlinked	Dry food, 2 kg · €24.90 · in no category yet	Crocchette, 2 kg · 24,90 € · senza categoria
 windows-move-line-unlinked	Close	Chiudi
 windows-move-line-unlinked	Moves this line on this receipt only. Pet food from Chatelaine stays unlinked.	Sposta la riga solo in questo scontrino. Cibo animali di Chatelaine resta senza collegamento.
 windows-move-line-unlinked	Groceries	Spesa

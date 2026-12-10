@@ -605,7 +605,7 @@ def move_line():
 
 def link_category():
     note = (f'<div class="row rule-b small">{t("Pet food from Chatelaine goes into the category you pick, on this receipt and the next ones. You can change it in the settings.", "Cibo animali di Chatelaine va nella categoria che scegli, in questo scontrino e nei prossimi. Puoi cambiarlo nelle impostazioni.")}</div>')
-    return task(t("Link Pet food", "Collega Cibo animali"), t("A Chatelaine category with 2 lines on this receipt", "Una categoria di Chatelaine con 2 righe in questo scontrino"),
+    return task(t("Link Pet food", "Collega Cibo animali"), t("A Chatelaine category with 2 lines on this receipt", "Di Chatelaine · 2 righe in questo scontrino"),
                 note + cat_options())
 
 
@@ -1540,7 +1540,7 @@ def receipt_later():
 
 def move_line_unlinked():
     note = (f'<div class="row rule-b small">{t("Moves this line on this receipt only. Pet food from Chatelaine stays unlinked.", "Sposta la riga solo in questo scontrino. Cibo animali di Chatelaine resta senza collegamento.")}</div>')
-    return task(t("Move a line", "Sposta una riga"), t("Dry food, 2 kg · €24.90 · in no category yet", "Crocchette, 2 kg · 24,90 € · ancora senza categoria"),
+    return task(t("Move a line", "Sposta una riga"), t("Dry food, 2 kg · €24.90 · in no category yet", "Crocchette, 2 kg · 24,90 € · senza categoria"),
                 note + cat_options())
 
 

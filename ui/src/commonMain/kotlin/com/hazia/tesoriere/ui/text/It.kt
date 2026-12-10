@@ -111,11 +111,11 @@ object It : Strings {
     override val fileTheDifference = "Archivia la differenza"
     override val moveALine = "Sposta una riga"
     override fun nowIn(category: String) = "ora in $category"
-    override val inNoCategoryYet = "ancora senza categoria"
+    override val inNoCategoryYet = "senza categoria"
     override fun movesKeepsLink(chatelaine: String) = "Sposta la riga solo in questo scontrino. $chatelaine di Chatelaine resta collegata come prima."
     override fun movesStaysUnlinked(chatelaine: String) = "Sposta la riga solo in questo scontrino. $chatelaine di Chatelaine resta senza collegamento."
     override fun linkNamed(name: String) = "Collega $name"
-    override fun chatelaineCategoryWith(lines: Int) = "Una categoria di Chatelaine con ${n(lines, "riga", "righe")} in questo scontrino"
+    override fun chatelaineCategoryWith(lines: Int) = "Di Chatelaine · ${n(lines, "riga", "righe")} in questo scontrino"
     override fun linkNote(name: String) =
         "$name di Chatelaine va nella categoria che scegli, in questo scontrino e nei prossimi. Puoi cambiarlo nelle impostazioni."
     override val addACategory = "Aggiungi una categoria"

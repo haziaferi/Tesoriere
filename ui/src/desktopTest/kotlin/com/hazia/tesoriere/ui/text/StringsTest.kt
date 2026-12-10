@@ -105,7 +105,7 @@ class StringsTest {
             It.dot(MoneyText.format(-40, Lang.IT, true), It.nameAndDay("Esselunga", "9 dic")))
         // the builder's count forms and single changes no mockup shows (owner's standing defaults, 2026-12-03)
         assertEquals("New in Chatelaine, with no category of this name here. Its 2 lines are in categories on this receipt; nothing is linked.", En.unlinkedMovedNote(2))
-        assertEquals("A Chatelaine category with 1 line on this receipt" to "Una categoria di Chatelaine con 1 riga in questo scontrino",
+        assertEquals("A Chatelaine category with 1 line on this receipt" to "Di Chatelaine · 1 riga in questo scontrino",
             En.chatelaineCategoryWith(1) to It.chatelaineCategoryWith(1))
         assertEquals("Your change here will be lost: Pet food added as a category. The receipt stays waiting.",
             En.closeReceiptBody(0, null, emptyList(), listOf("Pet food")))
