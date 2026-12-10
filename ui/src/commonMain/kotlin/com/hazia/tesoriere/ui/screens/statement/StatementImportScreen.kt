@@ -358,7 +358,7 @@ private fun StatementStepPanel(
             onPick = { m.file(r.key, it); close() }, onNew = null, onClose = close, width = width)
         StatementStepKind.DIFFERENCE -> {
             val b = r.box?.takeIf { it.difference != 0L } ?: return Gone(close)
-            val line = s.dot(MoneyText.format(b.difference, lang, signed = true), s.nameAndDay(b.store, DateText.dayShort(b.day, lang)))
+            val line = Named.of { n -> s.dot(MoneyText.format(b.difference, lang, signed = true), s.nameAndDay(n(b.store), DateText.dayShort(b.day, lang))) }
             CategoryPicker(choices, b.differenceCategoryId, line, phone, lang,
                 onPick = { m.fileDifference(r.key, it); close() }, onNew = null, onClose = close, width = width, title = s.fileTheDifference)
         }

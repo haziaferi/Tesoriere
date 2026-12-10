@@ -13,16 +13,21 @@ class Named(val text: String, val names: List<IntRange>) : CharSequence by text 
     override fun hashCode() = text.hashCode() * 31 + names.hashCode()
 
     /**
-     * The text as shown on one line: whole when [fits] takes it; otherwise each name longer than a
-     * cap is cut in its middle to the cap, "…" included, the longest names first, at the largest cap
-     * that [fits]. A cut keeps at least [keep] characters on each side; when even that does not fit,
-     * the text is shown whole, to wrap as the text size asks (SPEC R16 Text size).
+     * The text as shown, [lines] measuring how many lines a text takes: whole when it takes one;
+     * otherwise each name longer than a cap is cut in its middle to the cap, "…" included, the
+     * longest names first, at the largest cap that takes one line. A cut keeps at least [keep]
+     * characters on each side. When even that shortest cut takes more than one line, as at a large
+     * text size, the names are cut to fill the lines that shortest cut takes and no more: the header
+     * grows with the text size, never because of a name (SPEC R16 Screen header, Text size).
      */
-    fun fitted(keep: Int = 3, fits: (String) -> Boolean): String {
-        if (names.isEmpty() || fits(text)) return text
+    fun fitted(keep: Int = 3, lines: (String) -> Int): String {
+        if (names.isEmpty() || lines(text) <= 1) return text
         val floor = 2 * keep + 1
         val longest = names.maxOf { it.last - it.first + 1 }
-        if (longest <= floor || !fits(capped(floor))) return text
+        if (longest <= floor) return text
+        val target = maxOf(1, lines(capped(floor)))
+        if (lines(text) <= target) return text
+        val fits = { t: String -> lines(t) <= target }
         // the largest cap that fits: a shorter cap never makes the text longer
         var lo = floor
         var hi = longest - 1
@@ -73,6 +78,7 @@ class Named(val text: String, val names: List<IntRange>) : CharSequence by text 
                 // a placeholder: the name's first letter, the mark, its index and the end
                 if (i + 3 < template.length && template[i + 1] == MARK && template[i + 3] == END) {
                     val name = given[template[i + 2] - FIRST_INDEX]
+                    check(c == name[0]) { "a name changed on its way through the catalogue: $name" }
                     names += out.length until out.length + name.length
                     out.append(name)
                     i += 4
@@ -81,6 +87,8 @@ class Named(val text: String, val names: List<IntRange>) : CharSequence by text 
                     i++
                 }
             }
+            // a catalogue function that dropped or changed a name would show it wrong or cut its words: say so
+            check(names.size == given.size) { "${given.size} name(s) given, ${names.size} placed in: $out" }
             return Named(out.toString(), names)
         }
 

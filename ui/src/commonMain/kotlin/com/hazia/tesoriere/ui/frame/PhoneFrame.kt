@@ -110,9 +110,10 @@ private fun PhoneHeader(title: CharSequence, line: CharSequence?, left: HeaderAc
                 right.forEach { QuietButton(it.label, it.enabled, Modifier.testTag(it.testTag), it.onClick) }
             }
         }
-        // a name too long for one line is cut in the middle, so the header keeps its height (SPEC R16 Screen header)
-        HeaderTxt(title, TesoriereType.title, modifier = Modifier.padding(top = 8.dp).heightIn(min = 28.dp).testTag("title"))
-        HeaderTxt(line ?: "", TesoriereType.small, p.secondary, Modifier.heightIn(min = 20.dp).testTag("header-line"))
+        // a name too long for one line is cut in the middle, so the header keeps its height (SPEC R16
+        // Screen header); the title and line end at the 16 dp margin, the buttons' row 8 dp further
+        HeaderTxt(title, TesoriereType.title, modifier = Modifier.padding(top = 8.dp, end = 8.dp).heightIn(min = 28.dp), textModifier = Modifier.testTag("title"))
+        HeaderTxt(line ?: "", TesoriereType.small, p.secondary, Modifier.padding(end = 8.dp).heightIn(min = 20.dp), Modifier.testTag("header-line"))
     }
 }
 

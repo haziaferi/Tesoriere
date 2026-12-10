@@ -72,9 +72,9 @@ fun PcFrame(
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(Modifier.heightIn(min = 32.dp), contentAlignment = Alignment.CenterStart) {
-                        HeaderTxt(title, TesoriereType.title, modifier = Modifier.testTag("title"))
+                        HeaderTxt(title, TesoriereType.title, textModifier = Modifier.testTag("title"))
                     }
-                    HeaderTxt(line ?: "", TesoriereType.small, p.secondary, Modifier.heightIn(min = 20.dp).testTag("header-line"))
+                    HeaderTxt(line ?: "", TesoriereType.small, p.secondary, Modifier.heightIn(min = 20.dp), Modifier.testTag("header-line"))
                 }
                 CompositionLocalProvider(LocalPrimaryWidth provides Modifier.widthIn(min = 344.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically, content = actions)

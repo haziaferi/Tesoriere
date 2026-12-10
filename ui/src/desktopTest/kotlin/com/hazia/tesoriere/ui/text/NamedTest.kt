@@ -17,6 +17,7 @@ import com.hazia.tesoriere.ui.show
 import com.hazia.tesoriere.ui.theme.TesoriereType
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -48,7 +49,7 @@ class NamedTest {
     @Test
     fun `a name too long is cut in its middle, its start and end kept, and the fixed words untouched`() {
         val n = Named.of { name -> En.statementLine(name(file), "1–14 December", 6) }
-        val shown = n.fitted { it.length <= 50 }
+        val shown = n.fitted(lines = per(50))
         assertTrue(shown.length <= 50, shown)
         assertEquals(1, shown.count { it == '…' }, shown)
         assertTrue(shown.endsWith(" · 1–14 December · 6 rows"), shown)
@@ -64,21 +65,21 @@ class NamedTest {
     @Test
     fun `a text that fits, or with no name, is shown whole`() {
         val n = Named.of { name -> En.statementLine(name("movimenti.csv"), "1 December", 1) }
-        assertEquals(n.text, n.fitted { it.length <= 50 })
+        assertEquals(n.text, n.fitted(lines = per(50)))
         val words = Named(En.thisMonth, emptyList())
-        assertEquals(En.thisMonth, words.fitted { false })
+        assertEquals(En.thisMonth, words.fitted(lines = { 9 }))
     }
 
     // SPEC:R16
     @Test
     fun `of several names the longest is cut first, and each cut has its own mark`() {
         val n = Named.of { name -> En.dot(En.forAYear(name("Car insurance with theft and fire cover"), "€462.00"), En.inProfile(name("Main"))) }
-        val shown = n.fitted { it.length <= 54 }
+        val shown = n.fitted(lines = per(54))
         assertTrue(shown.length <= 54, shown)
         assertTrue(shown.endsWith(", €462.00 a year · in Profile “Main”"), shown)
         assertEquals(1, shown.count { it == '…' }, shown)
         val both = Named.of { name -> En.dot(name("A very long first name of a bank row"), name("A second long name given by another app")) }
-        val cut = both.fitted { it.length <= 40 }
+        val cut = both.fitted(lines = per(40))
         assertTrue(cut.length <= 40, cut)
         assertEquals(2, cut.count { it == '…' }, cut)
         assertTrue(cut.startsWith("A v") && cut.contains(" · A s") && cut.endsWith("app"), cut)
@@ -86,17 +87,34 @@ class NamedTest {
 
     // SPEC:R16 SPEC:R07
     @Test
-    fun `when even the shortest cut does not fit, the text is shown whole, to wrap as the text size asks`() {
+    fun `when even the shortest cut takes more than one line, the name is cut to fill the lines that cut takes, no more`() {
         val n = Named.of { name -> En.statementLine(name(file), "1–14 December", 6) }
-        assertEquals(n.text, n.fitted { it.length <= 20 })
+        // 20 a line: the whole takes 5 lines, the shortest cut (7 + 25 characters) 2, so the name fills 2 lines, 40 characters
+        val shown = n.fitted(lines = per(20))
+        assertEquals(40, shown.length, shown)
+        assertEquals(1, shown.count { it == '…' }, shown)
+        assertTrue(shown.startsWith("movimen") && shown.endsWith(".csv · 1–14 December · 6 rows"), shown)
+        // a text whose whole takes no more lines than its shortest cut is shown whole
+        val short = Named.of { name -> En.statementLine(name("movimenti-dicembre.csv"), "1–14 December", 6) }
+        assertEquals(short.text, short.fitted(lines = per(30)))
     }
+
+    // SPEC:R16
+    @Test
+    fun `a catalogue function that drops or changes a name fails loudly`() {
+        assertFailsWith<IllegalStateException> { Named.of { name -> name("COOP VIA ROMA"); "Bank statement" } }
+        assertFailsWith<IllegalStateException> { Named.of { name -> "For " + name("Rent").drop(1) } }
+    }
+
+    /** A measure of [n] characters a line. */
+    private fun per(n: Int): (String) -> Int = { (it.length + n - 1) / n }
 
     // SPEC:R16
     @Test
     fun `on screen the cut is measured at the width and text size, and the whole text stays for a screen reader`() {
         val n = Named.of { name -> En.statementLine(name(file), "1–14 December", 6) }
         for (scale in listOf(1f, 1.3f)) phoneTest {
-            show(fontScale = scale) { Box(Modifier.width(300.dp)) { HeaderTxt(n, TesoriereType.small, modifier = Modifier.testTag("t")) } }
+            show(fontScale = scale) { Box(Modifier.width(300.dp)) { HeaderTxt(n, TesoriereType.small, textModifier = Modifier.testTag("t")) } }
             val node = onNodeWithTag("t").fetchSemanticsNode()
             val results = mutableListOf<TextLayoutResult>()
             node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
@@ -108,7 +126,7 @@ class NamedTest {
         }
         phoneTest {
             val short = Named.of { name -> En.statementLine(name("movimenti.csv"), "1 December", 1) }
-            show { Box(Modifier.width(300.dp)) { HeaderTxt(short, TesoriereType.small, modifier = Modifier.testTag("t")) } }
+            show { Box(Modifier.width(300.dp)) { HeaderTxt(short, TesoriereType.small, textModifier = Modifier.testTag("t")) } }
             val node = onNodeWithTag("t").fetchSemanticsNode()
             assertEquals(short.text, node.config[SemanticsProperties.Text].single().text)
             assertNull(node.config.getOrNull(SemanticsProperties.ContentDescription))
