@@ -49,8 +49,8 @@ class SplitEditorScreenTest {
         checkScreen(FrameKind(null), texts = { lang ->
             if (lang == Lang.EN) listOf("Split the payment", "Friday 11 December · from Savings", "Ikea San Giuliano", "Parts", "€120.00 in all",
                 "Household", "Gifts", "Add a part", "Save payment, €120.00")
-            else listOf("Dividi il pagamento", "venerdì 11 dicembre · dai Risparmi", "Parti", "120,00 € in tutto", "Casa", "Regali", "Aggiungi una parte",
-                "Salva pagamento, 120,00 €")
+            else listOf("Dividi il pagamento", "venerdì 11 dicembre · dai Risparmi", "Parti", "€120,00 in tutto", "Casa", "Regali", "Aggiungi una parte",
+                "Salva pagamento, €120,00")
         }) { phone, lang ->
             EntryScreens(d.withNames(lang), stack(), flow("50.00"), MockupData.today, Place.LEDGER, phone, lang, on, {})
         }
@@ -62,7 +62,7 @@ class SplitEditorScreenTest {
             show(lang = lang) { EntryScreens(d.withNames(lang), stack(), flow(), MockupData.today, Place.LEDGER, true, lang, on, {}) }
             val texts = if (lang == Lang.EN) listOf("Left to file", "€20.00", "€100.00 in categories · €20.00 left to file",
                 "€20.00 is in no category yet. Give it to a part to save.", "Save payment, €120.00", "Ikea San Giuliano · 11 December")
-            else listOf("Da archiviare", "100,00 € in categorie · 20,00 € da archiviare", "20,00 € non sono ancora in una categoria. Assegnali a una parte per salvare.")
+            else listOf("Da archiviare", "€100,00 in categorie · €20,00 da archiviare", "€20,00 non sono ancora in una categoria. Assegnali a una parte per salvare.")
             for (t in texts) assertTrue(onAllNodes(hasText(t), true).fetchSemanticsNodes().isNotEmpty(), "$t, $lang")
             onNodeWithTag("save").assertIsNotEnabled()
             // the note grows the action's spot upwards: its foot stays, and the strip sits right on it
@@ -117,7 +117,7 @@ class SplitEditorScreenTest {
     fun `with 20_00 left to file the split editor keeps its pinned elements, the note growing the action's spot upwards`() =
         checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
             if (lang == Lang.EN) listOf("Left to file", "€20.00 is in no category yet. Give it to a part to save.")
-            else listOf("Da archiviare", "20,00 € non sono ancora in una categoria. Assegnali a una parte per salvare.")
+            else listOf("Da archiviare", "€20,00 non sono ancora in una categoria. Assegnali a una parte per salvare.")
         }) { phone, lang ->
             EntryScreens(d.withNames(lang), stack(), flow(), MockupData.today, Place.LEDGER, phone, lang, on, {})
         }

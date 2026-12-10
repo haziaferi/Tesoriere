@@ -30,7 +30,7 @@ class ReportsScreenTest {
     fun `Reports keeps the frame's pinned elements, its targets and its text at every size, theme and language`() =
         checkScreen(FrameKind(Place.REPORTS), texts = { lang ->
             if (lang == Lang.EN) listOf("Coverage", "52 days", "Spending in December", "€440.00", "Groceries", "Change month")
-            else listOf("Copertura", "52 giorni", "Spese di dicembre", "440,00 €", "Cambia mese")
+            else listOf("Copertura", "52 giorni", "Spese di dicembre", "€440,00", "Cambia mese")
         }) { phone, lang -> ReportsScreen(state, MockupData.today, phone, lang, on) }
 
     // SPEC:R10 SPEC:R149

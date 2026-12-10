@@ -29,7 +29,7 @@ class PlanStateTest {
         assertEquals(cents("100.00"), holiday.monthly)
         assertEquals(LocalDate(2027, 8, 1), holiday.endMonth)
         assertEquals("€100.00 a month, until August", goalLine(holiday, today, En, Lang.EN))
-        assertEquals("100,00 € al mese, fino ad agosto", goalLine(holiday, today, It, Lang.IT))
+        assertEquals("€100,00 al mese, fino ad agosto", goalLine(holiday, today, It, Lang.IT))
     }
 
     // SPEC:R55
@@ -56,7 +56,7 @@ class PlanStateTest {
         val line = planState(d.copy(recurringExpenses = listOf(car)), today).recurring.single()
         assertEquals(cents("38.50"), line.monthlyShare)
         assertEquals("due 3 March · yearly, €38.50 a month", recurringLine(line, En, Lang.EN))
-        assertEquals("scade il 3 marzo · annuale, 38,50 € al mese", recurringLine(line, It, Lang.IT))
+        assertEquals("scade il 3 marzo · annuale, €38,50 al mese", recurringLine(line, It, Lang.IT))
         val rent = planState(d, today).recurring.first { it.name == "Rent" }
         assertEquals("due 1 January · monthly", recurringLine(rent, En, Lang.EN))
         assertEquals(MoneyText.format(cents("650.00"), Lang.EN), MoneyText.format(rent.amount, Lang.EN))

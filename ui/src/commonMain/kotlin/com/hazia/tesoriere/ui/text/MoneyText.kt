@@ -3,8 +3,8 @@ package com.hazia.tesoriere.ui.text
 import com.hazia.tesoriere.model.Money
 
 /**
- * Money as the mockups write it (SPEC R07, R16): English `€4,820.00`, Italian `4.820,00 €`, a
- * minus sign U+2212 before a negative figure, and with [signed] a `+` before a positive one. Whole
+ * Money as the mockups write it (SPEC R07, R16 Amounts): English `€4,820.00`, Italian `€4.820,00`,
+ * "€" before the figure in both, a minus sign U+2212 before a negative figure, and with [signed] a `+` before a positive one. Whole
  * cents only, no floating point (SPEC R20).
  */
 object MoneyText {
@@ -23,6 +23,6 @@ object MoneyText {
             signed && cents > 0 -> "+"
             else -> ""
         }
-        return if (lang == Lang.EN) "$sign€$grouped$decimal$frac" else "$sign$grouped$decimal$frac €"
+        return "$sign€$grouped$decimal$frac"
     }
 }

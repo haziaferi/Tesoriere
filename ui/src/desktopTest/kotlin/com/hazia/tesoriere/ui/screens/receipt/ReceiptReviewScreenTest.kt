@@ -121,9 +121,9 @@ class ReceiptReviewScreenTest {
                 "Groceries", "€11.58", "Milk, 1 l", "Household", "€5.35", "Pet food · €31.77",
                 "New in Chatelaine, with no category of this name here. Its 2 lines are in no category yet.", "Add as a category", "Link to a category",
                 "Dry food, 2 kg", "Pet food needs a category before this can be recorded.", "Record €48.70", "Savings", "Close", "Later")
-            else listOf("Scontrino 1 di 3", "sabato 12 dicembre", "Spesa", "Latte, 1 l", "Cibo animali · 31,77 €",
+            else listOf("Scontrino 1 di 3", "sabato 12 dicembre", "Spesa", "Latte, 1 l", "Cibo animali · €31,77",
                 "Nuova in Chatelaine, qui non c’è una categoria con questo nome. Le sue 2 righe non hanno ancora categoria.",
-                "Cibo animali ha bisogno di una categoria prima di registrare.", "Registra 48,70 €", "Risparmi", "Chiudi", "Dopo")
+                "Cibo animali ha bisogno di una categoria prima di registrare.", "Registra €48,70", "Risparmi", "Chiudi", "Dopo")
         }) { phone, lang -> Review(profile(lang), queue(lang), phone, lang) }
 
     // SPEC:R16
@@ -177,7 +177,7 @@ class ReceiptReviewScreenTest {
     fun `a bank row of another total asks for the difference's category before Pair`() =
         checkScreen(FrameKind(null), texts = { lang ->
             if (lang == Lang.EN) listOf("Bank row to pair", "Pairs with the bank row COOP VIA ROMA 0412 of 14 Dec, €49.00", "Difference +€0.30", "File under…", "Not this")
-            else listOf("Si abbina alla riga bancaria COOP VIA ROMA 0412 del 14 dic, 49,00 €", "Differenza +0,30 €", "Archivia in…")
+            else listOf("Si abbina alla riga bancaria COOP VIA ROMA 0412 del 14 dic, €49,00", "Differenza +€0,30", "Archivia in…")
         }) { phone, lang -> Review(profile(lang, more = listOf(bankRow("49.00"))), queue(lang), phone, lang) { it.addAsNew("ch-pet") } }
 
     // SPEC:R118 SPEC:R39
@@ -211,7 +211,7 @@ class ReceiptReviewScreenTest {
                 "Record €18.57")
             else listOf("giovedì 10 dicembre", "2 × Latte, 1 l", "In Chatelaine si chiama Pulizie; qui è collegata a Casa.",
                 "Fiori è collegata a Regali. Rinominala Regali in Chatelaine perché i nomi coincidano.", "Cibo animali aggiunta come categoria.",
-                "La sua riga ha una categoria in questo scontrino; non viene collegato nulla.", "Registra 18,57 €")
+                "La sua riga ha una categoria in questo scontrino; non viene collegato nulla.", "Registra €18,57")
         }) { phone, lang ->
             Review(profile(lang, links = mapOf("ch-clean" to "household")), listOf(carrefour(lang)), phone, lang) {
                 it.link("ch-flowers", "gifts")
@@ -226,11 +226,11 @@ class ReceiptReviewScreenTest {
         val cases = listOf(
             Screen.ReceiptStep(ReceiptStepKind.MOVE_LINE, line = 3) to { l: Lang ->
                 if (l == Lang.EN) listOf("Move a line", "Parmesan · €6.90 · now in Groceries", "Moves this line on this receipt only. Groceries from Chatelaine keeps its link.", "€212.40 of €300.00 this month")
-                else listOf("Sposta una riga", "Parmigiano · 6,90 € · ora in Spesa", "Sposta la riga solo in questo scontrino. Spesa di Chatelaine resta collegata come prima.")
+                else listOf("Sposta una riga", "Parmigiano · €6,90 · ora in Spesa", "Sposta la riga solo in questo scontrino. Spesa di Chatelaine resta collegata come prima.")
             },
             Screen.ReceiptStep(ReceiptStepKind.MOVE_LINE, line = 6) to { l: Lang ->
                 if (l == Lang.EN) listOf("Dry food, 2 kg · €24.90 · in no category yet", "Moves this line on this receipt only. Pet food from Chatelaine stays unlinked.")
-                else listOf("Crocchette, 2 kg · 24,90 € · senza categoria", "Sposta la riga solo in questo scontrino. Cibo animali di Chatelaine resta senza collegamento.")
+                else listOf("Crocchette, 2 kg · €24,90 · senza categoria", "Sposta la riga solo in questo scontrino. Cibo animali di Chatelaine resta senza collegamento.")
             },
             Screen.ReceiptStep(ReceiptStepKind.LINK, chatelaineId = "ch-pet") to { l: Lang ->
                 if (l == Lang.EN) listOf("Link Pet food", "A Chatelaine category with 2 lines on this receipt",
@@ -240,17 +240,17 @@ class ReceiptReviewScreenTest {
             Screen.ReceiptStep(ReceiptStepKind.ADD, chatelaineId = "ch-pet") to { l: Lang ->
                 if (l == Lang.EN) listOf("Add a category", "From Chatelaine", "Name", "Pet food", "Plan per month", "€0.00",
                     "Pet food from Chatelaine will be filed here, on this receipt and the next ones.", "Add Pet food")
-                else listOf("Aggiungi una categoria", "Nome", "Piano al mese", "0,00 €", "Aggiungi Cibo animali")
+                else listOf("Aggiungi una categoria", "Nome", "Piano al mese", "€0,00", "Aggiungi Cibo animali")
             },
             Screen.ReceiptStep(ReceiptStepKind.SOURCE) to { l: Lang ->
                 if (l == Lang.EN) listOf("From", "Where the €48.70 comes from", "€4,820.00", "Goals", "Holiday", "€400.00 saved")
-                else listOf("Da dove vengono i 48,70 €", "Vacanze")
+                else listOf("Da dove vengono i €48,70", "Vacanze")
             },
         )
         for ((step, texts) in cases) checkScreen(FrameKind(null), texts) { phone, lang -> Review(profile(lang), queue(lang), phone, lang, step) }
         checkScreen(FrameKind(null), { l ->
             // the line names the receipt, as the mockup's shape does (Task 16 review, M2)
-            if (l == Lang.EN) listOf("File the difference", "+€0.30 · Coop · Via Roma, 12 Dec", "Groceries") else listOf("Archivia la differenza", "+0,30 € · Coop · Via Roma, 12 dic")
+            if (l == Lang.EN) listOf("File the difference", "+€0.30 · Coop · Via Roma, 12 Dec", "Groceries") else listOf("Archivia la differenza", "+€0,30 · Coop · Via Roma, 12 dic")
         }) { phone, lang -> Review(profile(lang, more = listOf(bankRow("49.00"))), queue(lang), phone, lang, Screen.ReceiptStep(ReceiptStepKind.DIFFERENCE)) }
     }
 

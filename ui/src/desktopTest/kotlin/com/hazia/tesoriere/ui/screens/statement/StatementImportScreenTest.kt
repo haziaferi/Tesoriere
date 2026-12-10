@@ -135,8 +135,8 @@ class StatementImportScreenTest {
                 "Difference −€0.40", "File under…", "Record 3 rows: €51.00 out, €40.00 in", "Close")
             else listOf("Estratto conto", "movimenti-dicembre.csv · 1°–14 dicembre · 6 righe", "14 dic · Abbinamento suggerito", "Scontrino suggerito",
                 "Coop · Via Roma, 12 dic", "Spesa, Casa · abbinare lo registra subito, come un solo pagamento", "Non questo", "Abbina",
-                "10 dic · Abbinamento: archivia la differenza per registrarlo", "Si abbina allo scontrino Esselunga del 9 dic, 38,60 €", "Differenza −0,40 €",
-                "Archivia in…", "Registra 3 righe: 51,00 € escono, 40,00 € entrano", "Chiudi")
+                "10 dic · Abbinamento: archivia la differenza per registrarlo", "Si abbina allo scontrino Esselunga del 9 dic, €38,60", "Differenza −€0,40",
+                "Archivia in…", "Registra 3 righe: €51,00 escono, €40,00 entrano", "Chiudi")
         }) { phone, lang -> Import(lang, phone) }
 
     // SPEC:R16 SPEC:R107
@@ -221,7 +221,7 @@ class StatementImportScreenTest {
             val h = pinned().header!!
             assertEquals(117.dp, h.bottom - h.top, "header height, $lang")
             val end = t(lang, ", 9 Dec", ", 9 dic")
-            checkCutLine(t(lang, "−€0.40 · $store$end", "−0,40 € · $store$end"), t(lang, "−€0.40 · Essel", "−0,40 € · Essel"), "Venezia$end", (PHONE_W - 16).dp, "phone, $lang")
+            checkCutLine(t(lang, "−€0.40 · $store$end", "−€0,40 · $store$end"), t(lang, "−€0.40 · Essel", "−€0,40 · Essel"), "Venezia$end", (PHONE_W - 16).dp, "phone, $lang")
         }
     }
 
@@ -252,7 +252,7 @@ class StatementImportScreenTest {
             if (lang == Lang.EN) listOf("Pair by hand", "FARMACIA CENTRALE · 9 Dec · −€12.00",
                 "Receipts from 6 to 9 December whose total is within €0.50 come first; any receipt can be picked.",
                 "Farmacia Centrale", "9 Dec · waiting", "−€12.00", "Pair with Farmacia Centrale, 9 Dec")
-            else listOf("Abbina a mano", "Prima gli scontrini dal 6 al 9 dicembre con un totale entro 0,50 €; si può scegliere qualsiasi scontrino.",
+            else listOf("Abbina a mano", "Prima gli scontrini dal 6 al 9 dicembre con un totale entro €0,50; si può scegliere qualsiasi scontrino.",
                 "9 dic · in attesa", "Abbina a Farmacia Centrale, 9 dic")
         }) { phone, lang ->
             Import(lang, phone, screen = { m -> Screen.StatementStep(StatementStepKind.PAIR_BY_HAND, m.view()!!.rows.first { it.row.description.startsWith("FARMACIA") }.key) })
@@ -289,7 +289,7 @@ class StatementImportScreenTest {
     fun `a waiting receipt's review opened from Pair by hand is titled Receipt, names the bank row and has no Later`() {
         checkScreen(FrameKind(null), texts = { lang ->
             if (lang == Lang.EN) listOf("Receipt", "To pair with FARMACIA CENTRALE, 9 Dec", "Wednesday 9 December", "Farmacia Centrale", "Record €12.00")
-            else listOf("Scontrino", "Da abbinare a FARMACIA CENTRALE, 9 dic", "mercoledì 9 dicembre", "Registra 12,00 €")
+            else listOf("Scontrino", "Da abbinare a FARMACIA CENTRALE, 9 dic", "mercoledì 9 dicembre", "Registra €12,00")
         }) { phone, lang -> PairReview(lang, phone) }
         phoneTest {
             show { PairReview(Lang.EN, true) }

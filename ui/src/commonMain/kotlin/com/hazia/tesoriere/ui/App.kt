@@ -190,7 +190,7 @@ private fun SciFinScreens(
     else SciFinImportScreen(sciFin, phone, ui.lang, import, behind = behind, panel = panel, panelAction = screen is Screen.SciFinNew, writing = adding, railPlaces = places != null)
 }
 
-/** A button whose screen waits for a later part of phase 2 or the second set of mockups (Task 5): it does nothing yet. */
+/** A button whose screen, mocked in the second set, is built by Task 17b, or waits for phase 2b: it does nothing yet. */
 private val LATER: () -> Unit = {}
 
 @Composable
@@ -209,8 +209,8 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
         SettingsScreen(
             settingsState(d, ui.app, ui.choices, ui.deviceLang, ui.device) { ref -> if (ref == folderRef) folderShown ?: ref else model.folderName(ref) }
                 .copy(reading = reading), phone, ui.lang,
-            // the theme and language steps, the links on the phone and a link's change wait for the
-            // second set of mockups (Task 5); the data rows but the import for phase 2b. The folder
+            // the theme and language steps, the links on the phone and a link's change wait for their
+            // screens (Task 17b); the data rows but the import for phase 2b. The folder
             // row opens the system's folder picker (SPEC R28)
             SettingsActions(theme = LATER, accent = model::setAccent, language = LATER, folder = model::chooseReceiptFolder, links = LATER,
                 link = { LATER() }, data = { if (it == DataRow.SCIFIN) openSciFinFrom(model, nav) }, nav = places),
@@ -219,7 +219,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
     val thisMonth = @Composable { panel: (@Composable () -> Unit)? ->
         ThisMonthScreen(
             thisMonthState(d, receiptsRow(d, ui.app, inbox), ui.today), phone, ui.lang,
-            // a category's detail on the phone waits for the second set of mockups (Task 5); Review
+            // a category's detail on the phone waits for its screen (Task 17b); Review
             // opens the receipts waiting now, one at a time (SPEC R16 Receipt review)
             ThisMonthActions(review = { if (model.startReview()) nav.go(Screen.ReceiptReview) }, import = { openStatementFrom(model, nav) }, add = addPayment, settings = { nav.go(Screen.Settings) }, category = { LATER() }, nav = places,
                 choose = model::chooseReceiptFolder, refused = { nav.go(Screen.ReceiptsRefused) }, busy = statementReading),
@@ -270,20 +270,20 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             val selected = picked ?: lines.firstOrNull { l -> d.payments.any { it.id == l.id } }?.id
             LedgerScreen(d, lines, selected, ui.today, phone, ui.lang,
                 LedgerActions(add = addPayment, open = { if (!phone) picked = it },
-                    split = { id -> d.payments.firstOrNull { it.id == id }?.let { entry.split(it); nav.go(Screen.Split(id)) } },
+                    split = { id -> d.payments.firstOrNull { it.id == id }?.let { entry.split(it, ui.lang); nav.go(Screen.Split(id)) } },
                     // editing a payment's fields has no mockup of its own yet: Split edits its parts
                     edit = { LATER() }, nav = places))
         }
         Screen.AtPlace(Place.PLAN) -> PlanScreen(
             planState(d, ui.today), ui.today, phone, ui.lang,
-            // editing and adding categories, goals and recurring expenses are not in the mockups:
-            // they open nothing yet. Start month runs at once: the confirmation Task 5 mocks is not
+            // editing and adding categories, goals and recurring expenses wait for their editors
+            // (Task 17b): they open nothing yet. Start month runs at once: the confirmation Task 5 mocked is not
             // built, and the same months are processed at the next open anyway (SPEC R70)
             PlanActions(category = { LATER() }, goal = { LATER() }, recurring = { LATER() }, addCategory = LATER, addGoal = LATER,
                 addRecurring = LATER, nav = places, startMonth = model::startMonth),
         )
         Screen.AtPlace(Place.REPORTS) -> ReportsScreen(
-            // this month's reports: the month picker that changes it waits for the second set of mockups (Task 5)
+            // this month's reports: the month picker that changes it waits for its screen (Task 17b)
             reportsState(d, ui.today.ymKey(), ui.today, ui.trashed), ui.today, phone, ui.lang,
             ReportsActions(changeMonth = LATER, nav = places),
         )
