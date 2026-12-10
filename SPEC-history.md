@@ -441,4 +441,23 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-03 · R16 · changed · Wording: count forms no mockup shows listed on the review page; 1° in short dates too · owner
 - 2026-12-03 · R26 · changed · an accepted pair is recorded at once, before Confirm, as R118 and R119 have it · owner
 - 2026-12-03 · R16 · changed · Statement import: Close top right on the PC; closing records nothing but an accepted pair · owner
+- 2026-12-06 · R150 · added · statement balance check: inside the file and from the previous statement · owner
+- 2026-12-06 · R151 · added · a statement's account: ACCTID, IBAN, or asked once and kept with the header · owner
+- 2026-12-06 · R152 · added · a row the file lacks, added by hand where the balances break · owner
+- 2026-12-06 · R153 · added · a payment logged by hand suggested as its bank row's pair · owner
+- 2026-12-06 · R154 · added · setting a bank row aside with a reason · owner
+- 2026-12-06 · R107 · changed · outflow moved into a Goal; unticked rows need a reason; SET_ASIDE; money set aside · owner
+- 2026-12-06 · R26 · changed · a row set aside counts as recorded and arrives set aside · owner
+- 2026-12-06 · R108 · changed · rules listed and editable in the settings; the user's own rules · owner
+- 2026-12-06 · R118 · changed · payments logged by hand suggested after receipts' (R153) · owner
+- 2026-12-06 · R128 · changed · a hand-logged pair unpairs as R153 says · owner
+- 2026-12-06 · R129 · changed · merge takes a payment logged by hand · owner
+- 2026-12-06 · R43 · changed · statement fixtures: balances; synthetic files in the banks' layouts, never from a real export · owner
+- 2026-12-07 · R16 · changed · amounts: Italian €4.820,00, "€" first in both; a typed field in the language's decimal mark · owner
+- 2026-12-07 · R155 · added · releases: GitHub and F-Droid, no Play Store; reproducible, one release key, debug id apart · owner
+- 2026-12-07 · R156 · added · the store encrypted with SQLCipher under a device key, never the PIN's · owner
+- 2026-12-07 · R144 · changed · a key not given back gives KEY_UNAVAILABLE, the store left in place (R156) · owner
+- 2026-12-07 · R146 · changed · Why: the store is encrypted with a device key, not the PIN (R156) · owner
+- 2026-12-07 · R44 · changed · phase 2 install conditions (R156, R144, R130, R146); phase 2b defined · owner
 - 2026-12-10 · R16 · changed · Screen header: a name too long for one line is cut in the middle with …, so the header keeps its height · owner
+- 2026-12-11 · R141 · changed · a field that may hold nothing and cannot be read keeps its stored text on the next write unless the user set it · owner
