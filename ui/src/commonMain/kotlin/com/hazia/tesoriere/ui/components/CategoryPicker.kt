@@ -22,14 +22,14 @@ data class CategoryChoice(val id: String, val name: String, val spent: Money, va
 fun CategoryPicker(
     choices: List<CategoryChoice>,
     current: String?,
-    line: String?,
+    line: CharSequence?,
     phone: Boolean,
     lang: Lang,
     onPick: (String) -> Unit,
     onNew: (() -> Unit)?,
     onClose: () -> Unit,
     width: Dp = 420.dp,
-    title: String? = null,
+    title: CharSequence? = null,
     note: String? = null,
 ) {
     val s = LocalStrings.current

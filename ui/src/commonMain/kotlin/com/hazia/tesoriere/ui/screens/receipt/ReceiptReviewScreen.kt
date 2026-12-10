@@ -77,6 +77,7 @@ import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.text.MoneyText
+import com.hazia.tesoriere.ui.text.Named
 import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereShapes
@@ -192,7 +193,7 @@ fun ReceiptReviewScreen(
     // opened from the statement's Pair by hand: one receipt, to pair with its bank row, and no Later (mockup `pair-waiting-review`)
     val bank = v.bankPair
     val title = if (bank != null) s.receipt else s.receiptOf(v.position, v.count)
-    val toPair = bank?.let { s.toPairWith(it.text, DateText.dayShort(it.day, lang)) }
+    val toPair = bank?.let { b -> Named.of { n -> s.toPairWith(n(b.text), DateText.dayShort(b.day, lang)) } }
     if (phone) {
         PhoneFrame(
             title, toPair ?: s.fromChatelaineMoreWaiting(v.count - v.position),
@@ -456,9 +457,12 @@ private fun ReceiptStep(step: Screen.ReceiptStep, v: ReviewView, review: Receipt
         ReceiptStepKind.MOVE_LINE -> {
             val l = r.file.lines.getOrNull(step.line) ?: return Gone(close)
             val now = r.lineCategories[step.line]
-            val where = now?.let { s.nowIn(v.names[it] ?: s.uncategorised) } ?: s.inNoCategoryYet
             val name = l.categoryName.trim()
-            CategoryPicker(choices(true), now, s.dot(s.dot(s.lineLabel(l.name, l.pack, l.quantity), MoneyText.format(l.pricePaid, lang)), where), phone, lang,
+            val line = Named.of { n ->
+                val where = now?.let { s.nowIn(v.names[it]?.let(n) ?: s.uncategorised) } ?: s.inNoCategoryYet
+                s.dot(s.dot(s.lineLabel(n(l.name), l.pack?.let(n), l.quantity), MoneyText.format(l.pricePaid, lang)), where)
+            }
+            CategoryPicker(choices(true), now, line, phone, lang,
                 onPick = { review.moveLine(step.line, it); close() }, onNew = null, onClose = close, width = width, title = s.moveALine,
                 note = if (l.categoryId in v.unlinked) s.movesStaysUnlinked(name) else s.movesKeepsLink(name))
         }
@@ -467,7 +471,7 @@ private fun ReceiptStep(step: Screen.ReceiptStep, v: ReviewView, review: Receipt
             val name = lines.firstOrNull()?.categoryName?.trim() ?: return Gone(close)
             CategoryPicker(choices(false), r.newLinks[step.chatelaineId], s.chatelaineCategoryWith(lines.size), phone, lang,
                 onPick = { review.link(step.chatelaineId, it); close() }, onNew = null, onClose = close, width = width,
-                title = s.linkNamed(name), note = s.linkNote(name))
+                title = Named.of { s.linkNamed(it(name)) }, note = s.linkNote(name))
         }
         ReceiptStepKind.ADD -> {
             val name = r.file.lines.firstOrNull { it.categoryId == step.chatelaineId }?.categoryName?.trim() ?: return Gone(close)
@@ -482,7 +486,7 @@ private fun ReceiptStep(step: Screen.ReceiptStep, v: ReviewView, review: Receipt
             val (difference, current) = v.pair?.takeIf { it.difference != 0L }?.let { it.difference to it.differenceCategoryId }
                 ?: v.bankPair?.takeIf { it.difference != 0L }?.let { it.difference to it.differenceCategoryId } ?: return Gone(close)
             // the line names the receipt, as the mockup's shape does: `−€0.40 · Esselunga, 9 Dec` (Task 16 review, M2)
-            val line = s.dot(MoneyText.format(difference, lang, signed = true), s.nameAndDay(r.file.store, DateText.dayShort(r.file.date, lang)))
+            val line = Named.of { n -> s.dot(MoneyText.format(difference, lang, signed = true), s.nameAndDay(n(r.file.store), DateText.dayShort(r.file.date, lang))) }
             CategoryPicker(choices(false), current, line, phone, lang,
                 onPick = { review.fileDifference(it); close() }, onNew = null, onClose = close, width = width, title = s.fileTheDifference)
         }

@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.hazia.tesoriere.ui.components.HeaderTxt
 import com.hazia.tesoriere.ui.components.QuietButton
 import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.components.ruleAbove
@@ -68,8 +69,8 @@ fun Strings.placeName(p: Place): String = when (p) {
  */
 @Composable
 fun PhoneFrame(
-    title: String,
-    line: String?,
+    title: CharSequence,
+    line: CharSequence?,
     left: HeaderAction?,
     right: List<HeaderAction>,
     place: Place?,
@@ -98,7 +99,7 @@ fun PhoneFrame(
 }
 
 @Composable
-private fun PhoneHeader(title: String, line: String?, left: HeaderAction?, right: List<HeaderAction>) {
+private fun PhoneHeader(title: CharSequence, line: CharSequence?, left: HeaderAction?, right: List<HeaderAction>) {
     val p = LocalPalette.current
     // 4 + 48 + 8 + 28 + 20 + 8 + the 1 dp rule = 117 dp at 100 % text (SPEC R16 Screen header)
     Column(Modifier.fillMaxWidth().testTag("header").ruleBelow().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 9.dp)) {
@@ -109,8 +110,9 @@ private fun PhoneHeader(title: String, line: String?, left: HeaderAction?, right
                 right.forEach { QuietButton(it.label, it.enabled, Modifier.testTag(it.testTag), it.onClick) }
             }
         }
-        Txt(title, TesoriereType.title, modifier = Modifier.padding(top = 8.dp).heightIn(min = 28.dp).testTag("title"))
-        Txt(line ?: "", TesoriereType.small, p.secondary, Modifier.heightIn(min = 20.dp).testTag("header-line"))
+        // a name too long for one line is cut in the middle, so the header keeps its height (SPEC R16 Screen header)
+        HeaderTxt(title, TesoriereType.title, modifier = Modifier.padding(top = 8.dp).heightIn(min = 28.dp).testTag("title"))
+        HeaderTxt(line ?: "", TesoriereType.small, p.secondary, Modifier.heightIn(min = 20.dp).testTag("header-line"))
     }
 }
 

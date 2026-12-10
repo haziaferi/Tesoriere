@@ -62,6 +62,7 @@ import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.text.MoneyText
+import com.hazia.tesoriere.ui.text.Named
 import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereShapes
@@ -111,7 +112,7 @@ fun SciFinImportScreen(
 
 /** A step on the phone: the one frame with Close, the body and the step's action at the foot. */
 @Composable
-private fun Task(title: String, line: String?, onClose: () -> Unit, action: (@Composable () -> Unit)?, body: @Composable ColumnScope.() -> Unit) {
+private fun Task(title: String, line: CharSequence?, onClose: () -> Unit, action: (@Composable () -> Unit)?, body: @Composable ColumnScope.() -> Unit) {
     val s = LocalStrings.current
     PhoneFrame(title, line, HeaderAction(s.close, "close", onClose), emptyList(), null, {}, null, action) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), content = body)
@@ -136,7 +137,7 @@ private fun Password(flow: SciFinFlow, wrong: Boolean, phone: Boolean, lang: Lan
         }
     }
     if (phone) {
-        Task(s.importSciFin, flow.name, on.close, open, body)
+        Task(s.importSciFin, Named.of { it(flow.name) }, on.close, open, body)
         return
     }
     PromptDialog(s.importSciFin, flow.name, open, on.close, behind) {
@@ -171,7 +172,7 @@ private fun Refusal(name: String, problem: SciFinRead.Refused, phone: Boolean, o
         }
     }
     if (phone) {
-        Task(s.importSciFin, name, on.close, { SecondaryButton(s.pickAnotherFile, Modifier.fillMaxWidth().testTag("pick-another"), on.pickAnother) }, body)
+        Task(s.importSciFin, Named.of { it(name) }, on.close, { SecondaryButton(s.pickAnotherFile, Modifier.fillMaxWidth().testTag("pick-another"), on.pickAnother) }, body)
         return
     }
     PromptDialog(s.importSciFin, name, { PrimaryAction(s.pickAnotherFile, true, Modifier.testTag("pick-another"), on.pickAnother) }, on.close, behind, body)
@@ -268,14 +269,14 @@ private fun categoryName(read: SciFinRead.Ok, ask: SciFinAsk): String? =
     ask.categoryId?.let { id -> read.profiles.firstOrNull { it.profileId == ask.profileId }?.categories?.firstOrNull { it.id == id }?.name }
 
 /** What a picker's line names: the expense or card, its figure for a year or a month where the mockups word it, and its Profile. */
-private fun askLine(s: Strings, ask: SciFinAsk, lang: Lang): String {
+private fun askLine(s: Strings, ask: SciFinAsk, lang: Lang): Named = Named.of { n ->
     val amount = MoneyText.format(ask.figure, lang)
     val what = when (ask.cadence) {
-        Cadence.YEARLY -> s.forAYear(ask.name, amount)
-        Cadence.MONTHLY -> s.forAMonth(ask.name, amount)
-        else -> s.forItem(ask.name)
+        Cadence.YEARLY -> s.forAYear(n(ask.name), amount)
+        Cadence.MONTHLY -> s.forAMonth(n(ask.name), amount)
+        else -> s.forItem(n(ask.name))
     }
-    return s.dot(what, s.inProfile(ask.profileName))
+    s.dot(what, s.inProfile(n(ask.profileName)))
 }
 
 /**
@@ -305,7 +306,7 @@ fun SciFinNewCategory(ask: SciFinAsk, phone: Boolean, lang: Lang, onAdd: (String
     var typed by remember { mutableStateOf("") }
     val name = typed.trim()
     val add = @Composable { PrimaryAction(if (name.isEmpty()) s.add else s.addNamed(name), name.isNotEmpty(), Modifier.testTag("add-category")) { onAdd(name) } }
-    PickerFrame(s.newCategory, s.forItem(ask.name), phone, onClose, add, width = 400.dp) {
+    PickerFrame(s.newCategory, Named.of { s.forItem(it(ask.name)) }, phone, onClose, add, width = 400.dp) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
             Txt(s.name, TesoriereType.small, p.secondary)
             TextEntry(typed, { typed = it }, password = false, tag = "category-name")

@@ -23,6 +23,9 @@ import kotlin.test.assertEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.Fixture
@@ -172,6 +175,27 @@ class StatementImportScreenTest {
             val close = boundsOf("close")!!
             assertTrue(close.left > (PC_W / 2).dp && close.bottom <= header.bottom, "Close top right: $close")
             assertTrue(boundsOf("record")!!.left > close.left, "Record after Close")
+        }
+    }
+
+    /** A bank's file name longer than the phone's header line holds (SPEC R16 Screen header, owner 2026-12-10); made up. */
+    private val longName = "movimenti-conto-corrente-ordinario-famiglia-dal-1-al-31-dicembre-2026-esportazione.csv"
+
+    // SPEC:R16 SPEC:R103
+    @Test
+    fun `a long file name is cut in the middle with an ellipsis, so the header keeps its height, the whole name still read by its semantics`() {
+        // the bare frame's header at 100 %, on phone and PC, in both languages and themes; at 200 % nothing is cut and the header may grow
+        checkScreen(FrameKind(null), dockGrows = true) { phone, lang -> Import(lang, phone, name = longName) }
+        for (lang in Lang.entries) phoneTest {
+            show(lang = lang) { Import(lang, true, name = longName) }
+            val h = pinned().header!!
+            assertEquals(117.dp, h.bottom - h.top, "header height, $lang")
+            val full = t(lang, "$longName · 1–14 December · 6 rows", "$longName · 1°–14 dicembre · 6 righe")
+            val node = onNodeWithTag("header-line").fetchSemanticsNode()
+            val shown = node.config[SemanticsProperties.Text].single().text
+            assertTrue('…' in shown && shown.startsWith("movim") && shown.endsWith(t(lang, ".csv · 1–14 December · 6 rows", ".csv · 1°–14 dicembre · 6 righe")), "$lang: $shown")
+            assertEquals(listOf(full), node.config.getOrNull(SemanticsProperties.ContentDescription), "$lang")
+            assertTrue(onAllNodes(hasContentDescription(full)).fetchSemanticsNodes().isNotEmpty(), "$lang: the whole line read by its semantics")
         }
     }
 

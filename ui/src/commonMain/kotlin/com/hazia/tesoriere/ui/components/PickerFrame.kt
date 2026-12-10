@@ -38,8 +38,8 @@ import androidx.compose.foundation.layout.heightIn
  */
 @Composable
 fun PickerFrame(
-    title: String,
-    line: String?,
+    title: CharSequence,
+    line: CharSequence?,
     phone: Boolean,
     onClose: () -> Unit,
     action: (@Composable () -> Unit)? = null,
@@ -60,8 +60,9 @@ fun PickerFrame(
     ) {
         Row(Modifier.fillMaxWidth().ruleBelow().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
-                Txt(title, TesoriereType.title)
-                Txt(line ?: "", TesoriereType.small, p.secondary)
+                // the PC panel has no pinned height: its title and line wrap, names whole (SPEC R16 Screen header covers the screen's header)
+                Txt(title.toString(), TesoriereType.title)
+                Txt(line?.toString() ?: "", TesoriereType.small, p.secondary)
             }
             QuietButton(s.close, Modifier.testTag("close"), onClose)
         }

@@ -7,6 +7,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.dp
+import com.hazia.tesoriere.model.Cadence
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -138,6 +143,32 @@ class SciFinImportScreenTest {
         }) { phone, lang ->
             val editor = @Composable { SciFinNewCategory(rent, phone, lang, onAdd = {}, onClose = {}) }
             if (phone) editor() else SciFinImportScreen(f, false, lang, on, panel = editor, panelAction = true)
+        }
+    }
+
+    // SPEC:R16 SPEC:R137
+    @Test
+    fun `a long expense name in the category picker's line is cut in the middle with an ellipsis, so the header keeps its height`() {
+        val f = flow("schema-10.json")
+        // a yearly expense of the file's Profile, its name longer than the phone's header line holds (owner, 2026-12-10); made up
+        val name = "Assicurazione auto e moto, polizza annuale con furto e incendio"
+        val ask = f.asks().single { !it.card }.copy(name = name, figure = 46200, cadence = Cadence.YEARLY, profileName = "Main")
+        // the bare frame's header at 100 %, on phone and PC, in both languages and themes; at 200 % nothing is cut and the header may grow
+        checkScreen(FrameKind(null)) { phone, lang ->
+            val picker = @Composable { SciFinCategoryPicker(f, ask, phone, lang, onPick = {}, onNew = {}, onClose = {}) }
+            if (phone) picker() else SciFinImportScreen(f, false, lang, on, panel = picker)
+        }
+        for (lang in Lang.entries) phoneTest {
+            show(lang = lang) { SciFinCategoryPicker(f, ask, true, lang, onPick = {}, onNew = {}, onClose = {}) }
+            val h = pinned().header!!
+            assertEquals(117.dp, h.bottom - h.top, "header height, $lang")
+            val end = if (lang == Lang.EN) ", €462.00 a year · in Profile “Main”" else ", 462,00 € all’anno · nel Profilo “Main”"
+            val full = (if (lang == Lang.EN) "For " else "Per ") + name + end
+            val node = onNodeWithTag("header-line").fetchSemanticsNode()
+            val shown = node.config[SemanticsProperties.Text].single().text
+            assertTrue('…' in shown && shown.startsWith(if (lang == Lang.EN) "For Assic" else "Per Assic") && shown.endsWith("incendio$end"), "$lang: $shown")
+            assertEquals(listOf(full), node.config.getOrNull(SemanticsProperties.ContentDescription), "$lang")
+            assertTrue(onAllNodes(hasContentDescription(full)).fetchSemanticsNodes().isNotEmpty(), "$lang: the whole line read by its semantics")
         }
     }
 

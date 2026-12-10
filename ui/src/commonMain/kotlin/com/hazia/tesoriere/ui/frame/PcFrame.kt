@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.hazia.tesoriere.ui.components.HeaderTxt
 import com.hazia.tesoriere.ui.components.LocalPrimaryWidth
 import com.hazia.tesoriere.ui.components.Monogram
 import com.hazia.tesoriere.ui.components.Txt
@@ -47,8 +48,8 @@ import com.hazia.tesoriere.ui.theme.TesoriereType
  */
 @Composable
 fun PcFrame(
-    title: String,
-    line: String?,
+    title: CharSequence,
+    line: CharSequence?,
     actions: @Composable RowScope.() -> Unit,
     place: Place?,
     onPlace: (Place) -> Unit,
@@ -71,9 +72,9 @@ fun PcFrame(
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(Modifier.heightIn(min = 32.dp), contentAlignment = Alignment.CenterStart) {
-                        Txt(title, TesoriereType.title, modifier = Modifier.testTag("title"))
+                        HeaderTxt(title, TesoriereType.title, modifier = Modifier.testTag("title"))
                     }
-                    Txt(line ?: "", TesoriereType.small, p.secondary, Modifier.heightIn(min = 20.dp).testTag("header-line"))
+                    HeaderTxt(line ?: "", TesoriereType.small, p.secondary, Modifier.heightIn(min = 20.dp).testTag("header-line"))
                 }
                 CompositionLocalProvider(LocalPrimaryWidth provides Modifier.widthIn(min = 344.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically, content = actions)

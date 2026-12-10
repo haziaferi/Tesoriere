@@ -69,6 +69,7 @@ import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.text.MoneyText
+import com.hazia.tesoriere.ui.text.Named
 import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereType
@@ -174,7 +175,7 @@ fun StatementImportScreen(
     trashed: Map<String, String> = emptyMap(),
 ) {
     val s = LocalStrings.current
-    val line = s.statementLine(v.name, DateText.range(v.from, v.to, lang), v.rows.size)
+    val line = Named.of { n -> s.statementLine(n(v.name), DateText.range(v.from, v.to, lang), v.rows.size) }
     val note = if (v.needCategory > 0) s.rowsNeedCategory(v.needCategory) else null
     val label = if (v.count == 0) s.nothingToRecord
     else s.recordRows(v.count, MoneyText.format(v.moneyOut, lang).takeIf { v.moneyOut != 0L }, MoneyText.format(v.moneyIn, lang).takeIf { v.moneyIn != 0L })
@@ -239,8 +240,9 @@ private fun status(s: Strings, look: RowLook): String = when (look) {
 }
 
 /** A bank row's own line: `FARMACIA CENTRALE · 9 Dec · −€12.00` (mockups `statement-pick-category`, `pair-by-hand`). */
-internal fun rowLine(s: Strings, r: RowView, lang: Lang): String =
-    s.dot(s.dot(r.row.description, DateText.rowDay(r.row.date, lang)), MoneyText.format(r.row.amount, lang, signed = true))
+internal fun rowLine(s: Strings, r: RowView, lang: Lang): Named = Named.of { n ->
+    s.dot(s.dot(n(r.row.description), DateText.rowDay(r.row.date, lang)), MoneyText.format(r.row.amount, lang, signed = true))
+}
 
 /**
  * One bank row (the mockups' `bank`): its tick, or none on a pair; its text and amount; its day and
@@ -397,7 +399,7 @@ private fun NoRows(name: String, phone: Boolean, onClose: () -> Unit, pickAnothe
         }
     }
     if (phone) {
-        PhoneFrame(s.bankStatement, name, HeaderAction(s.close, "close", onClose), emptyList(), null, {}, null,
+        PhoneFrame(s.bankStatement, Named.of { it(name) }, HeaderAction(s.close, "close", onClose), emptyList(), null, {}, null,
             { SecondaryButton(s.pickAnotherFile, Modifier.fillMaxWidth().testTag("pick-another"), pickAnother) }) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { body() }
         }
