@@ -515,6 +515,23 @@ phone-pair-by-hand-empty	Close	Chiudi
 phone-pair-by-hand-empty	Pair by hand	Abbina a mano
 phone-pair-by-hand-empty	ATM MILANO · 7 Dec · −€39.00	ATM MILANO · 7 dic · −€39,00
 phone-pair-by-hand-empty	No receipts to pair with.	Nessuno scontrino da abbinare.
+phone-pair-by-hand-logged	12:30	12:30
+phone-pair-by-hand-logged	Close	Chiudi
+phone-pair-by-hand-logged	Pair by hand	Abbina a mano
+phone-pair-by-hand-logged	FARMACIA CENTRALE · 8 Dec · −€12.00	FARMACIA CENTRALE · 8 dic · −€12,00
+phone-pair-by-hand-logged	Those near this row’s day come first; any of them can be picked.	Prima quelli vicini al giorno della riga; si può scegliere uno qualsiasi.
+phone-pair-by-hand-logged	Logged by you	Inseriti da te
+phone-pair-by-hand-logged	Farmacia Centrale	Farmacia Centrale
+phone-pair-by-hand-logged	−€11.50	−€11,50
+phone-pair-by-hand-logged	6 Dec · Health	6 dic · Salute
+phone-pair-by-hand-logged	Edicola Duomo	Edicola Duomo
+phone-pair-by-hand-logged	−€4.00	−€4,00
+phone-pair-by-hand-logged	5 Dec · Household	5 dic · Casa
+phone-pair-by-hand-logged	Receipts	Scontrini
+phone-pair-by-hand-logged	Farmacia Centrale	Farmacia Centrale
+phone-pair-by-hand-logged	−€12.40	−€12,40
+phone-pair-by-hand-logged	2 Dec · recorded	2 dic · registrato
+phone-pair-by-hand-logged	Pair with Farmacia Centrale, 6 Dec	Abbina a Farmacia Centrale, 6 dic
 phone-pair-by-hand	12:30	12:30
 phone-pair-by-hand	Close	Chiudi
 phone-pair-by-hand	Pair by hand	Abbina a mano
@@ -1599,6 +1616,177 @@ phone-split-editor	Add a part	Aggiungi una parte
 phone-split-editor	€100.00 in categories · €20.00 left to file	€100,00 in categorie · €20,00 da archiviare
 phone-split-editor	€20.00 is in no category yet. Give it to a part to save.	€20,00 non sono ancora in una categoria. Assegnali a una parte per salvare.
 phone-split-editor	Save payment, €120.00	Salva pagamento, €120,00
+phone-statement-account-new	12:30	12:30
+phone-statement-account-new	Close	Chiudi
+phone-statement-account-new	New bank account	Nuovo conto in banca
+phone-statement-account-new	conto-dicembre.csv	conto-dicembre.csv
+phone-statement-account-new	Name	Nome
+phone-statement-account-new	Household account	Conto di casa
+phone-statement-account-new	Shown only in Tesoriere. Its closing balance is kept to check the next statement.	Si vede solo in Tesoriere. Il saldo finale viene tenuto per controllare il prossimo estratto.
+phone-statement-account-new	Use this name	Usa questo nome
+phone-statement-account	12:30	12:30
+phone-statement-account	Close	Chiudi
+phone-statement-account	Bank statement	Estratto conto
+phone-statement-account	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+phone-statement-account	Which bank account is this?	Di quale conto in banca è?
+phone-statement-account	The file gives balances but no account number. Files with the same columns will be matched to your answer.	Il file dà i saldi ma nessun numero di conto. I file con le stesse colonne verranno abbinati alla tua risposta.
+phone-statement-account	Current account	Conto corrente
+phone-statement-account	Last statement to 30 Nov, €2,400.00	Ultimo estratto al 30 nov, €2.400,00
+phone-statement-account	Joint account	Conto cointestato
+phone-statement-account	Last statement to 31 Oct, €310.00	Ultimo estratto al 31 ott, €310,00
+phone-statement-account	New bank account	Nuovo conto in banca
+phone-statement-account	BAR CENTRALE	BAR CENTRALE
+phone-statement-account	−€1.20	−€1,20
+phone-statement-account	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
+phone-statement-account	GIROCONTO	GIROCONTO
+phone-statement-account	−€500.00	−€500,00
+phone-statement-account	11 Dec · Set aside	11 dic · Esclusa
+phone-statement-account	Between my own accounts	Tra i miei conti
+phone-statement-account	▾	▾
+phone-statement-account	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+phone-statement-account	−€100.00	−€100,00
+phone-statement-account	10 Dec · To record	10 dic · Da registrare
+phone-statement-account	Pair by hand	Abbina a mano
+phone-statement-account	Into Cash, to spend later	In Contanti, da spendere poi
+phone-statement-account	▾	▾
+phone-statement-account	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-account	+€40.00	+€40,00
+phone-statement-account	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+phone-statement-account	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-account	−€12.00	−€12,00
+phone-statement-account	8 Dec · To record	8 dic · Da registrare
+phone-statement-account	Pair by hand	Abbina a mano
+phone-statement-account	Health	Salute
+phone-statement-account	▾	▾
+phone-statement-account	ATM MILANO	ATM MILANO
+phone-statement-account	−€39.00	−€39,00
+phone-statement-account	7 Dec · To record	7 dic · Da registrare
+phone-statement-account	Pair by hand	Abbina a mano
+phone-statement-account	Transport	Trasporti
+phone-statement-account	▾	▾
+phone-statement-account	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+phone-statement-account	−€650.00	−€650,00
+phone-statement-account	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+phone-statement-account	4 ticked · 1 set aside · 1 recorded already	4 spuntate · 1 esclusa · 1 già registrata
+phone-statement-account	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
+phone-statement-balance-break	12:30	12:30
+phone-statement-balance-break	Close	Chiudi
+phone-statement-balance-break	Bank statement	Estratto conto
+phone-statement-balance-break	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+phone-statement-balance-break	TIM S.P.A.	TIM S.P.A.
+phone-statement-balance-break	−€29.90	−€29,90
+phone-statement-balance-break	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+phone-statement-balance-break	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-balance-break	+€60.00	+€60,00
+phone-statement-balance-break	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+phone-statement-balance-break	ATM MILANO	ATM MILANO
+phone-statement-balance-break	−€3.50	−€3,50
+phone-statement-balance-break	6 Nov · To record	6 nov · Da registrare
+phone-statement-balance-break	Pair by hand	Abbina a mano
+phone-statement-balance-break	Transport	Trasporti
+phone-statement-balance-break	▾	▾
+phone-statement-balance-break	The balances break here	Qui i saldi non tornano
+phone-statement-balance-break	After this row the file says €931.80; its rows make €941.80. €10.00 went out that the file does not list.	Dopo questa riga il file dice €931,80; le sue righe fanno €941,80. Sono usciti €10,00 che il file non elenca.
+phone-statement-balance-break	Add the missing row	Aggiungi la riga mancante
+phone-statement-balance-break	Set aside as file incomplete	Escludi come file incompleto
+phone-statement-balance-break	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-balance-break	−€42.30	−€42,30
+phone-statement-balance-break	4 Nov · To record	4 nov · Da registrare
+phone-statement-balance-break	Pair by hand	Abbina a mano
+phone-statement-balance-break	Health	Salute
+phone-statement-balance-break	▾	▾
+phone-statement-balance-break	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+phone-statement-balance-break	−€12.40	−€12,40
+phone-statement-balance-break	3 Nov · To record	3 nov · Da registrare
+phone-statement-balance-break	Pair by hand	Abbina a mano
+phone-statement-balance-break	Groceries	Spesa
+phone-statement-balance-break	▾	▾
+phone-statement-balance-break	4 ticked · 1 recorded already	4 spuntate · 1 già registrata
+phone-statement-balance-break	The balances break at ATM MILANO by €10.00: add the missing row or set it aside first.	A ATM MILANO i saldi non tornano per €10,00: aggiungi la riga mancante o escludila prima.
+phone-statement-balance-break	Record 4 rows: €58.20 out, €60.00 in	Registra 4 righe: €58,20 escono, €60,00 entrano
+phone-statement-between	12:30	12:30
+phone-statement-between	Close	Chiudi
+phone-statement-between	Bank statement	Estratto conto
+phone-statement-between	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+phone-statement-between	Bank account:	Conto in banca:
+phone-statement-between	Current account	Conto corrente
+phone-statement-between	Change	Cambia
+phone-statement-between	The last statement of Current account ended on 30 Nov at €2,400.00; this one starts from €2,390.00, €10.00 less. Payments you logged by hand may explain it.	L’ultimo estratto di Conto corrente finiva il 30 nov a €2.400,00; questo parte da €2.390,00, €10,00 in meno. I pagamenti inseriti a mano possono spiegarlo.
+phone-statement-between	Dismiss	Ignora
+phone-statement-between	BAR CENTRALE	BAR CENTRALE
+phone-statement-between	−€1.20	−€1,20
+phone-statement-between	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
+phone-statement-between	GIROCONTO	GIROCONTO
+phone-statement-between	−€500.00	−€500,00
+phone-statement-between	11 Dec · Set aside	11 dic · Esclusa
+phone-statement-between	Between my own accounts	Tra i miei conti
+phone-statement-between	▾	▾
+phone-statement-between	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+phone-statement-between	−€100.00	−€100,00
+phone-statement-between	10 Dec · To record	10 dic · Da registrare
+phone-statement-between	Pair by hand	Abbina a mano
+phone-statement-between	Into Cash, to spend later	In Contanti, da spendere poi
+phone-statement-between	▾	▾
+phone-statement-between	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-between	+€40.00	+€40,00
+phone-statement-between	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+phone-statement-between	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-between	−€12.00	−€12,00
+phone-statement-between	8 Dec · To record	8 dic · Da registrare
+phone-statement-between	Pair by hand	Abbina a mano
+phone-statement-between	Health	Salute
+phone-statement-between	▾	▾
+phone-statement-between	ATM MILANO	ATM MILANO
+phone-statement-between	−€39.00	−€39,00
+phone-statement-between	7 Dec · To record	7 dic · Da registrare
+phone-statement-between	Pair by hand	Abbina a mano
+phone-statement-between	Transport	Trasporti
+phone-statement-between	▾	▾
+phone-statement-between	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+phone-statement-between	−€650.00	−€650,00
+phone-statement-between	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+phone-statement-between	4 ticked · 1 set aside · 1 recorded already	4 spuntate · 1 esclusa · 1 già registrata
+phone-statement-between	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
+phone-statement-file-incomplete-note	12:30	12:30
+phone-statement-file-incomplete-note	Close	Chiudi
+phone-statement-file-incomplete-note	File incomplete	File incompleto
+phone-statement-file-incomplete-note	€10.00 missing at ATM MILANO, 6 Nov	€10,00 mancanti ad ATM MILANO, 6 nov
+phone-statement-file-incomplete-note	The €10.00 is kept with this statement as missing from the file. It moves no money.	I €10,00 restano con questo estratto come mancanti dal file. Non spostano denaro.
+phone-statement-file-incomplete-note	Note	Nota
+phone-statement-file-incomplete-note	Export cut short	Esportazione troncata
+phone-statement-file-incomplete-note	Set aside €10.00	Escludi €10,00
+phone-statement-file-incomplete	12:30	12:30
+phone-statement-file-incomplete	Close	Chiudi
+phone-statement-file-incomplete	Bank statement	Estratto conto
+phone-statement-file-incomplete	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+phone-statement-file-incomplete	TIM S.P.A.	TIM S.P.A.
+phone-statement-file-incomplete	−€29.90	−€29,90
+phone-statement-file-incomplete	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+phone-statement-file-incomplete	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-file-incomplete	+€60.00	+€60,00
+phone-statement-file-incomplete	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+phone-statement-file-incomplete	ATM MILANO	ATM MILANO
+phone-statement-file-incomplete	−€3.50	−€3,50
+phone-statement-file-incomplete	6 Nov · To record	6 nov · Da registrare
+phone-statement-file-incomplete	Pair by hand	Abbina a mano
+phone-statement-file-incomplete	Transport	Trasporti
+phone-statement-file-incomplete	▾	▾
+phone-statement-file-incomplete	€10.00 missing here, set aside as file incomplete: export cut short	€10,00 mancanti qui, esclusi come file incompleto: esportazione troncata
+phone-statement-file-incomplete	Change	Cambia
+phone-statement-file-incomplete	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-file-incomplete	−€42.30	−€42,30
+phone-statement-file-incomplete	4 Nov · To record	4 nov · Da registrare
+phone-statement-file-incomplete	Pair by hand	Abbina a mano
+phone-statement-file-incomplete	Health	Salute
+phone-statement-file-incomplete	▾	▾
+phone-statement-file-incomplete	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+phone-statement-file-incomplete	−€12.40	−€12,40
+phone-statement-file-incomplete	3 Nov · To record	3 nov · Da registrare
+phone-statement-file-incomplete	Pair by hand	Abbina a mano
+phone-statement-file-incomplete	Groceries	Spesa
+phone-statement-file-incomplete	▾	▾
+phone-statement-file-incomplete	4 ticked · €10.00 set aside · 1 recorded already	4 spuntate · €10,00 esclusi · 1 già registrata
+phone-statement-file-incomplete	Record 4 rows: €58.20 out, €60.00 in, €10.00 set aside	Registra 4 righe: €58,20 escono, €60,00 entrano, €10,00 esclusi
 phone-statement-filing	12:30	12:30
 phone-statement-filing	Close	Chiudi
 phone-statement-filing	Bank statement	Estratto conto
@@ -1642,6 +1830,44 @@ phone-statement-filing	1 Dec · Recorded already: tick only to record it again	1
 phone-statement-filing	3 ticked · 2 pairs waiting for you · 1 recorded already	3 spuntate · 2 abbinamenti in attesa · 1 già registrata
 phone-statement-filing	1 row needs a category before this can be recorded.	1 riga ha bisogno di una categoria prima di registrare.
 phone-statement-filing	Record 3 rows: €51.00 out, €40.00 in	Registra 3 righe: €51,00 escono, €40,00 entrano
+phone-statement-goal	12:30	12:30
+phone-statement-goal	Close	Chiudi
+phone-statement-goal	Bank statement	Estratto conto
+phone-statement-goal	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+phone-statement-goal	BAR CENTRALE	BAR CENTRALE
+phone-statement-goal	−€1.20	−€1,20
+phone-statement-goal	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
+phone-statement-goal	GIROCONTO	GIROCONTO
+phone-statement-goal	−€500.00	−€500,00
+phone-statement-goal	11 Dec · Set aside	11 dic · Esclusa
+phone-statement-goal	Between my own accounts	Tra i miei conti
+phone-statement-goal	▾	▾
+phone-statement-goal	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+phone-statement-goal	−€100.00	−€100,00
+phone-statement-goal	10 Dec · To record	10 dic · Da registrare
+phone-statement-goal	Pair by hand	Abbina a mano
+phone-statement-goal	Into Cash, to spend later	In Contanti, da spendere poi
+phone-statement-goal	▾	▾
+phone-statement-goal	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-goal	+€40.00	+€40,00
+phone-statement-goal	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+phone-statement-goal	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-goal	−€12.00	−€12,00
+phone-statement-goal	8 Dec · To record	8 dic · Da registrare
+phone-statement-goal	Pair by hand	Abbina a mano
+phone-statement-goal	Health	Salute
+phone-statement-goal	▾	▾
+phone-statement-goal	ATM MILANO	ATM MILANO
+phone-statement-goal	−€39.00	−€39,00
+phone-statement-goal	7 Dec · To record	7 dic · Da registrare
+phone-statement-goal	Pair by hand	Abbina a mano
+phone-statement-goal	Transport	Trasporti
+phone-statement-goal	▾	▾
+phone-statement-goal	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+phone-statement-goal	−€650.00	−€650,00
+phone-statement-goal	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+phone-statement-goal	4 ticked · 1 set aside · 1 recorded already	4 spuntate · 1 esclusa · 1 già registrata
+phone-statement-goal	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
 phone-statement-import	12:30	12:30
 phone-statement-import	Close	Chiudi
 phone-statement-import	Bank statement	Estratto conto
@@ -1684,6 +1910,101 @@ phone-statement-import	−€650.00	−€650,00
 phone-statement-import	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
 phone-statement-import	3 ticked · 2 pairs waiting for you · 1 recorded already	3 spuntate · 2 abbinamenti in attesa · 1 già registrata
 phone-statement-import	Record 3 rows: €51.00 out, €40.00 in	Registra 3 righe: €51,00 escono, €40,00 entrano
+phone-statement-missing-added	12:30	12:30
+phone-statement-missing-added	Close	Chiudi
+phone-statement-missing-added	Bank statement	Estratto conto
+phone-statement-missing-added	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+phone-statement-missing-added	TIM S.P.A.	TIM S.P.A.
+phone-statement-missing-added	−€29.90	−€29,90
+phone-statement-missing-added	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+phone-statement-missing-added	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-missing-added	+€60.00	+€60,00
+phone-statement-missing-added	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+phone-statement-missing-added	Parcheggio Duomo	Parcheggio Duomo
+phone-statement-missing-added	−€10.00	−€10,00
+phone-statement-missing-added	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+phone-statement-missing-added	Transport	Trasporti
+phone-statement-missing-added	▾	▾
+phone-statement-missing-added	ATM MILANO	ATM MILANO
+phone-statement-missing-added	−€3.50	−€3,50
+phone-statement-missing-added	6 Nov · To record	6 nov · Da registrare
+phone-statement-missing-added	Pair by hand	Abbina a mano
+phone-statement-missing-added	Transport	Trasporti
+phone-statement-missing-added	▾	▾
+phone-statement-missing-added	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-missing-added	−€42.30	−€42,30
+phone-statement-missing-added	4 Nov · To record	4 nov · Da registrare
+phone-statement-missing-added	Pair by hand	Abbina a mano
+phone-statement-missing-added	Health	Salute
+phone-statement-missing-added	▾	▾
+phone-statement-missing-added	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+phone-statement-missing-added	−€12.40	−€12,40
+phone-statement-missing-added	3 Nov · To record	3 nov · Da registrare
+phone-statement-missing-added	Pair by hand	Abbina a mano
+phone-statement-missing-added	Groceries	Spesa
+phone-statement-missing-added	▾	▾
+phone-statement-missing-added	5 ticked · 1 recorded already	5 spuntate · 1 già registrata
+phone-statement-missing-added	Record 5 rows: €68.20 out, €60.00 in	Registra 5 righe: €68,20 escono, €60,00 entrano
+phone-statement-missing-row	12:30	12:30
+phone-statement-missing-row	Close	Chiudi
+phone-statement-missing-row	Add the missing row	Aggiungi la riga mancante
+phone-statement-missing-row	Where the balances break, at ATM MILANO, 6 Nov	Dove i saldi non tornano, ad ATM MILANO, 6 nov
+phone-statement-missing-row	Amount	Importo
+phone-statement-missing-row	−€10.00	−€10,00
+phone-statement-missing-row	Day	Giorno
+phone-statement-missing-row	Friday 6 November	venerdì 6 novembre
+phone-statement-missing-row	▾	▾
+phone-statement-missing-row	Payee	Beneficiario
+phone-statement-missing-row	Parcheggio Duomo	Parcheggio Duomo
+phone-statement-missing-row	▾	▾
+phone-statement-missing-row	File under	Archivia in
+phone-statement-missing-row	Transport	Trasporti
+phone-statement-missing-row	▾	▾
+phone-statement-missing-row	Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.	Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.
+phone-statement-missing-row	Add this row	Aggiungi questa riga
+phone-statement-no-balance	12:30	12:30
+phone-statement-no-balance	Close	Chiudi
+phone-statement-no-balance	Bank statement	Estratto conto
+phone-statement-no-balance	movimenti-dicembre.csv · 1–14 December · 6 rows	movimenti-dicembre.csv · 1°–14 dicembre · 6 righe
+phone-statement-no-balance	This file gives no balance, so its rows are not checked against one.	Questo file non dà saldi, quindi le righe non vengono controllate.
+phone-statement-no-balance	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+phone-statement-no-balance	−€48.70	−€48,70
+phone-statement-no-balance	14 Dec · Pair suggested	14 dic · Abbinamento suggerito
+phone-statement-no-balance	Suggested receipt	Scontrino suggerito
+phone-statement-no-balance	Coop · Via Roma, 12 Dec	Coop · Via Roma, 12 dic
+phone-statement-no-balance	−€48.70	−€48,70
+phone-statement-no-balance	Groceries, Household, Pet food · pairing records it now, as one payment	Spesa, Casa, Cibo animali · abbinare lo registra subito, come un solo pagamento
+phone-statement-no-balance	Not this	Non questo
+phone-statement-no-balance	Pair	Abbina
+phone-statement-no-balance	ESSELUNGA MI 22	ESSELUNGA MI 22
+phone-statement-no-balance	−€38.20	−€38,20
+phone-statement-no-balance	10 Dec · Pair: file the difference to record it	10 dic · Abbinamento: archivia la differenza per registrarlo
+phone-statement-no-balance	Pairs with the Esselunga receipt of 9 Dec, €38.60	Si abbina allo scontrino Esselunga del 9 dic, €38,60
+phone-statement-no-balance	Difference −€0.40	Differenza −€0,40
+phone-statement-no-balance	File under…	Archivia in…
+phone-statement-no-balance	▾	▾
+phone-statement-no-balance	Not this	Non questo
+phone-statement-no-balance	Pair	Abbina
+phone-statement-no-balance	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-no-balance	−€12.00	−€12,00
+phone-statement-no-balance	9 Dec · To record	9 dic · Da registrare
+phone-statement-no-balance	Pair by hand	Abbina a mano
+phone-statement-no-balance	Health	Salute
+phone-statement-no-balance	▾	▾
+phone-statement-no-balance	ATM MILANO	ATM MILANO
+phone-statement-no-balance	−€39.00	−€39,00
+phone-statement-no-balance	7 Dec · To record	7 dic · Da registrare
+phone-statement-no-balance	Pair by hand	Abbina a mano
+phone-statement-no-balance	Transport	Trasporti
+phone-statement-no-balance	▾	▾
+phone-statement-no-balance	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-no-balance	+€40.00	+€40,00
+phone-statement-no-balance	5 Dec · Money in, to Savings, not income	5 dic · Entrata nei Risparmi, non reddito
+phone-statement-no-balance	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+phone-statement-no-balance	−€650.00	−€650,00
+phone-statement-no-balance	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+phone-statement-no-balance	3 ticked · 2 pairs waiting for you · 1 recorded already	3 spuntate · 2 abbinamenti in attesa · 1 già registrata
+phone-statement-no-balance	Record 3 rows: €51.00 out, €40.00 in	Registra 3 righe: €51,00 escono, €40,00 entrano
 phone-statement-no-rows	12:30	12:30
 phone-statement-no-rows	Close	Chiudi
 phone-statement-no-rows	Bank statement	Estratto conto
@@ -1715,6 +2036,50 @@ phone-statement-nothing	−€650.00	−€650,00
 phone-statement-nothing	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
 phone-statement-nothing	6 recorded already	6 già registrate
 phone-statement-nothing	Nothing to record	Niente da registrare
+phone-statement-pair-logged	12:30	12:30
+phone-statement-pair-logged	Close	Chiudi
+phone-statement-pair-logged	Bank statement	Estratto conto
+phone-statement-pair-logged	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+phone-statement-pair-logged	BAR CENTRALE	BAR CENTRALE
+phone-statement-pair-logged	−€1.20	−€1,20
+phone-statement-pair-logged	12 Dec · Pair suggested	12 dic · Abbinamento suggerito
+phone-statement-pair-logged	Suggested payment, logged by you	Pagamento suggerito, inserito da te
+phone-statement-pair-logged	Bar Centrale, 10 Dec	Bar Centrale, 10 dic
+phone-statement-pair-logged	−€1.20	−€1,20
+phone-statement-pair-logged	Eating out · pairing makes them one payment	Ristoranti · abbinarli ne fa un solo pagamento
+phone-statement-pair-logged	Not this	Non questo
+phone-statement-pair-logged	Pair	Abbina
+phone-statement-pair-logged	GIROCONTO	GIROCONTO
+phone-statement-pair-logged	−€500.00	−€500,00
+phone-statement-pair-logged	11 Dec · Set aside	11 dic · Esclusa
+phone-statement-pair-logged	Between my own accounts	Tra i miei conti
+phone-statement-pair-logged	▾	▾
+phone-statement-pair-logged	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+phone-statement-pair-logged	−€100.00	−€100,00
+phone-statement-pair-logged	10 Dec · To record	10 dic · Da registrare
+phone-statement-pair-logged	Pair by hand	Abbina a mano
+phone-statement-pair-logged	Into Cash, to spend later	In Contanti, da spendere poi
+phone-statement-pair-logged	▾	▾
+phone-statement-pair-logged	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-pair-logged	+€40.00	+€40,00
+phone-statement-pair-logged	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+phone-statement-pair-logged	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-pair-logged	−€12.00	−€12,00
+phone-statement-pair-logged	8 Dec · To record	8 dic · Da registrare
+phone-statement-pair-logged	Pair by hand	Abbina a mano
+phone-statement-pair-logged	Health	Salute
+phone-statement-pair-logged	▾	▾
+phone-statement-pair-logged	ATM MILANO	ATM MILANO
+phone-statement-pair-logged	−€39.00	−€39,00
+phone-statement-pair-logged	7 Dec · To record	7 dic · Da registrare
+phone-statement-pair-logged	Pair by hand	Abbina a mano
+phone-statement-pair-logged	Transport	Trasporti
+phone-statement-pair-logged	▾	▾
+phone-statement-pair-logged	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+phone-statement-pair-logged	−€650.00	−€650,00
+phone-statement-pair-logged	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+phone-statement-pair-logged	4 ticked · 1 pair waiting for you · 1 set aside · 1 recorded already	4 spuntate · 1 abbinamento in attesa · 1 esclusa · 1 già registrata
+phone-statement-pair-logged	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
 phone-statement-pair-refused	12:30	12:30
 phone-statement-pair-refused	Close	Chiudi
 phone-statement-pair-refused	Bank statement	Estratto conto
@@ -1807,6 +2172,108 @@ phone-statement-pick-category	Health	Salute
 phone-statement-pick-category	€12.00 of €40.00 this month	€12,00 di €40,00 questo mese
 phone-statement-pick-category	Gifts	Regali
 phone-statement-pick-category	€0.00 of €30.00 this month	€0,00 di €30,00 questo mese
+phone-statement-pick-target	12:30	12:30
+phone-statement-pick-target	Close	Chiudi
+phone-statement-pick-target	File under	Archivia in
+phone-statement-pick-target	PRELIEVO BANCOMAT · 10 Dec · −€100.00	PRELIEVO BANCOMAT · 10 dic · −€100,00
+phone-statement-pick-target	Groceries	Spesa
+phone-statement-pick-target	€212.40 of €300.00 this month	€212,40 di €300,00 questo mese
+phone-statement-pick-target	Household	Casa
+phone-statement-pick-target	€96.10 of €80.00 this month	€96,10 di €80,00 questo mese
+phone-statement-pick-target	Eating out	Ristoranti
+phone-statement-pick-target	€58.50 of €50.00 this month	€58,50 di €50,00 questo mese
+phone-statement-pick-target	Transport	Trasporti
+phone-statement-pick-target	€41.00 of €60.00 this month	€41,00 di €60,00 questo mese
+phone-statement-pick-target	Health	Salute
+phone-statement-pick-target	€12.00 of €40.00 this month	€12,00 di €40,00 questo mese
+phone-statement-pick-target	Gifts	Regali
+phone-statement-pick-target	€0.00 of €30.00 this month	€0,00 di €30,00 questo mese
+phone-statement-pick-target	Or move it into a goal, to spend later	Oppure spostalo in un obiettivo, da spendere poi
+phone-statement-pick-target	Cash	Contanti
+phone-statement-pick-target	€20.00 held · counts in no spending now	€20,00 messi da parte · non conta nella spesa ora
+phone-statement-pick-target	Holiday	Vacanze
+phone-statement-pick-target	€400.00 held	€400,00 messi da parte
+phone-statement-set-aside-before	12:30	12:30
+phone-statement-set-aside-before	Close	Chiudi
+phone-statement-set-aside-before	Bank statement	Estratto conto
+phone-statement-set-aside-before	conto-settimana.csv · 7–13 December · 4 rows	conto-settimana.csv · 7–13 dicembre · 4 righe
+phone-statement-set-aside-before	BAR CENTRALE	BAR CENTRALE
+phone-statement-set-aside-before	−€1.20	−€1,20
+phone-statement-set-aside-before	12 Dec · Recorded already: tick only to record it again	12 dic · Già registrato: spunta solo per registrarlo di nuovo
+phone-statement-set-aside-before	GIROCONTO	GIROCONTO
+phone-statement-set-aside-before	−€500.00	−€500,00
+phone-statement-set-aside-before	11 Dec · Set aside before: tick to record it	11 dic · Esclusa in precedenza: spunta per registrarla
+phone-statement-set-aside-before	Between my own accounts	Tra i miei conti
+phone-statement-set-aside-before	▾	▾
+phone-statement-set-aside-before	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-set-aside-before	+€40.00	+€40,00
+phone-statement-set-aside-before	9 Dec · Recorded already: tick only to record it again	9 dic · Già registrato: spunta solo per registrarlo di nuovo
+phone-statement-set-aside-before	ATM MILANO	ATM MILANO
+phone-statement-set-aside-before	−€39.00	−€39,00
+phone-statement-set-aside-before	7 Dec · Recorded already: tick only to record it again	7 dic · Già registrato: spunta solo per registrarlo di nuovo
+phone-statement-set-aside-before	1 set aside before · 3 recorded already	1 esclusa in precedenza · 3 già registrate
+phone-statement-set-aside-before	Nothing to record	Niente da registrare
+phone-statement-set-aside-note	12:30	12:30
+phone-statement-set-aside-note	Close	Chiudi
+phone-statement-set-aside-note	Why is it left out?	Perché resta fuori?
+phone-statement-set-aside-note	GIROCONTO · 11 Dec · −€500.00	GIROCONTO · 11 dic · −€500,00
+phone-statement-set-aside-note	Other	Altro
+phone-statement-set-aside-note	Anything else, with a note	Qualsiasi altra cosa, con una nota
+phone-statement-set-aside-note	Note	Nota
+phone-statement-set-aside-note	Loan to my brother	Prestito a mio fratello
+phone-statement-set-aside-note	Set aside €500.00	Escludi €500,00
+phone-statement-set-aside-reason	12:30	12:30
+phone-statement-set-aside-reason	Close	Chiudi
+phone-statement-set-aside-reason	Why is it left out?	Perché resta fuori?
+phone-statement-set-aside-reason	GIROCONTO · 11 Dec · −€500.00	GIROCONTO · 11 dic · −€500,00
+phone-statement-set-aside-reason	A row set aside moves no money. Its reason is kept, and the row comes back set aside on a later statement.	Una riga esclusa non sposta denaro. Il motivo viene tenuto, e la riga torna esclusa in un estratto successivo.
+phone-statement-set-aside-reason	Between my own accounts	Tra i miei conti
+phone-statement-set-aside-reason	To or from another account of yours	Da o verso un altro tuo conto
+phone-statement-set-aside-reason	Not mine	Non è mio
+phone-statement-set-aside-reason	Someone else’s, on a shared account	Di un’altra persona, su un conto condiviso
+phone-statement-set-aside-reason	Already counted	Già contato
+phone-statement-set-aside-reason	You recorded it another way	L’hai registrato in un altro modo
+phone-statement-set-aside-reason	Other	Altro
+phone-statement-set-aside-reason	Anything else, with a note	Qualsiasi altra cosa, con una nota
+phone-statement-set-aside	12:30	12:30
+phone-statement-set-aside	Close	Chiudi
+phone-statement-set-aside	Bank statement	Estratto conto
+phone-statement-set-aside	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+phone-statement-set-aside	BAR CENTRALE	BAR CENTRALE
+phone-statement-set-aside	−€1.20	−€1,20
+phone-statement-set-aside	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
+phone-statement-set-aside	GIROCONTO	GIROCONTO
+phone-statement-set-aside	−€500.00	−€500,00
+phone-statement-set-aside	11 Dec · Left unticked	11 dic · Non spuntata
+phone-statement-set-aside	Why is it left out?	Perché resta fuori?
+phone-statement-set-aside	▾	▾
+phone-statement-set-aside	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+phone-statement-set-aside	−€100.00	−€100,00
+phone-statement-set-aside	10 Dec · To record	10 dic · Da registrare
+phone-statement-set-aside	Pair by hand	Abbina a mano
+phone-statement-set-aside	Into Cash, to spend later	In Contanti, da spendere poi
+phone-statement-set-aside	▾	▾
+phone-statement-set-aside	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-set-aside	+€40.00	+€40,00
+phone-statement-set-aside	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+phone-statement-set-aside	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-set-aside	−€12.00	−€12,00
+phone-statement-set-aside	8 Dec · To record	8 dic · Da registrare
+phone-statement-set-aside	Pair by hand	Abbina a mano
+phone-statement-set-aside	Health	Salute
+phone-statement-set-aside	▾	▾
+phone-statement-set-aside	ATM MILANO	ATM MILANO
+phone-statement-set-aside	−€39.00	−€39,00
+phone-statement-set-aside	7 Dec · To record	7 dic · Da registrare
+phone-statement-set-aside	Pair by hand	Abbina a mano
+phone-statement-set-aside	Transport	Trasporti
+phone-statement-set-aside	▾	▾
+phone-statement-set-aside	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+phone-statement-set-aside	−€650.00	−€650,00
+phone-statement-set-aside	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+phone-statement-set-aside	4 ticked · 1 left unticked · 1 recorded already	4 spuntate · 1 non spuntata · 1 già registrata
+phone-statement-set-aside	1 row left unticked needs a reason before this can be recorded.	1 riga non spuntata ha bisogno di un motivo prima di registrare.
+phone-statement-set-aside	Record 4 rows: €151.00 out, €40.00 in	Registra 4 righe: €151,00 escono, €40,00 entrano
 phone-this-month-empty	12:30	12:30
 phone-this-month-empty	This month	Questo mese
 phone-this-month-empty	Settings	Impostazioni
@@ -3063,6 +3530,63 @@ windows-pair-by-hand-empty	Pair by hand	Abbina a mano
 windows-pair-by-hand-empty	ATM MILANO · 7 Dec · −€39.00	ATM MILANO · 7 dic · −€39,00
 windows-pair-by-hand-empty	Close	Chiudi
 windows-pair-by-hand-empty	No receipts to pair with.	Nessuno scontrino da abbinare.
+windows-pair-by-hand-logged	T	T
+windows-pair-by-hand-logged	This month	Questo mese
+windows-pair-by-hand-logged	Ledger	Registro
+windows-pair-by-hand-logged	Plan	Piano
+windows-pair-by-hand-logged	Reports	Resoconti
+windows-pair-by-hand-logged	Settings	Impostazioni
+windows-pair-by-hand-logged	Bank statement	Estratto conto
+windows-pair-by-hand-logged	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+windows-pair-by-hand-logged	Close	Chiudi
+windows-pair-by-hand-logged	BAR CENTRALE	BAR CENTRALE
+windows-pair-by-hand-logged	−€1.20	−€1,20
+windows-pair-by-hand-logged	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
+windows-pair-by-hand-logged	GIROCONTO	GIROCONTO
+windows-pair-by-hand-logged	−€500.00	−€500,00
+windows-pair-by-hand-logged	11 Dec · Set aside	11 dic · Esclusa
+windows-pair-by-hand-logged	Between my own accounts	Tra i miei conti
+windows-pair-by-hand-logged	▾	▾
+windows-pair-by-hand-logged	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+windows-pair-by-hand-logged	−€100.00	−€100,00
+windows-pair-by-hand-logged	10 Dec · To record	10 dic · Da registrare
+windows-pair-by-hand-logged	Pair by hand	Abbina a mano
+windows-pair-by-hand-logged	Into Cash, to spend later	In Contanti, da spendere poi
+windows-pair-by-hand-logged	▾	▾
+windows-pair-by-hand-logged	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-pair-by-hand-logged	+€40.00	+€40,00
+windows-pair-by-hand-logged	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+windows-pair-by-hand-logged	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-pair-by-hand-logged	−€12.00	−€12,00
+windows-pair-by-hand-logged	8 Dec · To record	8 dic · Da registrare
+windows-pair-by-hand-logged	Pair by hand	Abbina a mano
+windows-pair-by-hand-logged	Health	Salute
+windows-pair-by-hand-logged	▾	▾
+windows-pair-by-hand-logged	ATM MILANO	ATM MILANO
+windows-pair-by-hand-logged	−€39.00	−€39,00
+windows-pair-by-hand-logged	7 Dec · To record	7 dic · Da registrare
+windows-pair-by-hand-logged	Pair by hand	Abbina a mano
+windows-pair-by-hand-logged	Transport	Trasporti
+windows-pair-by-hand-logged	▾	▾
+windows-pair-by-hand-logged	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+windows-pair-by-hand-logged	−€650.00	−€650,00
+windows-pair-by-hand-logged	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-pair-by-hand-logged	Pair by hand	Abbina a mano
+windows-pair-by-hand-logged	FARMACIA CENTRALE · 8 Dec · −€12.00	FARMACIA CENTRALE · 8 dic · −€12,00
+windows-pair-by-hand-logged	Close	Chiudi
+windows-pair-by-hand-logged	Those near this row’s day come first; any of them can be picked.	Prima quelli vicini al giorno della riga; si può scegliere uno qualsiasi.
+windows-pair-by-hand-logged	Logged by you	Inseriti da te
+windows-pair-by-hand-logged	Farmacia Centrale	Farmacia Centrale
+windows-pair-by-hand-logged	−€11.50	−€11,50
+windows-pair-by-hand-logged	6 Dec · Health	6 dic · Salute
+windows-pair-by-hand-logged	Edicola Duomo	Edicola Duomo
+windows-pair-by-hand-logged	−€4.00	−€4,00
+windows-pair-by-hand-logged	5 Dec · Household	5 dic · Casa
+windows-pair-by-hand-logged	Receipts	Scontrini
+windows-pair-by-hand-logged	Farmacia Centrale	Farmacia Centrale
+windows-pair-by-hand-logged	−€12.40	−€12,40
+windows-pair-by-hand-logged	2 Dec · recorded	2 dic · registrato
+windows-pair-by-hand-logged	Pair with Farmacia Centrale, 6 Dec	Abbina a Farmacia Centrale, 6 dic
 windows-pair-by-hand	T	T
 windows-pair-by-hand	This month	Questo mese
 windows-pair-by-hand	Ledger	Registro
@@ -4929,6 +5453,324 @@ windows-split-editor	Left to file	Da archiviare
 windows-split-editor	€20.00	€20,00
 windows-split-editor	Add a part	Aggiungi una parte
 windows-split-editor	€20.00 is in no category yet. Give it to a part to save.	€20,00 non sono ancora in una categoria. Assegnali a una parte per salvare.
+windows-statement-account-new	T	T
+windows-statement-account-new	This month	Questo mese
+windows-statement-account-new	Ledger	Registro
+windows-statement-account-new	Plan	Piano
+windows-statement-account-new	Reports	Resoconti
+windows-statement-account-new	Settings	Impostazioni
+windows-statement-account-new	Bank statement	Estratto conto
+windows-statement-account-new	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+windows-statement-account-new	Close	Chiudi
+windows-statement-account-new	Which bank account is this?	Di quale conto in banca è?
+windows-statement-account-new	The file gives balances but no account number. Files with the same columns will be matched to your answer.	Il file dà i saldi ma nessun numero di conto. I file con le stesse colonne verranno abbinati alla tua risposta.
+windows-statement-account-new	Current account	Conto corrente
+windows-statement-account-new	Last statement to 30 Nov, €2,400.00	Ultimo estratto al 30 nov, €2.400,00
+windows-statement-account-new	Joint account	Conto cointestato
+windows-statement-account-new	Last statement to 31 Oct, €310.00	Ultimo estratto al 31 ott, €310,00
+windows-statement-account-new	New bank account	Nuovo conto in banca
+windows-statement-account-new	BAR CENTRALE	BAR CENTRALE
+windows-statement-account-new	−€1.20	−€1,20
+windows-statement-account-new	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
+windows-statement-account-new	GIROCONTO	GIROCONTO
+windows-statement-account-new	−€500.00	−€500,00
+windows-statement-account-new	11 Dec · Set aside	11 dic · Esclusa
+windows-statement-account-new	Between my own accounts	Tra i miei conti
+windows-statement-account-new	▾	▾
+windows-statement-account-new	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+windows-statement-account-new	−€100.00	−€100,00
+windows-statement-account-new	10 Dec · To record	10 dic · Da registrare
+windows-statement-account-new	Pair by hand	Abbina a mano
+windows-statement-account-new	Into Cash, to spend later	In Contanti, da spendere poi
+windows-statement-account-new	▾	▾
+windows-statement-account-new	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-account-new	+€40.00	+€40,00
+windows-statement-account-new	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+windows-statement-account-new	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-account-new	−€12.00	−€12,00
+windows-statement-account-new	8 Dec · To record	8 dic · Da registrare
+windows-statement-account-new	Pair by hand	Abbina a mano
+windows-statement-account-new	Health	Salute
+windows-statement-account-new	▾	▾
+windows-statement-account-new	ATM MILANO	ATM MILANO
+windows-statement-account-new	−€39.00	−€39,00
+windows-statement-account-new	7 Dec · To record	7 dic · Da registrare
+windows-statement-account-new	Pair by hand	Abbina a mano
+windows-statement-account-new	Transport	Trasporti
+windows-statement-account-new	▾	▾
+windows-statement-account-new	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+windows-statement-account-new	−€650.00	−€650,00
+windows-statement-account-new	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-statement-account-new	New bank account	Nuovo conto in banca
+windows-statement-account-new	conto-dicembre.csv	conto-dicembre.csv
+windows-statement-account-new	Close	Chiudi
+windows-statement-account-new	Name	Nome
+windows-statement-account-new	Household account	Conto di casa
+windows-statement-account-new	Shown only in Tesoriere. Its closing balance is kept to check the next statement.	Si vede solo in Tesoriere. Il saldo finale viene tenuto per controllare il prossimo estratto.
+windows-statement-account-new	Use this name	Usa questo nome
+windows-statement-account	T	T
+windows-statement-account	This month	Questo mese
+windows-statement-account	Ledger	Registro
+windows-statement-account	Plan	Piano
+windows-statement-account	Reports	Resoconti
+windows-statement-account	Settings	Impostazioni
+windows-statement-account	Bank statement	Estratto conto
+windows-statement-account	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+windows-statement-account	Close	Chiudi
+windows-statement-account	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
+windows-statement-account	Which bank account is this?	Di quale conto in banca è?
+windows-statement-account	The file gives balances but no account number. Files with the same columns will be matched to your answer.	Il file dà i saldi ma nessun numero di conto. I file con le stesse colonne verranno abbinati alla tua risposta.
+windows-statement-account	Current account	Conto corrente
+windows-statement-account	Last statement to 30 Nov, €2,400.00	Ultimo estratto al 30 nov, €2.400,00
+windows-statement-account	Joint account	Conto cointestato
+windows-statement-account	Last statement to 31 Oct, €310.00	Ultimo estratto al 31 ott, €310,00
+windows-statement-account	New bank account	Nuovo conto in banca
+windows-statement-account	BAR CENTRALE	BAR CENTRALE
+windows-statement-account	−€1.20	−€1,20
+windows-statement-account	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
+windows-statement-account	GIROCONTO	GIROCONTO
+windows-statement-account	−€500.00	−€500,00
+windows-statement-account	11 Dec · Set aside	11 dic · Esclusa
+windows-statement-account	Between my own accounts	Tra i miei conti
+windows-statement-account	▾	▾
+windows-statement-account	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+windows-statement-account	−€100.00	−€100,00
+windows-statement-account	10 Dec · To record	10 dic · Da registrare
+windows-statement-account	Pair by hand	Abbina a mano
+windows-statement-account	Into Cash, to spend later	In Contanti, da spendere poi
+windows-statement-account	▾	▾
+windows-statement-account	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-account	+€40.00	+€40,00
+windows-statement-account	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+windows-statement-account	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-account	−€12.00	−€12,00
+windows-statement-account	8 Dec · To record	8 dic · Da registrare
+windows-statement-account	Pair by hand	Abbina a mano
+windows-statement-account	Health	Salute
+windows-statement-account	▾	▾
+windows-statement-account	ATM MILANO	ATM MILANO
+windows-statement-account	−€39.00	−€39,00
+windows-statement-account	7 Dec · To record	7 dic · Da registrare
+windows-statement-account	Pair by hand	Abbina a mano
+windows-statement-account	Transport	Trasporti
+windows-statement-account	▾	▾
+windows-statement-account	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+windows-statement-account	−€650.00	−€650,00
+windows-statement-account	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-statement-account	This statement	Questo estratto
+windows-statement-account	To record, ticked	Da registrare, spuntate
+windows-statement-account	4	4
+windows-statement-account	Money out	In uscita
+windows-statement-account	€151.00	€151,00
+windows-statement-account	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-account	€40.00	€40,00
+windows-statement-account	Set aside	Escluse
+windows-statement-account	€500.00	€500,00
+windows-statement-account	Paired	Abbinate
+windows-statement-account	1	1
+windows-statement-account	Recorded already	Già registrate
+windows-statement-account	1	1
+windows-statement-balance-break	T	T
+windows-statement-balance-break	This month	Questo mese
+windows-statement-balance-break	Ledger	Registro
+windows-statement-balance-break	Plan	Piano
+windows-statement-balance-break	Reports	Resoconti
+windows-statement-balance-break	Settings	Impostazioni
+windows-statement-balance-break	Bank statement	Estratto conto
+windows-statement-balance-break	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-balance-break	Close	Chiudi
+windows-statement-balance-break	Record 4 rows: €58.20 out, €60.00 in	Registra 4 righe: €58,20 escono, €60,00 entrano
+windows-statement-balance-break	TIM S.P.A.	TIM S.P.A.
+windows-statement-balance-break	−€29.90	−€29,90
+windows-statement-balance-break	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-balance-break	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-balance-break	+€60.00	+€60,00
+windows-statement-balance-break	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-balance-break	ATM MILANO	ATM MILANO
+windows-statement-balance-break	−€3.50	−€3,50
+windows-statement-balance-break	6 Nov · To record	6 nov · Da registrare
+windows-statement-balance-break	Pair by hand	Abbina a mano
+windows-statement-balance-break	Transport	Trasporti
+windows-statement-balance-break	▾	▾
+windows-statement-balance-break	The balances break here	Qui i saldi non tornano
+windows-statement-balance-break	After this row the file says €931.80; its rows make €941.80. €10.00 went out that the file does not list.	Dopo questa riga il file dice €931,80; le sue righe fanno €941,80. Sono usciti €10,00 che il file non elenca.
+windows-statement-balance-break	Add the missing row	Aggiungi la riga mancante
+windows-statement-balance-break	Set aside as file incomplete	Escludi come file incompleto
+windows-statement-balance-break	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-balance-break	−€42.30	−€42,30
+windows-statement-balance-break	4 Nov · To record	4 nov · Da registrare
+windows-statement-balance-break	Pair by hand	Abbina a mano
+windows-statement-balance-break	Health	Salute
+windows-statement-balance-break	▾	▾
+windows-statement-balance-break	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-balance-break	−€12.40	−€12,40
+windows-statement-balance-break	3 Nov · To record	3 nov · Da registrare
+windows-statement-balance-break	Pair by hand	Abbina a mano
+windows-statement-balance-break	Groceries	Spesa
+windows-statement-balance-break	▾	▾
+windows-statement-balance-break	This statement	Questo estratto
+windows-statement-balance-break	To record, ticked	Da registrare, spuntate
+windows-statement-balance-break	4	4
+windows-statement-balance-break	Money out	In uscita
+windows-statement-balance-break	€58.20	€58,20
+windows-statement-balance-break	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-balance-break	€60.00	€60,00
+windows-statement-balance-break	Difference in the file	Differenza nel file
+windows-statement-balance-break	€10.00	€10,00
+windows-statement-balance-break	Recorded already	Già registrate
+windows-statement-balance-break	1	1
+windows-statement-balance-break	The balances break at ATM MILANO by €10.00: add the missing row or set it aside first.	A ATM MILANO i saldi non tornano per €10,00: aggiungi la riga mancante o escludila prima.
+windows-statement-between	T	T
+windows-statement-between	This month	Questo mese
+windows-statement-between	Ledger	Registro
+windows-statement-between	Plan	Piano
+windows-statement-between	Reports	Resoconti
+windows-statement-between	Settings	Impostazioni
+windows-statement-between	Bank statement	Estratto conto
+windows-statement-between	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+windows-statement-between	Close	Chiudi
+windows-statement-between	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
+windows-statement-between	Bank account:	Conto in banca:
+windows-statement-between	Current account	Conto corrente
+windows-statement-between	Change	Cambia
+windows-statement-between	The last statement of Current account ended on 30 Nov at €2,400.00; this one starts from €2,390.00, €10.00 less. Payments you logged by hand may explain it.	L’ultimo estratto di Conto corrente finiva il 30 nov a €2.400,00; questo parte da €2.390,00, €10,00 in meno. I pagamenti inseriti a mano possono spiegarlo.
+windows-statement-between	Dismiss	Ignora
+windows-statement-between	BAR CENTRALE	BAR CENTRALE
+windows-statement-between	−€1.20	−€1,20
+windows-statement-between	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
+windows-statement-between	GIROCONTO	GIROCONTO
+windows-statement-between	−€500.00	−€500,00
+windows-statement-between	11 Dec · Set aside	11 dic · Esclusa
+windows-statement-between	Between my own accounts	Tra i miei conti
+windows-statement-between	▾	▾
+windows-statement-between	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+windows-statement-between	−€100.00	−€100,00
+windows-statement-between	10 Dec · To record	10 dic · Da registrare
+windows-statement-between	Pair by hand	Abbina a mano
+windows-statement-between	Into Cash, to spend later	In Contanti, da spendere poi
+windows-statement-between	▾	▾
+windows-statement-between	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-between	+€40.00	+€40,00
+windows-statement-between	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+windows-statement-between	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-between	−€12.00	−€12,00
+windows-statement-between	8 Dec · To record	8 dic · Da registrare
+windows-statement-between	Pair by hand	Abbina a mano
+windows-statement-between	Health	Salute
+windows-statement-between	▾	▾
+windows-statement-between	ATM MILANO	ATM MILANO
+windows-statement-between	−€39.00	−€39,00
+windows-statement-between	7 Dec · To record	7 dic · Da registrare
+windows-statement-between	Pair by hand	Abbina a mano
+windows-statement-between	Transport	Trasporti
+windows-statement-between	▾	▾
+windows-statement-between	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+windows-statement-between	−€650.00	−€650,00
+windows-statement-between	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-statement-between	This statement	Questo estratto
+windows-statement-between	To record, ticked	Da registrare, spuntate
+windows-statement-between	4	4
+windows-statement-between	Money out	In uscita
+windows-statement-between	€151.00	€151,00
+windows-statement-between	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-between	€40.00	€40,00
+windows-statement-between	Set aside	Escluse
+windows-statement-between	€500.00	€500,00
+windows-statement-between	Paired	Abbinate
+windows-statement-between	1	1
+windows-statement-between	Recorded already	Già registrate
+windows-statement-between	1	1
+windows-statement-file-incomplete-note	T	T
+windows-statement-file-incomplete-note	This month	Questo mese
+windows-statement-file-incomplete-note	Ledger	Registro
+windows-statement-file-incomplete-note	Plan	Piano
+windows-statement-file-incomplete-note	Reports	Resoconti
+windows-statement-file-incomplete-note	Settings	Impostazioni
+windows-statement-file-incomplete-note	Bank statement	Estratto conto
+windows-statement-file-incomplete-note	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-file-incomplete-note	Close	Chiudi
+windows-statement-file-incomplete-note	TIM S.P.A.	TIM S.P.A.
+windows-statement-file-incomplete-note	−€29.90	−€29,90
+windows-statement-file-incomplete-note	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-file-incomplete-note	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-file-incomplete-note	+€60.00	+€60,00
+windows-statement-file-incomplete-note	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-file-incomplete-note	ATM MILANO	ATM MILANO
+windows-statement-file-incomplete-note	−€3.50	−€3,50
+windows-statement-file-incomplete-note	6 Nov · To record	6 nov · Da registrare
+windows-statement-file-incomplete-note	Pair by hand	Abbina a mano
+windows-statement-file-incomplete-note	Transport	Trasporti
+windows-statement-file-incomplete-note	▾	▾
+windows-statement-file-incomplete-note	The balances break here	Qui i saldi non tornano
+windows-statement-file-incomplete-note	After this row the file says €931.80; its rows make €941.80. €10.00 went out that the file does not list.	Dopo questa riga il file dice €931,80; le sue righe fanno €941,80. Sono usciti €10,00 che il file non elenca.
+windows-statement-file-incomplete-note	Add the missing row	Aggiungi la riga mancante
+windows-statement-file-incomplete-note	Set aside as file incomplete	Escludi come file incompleto
+windows-statement-file-incomplete-note	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-file-incomplete-note	−€42.30	−€42,30
+windows-statement-file-incomplete-note	4 Nov · To record	4 nov · Da registrare
+windows-statement-file-incomplete-note	Pair by hand	Abbina a mano
+windows-statement-file-incomplete-note	Health	Salute
+windows-statement-file-incomplete-note	▾	▾
+windows-statement-file-incomplete-note	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-file-incomplete-note	−€12.40	−€12,40
+windows-statement-file-incomplete-note	3 Nov · To record	3 nov · Da registrare
+windows-statement-file-incomplete-note	Pair by hand	Abbina a mano
+windows-statement-file-incomplete-note	Groceries	Spesa
+windows-statement-file-incomplete-note	▾	▾
+windows-statement-file-incomplete-note	File incomplete	File incompleto
+windows-statement-file-incomplete-note	€10.00 missing at ATM MILANO, 6 Nov	€10,00 mancanti ad ATM MILANO, 6 nov
+windows-statement-file-incomplete-note	Close	Chiudi
+windows-statement-file-incomplete-note	The €10.00 is kept with this statement as missing from the file. It moves no money.	I €10,00 restano con questo estratto come mancanti dal file. Non spostano denaro.
+windows-statement-file-incomplete-note	Note	Nota
+windows-statement-file-incomplete-note	Export cut short	Esportazione troncata
+windows-statement-file-incomplete-note	Set aside €10.00	Escludi €10,00
+windows-statement-file-incomplete	T	T
+windows-statement-file-incomplete	This month	Questo mese
+windows-statement-file-incomplete	Ledger	Registro
+windows-statement-file-incomplete	Plan	Piano
+windows-statement-file-incomplete	Reports	Resoconti
+windows-statement-file-incomplete	Settings	Impostazioni
+windows-statement-file-incomplete	Bank statement	Estratto conto
+windows-statement-file-incomplete	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-file-incomplete	Close	Chiudi
+windows-statement-file-incomplete	Record 4 rows: €58.20 out, €60.00 in, €10.00 set aside	Registra 4 righe: €58,20 escono, €60,00 entrano, €10,00 esclusi
+windows-statement-file-incomplete	TIM S.P.A.	TIM S.P.A.
+windows-statement-file-incomplete	−€29.90	−€29,90
+windows-statement-file-incomplete	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-file-incomplete	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-file-incomplete	+€60.00	+€60,00
+windows-statement-file-incomplete	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-file-incomplete	ATM MILANO	ATM MILANO
+windows-statement-file-incomplete	−€3.50	−€3,50
+windows-statement-file-incomplete	6 Nov · To record	6 nov · Da registrare
+windows-statement-file-incomplete	Pair by hand	Abbina a mano
+windows-statement-file-incomplete	Transport	Trasporti
+windows-statement-file-incomplete	▾	▾
+windows-statement-file-incomplete	€10.00 missing here, set aside as file incomplete: export cut short	€10,00 mancanti qui, esclusi come file incompleto: esportazione troncata
+windows-statement-file-incomplete	Change	Cambia
+windows-statement-file-incomplete	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-file-incomplete	−€42.30	−€42,30
+windows-statement-file-incomplete	4 Nov · To record	4 nov · Da registrare
+windows-statement-file-incomplete	Pair by hand	Abbina a mano
+windows-statement-file-incomplete	Health	Salute
+windows-statement-file-incomplete	▾	▾
+windows-statement-file-incomplete	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-file-incomplete	−€12.40	−€12,40
+windows-statement-file-incomplete	3 Nov · To record	3 nov · Da registrare
+windows-statement-file-incomplete	Pair by hand	Abbina a mano
+windows-statement-file-incomplete	Groceries	Spesa
+windows-statement-file-incomplete	▾	▾
+windows-statement-file-incomplete	This statement	Questo estratto
+windows-statement-file-incomplete	To record, ticked	Da registrare, spuntate
+windows-statement-file-incomplete	4	4
+windows-statement-file-incomplete	Money out	In uscita
+windows-statement-file-incomplete	€58.20	€58,20
+windows-statement-file-incomplete	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-file-incomplete	€60.00	€60,00
+windows-statement-file-incomplete	Set aside	Escluse
+windows-statement-file-incomplete	€10.00	€10,00
+windows-statement-file-incomplete	Recorded already	Già registrate
+windows-statement-file-incomplete	1	1
 windows-statement-filing	T	T
 windows-statement-filing	This month	Questo mese
 windows-statement-filing	Ledger	Registro
@@ -4987,6 +5829,63 @@ windows-statement-filing	2	2
 windows-statement-filing	Recorded already	Già registrate
 windows-statement-filing	1	1
 windows-statement-filing	1 row needs a category before this can be recorded.	1 riga ha bisogno di una categoria prima di registrare.
+windows-statement-goal	T	T
+windows-statement-goal	This month	Questo mese
+windows-statement-goal	Ledger	Registro
+windows-statement-goal	Plan	Piano
+windows-statement-goal	Reports	Resoconti
+windows-statement-goal	Settings	Impostazioni
+windows-statement-goal	Bank statement	Estratto conto
+windows-statement-goal	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+windows-statement-goal	Close	Chiudi
+windows-statement-goal	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
+windows-statement-goal	BAR CENTRALE	BAR CENTRALE
+windows-statement-goal	−€1.20	−€1,20
+windows-statement-goal	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
+windows-statement-goal	GIROCONTO	GIROCONTO
+windows-statement-goal	−€500.00	−€500,00
+windows-statement-goal	11 Dec · Set aside	11 dic · Esclusa
+windows-statement-goal	Between my own accounts	Tra i miei conti
+windows-statement-goal	▾	▾
+windows-statement-goal	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+windows-statement-goal	−€100.00	−€100,00
+windows-statement-goal	10 Dec · To record	10 dic · Da registrare
+windows-statement-goal	Pair by hand	Abbina a mano
+windows-statement-goal	Into Cash, to spend later	In Contanti, da spendere poi
+windows-statement-goal	▾	▾
+windows-statement-goal	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-goal	+€40.00	+€40,00
+windows-statement-goal	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+windows-statement-goal	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-goal	−€12.00	−€12,00
+windows-statement-goal	8 Dec · To record	8 dic · Da registrare
+windows-statement-goal	Pair by hand	Abbina a mano
+windows-statement-goal	Health	Salute
+windows-statement-goal	▾	▾
+windows-statement-goal	ATM MILANO	ATM MILANO
+windows-statement-goal	−€39.00	−€39,00
+windows-statement-goal	7 Dec · To record	7 dic · Da registrare
+windows-statement-goal	Pair by hand	Abbina a mano
+windows-statement-goal	Transport	Trasporti
+windows-statement-goal	▾	▾
+windows-statement-goal	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+windows-statement-goal	−€650.00	−€650,00
+windows-statement-goal	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-statement-goal	This statement	Questo estratto
+windows-statement-goal	To record, ticked	Da registrare, spuntate
+windows-statement-goal	4	4
+windows-statement-goal	Money out	In uscita
+windows-statement-goal	€151.00	€151,00
+windows-statement-goal	Of it, moved into goals	Di cui spostati negli obiettivi
+windows-statement-goal	€100.00	€100,00
+windows-statement-goal	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-goal	€40.00	€40,00
+windows-statement-goal	Set aside	Escluse
+windows-statement-goal	€500.00	€500,00
+windows-statement-goal	Paired	Abbinate
+windows-statement-goal	1	1
+windows-statement-goal	Recorded already	Già registrate
+windows-statement-goal	1	1
 windows-statement-import	T	T
 windows-statement-import	This month	Questo mese
 windows-statement-import	Ledger	Registro
@@ -5044,6 +5943,167 @@ windows-statement-import	Pairs waiting for you	Abbinamenti in attesa
 windows-statement-import	2	2
 windows-statement-import	Recorded already	Già registrate
 windows-statement-import	1	1
+windows-statement-missing-added	T	T
+windows-statement-missing-added	This month	Questo mese
+windows-statement-missing-added	Ledger	Registro
+windows-statement-missing-added	Plan	Piano
+windows-statement-missing-added	Reports	Resoconti
+windows-statement-missing-added	Settings	Impostazioni
+windows-statement-missing-added	Bank statement	Estratto conto
+windows-statement-missing-added	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-missing-added	Close	Chiudi
+windows-statement-missing-added	Record 5 rows: €68.20 out, €60.00 in	Registra 5 righe: €68,20 escono, €60,00 entrano
+windows-statement-missing-added	TIM S.P.A.	TIM S.P.A.
+windows-statement-missing-added	−€29.90	−€29,90
+windows-statement-missing-added	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-missing-added	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-missing-added	+€60.00	+€60,00
+windows-statement-missing-added	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-missing-added	Parcheggio Duomo	Parcheggio Duomo
+windows-statement-missing-added	−€10.00	−€10,00
+windows-statement-missing-added	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+windows-statement-missing-added	Transport	Trasporti
+windows-statement-missing-added	▾	▾
+windows-statement-missing-added	ATM MILANO	ATM MILANO
+windows-statement-missing-added	−€3.50	−€3,50
+windows-statement-missing-added	6 Nov · To record	6 nov · Da registrare
+windows-statement-missing-added	Pair by hand	Abbina a mano
+windows-statement-missing-added	Transport	Trasporti
+windows-statement-missing-added	▾	▾
+windows-statement-missing-added	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-missing-added	−€42.30	−€42,30
+windows-statement-missing-added	4 Nov · To record	4 nov · Da registrare
+windows-statement-missing-added	Pair by hand	Abbina a mano
+windows-statement-missing-added	Health	Salute
+windows-statement-missing-added	▾	▾
+windows-statement-missing-added	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-missing-added	−€12.40	−€12,40
+windows-statement-missing-added	3 Nov · To record	3 nov · Da registrare
+windows-statement-missing-added	Pair by hand	Abbina a mano
+windows-statement-missing-added	Groceries	Spesa
+windows-statement-missing-added	▾	▾
+windows-statement-missing-added	This statement	Questo estratto
+windows-statement-missing-added	To record, ticked	Da registrare, spuntate
+windows-statement-missing-added	5	5
+windows-statement-missing-added	Money out	In uscita
+windows-statement-missing-added	€68.20	€68,20
+windows-statement-missing-added	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-missing-added	€60.00	€60,00
+windows-statement-missing-added	Added by hand	Aggiunte a mano
+windows-statement-missing-added	1	1
+windows-statement-missing-added	Recorded already	Già registrate
+windows-statement-missing-added	1	1
+windows-statement-missing-row	T	T
+windows-statement-missing-row	This month	Questo mese
+windows-statement-missing-row	Ledger	Registro
+windows-statement-missing-row	Plan	Piano
+windows-statement-missing-row	Reports	Resoconti
+windows-statement-missing-row	Settings	Impostazioni
+windows-statement-missing-row	Bank statement	Estratto conto
+windows-statement-missing-row	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-missing-row	Close	Chiudi
+windows-statement-missing-row	TIM S.P.A.	TIM S.P.A.
+windows-statement-missing-row	−€29.90	−€29,90
+windows-statement-missing-row	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-missing-row	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-missing-row	+€60.00	+€60,00
+windows-statement-missing-row	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-missing-row	ATM MILANO	ATM MILANO
+windows-statement-missing-row	−€3.50	−€3,50
+windows-statement-missing-row	6 Nov · To record	6 nov · Da registrare
+windows-statement-missing-row	Pair by hand	Abbina a mano
+windows-statement-missing-row	Transport	Trasporti
+windows-statement-missing-row	▾	▾
+windows-statement-missing-row	The balances break here	Qui i saldi non tornano
+windows-statement-missing-row	After this row the file says €931.80; its rows make €941.80. €10.00 went out that the file does not list.	Dopo questa riga il file dice €931,80; le sue righe fanno €941,80. Sono usciti €10,00 che il file non elenca.
+windows-statement-missing-row	Add the missing row	Aggiungi la riga mancante
+windows-statement-missing-row	Set aside as file incomplete	Escludi come file incompleto
+windows-statement-missing-row	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-missing-row	−€42.30	−€42,30
+windows-statement-missing-row	4 Nov · To record	4 nov · Da registrare
+windows-statement-missing-row	Pair by hand	Abbina a mano
+windows-statement-missing-row	Health	Salute
+windows-statement-missing-row	▾	▾
+windows-statement-missing-row	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-missing-row	−€12.40	−€12,40
+windows-statement-missing-row	3 Nov · To record	3 nov · Da registrare
+windows-statement-missing-row	Pair by hand	Abbina a mano
+windows-statement-missing-row	Groceries	Spesa
+windows-statement-missing-row	▾	▾
+windows-statement-missing-row	Add the missing row	Aggiungi la riga mancante
+windows-statement-missing-row	Where the balances break, at ATM MILANO, 6 Nov	Dove i saldi non tornano, ad ATM MILANO, 6 nov
+windows-statement-missing-row	Close	Chiudi
+windows-statement-missing-row	Amount	Importo
+windows-statement-missing-row	−€10.00	−€10,00
+windows-statement-missing-row	Day	Giorno
+windows-statement-missing-row	Friday 6 November	venerdì 6 novembre
+windows-statement-missing-row	▾	▾
+windows-statement-missing-row	Payee	Beneficiario
+windows-statement-missing-row	Parcheggio Duomo	Parcheggio Duomo
+windows-statement-missing-row	▾	▾
+windows-statement-missing-row	File under	Archivia in
+windows-statement-missing-row	Transport	Trasporti
+windows-statement-missing-row	▾	▾
+windows-statement-missing-row	Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.	Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.
+windows-statement-missing-row	Add this row	Aggiungi questa riga
+windows-statement-no-balance	T	T
+windows-statement-no-balance	This month	Questo mese
+windows-statement-no-balance	Ledger	Registro
+windows-statement-no-balance	Plan	Piano
+windows-statement-no-balance	Reports	Resoconti
+windows-statement-no-balance	Settings	Impostazioni
+windows-statement-no-balance	Bank statement	Estratto conto
+windows-statement-no-balance	movimenti-dicembre.csv · 1–14 December · 6 rows	movimenti-dicembre.csv · 1°–14 dicembre · 6 righe
+windows-statement-no-balance	Close	Chiudi
+windows-statement-no-balance	Record 3 rows: €51.00 out, €40.00 in	Registra 3 righe: €51,00 escono, €40,00 entrano
+windows-statement-no-balance	This file gives no balance, so its rows are not checked against one.	Questo file non dà saldi, quindi le righe non vengono controllate.
+windows-statement-no-balance	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-no-balance	−€48.70	−€48,70
+windows-statement-no-balance	14 Dec · Pair suggested	14 dic · Abbinamento suggerito
+windows-statement-no-balance	Suggested receipt	Scontrino suggerito
+windows-statement-no-balance	Coop · Via Roma, 12 Dec	Coop · Via Roma, 12 dic
+windows-statement-no-balance	−€48.70	−€48,70
+windows-statement-no-balance	Groceries, Household, Pet food · pairing records it now, as one payment	Spesa, Casa, Cibo animali · abbinare lo registra subito, come un solo pagamento
+windows-statement-no-balance	Not this	Non questo
+windows-statement-no-balance	Pair	Abbina
+windows-statement-no-balance	ESSELUNGA MI 22	ESSELUNGA MI 22
+windows-statement-no-balance	−€38.20	−€38,20
+windows-statement-no-balance	10 Dec · Pair: file the difference to record it	10 dic · Abbinamento: archivia la differenza per registrarlo
+windows-statement-no-balance	Pairs with the Esselunga receipt of 9 Dec, €38.60	Si abbina allo scontrino Esselunga del 9 dic, €38,60
+windows-statement-no-balance	Difference −€0.40	Differenza −€0,40
+windows-statement-no-balance	File under…	Archivia in…
+windows-statement-no-balance	▾	▾
+windows-statement-no-balance	Not this	Non questo
+windows-statement-no-balance	Pair	Abbina
+windows-statement-no-balance	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-no-balance	−€12.00	−€12,00
+windows-statement-no-balance	9 Dec · To record	9 dic · Da registrare
+windows-statement-no-balance	Pair by hand	Abbina a mano
+windows-statement-no-balance	Health	Salute
+windows-statement-no-balance	▾	▾
+windows-statement-no-balance	ATM MILANO	ATM MILANO
+windows-statement-no-balance	−€39.00	−€39,00
+windows-statement-no-balance	7 Dec · To record	7 dic · Da registrare
+windows-statement-no-balance	Pair by hand	Abbina a mano
+windows-statement-no-balance	Transport	Trasporti
+windows-statement-no-balance	▾	▾
+windows-statement-no-balance	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-no-balance	+€40.00	+€40,00
+windows-statement-no-balance	5 Dec · Money in, to Savings, not income	5 dic · Entrata nei Risparmi, non reddito
+windows-statement-no-balance	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+windows-statement-no-balance	−€650.00	−€650,00
+windows-statement-no-balance	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-statement-no-balance	This statement	Questo estratto
+windows-statement-no-balance	To record, ticked	Da registrare, spuntate
+windows-statement-no-balance	3	3
+windows-statement-no-balance	Money out	In uscita
+windows-statement-no-balance	€51.00	€51,00
+windows-statement-no-balance	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-no-balance	€40.00	€40,00
+windows-statement-no-balance	Pairs waiting for you	Abbinamenti in attesa
+windows-statement-no-balance	2	2
+windows-statement-no-balance	Recorded already	Già registrate
+windows-statement-no-balance	1	1
 windows-statement-no-rows	T	T
 windows-statement-no-rows	This month	Questo mese
 windows-statement-no-rows	Ledger	Registro
@@ -5132,6 +6192,67 @@ windows-statement-nothing	1 Dec · Recorded already: tick only to record it agai
 windows-statement-nothing	This statement	Questo estratto
 windows-statement-nothing	Recorded already	Già registrate
 windows-statement-nothing	6	6
+windows-statement-pair-logged	T	T
+windows-statement-pair-logged	This month	Questo mese
+windows-statement-pair-logged	Ledger	Registro
+windows-statement-pair-logged	Plan	Piano
+windows-statement-pair-logged	Reports	Resoconti
+windows-statement-pair-logged	Settings	Impostazioni
+windows-statement-pair-logged	Bank statement	Estratto conto
+windows-statement-pair-logged	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+windows-statement-pair-logged	Close	Chiudi
+windows-statement-pair-logged	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
+windows-statement-pair-logged	BAR CENTRALE	BAR CENTRALE
+windows-statement-pair-logged	−€1.20	−€1,20
+windows-statement-pair-logged	12 Dec · Pair suggested	12 dic · Abbinamento suggerito
+windows-statement-pair-logged	Suggested payment, logged by you	Pagamento suggerito, inserito da te
+windows-statement-pair-logged	Bar Centrale, 10 Dec	Bar Centrale, 10 dic
+windows-statement-pair-logged	−€1.20	−€1,20
+windows-statement-pair-logged	Eating out · pairing makes them one payment	Ristoranti · abbinarli ne fa un solo pagamento
+windows-statement-pair-logged	Not this	Non questo
+windows-statement-pair-logged	Pair	Abbina
+windows-statement-pair-logged	GIROCONTO	GIROCONTO
+windows-statement-pair-logged	−€500.00	−€500,00
+windows-statement-pair-logged	11 Dec · Set aside	11 dic · Esclusa
+windows-statement-pair-logged	Between my own accounts	Tra i miei conti
+windows-statement-pair-logged	▾	▾
+windows-statement-pair-logged	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+windows-statement-pair-logged	−€100.00	−€100,00
+windows-statement-pair-logged	10 Dec · To record	10 dic · Da registrare
+windows-statement-pair-logged	Pair by hand	Abbina a mano
+windows-statement-pair-logged	Into Cash, to spend later	In Contanti, da spendere poi
+windows-statement-pair-logged	▾	▾
+windows-statement-pair-logged	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-pair-logged	+€40.00	+€40,00
+windows-statement-pair-logged	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+windows-statement-pair-logged	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-pair-logged	−€12.00	−€12,00
+windows-statement-pair-logged	8 Dec · To record	8 dic · Da registrare
+windows-statement-pair-logged	Pair by hand	Abbina a mano
+windows-statement-pair-logged	Health	Salute
+windows-statement-pair-logged	▾	▾
+windows-statement-pair-logged	ATM MILANO	ATM MILANO
+windows-statement-pair-logged	−€39.00	−€39,00
+windows-statement-pair-logged	7 Dec · To record	7 dic · Da registrare
+windows-statement-pair-logged	Pair by hand	Abbina a mano
+windows-statement-pair-logged	Transport	Trasporti
+windows-statement-pair-logged	▾	▾
+windows-statement-pair-logged	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+windows-statement-pair-logged	−€650.00	−€650,00
+windows-statement-pair-logged	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-statement-pair-logged	This statement	Questo estratto
+windows-statement-pair-logged	To record, ticked	Da registrare, spuntate
+windows-statement-pair-logged	4	4
+windows-statement-pair-logged	Money out	In uscita
+windows-statement-pair-logged	€151.00	€151,00
+windows-statement-pair-logged	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-pair-logged	€40.00	€40,00
+windows-statement-pair-logged	Set aside	Escluse
+windows-statement-pair-logged	€500.00	€500,00
+windows-statement-pair-logged	Pairs waiting for you	Abbinamenti in attesa
+windows-statement-pair-logged	1	1
+windows-statement-pair-logged	Recorded already	Già registrate
+windows-statement-pair-logged	1	1
 windows-statement-pair-refused	T	T
 windows-statement-pair-refused	This month	Questo mese
 windows-statement-pair-refused	Ledger	Registro
@@ -5297,6 +6418,254 @@ windows-statement-pick-category	Health	Salute
 windows-statement-pick-category	€12.00 of €40.00 this month	€12,00 di €40,00 questo mese
 windows-statement-pick-category	Gifts	Regali
 windows-statement-pick-category	€0.00 of €30.00 this month	€0,00 di €30,00 questo mese
+windows-statement-pick-target	T	T
+windows-statement-pick-target	This month	Questo mese
+windows-statement-pick-target	Ledger	Registro
+windows-statement-pick-target	Plan	Piano
+windows-statement-pick-target	Reports	Resoconti
+windows-statement-pick-target	Settings	Impostazioni
+windows-statement-pick-target	Bank statement	Estratto conto
+windows-statement-pick-target	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+windows-statement-pick-target	Close	Chiudi
+windows-statement-pick-target	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
+windows-statement-pick-target	BAR CENTRALE	BAR CENTRALE
+windows-statement-pick-target	−€1.20	−€1,20
+windows-statement-pick-target	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
+windows-statement-pick-target	GIROCONTO	GIROCONTO
+windows-statement-pick-target	−€500.00	−€500,00
+windows-statement-pick-target	11 Dec · Set aside	11 dic · Esclusa
+windows-statement-pick-target	Between my own accounts	Tra i miei conti
+windows-statement-pick-target	▾	▾
+windows-statement-pick-target	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+windows-statement-pick-target	−€100.00	−€100,00
+windows-statement-pick-target	10 Dec · To record	10 dic · Da registrare
+windows-statement-pick-target	Pair by hand	Abbina a mano
+windows-statement-pick-target	Into Cash, to spend later	In Contanti, da spendere poi
+windows-statement-pick-target	▾	▾
+windows-statement-pick-target	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-pick-target	+€40.00	+€40,00
+windows-statement-pick-target	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+windows-statement-pick-target	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-pick-target	−€12.00	−€12,00
+windows-statement-pick-target	8 Dec · To record	8 dic · Da registrare
+windows-statement-pick-target	Pair by hand	Abbina a mano
+windows-statement-pick-target	Health	Salute
+windows-statement-pick-target	▾	▾
+windows-statement-pick-target	ATM MILANO	ATM MILANO
+windows-statement-pick-target	−€39.00	−€39,00
+windows-statement-pick-target	7 Dec · To record	7 dic · Da registrare
+windows-statement-pick-target	Pair by hand	Abbina a mano
+windows-statement-pick-target	Transport	Trasporti
+windows-statement-pick-target	▾	▾
+windows-statement-pick-target	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+windows-statement-pick-target	−€650.00	−€650,00
+windows-statement-pick-target	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-statement-pick-target	File under	Archivia in
+windows-statement-pick-target	PRELIEVO BANCOMAT · 10 Dec · −€100.00	PRELIEVO BANCOMAT · 10 dic · −€100,00
+windows-statement-pick-target	Close	Chiudi
+windows-statement-pick-target	Groceries	Spesa
+windows-statement-pick-target	€212.40 of €300.00 this month	€212,40 di €300,00 questo mese
+windows-statement-pick-target	Household	Casa
+windows-statement-pick-target	€96.10 of €80.00 this month	€96,10 di €80,00 questo mese
+windows-statement-pick-target	Eating out	Ristoranti
+windows-statement-pick-target	€58.50 of €50.00 this month	€58,50 di €50,00 questo mese
+windows-statement-pick-target	Transport	Trasporti
+windows-statement-pick-target	€41.00 of €60.00 this month	€41,00 di €60,00 questo mese
+windows-statement-pick-target	Health	Salute
+windows-statement-pick-target	€12.00 of €40.00 this month	€12,00 di €40,00 questo mese
+windows-statement-pick-target	Gifts	Regali
+windows-statement-pick-target	€0.00 of €30.00 this month	€0,00 di €30,00 questo mese
+windows-statement-pick-target	Or move it into a goal, to spend later	Oppure spostalo in un obiettivo, da spendere poi
+windows-statement-pick-target	Cash	Contanti
+windows-statement-pick-target	€20.00 held · counts in no spending now	€20,00 messi da parte · non conta nella spesa ora
+windows-statement-pick-target	Holiday	Vacanze
+windows-statement-pick-target	€400.00 held	€400,00 messi da parte
+windows-statement-set-aside-before	T	T
+windows-statement-set-aside-before	This month	Questo mese
+windows-statement-set-aside-before	Ledger	Registro
+windows-statement-set-aside-before	Plan	Piano
+windows-statement-set-aside-before	Reports	Resoconti
+windows-statement-set-aside-before	Settings	Impostazioni
+windows-statement-set-aside-before	Bank statement	Estratto conto
+windows-statement-set-aside-before	conto-settimana.csv · 7–13 December · 4 rows	conto-settimana.csv · 7–13 dicembre · 4 righe
+windows-statement-set-aside-before	Close	Chiudi
+windows-statement-set-aside-before	Nothing to record	Niente da registrare
+windows-statement-set-aside-before	BAR CENTRALE	BAR CENTRALE
+windows-statement-set-aside-before	−€1.20	−€1,20
+windows-statement-set-aside-before	12 Dec · Recorded already: tick only to record it again	12 dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-statement-set-aside-before	GIROCONTO	GIROCONTO
+windows-statement-set-aside-before	−€500.00	−€500,00
+windows-statement-set-aside-before	11 Dec · Set aside before: tick to record it	11 dic · Esclusa in precedenza: spunta per registrarla
+windows-statement-set-aside-before	Between my own accounts	Tra i miei conti
+windows-statement-set-aside-before	▾	▾
+windows-statement-set-aside-before	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-set-aside-before	+€40.00	+€40,00
+windows-statement-set-aside-before	9 Dec · Recorded already: tick only to record it again	9 dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-statement-set-aside-before	ATM MILANO	ATM MILANO
+windows-statement-set-aside-before	−€39.00	−€39,00
+windows-statement-set-aside-before	7 Dec · Recorded already: tick only to record it again	7 dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-statement-set-aside-before	This statement	Questo estratto
+windows-statement-set-aside-before	Set aside before	Escluse in precedenza
+windows-statement-set-aside-before	1	1
+windows-statement-set-aside-before	Recorded already	Già registrate
+windows-statement-set-aside-before	3	3
+windows-statement-set-aside-note	T	T
+windows-statement-set-aside-note	This month	Questo mese
+windows-statement-set-aside-note	Ledger	Registro
+windows-statement-set-aside-note	Plan	Piano
+windows-statement-set-aside-note	Reports	Resoconti
+windows-statement-set-aside-note	Settings	Impostazioni
+windows-statement-set-aside-note	Bank statement	Estratto conto
+windows-statement-set-aside-note	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+windows-statement-set-aside-note	Close	Chiudi
+windows-statement-set-aside-note	BAR CENTRALE	BAR CENTRALE
+windows-statement-set-aside-note	−€1.20	−€1,20
+windows-statement-set-aside-note	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
+windows-statement-set-aside-note	GIROCONTO	GIROCONTO
+windows-statement-set-aside-note	−€500.00	−€500,00
+windows-statement-set-aside-note	11 Dec · Left unticked	11 dic · Non spuntata
+windows-statement-set-aside-note	Why is it left out?	Perché resta fuori?
+windows-statement-set-aside-note	▾	▾
+windows-statement-set-aside-note	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+windows-statement-set-aside-note	−€100.00	−€100,00
+windows-statement-set-aside-note	10 Dec · To record	10 dic · Da registrare
+windows-statement-set-aside-note	Pair by hand	Abbina a mano
+windows-statement-set-aside-note	Into Cash, to spend later	In Contanti, da spendere poi
+windows-statement-set-aside-note	▾	▾
+windows-statement-set-aside-note	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-set-aside-note	+€40.00	+€40,00
+windows-statement-set-aside-note	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+windows-statement-set-aside-note	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-set-aside-note	−€12.00	−€12,00
+windows-statement-set-aside-note	8 Dec · To record	8 dic · Da registrare
+windows-statement-set-aside-note	Pair by hand	Abbina a mano
+windows-statement-set-aside-note	Health	Salute
+windows-statement-set-aside-note	▾	▾
+windows-statement-set-aside-note	ATM MILANO	ATM MILANO
+windows-statement-set-aside-note	−€39.00	−€39,00
+windows-statement-set-aside-note	7 Dec · To record	7 dic · Da registrare
+windows-statement-set-aside-note	Pair by hand	Abbina a mano
+windows-statement-set-aside-note	Transport	Trasporti
+windows-statement-set-aside-note	▾	▾
+windows-statement-set-aside-note	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+windows-statement-set-aside-note	−€650.00	−€650,00
+windows-statement-set-aside-note	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-statement-set-aside-note	Why is it left out?	Perché resta fuori?
+windows-statement-set-aside-note	GIROCONTO · 11 Dec · −€500.00	GIROCONTO · 11 dic · −€500,00
+windows-statement-set-aside-note	Close	Chiudi
+windows-statement-set-aside-note	Other	Altro
+windows-statement-set-aside-note	Anything else, with a note	Qualsiasi altra cosa, con una nota
+windows-statement-set-aside-note	Note	Nota
+windows-statement-set-aside-note	Loan to my brother	Prestito a mio fratello
+windows-statement-set-aside-note	Set aside €500.00	Escludi €500,00
+windows-statement-set-aside-reason	T	T
+windows-statement-set-aside-reason	This month	Questo mese
+windows-statement-set-aside-reason	Ledger	Registro
+windows-statement-set-aside-reason	Plan	Piano
+windows-statement-set-aside-reason	Reports	Resoconti
+windows-statement-set-aside-reason	Settings	Impostazioni
+windows-statement-set-aside-reason	Bank statement	Estratto conto
+windows-statement-set-aside-reason	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+windows-statement-set-aside-reason	Close	Chiudi
+windows-statement-set-aside-reason	Record 4 rows: €151.00 out, €40.00 in	Registra 4 righe: €151,00 escono, €40,00 entrano
+windows-statement-set-aside-reason	BAR CENTRALE	BAR CENTRALE
+windows-statement-set-aside-reason	−€1.20	−€1,20
+windows-statement-set-aside-reason	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
+windows-statement-set-aside-reason	GIROCONTO	GIROCONTO
+windows-statement-set-aside-reason	−€500.00	−€500,00
+windows-statement-set-aside-reason	11 Dec · Left unticked	11 dic · Non spuntata
+windows-statement-set-aside-reason	Why is it left out?	Perché resta fuori?
+windows-statement-set-aside-reason	▾	▾
+windows-statement-set-aside-reason	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+windows-statement-set-aside-reason	−€100.00	−€100,00
+windows-statement-set-aside-reason	10 Dec · To record	10 dic · Da registrare
+windows-statement-set-aside-reason	Pair by hand	Abbina a mano
+windows-statement-set-aside-reason	Into Cash, to spend later	In Contanti, da spendere poi
+windows-statement-set-aside-reason	▾	▾
+windows-statement-set-aside-reason	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-set-aside-reason	+€40.00	+€40,00
+windows-statement-set-aside-reason	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+windows-statement-set-aside-reason	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-set-aside-reason	−€12.00	−€12,00
+windows-statement-set-aside-reason	8 Dec · To record	8 dic · Da registrare
+windows-statement-set-aside-reason	Pair by hand	Abbina a mano
+windows-statement-set-aside-reason	Health	Salute
+windows-statement-set-aside-reason	▾	▾
+windows-statement-set-aside-reason	ATM MILANO	ATM MILANO
+windows-statement-set-aside-reason	−€39.00	−€39,00
+windows-statement-set-aside-reason	7 Dec · To record	7 dic · Da registrare
+windows-statement-set-aside-reason	Pair by hand	Abbina a mano
+windows-statement-set-aside-reason	Transport	Trasporti
+windows-statement-set-aside-reason	▾	▾
+windows-statement-set-aside-reason	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+windows-statement-set-aside-reason	−€650.00	−€650,00
+windows-statement-set-aside-reason	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-statement-set-aside-reason	Why is it left out?	Perché resta fuori?
+windows-statement-set-aside-reason	GIROCONTO · 11 Dec · −€500.00	GIROCONTO · 11 dic · −€500,00
+windows-statement-set-aside-reason	Close	Chiudi
+windows-statement-set-aside-reason	A row set aside moves no money. Its reason is kept, and the row comes back set aside on a later statement.	Una riga esclusa non sposta denaro. Il motivo viene tenuto, e la riga torna esclusa in un estratto successivo.
+windows-statement-set-aside-reason	Between my own accounts	Tra i miei conti
+windows-statement-set-aside-reason	To or from another account of yours	Da o verso un altro tuo conto
+windows-statement-set-aside-reason	Not mine	Non è mio
+windows-statement-set-aside-reason	Someone else’s, on a shared account	Di un’altra persona, su un conto condiviso
+windows-statement-set-aside-reason	Already counted	Già contato
+windows-statement-set-aside-reason	You recorded it another way	L’hai registrato in un altro modo
+windows-statement-set-aside-reason	Other	Altro
+windows-statement-set-aside-reason	Anything else, with a note	Qualsiasi altra cosa, con una nota
+windows-statement-set-aside	T	T
+windows-statement-set-aside	This month	Questo mese
+windows-statement-set-aside	Ledger	Registro
+windows-statement-set-aside	Plan	Piano
+windows-statement-set-aside	Reports	Resoconti
+windows-statement-set-aside	Settings	Impostazioni
+windows-statement-set-aside	Bank statement	Estratto conto
+windows-statement-set-aside	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+windows-statement-set-aside	Close	Chiudi
+windows-statement-set-aside	Record 4 rows: €151.00 out, €40.00 in	Registra 4 righe: €151,00 escono, €40,00 entrano
+windows-statement-set-aside	BAR CENTRALE	BAR CENTRALE
+windows-statement-set-aside	−€1.20	−€1,20
+windows-statement-set-aside	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
+windows-statement-set-aside	GIROCONTO	GIROCONTO
+windows-statement-set-aside	−€500.00	−€500,00
+windows-statement-set-aside	11 Dec · Left unticked	11 dic · Non spuntata
+windows-statement-set-aside	Why is it left out?	Perché resta fuori?
+windows-statement-set-aside	▾	▾
+windows-statement-set-aside	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+windows-statement-set-aside	−€100.00	−€100,00
+windows-statement-set-aside	10 Dec · To record	10 dic · Da registrare
+windows-statement-set-aside	Pair by hand	Abbina a mano
+windows-statement-set-aside	Into Cash, to spend later	In Contanti, da spendere poi
+windows-statement-set-aside	▾	▾
+windows-statement-set-aside	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-set-aside	+€40.00	+€40,00
+windows-statement-set-aside	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+windows-statement-set-aside	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-set-aside	−€12.00	−€12,00
+windows-statement-set-aside	8 Dec · To record	8 dic · Da registrare
+windows-statement-set-aside	Pair by hand	Abbina a mano
+windows-statement-set-aside	Health	Salute
+windows-statement-set-aside	▾	▾
+windows-statement-set-aside	ATM MILANO	ATM MILANO
+windows-statement-set-aside	−€39.00	−€39,00
+windows-statement-set-aside	7 Dec · To record	7 dic · Da registrare
+windows-statement-set-aside	Pair by hand	Abbina a mano
+windows-statement-set-aside	Transport	Trasporti
+windows-statement-set-aside	▾	▾
+windows-statement-set-aside	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+windows-statement-set-aside	−€650.00	−€650,00
+windows-statement-set-aside	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-statement-set-aside	This statement	Questo estratto
+windows-statement-set-aside	To record, ticked	Da registrare, spuntate
+windows-statement-set-aside	4	4
+windows-statement-set-aside	Money out	In uscita
+windows-statement-set-aside	€151.00	€151,00
+windows-statement-set-aside	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-set-aside	€40.00	€40,00
+windows-statement-set-aside	Paired	Abbinate
+windows-statement-set-aside	1	1
+windows-statement-set-aside	Recorded already	Già registrate
+windows-statement-set-aside	1	1
+windows-statement-set-aside	1 row left unticked needs a reason before this can be recorded.	1 riga non spuntata ha bisogno di un motivo prima di registrare.
 windows-this-month-empty	T	T
 windows-this-month-empty	This month	Questo mese
 windows-this-month-empty	Ledger	Registro

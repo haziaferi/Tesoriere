@@ -216,9 +216,10 @@ def receipt_review(dialog=False):
     return phone, pc
 
 
-def bank(on, date, payee, amt, status, extra="", pair_hand=False, kind="", filed=None):
+def bank(on, date, payee, amt, status, extra="", pair_hand=False, kind="", filed=None, reason=None):
     """One statement row. [filed]: the category an outflow to record is filed under (R107), or "" for none yet, shown
-    as the field that opens the category picker; None for a row that files nothing (money in, recorded, a pair)."""
+    as the field that opens the category picker; None for a row that files nothing (money in, recorded, a pair).
+    [reason]: a row left unticked, set aside with this reason (R154), or "" for none yet."""
     if kind == "pair":  # a suggested or pending pair: nothing to tick until the suggestion is turned down (R107)
         tk = '<span class="tick none" aria-hidden="true"></span>'
     else:
@@ -229,6 +230,9 @@ def bank(on, date, payee, amt, status, extra="", pair_hand=False, kind="", filed
     # the field opens the category picker, so it shares the picker's family (one family is told apart by its labels)
     fl = (f'<button class="field" style="margin-top:8px" data-purpose="pick/row-category"><span>{filed or t("File under…", "Archivia in…")}</span>'
           f'<span class="caret">▾</span></button>') if filed is not None else ""
+    if reason is not None:  # the reason's field opens the reasons' picker, in the pickers' family as the category's
+        fl = (f'<button class="field" style="margin-top:8px" data-purpose="pick/reason"><span>{reason or t("Why is it left out?", "Perché resta fuori?")}</span>'
+              f'<span class="caret">▾</span></button>')
     return (f'<div class="rule-b" data-row><div class="bank">{tk}<div class="body">'
             f'<div class="line2"><span class="strong">{payee}</span><span class="num">{eur(amt, True)}</span></div>'
             f'<div class="line2"><span class="small">{date} · {status}</span>{ph}</div>{fl}</div></div>{extra}</div>')
@@ -1569,19 +1573,32 @@ def pair_waiting_review():
                      title=t("Receipt", "Scontrino"), phone_line=line, pc_line=line, later=False)
 
 
-def statement_screen(rows, strip, conf, summary, note=""):
+def statement_screen(rows, strip, conf, summary, note="", line=None):
     """The import review as `statement-import` draws it; [note] says what keeps Record off (R16 Bottom action)."""
-    head = phone_head(t("Bank statement", "Estratto conto"), STATEMENT_LINE(), left=(t("Close", "Chiudi"), "close/import"))
+    line = line or STATEMENT_LINE()
+    head = phone_head(t("Bank statement", "Estratto conto"), line, left=(t("Close", "Chiudi"), "close/import"))
     phone = phone_frame(head, rows, (f'<div class="small" style="margin:0 0 4px">{note}</div>' if note else "") + conf,
                         strip=f'<div class="small">{strip}</div>')
     srows = "".join(f'<div class="row rule-b line2"><span>{a}</span><span class="num">{b}</span></div>' for a, b in summary)
     # Close top right on the PC, as R16's "Close on a review" row says (R107)
     top = f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/import">{t("Close", "Chiudi")}</button>{conf}</div>'
-    pc = (f'{rail("this")}<main>{pc_top(t("Bank statement", "Estratto conto"), STATEMENT_LINE(), top)}'
+    pc = (f'{rail("this")}<main>{pc_top(t("Bank statement", "Estratto conto"), line, top)}'
           f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 360px"><div class="col list" style="background:var(--surface)">{rows}</div>'
           f'<div class="col" style="background:var(--surface);align-self:start"><div class="sec"><span>{t("This statement", "Questo estratto")}</span></div>'
           f'{srows}{f"""<div class="row small">{note}</div>""" if note else ""}</div></div></main>')
     return phone, pc
+
+
+def statement_beside(rows, conf, line):
+    """The PC review with a panel beside it, in place of the summary; the panel's action, when it has one, stands for
+    Record while it is open."""
+    def caller(panel):
+        top = (f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/import">{t("Close", "Chiudi")}</button>'
+               f'{"" if has_action() else conf}</div>')
+        return (f'{rail("this")}<main>{pc_top(t("Bank statement", "Estratto conto"), line, top)}'
+                f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 440px"><div class="col list" style="background:var(--surface)">{rows}</div>'
+                f'{panel}</div></main>')
+    return caller
 
 
 S_TICKED = lambda: t("To record, ticked", "Da registrare, spuntate")
@@ -1686,6 +1703,263 @@ def pair_by_hand_empty():
                 f'<div class="row small">{t("No receipts to pair with.", "Nessuno scontrino da abbinare.")}</div>')
 
 
+# fifth set (Task 17c, 2026-12-11): the statement checks, R150–R154 and R107's move into a Goal ---------------------
+# Two invented statements. `conto-dicembre.csv` gives a balance column and no account number, so the review asks which
+# bank account it is (R151); its balances add up. `estratto-novembre.csv` names its bank account above the header and
+# gives an opening and a closing balance, and breaks at ATM MILANO by 10.00 (R150). "Bank account" / "conto in banca"
+# throughout, as the app's own Accounts (cards and loans, R89) are "Conti" in Italian; "set aside" is "escluso" in
+# Italian, as "messi da parte" already names money held in a Goal.
+
+D_FILE = "conto-dicembre.csv"
+D_LINE = lambda: t(f"{D_FILE} · 1–12 December · 7 rows", f"{D_FILE} · 1°–12 dicembre · 7 righe")
+N_FILE = "estratto-novembre.csv"
+N_LINE = lambda n=5: t(f"{N_FILE} · 3–27 November · {n} rows", f"{N_FILE} · 3–27 novembre · {n} righe")
+ASIDE = lambda: t("Set aside", "Esclusa")
+REASONS = lambda: [(t("Between my own accounts", "Tra i miei conti"), t("To or from another account of yours", "Da o verso un altro tuo conto")),
+                   (t("Not mine", "Non è mio"), t("Someone else’s, on a shared account", "Di un’altra persona, su un conto condiviso")),
+                   (t("Already counted", "Già contato"), t("You recorded it another way", "L’hai registrato in un altro modo")),
+                   (t("Other", "Altro"), t("Anything else, with a note", "Qualsiasi altra cosa, con una nota"))]
+
+
+def record(n, out=0, inn=0, aside=0, on=True, purpose="import/confirm"):
+    """Record names the count, then the money out, in and set aside that are not zero (R107)."""
+    parts = ([t(f"{eur(out)} out", f"{eur(out)} escono")] if out else []) + ([t(f"{eur(inn)} in", f"{eur(inn)} entrano")] if inn else []) \
+        + ([t(f"{eur(aside)} set aside", f"{eur(aside)} esclusi")] if aside else [])
+    label = t(f"Record {n} rows: ", f"Registra {n} righe: ") + ", ".join(parts)
+    if on:
+        return f'<button class="primary cut" data-drawn data-purpose="{purpose}">{label}</button>'
+    return f'<button class="primary off" aria-disabled="true" data-purpose="{purpose}">{label}</button>'
+
+
+def d_rows(giro="aside", bar="paired", prelievo=None):
+    """The December statement, newest first. [giro]: GIROCONTO "aside" (set aside, reason given), "open" (unticked, no
+    reason yet) or "other" (set aside as Other). [bar]: BAR CENTRALE "paired" or "pair" (suggested, R153).
+    [prelievo]: what the withdrawal is filed as; a move into the Cash goal by default (R107)."""
+    into = prelievo if prelievo is not None else t("Into Cash, to spend later", "In Contanti, da spendere poi")
+    if bar == "pair":
+        box = (f'<div class="sugg" data-ctx="sugg"><div class="small">{t("Suggested payment, logged by you", "Pagamento suggerito, inserito da te")}</div>'
+               f'<div class="line2"><span class="strong">Bar Centrale, {t("10 Dec", "10 dic")}</span><span class="num">{eur(-1.20)}</span></div>'
+               f'<div class="small">{t("Eating out · pairing makes them one payment", "Ristoranti · abbinarli ne fa un solo pagamento")}</div>'
+               f'<div class="acts"><button class="quiet" data-purpose="pair/reject">{t("Not this", "Non questo")}</button>'
+               f'<button class="secondary" data-purpose="pair/accept">{t("Pair", "Abbina")}</button></div></div>')
+        b = bank(False, t("12 Dec", "12 dic"), "BAR CENTRALE", -1.20, t("Pair suggested", "Abbinamento suggerito"), box, kind="pair")
+    else:
+        b = bank(False, t("12 Dec", "12 dic"), "BAR CENTRALE", -1.20, t("Paired: recorded as one payment", "Abbinato: registrato come un solo pagamento"), kind="pair")
+    reason = {"aside": REASONS()[0][0], "open": "", "other": t("Other: loan to my brother", "Altro: prestito a mio fratello")}[giro]
+    g = bank(False, t("11 Dec", "11 dic"), "GIROCONTO", -500.00, ASIDE() if giro != "open" else t("Left unticked", "Non spuntata"), reason=reason)
+    return "".join([b, g,
+        bank(True, t("10 Dec", "10 dic"), "PRELIEVO BANCOMAT", -100.00, TO_RECORD(), pair_hand=True, filed=into),
+        bank(True, t("9 Dec", "9 dic"), "BONIFICO DA M. ROSSI", 40.00, t("Money in, to Savings, not income", "Entrata nei Risparmi, non reddito")),
+        bank(True, t("8 Dec", "8 dic"), "FARMACIA CENTRALE", -12.00, TO_RECORD(), pair_hand=True, filed=t("Health", "Salute")),
+        bank(True, t("7 Dec", "7 dic"), "ATM MILANO", -39.00, TO_RECORD(), pair_hand=True, filed=t("Transport", "Trasporti")),
+        bank(False, t("1 Dec", "1° dic"), "AFFITTO DICEMBRE", -650.00, DUP(), kind="dup")])
+
+
+D_STRIP = lambda pairs=0: t(f"4 ticked{' · 1 pair waiting for you' if pairs else ''} · 1 set aside · 1 recorded already",
+                            f"4 spuntate{' · 1 abbinamento in attesa' if pairs else ''} · 1 esclusa · 1 già registrata")
+S_ASIDE = lambda: t("Set aside", "Escluse")
+
+
+def d_summary(aside=500.00, paired=True, goals=False):
+    s = [(S_TICKED(), "4"), (S_OUT(), eur(151.00))]
+    if goals:
+        s.append((t("Of it, moved into goals", "Di cui spostati negli obiettivi"), eur(100.00)))
+    s.append((S_IN(), eur(40.00)))
+    if aside:
+        s.append((S_ASIDE(), eur(aside)))
+    s += ([(t("Paired", "Abbinate"), "1")] if paired else [(S_PAIRS(), "1")]) + [(S_DONE(), "1")]
+    return s
+
+
+def account_ask():
+    """R151: a CSV with balances and no account number asks once which bank account it is."""
+    opts = (opt(t("Current account", "Conto corrente"), t("Last statement to 30 Nov, €2,400.00", "Ultimo estratto al 30 nov, €2.400,00"), purpose="account/pick")
+            + opt(t("Joint account", "Conto cointestato"), t("Last statement to 31 Oct, €310.00", "Ultimo estratto al 31 ott, €310,00"), purpose="account/pick"))
+    return (f'<div class="ask" data-ctx="ask"><div class="strong">{t("Which bank account is this?", "Di quale conto in banca è?")}</div>'
+            f'<div class="small">{t("The file gives balances but no account number. Files with the same columns will be matched to your answer.", "Il file dà i saldi ma nessun numero di conto. I file con le stesse colonne verranno abbinati alla tua risposta.")}</div>'
+            f'<div style="margin-top:8px">{opts}</div>'
+            f'<div class="acts"><button class="secondary" data-purpose="account/new">{t("New bank account", "Nuovo conto in banca")}</button></div></div>')
+
+
+def statement_account():
+    """R151: the question sits above the rows; Record stays on, and unanswered nothing is compared or kept."""
+    return statement_screen(account_ask() + d_rows(), D_STRIP(), record(4, 151.00, 40.00, 500.00, purpose="import/confirm-aside"),
+                            d_summary(), line=D_LINE())
+
+
+def statement_account_new():
+    body = (f'<div class="row"><div class="small">{t("Name", "Nome")}</div><div class="field" data-drawn><span>{t("Household account", "Conto di casa")}</span></div></div>'
+            f'<div class="row small">{t("Shown only in Tesoriere. Its closing balance is kept to check the next statement.", "Si vede solo in Tesoriere. Il saldo finale viene tenuto per controllare il prossimo estratto.")}</div>')
+    act = f'<button class="primary cut" data-drawn data-purpose="account/save">{t("Use this name", "Usa questo nome")}</button>'
+    return task(t("New bank account", "Nuovo conto in banca"), D_FILE, body, act, rail="this", close="close/account")
+
+
+def between_note():
+    """R150: a difference from the previous statement is a note that can be dismissed; Record stays on."""
+    acct = (f'<div class="row rule-b line2" style="align-items:center"><span class="small">{t("Bank account", "Conto in banca")}: '
+            f'<span class="strong">{t("Current account", "Conto corrente")}</span></span>'
+            f'<button class="quiet" data-purpose="account/change">{t("Change", "Cambia")}</button></div>')
+    note = (f'<div class="note-l" data-ctx="note" style="margin-top:8px"><div class="small">'
+            f'{t("The last statement of Current account ended on 30 Nov at €2,400.00; this one starts from €2,390.00, €10.00 less. Payments you logged by hand may explain it.", "L’ultimo estratto di Conto corrente finiva il 30 nov a €2.400,00; questo parte da €2.390,00, €10,00 in meno. I pagamenti inseriti a mano possono spiegarlo.")}</div>'
+            f'<div class="acts"><button class="quiet" data-purpose="note/dismiss">{t("Dismiss", "Ignora")}</button></div></div>')
+    return acct + note
+
+
+def statement_between():
+    return statement_screen(between_note() + d_rows(), D_STRIP(), record(4, 151.00, 40.00, 500.00, purpose="import/confirm-aside"),
+                            d_summary(), line=D_LINE())
+
+
+def statement_set_aside():
+    """R154: GIROCONTO left unticked with no reason keeps Record off, and the note above it says so."""
+    return statement_screen(d_rows(giro="open"), t("4 ticked · 1 left unticked · 1 recorded already", "4 spuntate · 1 non spuntata · 1 già registrata"),
+                            record(4, 151.00, 40.00, on=False, purpose="import/confirm-reason"),
+                            d_summary(aside=0), note=t("1 row left unticked needs a reason before this can be recorded.", "1 riga non spuntata ha bisogno di un motivo prima di registrare."),
+                            line=D_LINE())
+
+
+def set_aside_reason():
+    body = (f'<div class="row rule-b small">{t("A row set aside moves no money. Its reason is kept, and the row comes back set aside on a later statement.", "Una riga esclusa non sposta denaro. Il motivo viene tenuto, e la riga torna esclusa in un estratto successivo.")}</div>'
+            + "".join(opt(a, b, purpose="pick/why") for a, b in REASONS()))
+    return task(t("Why is it left out?", "Perché resta fuori?"), t("GIROCONTO · 11 Dec · −€500.00", "GIROCONTO · 11 dic · −€500,00"), body, close="close/reason")
+
+
+def set_aside_note():
+    """R154: Other needs a note before the row can be set aside."""
+    body = (opt(REASONS()[3][0], REASONS()[3][1], on=True, purpose="pick/why")
+            + f'<div class="row"><div class="small">{t("Note", "Nota")}</div><div class="field" data-drawn><span>{t("Loan to my brother", "Prestito a mio fratello")}</span></div></div>')
+    act = f'<button class="primary cut" data-drawn data-purpose="aside/save">{t("Set aside €500.00", "Escludi €500,00")}</button>'
+    return task(t("Why is it left out?", "Perché resta fuori?"), t("GIROCONTO · 11 Dec · −€500.00", "GIROCONTO · 11 dic · −€500,00"), body, act, close="close/reason")
+
+
+def statement_set_aside_before():
+    """R154, R26: a later, overlapping export; the row set aside arrives set aside, its reason kept, unticked."""
+    rows = "".join([
+        bank(False, t("12 Dec", "12 dic"), "BAR CENTRALE", -1.20, DUP(), kind="dup"),
+        bank(False, t("11 Dec", "11 dic"), "GIROCONTO", -500.00, t("Set aside before: tick to record it", "Esclusa in precedenza: spunta per registrarla"), reason=REASONS()[0][0]),
+        bank(False, t("9 Dec", "9 dic"), "BONIFICO DA M. ROSSI", 40.00, DUP(), kind="dup"),
+        bank(False, t("7 Dec", "7 dic"), "ATM MILANO", -39.00, DUP(), kind="dup")])
+    conf = f'<button class="primary off" aria-disabled="true" data-purpose="import/confirm">{t("Nothing to record", "Niente da registrare")}</button>'
+    return statement_screen(rows, t("1 set aside before · 3 recorded already", "1 esclusa in precedenza · 3 già registrate"), conf,
+                            [(t("Set aside before", "Escluse in precedenza"), "1"), (S_DONE(), "3")],
+                            line=t("conto-settimana.csv · 7–13 December · 4 rows", "conto-settimana.csv · 7–13 dicembre · 4 righe"))
+
+
+def statement_goal():
+    """R107: PRELIEVO moved into the Cash goal, as cash to spend later; every row settled, Record names all three."""
+    return statement_screen(d_rows(), D_STRIP(), record(4, 151.00, 40.00, 500.00, purpose="import/confirm-aside"),
+                            d_summary(goals=True), line=D_LINE())
+
+
+def pick_target():
+    """The row's picker: categories first, then the Goals it can be moved into instead (R107, R54)."""
+    goals = (f'<div class="sec">{t("Or move it into a goal, to spend later", "Oppure spostalo in un obiettivo, da spendere poi")}</div>'
+             + opt(t("Cash", "Contanti"), t("€20.00 held · counts in no spending now", "€20,00 messi da parte · non conta nella spesa ora"), on=True, purpose="pick/goal")
+             + opt(t("Holiday", "Vacanze"), t("€400.00 held", "€400,00 messi da parte"), purpose="pick/goal"))
+    return task(t("File under", "Archivia in"), t("PRELIEVO BANCOMAT · 10 Dec · −€100.00", "PRELIEVO BANCOMAT · 10 dic · −€100,00"),
+                cat_options() + goals, rail="this", close="close/task")
+
+
+def statement_pair_logged():
+    """R153: a payment logged by hand suggested as its bank row's pair, as a receipt's payment is (R118)."""
+    return statement_screen(d_rows(bar="pair"), D_STRIP(pairs=1), record(4, 151.00, 40.00, 500.00, purpose="import/confirm-aside"),
+                            d_summary(paired=False), line=D_LINE())
+
+
+def pair_by_hand_logged():
+    """R40, R153: Pair by hand lists receipts and payments logged by hand, those near the row's day first."""
+    head = f'<div class="row rule-b small">{t("Those near this row’s day come first; any of them can be picked.", "Prima quelli vicini al giorno della riga; si può scegliere uno qualsiasi.")}</div>'
+    logged = [("Farmacia Centrale", t("6 Dec · Health", "6 dic · Salute"), -11.50, True), ("Edicola Duomo", t("5 Dec · Household", "5 dic · Casa"), -4.00, False)]
+    rec = [("Farmacia Centrale", t("2 Dec · recorded", "2 dic · registrato"), -12.40, False)]
+    body = (head + f'<div class="sec">{t("Logged by you", "Inseriti da te")}</div>' + "".join(opt(p, d, on=on, purpose="pair/pick", end=eur(v, True)) for p, d, v, on in logged)
+            + f'<div class="sec">{t("Receipts", "Scontrini")}</div>' + "".join(opt(p, d, on=on, purpose="pair/pick", end=eur(v, True)) for p, d, v, on in rec))
+    act = f'<button class="primary cut" data-drawn data-purpose="pair/confirm">{t("Pair with Farmacia Centrale, 6 Dec", "Abbina a Farmacia Centrale, 6 dic")}</button>'
+    return task(t("Pair by hand", "Abbina a mano"), t("FARMACIA CENTRALE · 8 Dec · −€12.00", "FARMACIA CENTRALE · 8 dic · −€12,00"), body, act)
+
+
+def n_rows(state="break"):
+    """The November statement, newest first. [state]: "break" (the box under ATM MILANO), "added" (the missing row
+    added by hand, R152) or "aside" (the difference set aside as File incomplete, R154)."""
+    box = ""
+    if state == "break":
+        box = (f'<div class="diff" data-ctx="diff"><div class="strong">{t("The balances break here", "Qui i saldi non tornano")}</div>'
+               f'<div class="small">{t("After this row the file says €931.80; its rows make €941.80. €10.00 went out that the file does not list.", "Dopo questa riga il file dice €931,80; le sue righe fanno €941,80. Sono usciti €10,00 che il file non elenca.")}</div>'
+               f'<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="secondary" data-purpose="break/add">{t("Add the missing row", "Aggiungi la riga mancante")}</button>'
+               f'<button class="quiet" data-purpose="break/aside">{t("Set aside as file incomplete", "Escludi come file incompleto")}</button></div></div>')
+    elif state == "aside":
+        box = (f'<div class="note-l" data-ctx="note" style="margin-left:48px"><div class="small">'
+               f'{t("€10.00 missing here, set aside as file incomplete: export cut short", "€10,00 mancanti qui, esclusi come file incompleto: esportazione troncata")}</div>'
+               f'<div class="acts"><button class="quiet" data-purpose="break/undo">{t("Change", "Cambia")}</button></div></div>')
+    rows = [bank(False, t("27 Nov", "27 nov"), "TIM S.P.A.", -29.90, t("Recurring expense, paid already: tick only to record it again", "Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo")),
+            bank(True, t("18 Nov", "18 nov"), "BONIFICO DA M. ROSSI", 60.00, t("Money in, to Savings, not income", "Entrata nei Risparmi, non reddito"))]
+    if state == "added":
+        rows.append(bank(True, t("6 Nov", "6 nov"), "Parcheggio Duomo", -10.00, t("Added by hand · to record", "Aggiunta a mano · da registrare"), filed=t("Transport", "Trasporti")))
+    rows += [bank(True, t("6 Nov", "6 nov"), "ATM MILANO", -3.50, TO_RECORD(), box, pair_hand=True, filed=t("Transport", "Trasporti")),
+             bank(True, t("4 Nov", "4 nov"), "FARMACIA CENTRALE", -42.30, TO_RECORD(), pair_hand=True, filed=t("Health", "Salute")),
+             bank(True, t("3 Nov", "3 nov"), "COOP VIA ROMA 0412", -12.40, TO_RECORD(), pair_hand=True, filed=t("Groceries", "Spesa"))]
+    return "".join(rows)
+
+
+N_STRIP = lambda n=4: t(f"{n} ticked · 1 recorded already", f"{n} spuntate · 1 già registrata")
+N_BREAK_NOTE = lambda: t("The balances break at ATM MILANO by €10.00: add the missing row or set it aside first.",
+                         "A ATM MILANO i saldi non tornano per €10,00: aggiungi la riga mancante o escludila prima.")
+
+
+def statement_balance_break():
+    """R150: the first row where the balances break, with R152's and R154's ways to account for it; Record off."""
+    return statement_screen(n_rows(), N_STRIP(), record(4, 58.20, 60.00, on=False, purpose="import/confirm-break"),
+                            [(S_TICKED(), "4"), (S_OUT(), eur(58.20)), (S_IN(), eur(60.00)), (t("Difference in the file", "Differenza nel file"), eur(10.00)), (S_DONE(), "1")],
+                            note=N_BREAK_NOTE(), line=N_LINE())
+
+
+def missing_row():
+    """R152: a row the file lacks, at the place of the break; marked as added by hand, with no bank keys."""
+    rows = [(t("Day", "Giorno"), t("Friday 6 November", "venerdì 6 novembre"), "missing/date"),
+            (t("Payee", "Beneficiario"), "Parcheggio Duomo", "missing/payee"),
+            (t("File under", "Archivia in"), t("Transport", "Trasporti"), "missing/category")]
+    amount = (f'<div class="row"><div class="small">{t("Amount", "Importo")}</div>'
+              f'<div class="fig" data-text-scale="fixed" style="border-bottom:2px solid var(--ink);padding-bottom:4px">{eur(-10.00)}</div></div>')
+    fields = "".join(f'<div class="row"><div class="small">{a}</div><button class="field" data-purpose="{p}"><span>{b}</span><span class="caret">▾</span></button></div>'
+                     for a, b, p in rows)
+    note = f'<div class="row small">{t("Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.", "Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.")}</div>'
+    act = f'<button class="primary cut" data-drawn data-purpose="break/save">{t("Add this row", "Aggiungi questa riga")}</button>'
+    return task(t("Add the missing row", "Aggiungi la riga mancante"), t("Where the balances break, at ATM MILANO, 6 Nov", "Dove i saldi non tornano, ad ATM MILANO, 6 nov"),
+                amount + fields + note, act, close="close/missing")
+
+
+def statement_missing_added():
+    """R152: with the row added the file adds up, and Record names it with the others."""
+    return statement_screen(n_rows("added"), N_STRIP(5), record(5, 68.20, 60.00),
+                            [(S_TICKED(), "5"), (S_OUT(), eur(68.20)), (S_IN(), eur(60.00)), (t("Added by hand", "Aggiunte a mano"), "1"), (S_DONE(), "1")],
+                            line=N_LINE())
+
+
+def file_incomplete():
+    """R154, R150: the difference set aside as File incomplete, which needs a note."""
+    body = (f'<div class="row rule-b small">{t("The €10.00 is kept with this statement as missing from the file. It moves no money.", "I €10,00 restano con questo estratto come mancanti dal file. Non spostano denaro.")}</div>'
+            f'<div class="row"><div class="small">{t("Note", "Nota")}</div><div class="field" data-drawn><span>{t("Export cut short", "Esportazione troncata")}</span></div></div>')
+    act = f'<button class="primary cut" data-drawn data-purpose="break/aside-save">{t("Set aside €10.00", "Escludi €10,00")}</button>'
+    return task(t("File incomplete", "File incompleto"), t("€10.00 missing at ATM MILANO, 6 Nov", "€10,00 mancanti ad ATM MILANO, 6 nov"), body, act, close="close/aside")
+
+
+def statement_file_incomplete():
+    return statement_screen(n_rows("aside"), t("4 ticked · €10.00 set aside · 1 recorded already", "4 spuntate · €10,00 esclusi · 1 già registrata"),
+                            record(4, 58.20, 60.00, 10.00, purpose="import/confirm-aside"),
+                            [(S_TICKED(), "4"), (S_OUT(), eur(58.20)), (S_IN(), eur(60.00)), (S_ASIDE(), eur(10.00)), (S_DONE(), "1")], line=N_LINE())
+
+
+def statement_no_balance():
+    """R150: a file that gives no balance says so in one line, and nothing is checked."""
+    line = f'<div class="row rule-b small">{t("This file gives no balance, so its rows are not checked against one.", "Questo file non dà saldi, quindi le righe non vengono controllate.")}</div>'
+    conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 3 rows: €51.00 out, €40.00 in", "Registra 3 righe: €51,00 escono, €40,00 entrano")}</button>'
+    return statement_screen(line + statement_rows(), t("3 ticked · 2 pairs waiting for you · 1 recorded already", "3 spuntate · 2 abbinamenti in attesa · 1 già registrata"),
+                            conf, [(S_TICKED(), "3"), (S_OUT(), eur(51.00)), (S_IN(), eur(40.00)), (S_PAIRS(), "2"), (S_DONE(), "1")])
+
+
+D_REC = lambda: record(4, 151.00, 40.00, 500.00, purpose="import/confirm-aside")
+N_REC = lambda: record(4, 58.20, 60.00, on=False, purpose="import/confirm-break")
+
+
 SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "receipt-close": lambda: receipt_review(dialog=True), "statement-import": statement_import,
            "split-editor": split_editor, "add-payment": add_payment, "first-run": first_run, "ledger": ledger, "plan": plan, "reports": reports,
@@ -1727,7 +2001,26 @@ SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "statement-nothing": statement_nothing, "statement-no-rows": over_this_month(statement_no_rows),
            "pair-by-hand-empty": beside(pair_by_hand_empty, pc_statement),
            # fifth set (2026-12-11): a save that did not land
-           "add-payment-save-failed": lambda: add_payment(failed=True), "split-editor-save-failed": lambda: split_editor(failed=True)}
+           "add-payment-save-failed": lambda: add_payment(failed=True), "split-editor-save-failed": lambda: split_editor(failed=True),
+           # fifth set (Task 17c, 2026-12-11)
+           "statement-account": statement_account,
+           "statement-account-new": beside(statement_account_new, lambda p: statement_beside(account_ask() + d_rows(), D_REC(), D_LINE())(p)),
+           "statement-between": statement_between,
+           "statement-set-aside": statement_set_aside,
+           "statement-set-aside-reason": beside(set_aside_reason, lambda p: statement_beside(
+               d_rows(giro="open"), record(4, 151.00, 40.00, on=False, purpose="import/confirm-reason"), D_LINE())(p)),
+           "statement-set-aside-note": beside(set_aside_note, lambda p: statement_beside(d_rows(giro="open"), D_REC(), D_LINE())(p)),
+           "statement-set-aside-before": statement_set_aside_before,
+           "statement-goal": statement_goal,
+           "statement-pick-target": beside(pick_target, lambda p: statement_beside(d_rows(), D_REC(), D_LINE())(p)),
+           "statement-pair-logged": statement_pair_logged,
+           "pair-by-hand-logged": beside(pair_by_hand_logged, lambda p: statement_beside(d_rows(), D_REC(), D_LINE())(p)),
+           "statement-balance-break": statement_balance_break,
+           "statement-missing-row": beside(missing_row, lambda p: statement_beside(n_rows(), N_REC(), N_LINE())(p)),
+           "statement-missing-added": statement_missing_added,
+           "statement-file-incomplete-note": beside(file_incomplete, lambda p: statement_beside(n_rows(), N_REC(), N_LINE())(p)),
+           "statement-file-incomplete": statement_file_incomplete,
+           "statement-no-balance": statement_no_balance}
 
 
 def main():
