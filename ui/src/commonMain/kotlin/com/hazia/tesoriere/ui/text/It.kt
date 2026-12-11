@@ -196,6 +196,7 @@ object It : Strings {
     override fun savePayment(amount: String) = "Salva pagamento, $amount"
     override fun splitNote(remainder: String) = "$remainder non sono ancora in una categoria. Assegnali a una parte per salvare."
     override fun splitStrip(inCategories: String, left: String) = "$inCategories in categorie · $left da archiviare"
+    override val saveFailed = "Non è stato possibile salvare. Non è stato registrato nulla. Riprova."
     override fun loggedByHandInto(month: String) = "Inserito a mano, ${a(month)}"
     override fun categoryWithPayment(category: String, spent: String, plan: String) =
         "$category questo mese, con questo pagamento: $spent di $plan"

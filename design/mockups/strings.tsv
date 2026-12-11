@@ -1560,6 +1560,24 @@ phone-settings	Trash	Cestino
 phone-settings	3 items ›	3 elementi ›
 phone-settings	Science topics	Argomenti scientifici
 phone-settings	Off ›	No ›
+phone-split-editor-save-failed	12:30	12:30
+phone-split-editor-save-failed	Close	Chiudi
+phone-split-editor-save-failed	Split the payment	Dividi il pagamento
+phone-split-editor-save-failed	Ikea San Giuliano · 11 December	Ikea San Giuliano · 11 dicembre
+phone-split-editor-save-failed	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
+phone-split-editor-save-failed	Ikea San Giuliano	Ikea San Giuliano
+phone-split-editor-save-failed	€120.00	€120,00
+phone-split-editor-save-failed	Parts	Parti
+phone-split-editor-save-failed	€120.00 in all	€120,00 in tutto
+phone-split-editor-save-failed	Household	Casa
+phone-split-editor-save-failed	▾	▾
+phone-split-editor-save-failed	€70.00	€70,00
+phone-split-editor-save-failed	Gifts	Regali
+phone-split-editor-save-failed	▾	▾
+phone-split-editor-save-failed	€50.00	€50,00
+phone-split-editor-save-failed	Add a part	Aggiungi una parte
+phone-split-editor-save-failed	This could not be saved. Nothing was recorded. Try again.	Non è stato possibile salvare. Non è stato registrato nulla. Riprova.
+phone-split-editor-save-failed	Save payment, €120.00	Salva pagamento, €120,00
 phone-split-editor	12:30	12:30
 phone-split-editor	Close	Chiudi
 phone-split-editor	Split the payment	Dividi il pagamento
@@ -4843,6 +4861,39 @@ windows-settings	Fruit and veg	Frutta e verdura
 windows-settings	→ Groceries ›	→ Spesa ›
 windows-settings	Bakery	Panetteria
 windows-settings	→ Groceries ›	→ Spesa ›
+windows-split-editor-save-failed	T	T
+windows-split-editor-save-failed	This month	Questo mese
+windows-split-editor-save-failed	Ledger	Registro
+windows-split-editor-save-failed	Plan	Piano
+windows-split-editor-save-failed	Reports	Resoconti
+windows-split-editor-save-failed	Settings	Impostazioni
+windows-split-editor-save-failed	Split the payment	Dividi il pagamento
+windows-split-editor-save-failed	Close	Chiudi
+windows-split-editor-save-failed	Save payment, €120.00	Salva pagamento, €120,00
+windows-split-editor-save-failed	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
+windows-split-editor-save-failed	Ikea San Giuliano	Ikea San Giuliano
+windows-split-editor-save-failed	€120.00	€120,00
+windows-split-editor-save-failed	Date	Data
+windows-split-editor-save-failed	Friday 11 December	venerdì 11 dicembre
+windows-split-editor-save-failed	▾	▾
+windows-split-editor-save-failed	Payee	Beneficiario
+windows-split-editor-save-failed	Ikea San Giuliano	Ikea San Giuliano
+windows-split-editor-save-failed	▾	▾
+windows-split-editor-save-failed	From	Da
+windows-split-editor-save-failed	Savings	Risparmi
+windows-split-editor-save-failed	▾	▾
+windows-split-editor-save-failed	Bank row	Riga bancaria
+windows-split-editor-save-failed	none, entered by hand	nessuna, inserito a mano
+windows-split-editor-save-failed	This could not be saved. Nothing was recorded. Try again.	Non è stato possibile salvare. Non è stato registrato nulla. Riprova.
+windows-split-editor-save-failed	Parts	Parti
+windows-split-editor-save-failed	€120.00 in all	€120,00 in tutto
+windows-split-editor-save-failed	Household	Casa
+windows-split-editor-save-failed	▾	▾
+windows-split-editor-save-failed	€70.00	€70,00
+windows-split-editor-save-failed	Gifts	Regali
+windows-split-editor-save-failed	▾	▾
+windows-split-editor-save-failed	€50.00	€50,00
+windows-split-editor-save-failed	Add a part	Aggiungi una parte
 windows-split-editor	T	T
 windows-split-editor	This month	Questo mese
 windows-split-editor	Ledger	Registro

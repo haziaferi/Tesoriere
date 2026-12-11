@@ -35,6 +35,7 @@ import com.hazia.tesoriere.ui.components.PrimaryAction
 import com.hazia.tesoriere.ui.components.QuietButton
 import com.hazia.tesoriere.ui.components.SectionHead
 import com.hazia.tesoriere.ui.components.Txt
+import com.hazia.tesoriere.ui.components.ruleBelow
 import com.hazia.tesoriere.ui.frame.HeaderAction
 import com.hazia.tesoriere.ui.frame.PcFrame
 import com.hazia.tesoriere.ui.frame.PhoneFrame
@@ -87,6 +88,7 @@ fun AddPaymentScreen(
     on: EntryActions,
     panel: (@Composable () -> Unit)? = null,
     panelAction: Boolean = false,
+    failed: Boolean = false,
 ) {
     val s = LocalStrings.current
     val spent = spentWithThisPayment(d, entry, editing)
@@ -97,7 +99,7 @@ fun AddPaymentScreen(
                 s.newPayment, s.loggedByHandInto(DateText.monthName(entry.date.month.ordinal + 1, lang)),
                 HeaderAction(s.close, "close", on.close), emptyList(), null, {},
                 // the strip's text follows the text size, the strip growing upwards with it (SPEC R16 Text size)
-                { if (spent != null) Txt(s.categoryWithPayment(spent.name, MoneyText.format(spent.spent, lang), MoneyText.format(spent.plan, lang)), TesoriereType.small, modifier = Modifier.weight(1f)) },
+                { if (failed) SaveFailedLine(Modifier.weight(1f)) else if (spent != null) Txt(s.categoryWithPayment(spent.name, MoneyText.format(spent.spent, lang), MoneyText.format(spent.plan, lang)), TesoriereType.small, modifier = Modifier.weight(1f)) },
                 save,
             ) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { EntryFields(d, entry, today, lang, on) }
@@ -109,6 +111,7 @@ fun AddPaymentScreen(
             }, place, on.nav.onPlace, on.nav.onSettings) {
                 PcCols {
                     Column(Modifier.weight(1f).fillMaxHeight().background(LocalPalette.current.surface).verticalScroll(rememberScrollState())) {
+                        if (failed) SaveFailedRow()
                         EntryFields(d, entry, today, lang, on)
                     }
                     if (panel != null) panel()
@@ -118,6 +121,16 @@ fun AddPaymentScreen(
         }
     }
 }
+
+/** A Save that was not stored, in the phone's strip (mockup `add-payment-save-failed`). */
+@Composable
+internal fun SaveFailedLine(modifier: Modifier = Modifier) =
+    Txt(LocalStrings.current.saveFailed, TesoriereType.small, modifier = modifier.testTag("save-failed"))
+
+/** The same, as a row at the top of the PC's form. */
+@Composable
+internal fun SaveFailedRow() =
+    SaveFailedLine(Modifier.fillMaxWidth().ruleBelow().padding(horizontal = 16.dp, vertical = 12.dp))
 
 /**
  * [content] with its Save: a payment whose source Goal holds less than it asks first, as a dialog
