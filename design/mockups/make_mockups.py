@@ -283,8 +283,9 @@ def statement_import():
     return phone, pc
 
 
-def split_parts():
-    parts = [(t("Household", "Casa"), 70.00), (t("Gifts", "Regali"), 30.00)]
+def split_parts(filed=False):
+    """[filed]: the whole 120.00 in parts, Gifts 50.00, so no remainder row (R23)."""
+    parts = [(t("Household", "Casa"), 70.00), (t("Gifts", "Regali"), 50.00 if filed else 30.00)]
     rows = "".join(
         f'<div class="row rule-b" data-row style="display:flex;gap:12px;align-items:center">'
         f'<button class="field" style="flex:1" data-purpose="part/category"><span>{c}</span><span class="caret">▾</span></button>'
@@ -293,7 +294,7 @@ def split_parts():
     rem = (f'<div class="row rule-b line2" data-row><span class="strong">{t("Left to file", "Da archiviare")}</span>'
            f'<span class="num">{eur(20.00)}</span></div>')
     add = f'<div class="row"><button class="secondary" data-purpose="part/add">{t("Add a part", "Aggiungi una parte")}</button></div>'
-    return rows + rem + add
+    return rows + ("" if filed else rem) + add
 
 
 def split_card():
@@ -317,8 +318,10 @@ def pay_fields():
     return "".join(out)
 
 
-def split_save():
-    """Save stays off while a remainder is left (R23; owner, 2026-12-03)."""
+def split_save(on=False):
+    """Save stays off while a remainder is left (R23; owner, 2026-12-03); [on] once all is filed."""
+    if on:
+        return f'<button class="primary cut" data-purpose="split/save">{t("Save payment, €120.00", "Salva pagamento, €120,00")}</button>'
     return f'<button class="primary off" aria-disabled="true" data-purpose="split/save">{t("Save payment, €120.00", "Salva pagamento, €120,00")}</button>'
 
 
@@ -326,15 +329,20 @@ def split_note():
     return t("€20.00 is in no category yet. Give it to a part to save.", "€20,00 non sono ancora in una categoria. Assegnali a una parte per salvare.")
 
 
-def split_editor():
-    save = f'<div class="small" style="margin:0 0 4px">{split_note()}</div>{split_save()}'
+def split_editor(failed=False):
+    """[failed]: all 120.00 filed and Saved, the write not stored: the strip (phone) or the parts' top (PC) says so."""
+    note_ = "" if failed else split_note()
+    save = (f'<div class="small" style="margin:0 0 4px">{note_}</div>' if note_ else "") + split_save(on=failed)
     head = phone_head(t("Split the payment", "Dividi il pagamento"), t("Ikea San Giuliano · 11 December", "Ikea San Giuliano · 11 dicembre"), left=(t("Close", "Chiudi"), "close/split"))
     sec = f'<div class="sec"><span>{t("Parts", "Parti")}</span><span>{eur(120)} {t("in all", "in tutto")}</span></div>'
-    phone = phone_frame(head, split_card() + sec + split_parts(), save,
-                        strip=f'<div class="small">{t("€100.00 in categories · €20.00 left to file", "€100,00 in categorie · €20,00 da archiviare")}</div>')
-    pc = (f'{rail("ledger")}<main>{pc_top(t("Split the payment", "Dividi il pagamento"), None, f"""<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/split">{t("Close", "Chiudi")}</button>{split_save()}</div>""")}'
+    note = SAVE_FAILED() if failed else t("€100.00 in categories · €20.00 left to file", "€100,00 in categorie · €20,00 da archiviare")
+    phone = phone_frame(head, split_card() + sec + split_parts(failed), save,
+                        strip=f'<div class="small"{" data-ctx=\"save-failed\"" if failed else ""}>{note}</div>')
+    if failed:
+        sec = f'<div class="row rule-b small" data-ctx="save-failed">{SAVE_FAILED()}</div>' + sec
+    pc = (f'{rail("ledger")}<main>{pc_top(t("Split the payment", "Dividi il pagamento"), None, f"""<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/split">{t("Close", "Chiudi")}</button>{split_save(on=failed)}</div>""")}'
           f'<div class="cols" style="grid-template-columns:360px minmax(0,1fr)"><div class="col">{split_card()}{pay_fields()}</div>'
-          f'<div class="col" style="background:var(--surface)">{sec}{split_parts()}<div class="row small">{split_note()}</div></div></div></main>')
+          f'<div class="col" style="background:var(--surface)">{sec}{split_parts(failed)}{f"""<div class="row small">{note_}</div>""" if note_ else ""}</div></div></main>')
     return phone, pc
 
 
@@ -529,16 +537,23 @@ def entry_fields(amount_=23.40, source=None):
     return kind + amount + fields + split
 
 
-def add_payment():
+SAVE_FAILED = lambda: t("This could not be saved. Nothing was recorded. Try again.",
+                        "Non è stato possibile salvare. Non è stato registrato nulla. Riprova.")
+
+
+def add_payment(failed=False):
+    """[failed]: the write did not land; the form keeps what was typed and the strip says so until the next Save."""
     save = f'<button class="primary cut" data-purpose="entry/save">{t("Save payment, €23.40", "Salva pagamento, €23,40")}</button>'
     head = phone_head(t("New payment", "Nuovo pagamento"), t("Logged by hand, into December", "Inserito a mano, a dicembre"), left=(t("Close", "Chiudi"), "close/entry"))
+    note = SAVE_FAILED() if failed else t("Health this month, with this payment: €35.40 of €40.00", "Salute questo mese, con questo pagamento: €35,40 di €40,00")
     phone = phone_frame(head, entry_fields(), save,
-                        strip=f'<div class="small">{t("Health this month, with this payment: €35.40 of €40.00", "Salute questo mese, con questo pagamento: €35,40 di €40,00")}</div>')
+                        strip=f'<div class="small"{" data-ctx=\"save-failed\"" if failed else ""}>{note}</div>')
     top = (f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/entry">'
            f'{t("Close", "Chiudi")}</button>{save}</div>')
     pc = (f'{rail("this")}<main>{pc_top(t("New payment", "Nuovo pagamento"), None, top)}'
           f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 400px">'
-          f'<div class="col list" style="background:var(--surface)">{entry_fields()}</div>'
+          f'<div class="col list" style="background:var(--surface)">'
+          f'{f"""<div class="row rule-b small" data-ctx="save-failed">{SAVE_FAILED()}</div>""" if failed else ""}{entry_fields()}</div>'
           f'<div class="col" style="background:var(--surface);align-self:start"><div class="sec"><span>'
           f'{t("Health this month", "Salute questo mese")}</span></div>'
           f'<div class="row line2"><span>{t("Spent, with this payment", "Speso, con questo pagamento")}</span>'
@@ -1710,7 +1725,9 @@ SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "statement-filing": statement_filing, "statement-pick-category": beside(statement_pick_category, pc_statement),
            "statement-paired": statement_paired, "statement-pair-refused": statement_pair_refused,
            "statement-nothing": statement_nothing, "statement-no-rows": over_this_month(statement_no_rows),
-           "pair-by-hand-empty": beside(pair_by_hand_empty, pc_statement)}
+           "pair-by-hand-empty": beside(pair_by_hand_empty, pc_statement),
+           # fifth set (2026-12-11): a save that did not land
+           "add-payment-save-failed": lambda: add_payment(failed=True), "split-editor-save-failed": lambda: split_editor(failed=True)}
 
 
 def main():

@@ -69,11 +69,15 @@ class EntryFlow {
     /** A Save is being written: a second one waits for it, and the form is left only once it is stored. */
     var saving: Boolean by mutableStateOf(false)
 
+    /** The last Save was not stored: the form says so until the next Save (mockup `add-payment-save-failed`). */
+    var saveFailed: Boolean by mutableStateOf(false)
+
     fun start(today: LocalDate) {
         entry = newEntry(today)
         editing = null
         started = true
         saving = false
+        saveFailed = false
     }
 
     /** Payment [p] open in the split editor, its amount typed in [lang]. */
@@ -82,5 +86,6 @@ class EntryFlow {
         editing = p.id
         started = true
         saving = false
+        saveFailed = false
     }
 }

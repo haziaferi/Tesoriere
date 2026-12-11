@@ -106,8 +106,8 @@ fun EntryScreens(
     val panel: (@Composable () -> Unit)? = if (pick != null) ({ picker(false) }) else null
     val panelAction = pick?.what == Picker.PAYEE
     when (under) {
-        Screen.AddPayment -> AddPaymentScreen(d, flow.entry, flow.editing, today, place, phone, lang, on, panel, panelAction)
-        is Screen.Split -> SplitEditorScreen(d, flow.entry, flow.editing, today, place, phone, lang, on, panel, panelAction)
+        Screen.AddPayment -> AddPaymentScreen(d, flow.entry, flow.editing, today, place, phone, lang, on, panel, panelAction, flow.saveFailed)
+        is Screen.Split -> SplitEditorScreen(d, flow.entry, flow.editing, today, place, phone, lang, on, panel, panelAction, flow.saveFailed)
         else -> Unit
     }
 }

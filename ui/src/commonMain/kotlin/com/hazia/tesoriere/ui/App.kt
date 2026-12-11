@@ -297,13 +297,19 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
                 change = { entry.entry = it },
                 pick = { what, part -> nav.panel(Screen.Pick(what, part)) },
                 split = { entry.entry = entry.entry.splitStart(); nav.go(Screen.Split(entry.editing)) },
-                // the form is left once the payment is stored: a write that fails keeps it, and what was typed
+                // the form is left once the payment is stored: a write that fails keeps it, what was typed,
+                // and a line saying so until the next Save (mockup add-payment-save-failed)
                 save = save@{ draft ->
                     if (entry.saving) return@save
                     entry.saving = true
-                    val stored = { if (nav.current.let { it == Screen.AddPayment || it is Screen.Split || it is Screen.Pick }) nav.toPlace(place) }
+                    entry.saveFailed = false
+                    var landed = false
+                    val stored = {
+                        landed = true
+                        if (nav.current.let { it == Screen.AddPayment || it is Screen.Split || it is Screen.Pick }) nav.toPlace(place)
+                    }
                     val job = entry.editing?.let { model.editPayment(it, draft, stored) } ?: model.recordPayment(draft, stored)
-                    job.invokeOnCompletion { entry.saving = false }
+                    job.invokeOnCompletion { entry.saving = false; if (!landed) entry.saveFailed = true }
                 },
                 close = { nav.back() },
                 nav = places,

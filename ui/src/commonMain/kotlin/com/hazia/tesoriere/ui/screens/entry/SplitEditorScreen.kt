@@ -73,6 +73,7 @@ fun SplitEditorScreen(
     on: EntryActions,
     panel: (@Composable () -> Unit)? = null,
     panelAction: Boolean = false,
+    failed: Boolean = false,
 ) {
     val s = LocalStrings.current
     val total = entry.amount() ?: 0
@@ -88,7 +89,10 @@ fun SplitEditorScreen(
             PhoneFrame(
                 s.splitThePayment, line, HeaderAction(s.close, "close", on.close), emptyList(), null, {},
                 // the strip's text follows the text size, the strip growing upwards with it (SPEC R16 Text size)
-                { Txt(s.splitStrip(MoneyText.format(total - left, lang), MoneyText.format(left, lang)), TesoriereType.small, modifier = Modifier.weight(1f)) },
+                {
+                    if (failed) SaveFailedLine(Modifier.weight(1f))
+                    else Txt(s.splitStrip(MoneyText.format(total - left, lang), MoneyText.format(left, lang)), TesoriereType.small, modifier = Modifier.weight(1f))
+                },
                 {
                     Column(Modifier.fillMaxWidth()) {
                         if (note != null) Txt(note, TesoriereType.small, modifier = Modifier.padding(bottom = 4.dp).testTag("split-note"))
@@ -112,6 +116,7 @@ fun SplitEditorScreen(
                         PaymentFields(d, entry, today, editing, lang, on)
                     }
                     Column(Modifier.weight(1f).fillMaxHeight().background(LocalPalette.current.surface).verticalScroll(rememberScrollState())) {
+                        if (failed) SaveFailedRow()
                         Parts(d, entry, total, left, lang, on)
                         if (note != null) Txt(note, TesoriereType.small, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).testTag("split-note"))
                     }

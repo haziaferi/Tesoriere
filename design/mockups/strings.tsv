@@ -9,6 +9,27 @@ phone-add-chatelaine-category	Plan per month	Piano al mese
 phone-add-chatelaine-category	€0.00	€0,00
 phone-add-chatelaine-category	Pet food from Chatelaine will be filed here, on this receipt and the next ones.	Cibo animali di Chatelaine verrà archiviata qui, in questo scontrino e nei prossimi.
 phone-add-chatelaine-category	Add Pet food	Aggiungi Cibo animali
+phone-add-payment-save-failed	12:30	12:30
+phone-add-payment-save-failed	Close	Chiudi
+phone-add-payment-save-failed	New payment	Nuovo pagamento
+phone-add-payment-save-failed	Logged by hand, into December	Inserito a mano, a dicembre
+phone-add-payment-save-failed	Amount	Importo
+phone-add-payment-save-failed	€23.40	€23,40
+phone-add-payment-save-failed	Payee	Beneficiario
+phone-add-payment-save-failed	Farmacia Centrale	Farmacia Centrale
+phone-add-payment-save-failed	▾	▾
+phone-add-payment-save-failed	Date	Data
+phone-add-payment-save-failed	Today, Wednesday 2 December	Oggi, mercoledì 2 dicembre
+phone-add-payment-save-failed	▾	▾
+phone-add-payment-save-failed	Category	Categoria
+phone-add-payment-save-failed	Health	Salute
+phone-add-payment-save-failed	▾	▾
+phone-add-payment-save-failed	From	Da
+phone-add-payment-save-failed	Savings	Risparmi
+phone-add-payment-save-failed	▾	▾
+phone-add-payment-save-failed	Split across categories	Dividi tra più categorie
+phone-add-payment-save-failed	This could not be saved. Nothing was recorded. Try again.	Non è stato possibile salvare. Non è stato registrato nulla. Riprova.
+phone-add-payment-save-failed	Save payment, €23.40	Salva pagamento, €23,40
 phone-add-payment-typing	12:30	12:30
 phone-add-payment-typing	Close	Chiudi
 phone-add-payment-typing	New payment	Nuovo pagamento
@@ -1539,6 +1560,24 @@ phone-settings	Trash	Cestino
 phone-settings	3 items ›	3 elementi ›
 phone-settings	Science topics	Argomenti scientifici
 phone-settings	Off ›	No ›
+phone-split-editor-save-failed	12:30	12:30
+phone-split-editor-save-failed	Close	Chiudi
+phone-split-editor-save-failed	Split the payment	Dividi il pagamento
+phone-split-editor-save-failed	Ikea San Giuliano · 11 December	Ikea San Giuliano · 11 dicembre
+phone-split-editor-save-failed	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
+phone-split-editor-save-failed	Ikea San Giuliano	Ikea San Giuliano
+phone-split-editor-save-failed	€120.00	€120,00
+phone-split-editor-save-failed	Parts	Parti
+phone-split-editor-save-failed	€120.00 in all	€120,00 in tutto
+phone-split-editor-save-failed	Household	Casa
+phone-split-editor-save-failed	▾	▾
+phone-split-editor-save-failed	€70.00	€70,00
+phone-split-editor-save-failed	Gifts	Regali
+phone-split-editor-save-failed	▾	▾
+phone-split-editor-save-failed	€50.00	€50,00
+phone-split-editor-save-failed	Add a part	Aggiungi una parte
+phone-split-editor-save-failed	This could not be saved. Nothing was recorded. Try again.	Non è stato possibile salvare. Non è stato registrato nulla. Riprova.
+phone-split-editor-save-failed	Save payment, €120.00	Salva pagamento, €120,00
 phone-split-editor	12:30	12:30
 phone-split-editor	Close	Chiudi
 phone-split-editor	Split the payment	Dividi il pagamento
@@ -1989,6 +2028,35 @@ windows-add-chatelaine-category	Plan per month	Piano al mese
 windows-add-chatelaine-category	€0.00	€0,00
 windows-add-chatelaine-category	Pet food from Chatelaine will be filed here, on this receipt and the next ones.	Cibo animali di Chatelaine verrà archiviata qui, in questo scontrino e nei prossimi.
 windows-add-chatelaine-category	Add Pet food	Aggiungi Cibo animali
+windows-add-payment-save-failed	T	T
+windows-add-payment-save-failed	This month	Questo mese
+windows-add-payment-save-failed	Ledger	Registro
+windows-add-payment-save-failed	Plan	Piano
+windows-add-payment-save-failed	Reports	Resoconti
+windows-add-payment-save-failed	Settings	Impostazioni
+windows-add-payment-save-failed	New payment	Nuovo pagamento
+windows-add-payment-save-failed	Close	Chiudi
+windows-add-payment-save-failed	Save payment, €23.40	Salva pagamento, €23,40
+windows-add-payment-save-failed	This could not be saved. Nothing was recorded. Try again.	Non è stato possibile salvare. Non è stato registrato nulla. Riprova.
+windows-add-payment-save-failed	Amount	Importo
+windows-add-payment-save-failed	€23.40	€23,40
+windows-add-payment-save-failed	Payee	Beneficiario
+windows-add-payment-save-failed	Farmacia Centrale	Farmacia Centrale
+windows-add-payment-save-failed	▾	▾
+windows-add-payment-save-failed	Date	Data
+windows-add-payment-save-failed	Today, Wednesday 2 December	Oggi, mercoledì 2 dicembre
+windows-add-payment-save-failed	▾	▾
+windows-add-payment-save-failed	Category	Categoria
+windows-add-payment-save-failed	Health	Salute
+windows-add-payment-save-failed	▾	▾
+windows-add-payment-save-failed	From	Da
+windows-add-payment-save-failed	Savings	Risparmi
+windows-add-payment-save-failed	▾	▾
+windows-add-payment-save-failed	Split across categories	Dividi tra più categorie
+windows-add-payment-save-failed	Health this month	Salute questo mese
+windows-add-payment-save-failed	Spent, with this payment	Speso, con questo pagamento
+windows-add-payment-save-failed	€35.40	€35,40
+windows-add-payment-save-failed	of €40.00	di €40,00
 windows-add-payment-typing	T	T
 windows-add-payment-typing	This month	Questo mese
 windows-add-payment-typing	Ledger	Registro
@@ -4793,6 +4861,39 @@ windows-settings	Fruit and veg	Frutta e verdura
 windows-settings	→ Groceries ›	→ Spesa ›
 windows-settings	Bakery	Panetteria
 windows-settings	→ Groceries ›	→ Spesa ›
+windows-split-editor-save-failed	T	T
+windows-split-editor-save-failed	This month	Questo mese
+windows-split-editor-save-failed	Ledger	Registro
+windows-split-editor-save-failed	Plan	Piano
+windows-split-editor-save-failed	Reports	Resoconti
+windows-split-editor-save-failed	Settings	Impostazioni
+windows-split-editor-save-failed	Split the payment	Dividi il pagamento
+windows-split-editor-save-failed	Close	Chiudi
+windows-split-editor-save-failed	Save payment, €120.00	Salva pagamento, €120,00
+windows-split-editor-save-failed	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
+windows-split-editor-save-failed	Ikea San Giuliano	Ikea San Giuliano
+windows-split-editor-save-failed	€120.00	€120,00
+windows-split-editor-save-failed	Date	Data
+windows-split-editor-save-failed	Friday 11 December	venerdì 11 dicembre
+windows-split-editor-save-failed	▾	▾
+windows-split-editor-save-failed	Payee	Beneficiario
+windows-split-editor-save-failed	Ikea San Giuliano	Ikea San Giuliano
+windows-split-editor-save-failed	▾	▾
+windows-split-editor-save-failed	From	Da
+windows-split-editor-save-failed	Savings	Risparmi
+windows-split-editor-save-failed	▾	▾
+windows-split-editor-save-failed	Bank row	Riga bancaria
+windows-split-editor-save-failed	none, entered by hand	nessuna, inserito a mano
+windows-split-editor-save-failed	This could not be saved. Nothing was recorded. Try again.	Non è stato possibile salvare. Non è stato registrato nulla. Riprova.
+windows-split-editor-save-failed	Parts	Parti
+windows-split-editor-save-failed	€120.00 in all	€120,00 in tutto
+windows-split-editor-save-failed	Household	Casa
+windows-split-editor-save-failed	▾	▾
+windows-split-editor-save-failed	€70.00	€70,00
+windows-split-editor-save-failed	Gifts	Regali
+windows-split-editor-save-failed	▾	▾
+windows-split-editor-save-failed	€50.00	€50,00
+windows-split-editor-save-failed	Add a part	Aggiungi una parte
 windows-split-editor	T	T
 windows-split-editor	This month	Questo mese
 windows-split-editor	Ledger	Registro

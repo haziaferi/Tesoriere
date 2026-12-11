@@ -186,6 +186,7 @@ interface Strings {
     fun savePayment(amount: String): String
     fun splitNote(remainder: String): String
     fun splitStrip(inCategories: String, left: String): String
+    val saveFailed: String
     fun loggedByHandInto(month: String): String
     fun categoryWithPayment(category: String, spent: String, plan: String): String
     fun categoryThisMonth(category: String): String

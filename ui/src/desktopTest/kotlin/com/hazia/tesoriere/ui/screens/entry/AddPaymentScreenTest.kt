@@ -1,8 +1,13 @@
 package com.hazia.tesoriere.ui.screens.entry
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -37,6 +42,7 @@ import com.hazia.tesoriere.ui.state.Picker
 import com.hazia.tesoriere.ui.state.Screen
 import com.hazia.tesoriere.ui.state.TestPlatform
 import com.hazia.tesoriere.ui.state.freshStore
+import com.hazia.tesoriere.ui.state.splitStart
 import com.hazia.tesoriere.ui.text.Lang
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -76,6 +82,33 @@ class AddPaymentScreenTest {
             val f = flow()
             EntryScreens(d.withNames(lang), stack(), f, today, Place.THIS_MONTH, phone, lang, on(), {})
         }
+
+    // SPEC:R16 (owner, 2026-12-11: mockups add-payment-save-failed, split-editor-save-failed)
+    @Test
+    fun `a Save not stored keeps each form's frame, targets and text at every size, theme and language`() {
+        val failed = { lang: Lang ->
+            listOf(if (lang == Lang.EN) "This could not be saved. Nothing was recorded. Try again."
+            else "Non è stato possibile salvare. Non è stato registrato nulla. Riprova.")
+        }
+        checkScreen(FrameKind(null), texts = failed) { phone, lang ->
+            val f = flow().apply { saveFailed = true }
+            EntryScreens(d.withNames(lang), stack(), f, today, Place.THIS_MONTH, phone, lang, on(), {})
+        }
+        checkScreen(FrameKind(null), texts = failed) { phone, lang ->
+            val f = flow().apply { saveFailed = true; entry = entry.splitStart() }
+            EntryScreens(d.withNames(lang), stack(Screen.Split(null)), f, today, Place.THIS_MONTH, phone, lang, on(), {})
+        }
+    }
+
+    // SPEC:R16 (owner, 2026-12-11: mockup add-payment-save-failed)
+    @Test
+    fun `on the PC the line stands at the top of the form, above Amount`() = pcTest {
+        show { EntryScreens(d, stack(), flow().apply { saveFailed = true }, today, Place.THIS_MONTH, false, Lang.EN, on(), {}) }
+        val line = boundsOf("save-failed")!!
+        val amount = boundsOf("amount")!!
+        assertTrue(line.bottom <= amount.top, "the line above Amount: $line, $amount")
+        assertTrue(onAllNodes(hasText("Health this month")).fetchSemanticsNodes().isNotEmpty(), "the column beside keeps its figures")
+    }
 
     // SPEC:R16
     @Test
@@ -157,7 +190,10 @@ class AddPaymentScreenTest {
     }
 
     /** The whole app on a fresh store with one Profile holding Health, on the phone; [generation] composes it anew, as an Activity recreated. */
-    private fun appOn(block: suspend androidx.compose.ui.test.DesktopComposeUiTest.(AppModel, Nav, com.hazia.tesoriere.data.ProfileRepository, androidx.compose.runtime.MutableState<Int>) -> Unit) {
+    private fun appOn(
+        ids: () -> String = { "pay-1" },
+        block: suspend androidx.compose.ui.test.DesktopComposeUiTest.(AppModel, Nav, com.hazia.tesoriere.data.ProfileRepository, androidx.compose.runtime.MutableState<Int>) -> Unit,
+    ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {
             phoneTest {
@@ -166,7 +202,7 @@ class AddPaymentScreenTest {
                     repo.createProfile("Main", "p-1")
                     repo.update("p-1") { it.copy(categories = listOf(Fixture.category("health", "Health", "40.00").copy(profileId = "p-1"))) }
                 }
-                val model = AppModel(repo, clock, { "pay-1" }, TestPlatform("en"), scope)
+                val model = AppModel(repo, clock, ids, TestPlatform("en"), scope)
                 val nav = Nav()
                 val generation = androidx.compose.runtime.mutableStateOf(0)
                 setContent {
@@ -222,6 +258,36 @@ class AddPaymentScreenTest {
         assertEquals(Screen.AtPlace(Place.THIS_MONTH), nav.current)
         assertTrue(boundsOf("bar") != null, "back on This month")
     }
+
+    private var failing = false
+
+    // SPEC:R16 SPEC:R21 (owner, 2026-12-11: mockup add-payment-save-failed)
+    @Test
+    fun `a Save that is not stored keeps the form and says so until the next Save lands`() =
+        appOn(ids = { if (failing) error("disk full") else "pay-1" }) { model, nav, repo, _ ->
+            onNodeWithText("Add payment").performClick()
+            onNodeWithTag("amount").performClick()
+            onNodeWithTag("amount").performTextInput("23,40")
+            onNodeWithTag("category").performClick()
+            onNodeWithText("Health").performClick()
+            waitForIdle()
+            failing = true
+            onNodeWithTag("save").performClick()
+            waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("save-failed")).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText("This could not be saved. Nothing was recorded. Try again.").assertExists()
+            onNodeWithTag("save-failed").assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+            assertEquals(Screen.AddPayment, nav.current)
+            assertTrue(onAllNodes(hasText("Save payment, €23.40")).fetchSemanticsNodes().isNotEmpty(), "what was typed is kept")
+            assertTrue(onAllNodes(hasText("Health this month, with this payment", substring = true)).fetchSemanticsNodes().isEmpty(), "the line takes the strip")
+            assertTrue(runBlocking { repo.load("p-1") }!!.payments.isEmpty(), "nothing was recorded")
+            failing = false
+            onNodeWithTag("save").performClick()
+            waitUntil(timeoutMillis = 5_000) { model.state.value.profile!!.payments.isNotEmpty() && nav.current == Screen.AtPlace(Place.THIS_MONTH) }
+            assertTrue(onAllNodes(hasTestTag("save-failed")).fetchSemanticsNodes().isEmpty())
+            onNodeWithText("Add payment").performClick()
+            waitForIdle()
+            assertTrue(onAllNodes(hasTestTag("save-failed")).fetchSemanticsNodes().isEmpty(), "a new payment starts without the line")
+        }
 
     // SPEC:R16 SPEC:R23 SPEC:R24 (PR D whole-branch review, M3)
     @Test
