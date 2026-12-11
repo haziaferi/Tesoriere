@@ -18,6 +18,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
@@ -122,10 +125,14 @@ fun AddPaymentScreen(
     }
 }
 
-/** A Save that was not stored, in the phone's strip (mockup `add-payment-save-failed`). */
+/**
+ * A Save that was not stored, in the phone's strip (mockup `add-payment-save-failed`); a screen
+ * reader says it as it appears, the tap on Save having changed nothing else on the screen.
+ */
 @Composable
 internal fun SaveFailedLine(modifier: Modifier = Modifier) =
-    Txt(LocalStrings.current.saveFailed, TesoriereType.small, modifier = modifier.testTag("save-failed"))
+    Txt(LocalStrings.current.saveFailed, TesoriereType.small,
+        modifier = modifier.testTag("save-failed").semantics { liveRegion = LiveRegionMode.Polite })
 
 /** The same, as a row at the top of the PC's form. */
 @Composable

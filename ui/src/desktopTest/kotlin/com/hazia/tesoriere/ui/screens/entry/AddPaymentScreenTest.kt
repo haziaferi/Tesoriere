@@ -1,7 +1,11 @@
 package com.hazia.tesoriere.ui.screens.entry
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -271,6 +275,7 @@ class AddPaymentScreenTest {
             onNodeWithTag("save").performClick()
             waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("save-failed")).fetchSemanticsNodes().isNotEmpty() }
             onNodeWithText("This could not be saved. Nothing was recorded. Try again.").assertExists()
+            onNodeWithTag("save-failed").assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
             assertEquals(Screen.AddPayment, nav.current)
             assertTrue(onAllNodes(hasText("Save payment, €23.40")).fetchSemanticsNodes().isNotEmpty(), "what was typed is kept")
             assertTrue(onAllNodes(hasText("Health this month, with this payment", substring = true)).fetchSemanticsNodes().isEmpty(), "the line takes the strip")
