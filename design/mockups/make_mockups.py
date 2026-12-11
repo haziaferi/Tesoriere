@@ -529,16 +529,23 @@ def entry_fields(amount_=23.40, source=None):
     return kind + amount + fields + split
 
 
-def add_payment():
+SAVE_FAILED = lambda: t("This could not be saved. Nothing was recorded. Try again.",
+                        "Non è stato possibile salvare. Non è stato registrato nulla. Riprova.")
+
+
+def add_payment(failed=False):
+    """[failed]: the write did not land; the form keeps what was typed and the strip says so until the next Save."""
     save = f'<button class="primary cut" data-purpose="entry/save">{t("Save payment, €23.40", "Salva pagamento, €23,40")}</button>'
     head = phone_head(t("New payment", "Nuovo pagamento"), t("Logged by hand, into December", "Inserito a mano, a dicembre"), left=(t("Close", "Chiudi"), "close/entry"))
+    note = SAVE_FAILED() if failed else t("Health this month, with this payment: €35.40 of €40.00", "Salute questo mese, con questo pagamento: €35,40 di €40,00")
     phone = phone_frame(head, entry_fields(), save,
-                        strip=f'<div class="small">{t("Health this month, with this payment: €35.40 of €40.00", "Salute questo mese, con questo pagamento: €35,40 di €40,00")}</div>')
+                        strip=f'<div class="small"{" data-ctx=\"save-failed\"" if failed else ""}>{note}</div>')
     top = (f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/entry">'
            f'{t("Close", "Chiudi")}</button>{save}</div>')
     pc = (f'{rail("this")}<main>{pc_top(t("New payment", "Nuovo pagamento"), None, top)}'
           f'<div class="cols" style="grid-template-columns:minmax(0,1fr) 400px">'
-          f'<div class="col list" style="background:var(--surface)">{entry_fields()}</div>'
+          f'<div class="col list" style="background:var(--surface)">'
+          f'{f"""<div class="row rule-b small" data-ctx="save-failed">{SAVE_FAILED()}</div>""" if failed else ""}{entry_fields()}</div>'
           f'<div class="col" style="background:var(--surface);align-self:start"><div class="sec"><span>'
           f'{t("Health this month", "Salute questo mese")}</span></div>'
           f'<div class="row line2"><span>{t("Spent, with this payment", "Speso, con questo pagamento")}</span>'
@@ -1710,7 +1717,9 @@ SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "statement-filing": statement_filing, "statement-pick-category": beside(statement_pick_category, pc_statement),
            "statement-paired": statement_paired, "statement-pair-refused": statement_pair_refused,
            "statement-nothing": statement_nothing, "statement-no-rows": over_this_month(statement_no_rows),
-           "pair-by-hand-empty": beside(pair_by_hand_empty, pc_statement)}
+           "pair-by-hand-empty": beside(pair_by_hand_empty, pc_statement),
+           # fifth set (2026-12-11): a save that did not land
+           "add-payment-save-failed": lambda: add_payment(failed=True)}
 
 
 def main():
