@@ -190,6 +190,38 @@ interface Strings {
     val reasonOther: String
     val reasonOtherSub: String
     val note: String
+    // the statement's balances and bank account (SPEC R150, R151, R152; the fifth set of mockups)
+    val noBalance: String
+    val balancesBreakHere: String
+    /** The break's line: the file's figure and the rows'; [wentOut], when money is missing out, says so (the mockups have no line for money in). */
+    fun breakLine(file: String, rows: String, wentOut: String?): String
+    val addMissingRow: String
+    val setAsideIncomplete: String
+    fun breakNote(payee: String, amount: String): String
+    val differenceInFile: String
+    val addedByHand: String
+    /** A row added by hand's status, in two pieces (mockup `statement-missing-added`: `6 Nov · Added by hand · to record`). */
+    val statusAddedByHand: String
+    val toRecordLower: String
+    fun missingAside(amount: String, note: String): String
+    fun whereBreaks(payee: String, day: String): String
+    val day: String
+    val fileUnderTitle: String
+    val addedNote: String
+    val addThisRow: String
+    val fileIncomplete: String
+    fun missingAt(amount: String, payee: String, day: String): String
+    fun incompleteExplain(amount: String): String
+    val whichAccount: String
+    val whichAccountExplain: String
+    fun lastStatement(day: String, amount: String): String
+    val newBankAccount: String
+    val newAccountExplain: String
+    val useThisName: String
+    val bankAccount: String
+    /** The note from the previous statement; [less] the difference when this one starts lower (the mockups have no words for higher). */
+    fun betweenNote(account: String, day: String, kept: String, start: String, less: String?): String
+    val dismiss: String
     /** The summary's money set aside, and its count of rows set aside before. */
     val moneySetAside: String
     val setAsideBefore: String

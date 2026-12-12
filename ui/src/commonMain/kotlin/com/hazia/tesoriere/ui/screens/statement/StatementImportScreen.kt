@@ -94,6 +94,12 @@ data class StatementActions(
     val nav: PlaceNav,
     /** A row left unticked: its reason's field opens the reasons (SPEC R154). */
     val reason: (String) -> Unit = {},
+    /** The statement checks' actions (SPEC R150, R151, R152): a step opened for a row, and the account's question and note. */
+    val step: (StatementStepKind, String) -> Unit = { _, _ -> },
+    val nameAccount: (String) -> Unit = {},
+    val changeAccount: () -> Unit = {},
+    val dismissNote: () -> Unit = {},
+    val undoBreak: (String) -> Unit = {},
 )
 
 /**
@@ -142,6 +148,11 @@ fun StatementScreens(
         replace = { go(Screen.StatementStep(StatementStepKind.REPLACE, it)) },
         nav = nav,
         reason = { go(Screen.StatementStep(StatementStepKind.REASON, it)) },
+        step = { kind, key -> go(Screen.StatementStep(kind, key)) },
+        nameAccount = m::nameAccount,
+        changeAccount = m::changeAccount,
+        dismissNote = m::dismissNote,
+        undoBreak = { key -> v.checks.breaks.firstOrNull { it.key == key }?.let { m.undoBreak(it.at) } },
     )
     val panel: (@Composable () -> Unit)? = step?.let { s ->
         { StatementStepPanel(s, v, m, d, today, phone, lang, back, openWaiting, waiting) }
@@ -180,9 +191,12 @@ fun StatementImportScreen(
 ) {
     val s = LocalStrings.current
     val line = Named.of { n -> s.statementLine(n(v.name), DateText.range(v.from, v.to, lang), v.rows.size) }
+    val firstBreak = v.checks.breaks.firstOrNull { it.open }
     val note = when {
         v.needCategory > 0 -> s.rowsNeedCategory(v.needCategory)
         v.leftUnticked > 0 -> s.rowsNeedReason(v.leftUnticked)
+        // a difference inside the file keeps Record off until it is accounted for (SPEC R150)
+        firstBreak != null -> s.breakNote(firstBreak.at.description, MoneyText.format(kotlin.math.abs(firstBreak.missing), lang))
         else -> null
     }
     val label = if (v.count == 0 && v.moneySetAside == 0L) s.nothingToRecord
@@ -191,11 +205,25 @@ fun StatementImportScreen(
     val record: @Composable () -> Unit = { PrimaryAction(label, v.canRecord, Modifier.testTag("record"), on.record) }
     val rows: @Composable (Modifier) -> Unit = { mod ->
         LazyColumn(mod) {
-            items(v.rows, key = { it.key }) { r -> BankRowItem(r, v, lang, on, trashed) }
+            item(key = "checks") {
+                ChecksHead(v.checks, lang, !v.writing, on.nameAccount, { on.step(StatementStepKind.ACCOUNT, "") }, on.changeAccount, on.dismissNote)
+            }
+            items(v.rows, key = { it.key }) { r ->
+                val br = v.checks.breaks.firstOrNull { it.key == r.key }
+                Column {
+                    // a row added by hand stands just above the row where the balances break, as its day sorts it (SPEC R152)
+                    br?.added?.let { AddedRowItem(it, v, lang) }
+                    BankRowItem(r, v, lang, on, trashed)
+                    br?.let { b ->
+                        BreakBox(b, lang, !v.writing, { on.step(StatementStepKind.MISSING, r.key) }, { on.step(StatementStepKind.INCOMPLETE, r.key) }, { on.undoBreak(r.key) })
+                    }
+                }
+            }
         }
     }
     if (phone) {
-        val strip = s.statementStrip(v.count, v.pairsWaiting, v.recordedAlready, v.leftUnticked, v.setAside, null, v.setAsideBefore)
+        val strip = s.statementStrip(v.count, v.pairsWaiting, v.recordedAlready, v.leftUnticked, v.setAside,
+            MoneyText.format(v.checks.asideMoney, lang).takeIf { v.checks.asideMoney != 0L }, v.setAsideBefore)
         PhoneFrame(
             s.bankStatement, line, HeaderAction(s.close, "close", !v.writing, on.close), emptyList(), null, {},
             { Txt(strip, TesoriereType.small, modifier = Modifier.weight(1f).testTag("strip-text")) },
@@ -231,7 +259,9 @@ private fun Summary(v: StatementView, lang: Lang, note: String?) {
         if (v.count > 0) FigureRow(s.toRecordTicked, "${v.count}")
         if (v.moneyOut != 0L) FigureRow(s.moneyOut, MoneyText.format(v.moneyOut, lang))
         if (v.moneyIn != 0L) FigureRow(s.moneyInToSavings, MoneyText.format(v.moneyIn, lang))
+        if (v.checks.difference != 0L) FigureRow(s.differenceInFile, MoneyText.format(v.checks.difference, lang))
         if (v.moneySetAside != 0L) FigureRow(s.moneySetAside, MoneyText.format(v.moneySetAside, lang))
+        if (v.checks.added > 0) FigureRow(s.addedByHand, "${v.checks.added}")
         if (v.setAsideBefore > 0) FigureRow(s.setAsideBefore, "${v.setAsideBefore}")
         if (v.pairsWaiting > 0) FigureRow(s.pairsWaiting, "${v.pairsWaiting}")
         if (v.paired > 0) FigureRow(s.paired, "${v.paired}")
@@ -251,6 +281,7 @@ private fun status(s: Strings, look: RowLook): String = when (look) {
     RowLook.LEFT_UNTICKED -> s.statusLeftUnticked
     RowLook.SET_ASIDE -> s.statusSetAside
     RowLook.SET_ASIDE_BEFORE -> s.statusSetAsideBefore
+    RowLook.ADDED -> s.dot(s.statusAddedByHand, s.toRecordLower)
 }
 
 /** A reason's name (SPEC R154; mockups `statement-set-aside-reason`): File incomplete is never a row's. */
@@ -305,7 +336,7 @@ private fun BankRowItem(r: RowView, v: StatementView, lang: Lang, on: StatementA
 
 /** A box on the surface with a 3 dp line down its left side (the mockups' `sugg`, `diff`). */
 @Composable
-private fun Modifier.edged(c: Color, dashed: Boolean = false): Modifier = fillMaxWidth().background(LocalPalette.current.surface).drawBehind {
+internal fun Modifier.edged(c: Color, dashed: Boolean = false): Modifier = fillMaxWidth().background(LocalPalette.current.surface).drawBehind {
     val w = 3.dp.toPx()
     if (!dashed) drawRect(c, size = size.copy(width = w))
     else drawLine(c, Offset(w / 2, 0f), Offset(w / 2, size.height), w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
@@ -376,10 +407,20 @@ private fun StatementStepPanel(
     close: () -> Unit, openWaiting: (ReceiptFile, BankPairTarget) -> Unit, waiting: List<ReceiptFile>,
 ) {
     val s = LocalStrings.current
-    val r = v.rows.firstOrNull { it.key == step.key } ?: return Gone(close)
     val ym = today.ymKey()
     val choices = d.categories.map { CategoryChoice(it.id, it.name, Spent.of(d, it.id, ym), it.planned) }
     val width = 440.dp
+    // the statement checks' steps (SPEC R150, R151, R152)
+    when (step.what) {
+        StatementStepKind.ACCOUNT -> return NewAccount(m, phone, width, close)
+        StatementStepKind.MISSING, StatementStepKind.INCOMPLETE -> {
+            val b = v.checks.breaks.firstOrNull { it.key == step.key }?.takeIf { it.open || it.aside != null } ?: return Gone(close)
+            return if (step.what == StatementStepKind.MISSING) MissingRow(m, b, choices, today, phone, lang, width, close)
+            else FileIncomplete(m, b, phone, lang, width, close)
+        }
+        else -> {}
+    }
+    val r = v.rows.firstOrNull { it.key == step.key } ?: return Gone(close)
     when (step.what) {
         StatementStepKind.CATEGORY -> CategoryPicker(choices, r.categoryId, rowLine(s, r, lang), phone, lang,
             onPick = { m.file(r.key, it); close() }, onNew = null, onClose = close, width = width)

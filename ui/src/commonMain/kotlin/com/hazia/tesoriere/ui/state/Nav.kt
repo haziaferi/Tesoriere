@@ -53,7 +53,7 @@ sealed interface Screen {
 enum class Picker { CATEGORY, SOURCE, DATE, PAYEE }
 
 /** The statement import's steps (mockups `statement-pick-category`, `file-difference`, `pair-by-hand`): a row's category, its pair's difference, a category in place of one deleted, Pair by hand. */
-enum class StatementStepKind { CATEGORY, DIFFERENCE, REPLACE, PAIR_BY_HAND, REASON }
+enum class StatementStepKind { CATEGORY, DIFFERENCE, REPLACE, PAIR_BY_HAND, REASON, MISSING, INCOMPLETE, ACCOUNT }
 
 /** The receipt review's steps (mockups `move-line`, `link-category`, `add-chatelaine-category`, `pick-source`, `file-difference`). */
 enum class ReceiptStepKind { MOVE_LINE, LINK, ADD, SOURCE, DIFFERENCE }

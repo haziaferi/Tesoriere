@@ -306,6 +306,15 @@ class StringsTest {
         both(En.statementStrip(4, 0, 1, 1, 0, null, 0), It.statementStrip(4, 0, 1, 1, 0, null, 0))
         both(En.statementStrip(0, 0, 3, 0, 0, null, 1), It.statementStrip(0, 0, 3, 0, 0, null, 1))
         both(En.statementStrip(4, 0, 1, 0, 0, m(1000, Lang.EN), 0), It.statementStrip(4, 0, 1, 0, 0, m(1000, Lang.IT), 0))
+        both(En.breakLine(m(93180, Lang.EN), m(94180, Lang.EN), m(1000, Lang.EN)), It.breakLine(m(93180, Lang.IT), m(94180, Lang.IT), m(1000, Lang.IT)))
+        both(En.breakNote("ATM MILANO", m(1000, Lang.EN)), It.breakNote("ATM MILANO", m(1000, Lang.IT)))
+        both(En.missingAside(m(1000, Lang.EN), "Export cut short"), It.missingAside(m(1000, Lang.IT), "Esportazione troncata"))
+        both(En.whereBreaks("ATM MILANO", "6 Nov"), It.whereBreaks("ATM MILANO", "6 nov"))
+        both(En.missingAt(m(1000, Lang.EN), "ATM MILANO", "6 Nov"), It.missingAt(m(1000, Lang.IT), "ATM MILANO", "6 nov"))
+        both(En.incompleteExplain(m(1000, Lang.EN)), It.incompleteExplain(m(1000, Lang.IT)))
+        both(En.lastStatement("30 Nov", m(240000, Lang.EN)), It.lastStatement("30 nov", m(240000, Lang.IT)))
+        both(En.betweenNote("Current account", "30 Nov", m(240000, Lang.EN), m(239000, Lang.EN), m(1000, Lang.EN)),
+            It.betweenNote("Conto corrente", "30 nov", m(240000, Lang.IT), m(239000, Lang.IT), m(1000, Lang.IT)))
     }
 
     // SPEC:R07

@@ -13,7 +13,12 @@ import com.hazia.tesoriere.payments.Part
 import com.hazia.tesoriere.payments.PaymentNotice
 import com.hazia.tesoriere.receipts.ReceiptFile
 import com.hazia.tesoriere.receipts.Receipts
+import com.hazia.tesoriere.statements.BalanceBreak
+import com.hazia.tesoriere.statements.Balances
 import com.hazia.tesoriere.statements.BankRow
+import com.hazia.tesoriere.statements.KeptAccount
+import com.hazia.tesoriere.statements.SinceLast
+import com.hazia.tesoriere.statements.Statement
 import com.hazia.tesoriere.statements.ReviewRow
 import com.hazia.tesoriere.statements.RowStatus
 import com.hazia.tesoriere.statements.SetAside
@@ -37,6 +42,8 @@ enum class RowLook {
     PAIR_SUGGESTED, PAIR_DIFFERENCE, PAIRED, TO_RECORD, MONEY_IN, RECORDED_ALREADY, RECURRING,
     /** Left unticked with no reason yet, set aside with one, and set aside by an earlier review (SPEC R154). */
     LEFT_UNTICKED, SET_ASIDE, SET_ASIDE_BEFORE,
+    /** A row the file lacks, added by hand where its balances break (SPEC R152). */
+    ADDED,
 }
 
 /**
@@ -112,6 +119,37 @@ data class StatementView(
     val leftUnticked: Int = 0,
     val setAside: Int = 0,
     val setAsideBefore: Int = 0,
+    /** The checks of the statement's balances (SPEC R150, R151, R152). */
+    val checks: Checks = Checks(),
+)
+
+/**
+ * Where a file's balances break (SPEC R150) after the row under [key]: the file's figure, the rows'
+ * one, and what accounts for it, a row added by hand (SPEC R152) or the money set aside as File
+ * incomplete with its note (SPEC R154); [open] while neither does.
+ */
+data class BreakView(
+    val key: String, val at: BankRow, val fileBalance: Money, val rowsBalance: Money, val missing: Money,
+    val open: Boolean, val added: RowView?, val aside: String?,
+)
+
+/**
+ * The statement checks as shown (SPEC R150, R151): whether the file gives no balance, its breaks,
+ * the money in breaks not accounted for, the rows added by hand, the question of which bank
+ * account it is with the accounts named before, the account it is of, and the note from its
+ * previous statement, null once dismissed or when the two agree.
+ */
+data class Checks(
+    val noBalance: Boolean = false,
+    val breaks: List<BreakView> = emptyList(),
+    val difference: Money = 0,
+    val added: Int = 0,
+    val askAccount: Boolean = false,
+    val accounts: List<KeptAccount> = emptyList(),
+    val account: String? = null,
+    val sinceLast: SinceLast? = null,
+    /** The money in breaks set aside as File incomplete, which the strip names as money (mockup `statement-file-incomplete`). */
+    val asideMoney: Money = 0,
 )
 
 /**
@@ -195,6 +233,52 @@ class StatementModel(
 
     /** The statement's rows as parsed, and the day the review was built on: a rebuild reviews them again. */
     private var parsed: List<BankRow> = emptyList()
+
+    /** The statement as read, where its balances break, and the rows added by hand or set aside there (SPEC R150, R152, R154). */
+    private var statement: Statement = Statement(emptyList())
+    var breaks: List<BalanceBreak> = emptyList()
+        private set
+    private var added by mutableStateOf<List<ReviewRow>>(emptyList())
+
+    /** The bank account the user named for a file that names none (SPEC R151), and whether the note from the previous statement was dismissed (SPEC R150). */
+    private var namedAccount by mutableStateOf<String?>(null)
+    private var noteDismissed by mutableStateOf(false)
+
+    /** The account the statement is of: the one it names, the one kept with its header line, or the one named here (SPEC R151). */
+    private fun accountOf(d: ProfileData): String? = namedAccount ?: Balances.account(d, statement)
+
+    /** Change, by the account's name: the question of which bank account it is asked again (SPEC R151). */
+    private var changing by mutableStateOf(false)
+
+    fun changeAccount() { if (!writing && !done) changing = true }
+
+    /** Names the statement's bank account (SPEC R151): one named before, or a new name. */
+    fun nameAccount(name: String) {
+        if (writing || done || name.isBlank()) return
+        namedAccount = name.trim()
+        changing = false
+        noteDismissed = false
+    }
+
+    /** Dismisses the note from the previous statement (SPEC R150); Record was on all along. */
+    fun dismissNote() { noteDismissed = true }
+
+    /** Adds the row the file lacks where it breaks after [at] (SPEC R152): ticked, filed under [categoryId]. */
+    fun addMissing(at: BankRow, day: LocalDate, amount: Money, payee: String, categoryId: String) {
+        if (writing || done || payee.isBlank()) return
+        val r = StatementImport.addedRow(at, day, amount, payee.trim())
+        added = added.filter { it.addedAt != at } + r.copy(draft = StatementImport.draft(r.row, listOf(Part(categoryId, -amount))))
+    }
+
+    /** Sets the difference after [at] aside as File incomplete with [note] (SPEC R150, R154). */
+    fun setAsideBreak(at: BankRow, note: String) {
+        if (writing || done || note.isBlank()) return
+        val br = breaks.firstOrNull { it.row == at } ?: return
+        added = added.filter { it.addedAt != at } + StatementImport.fileIncomplete(br, note.trim())
+    }
+
+    /** Takes back what accounts for the break after [at], to choose again (mockup `statement-file-incomplete`'s Change). */
+    fun undoBreak(at: BankRow) { if (!writing && !done) added = added.filter { it.addedAt != at } }
     private var today: LocalDate = LocalDate(1970, 1, 1)
 
     /** The Profile data the review was built from, or null when it is to be built again (PR E review, M2). */
@@ -212,14 +296,17 @@ class StatementModel(
         val d = data() ?: return
         val day = model.state.value.today
         val (rowsRead, built) = withContext(Dispatchers.Default) {
-            if (file.tooLarge) return@withContext emptyList<BankRow>() to emptyList()
+            if (file.tooLarge) return@withContext Statement(emptyList()) to emptyList<ReviewRow>()
             val text = decodeText(file.bytes)
-            val p = if (OFX.containsMatchIn(text)) StatementImport.parseOfx(text) else StatementImport.parseCsv(text)
+            val st = StatementImport.statement(text)
+            val p = st.rows
             // past the cap the statement is refused as too large, before any review is built (Task 17 review, M2)
-            if (p.isEmpty() || p.size > MAX_ROWS) emptyList<BankRow>() to emptyList() else p to StatementImport.review(d, p, day)
+            if (p.isEmpty() || p.size > MAX_ROWS) Statement(emptyList()) to emptyList<ReviewRow>() else st to StatementImport.review(d, p, day)
         }
         if (mine != generation || done) return
-        parsed = rowsRead
+        statement = rowsRead
+        breaks = Balances.breaks(rowsRead)
+        parsed = rowsRead.rows
         today = day
         keys = keysOf(built)
         rows = built
@@ -496,10 +583,10 @@ class StatementModel(
         refresh(d)
         val v = view(d) ?: return
         if (!v.canRecord) return
-        val eff = effective(v.rows)
+        val eff = effective(v.rows) + added
         val mine = ++generation
         writing = true
-        settle(model.recordStatement(eff, finished(mine)) { if (mine == generation) end() }, mine)
+        settle(model.recordStatement(eff, finished(mine), breaks, statement, accountOf(d)) { if (mine == generation) end() }, mine)
     }
 
     /** Close (SPEC R16): nothing is recorded before Record, so nothing is asked; BUSY while a write runs. */
@@ -521,7 +608,7 @@ class StatementModel(
     fun view(): StatementView? = data()?.let { d -> refresh(d); view(d) }
 
     /** The view last worked out and what it was worked out from (Task 17 review, M2). */
-    private class Memo(val d: ProfileData, val rows: List<ReviewRow>, val held: Map<String, Held>, val writing: Boolean, val view: StatementView)
+    private class Memo(val d: ProfileData, val rows: List<ReviewRow>, val held: Map<String, Held>, val writing: Boolean, val checks: Any, val view: StatementView)
 
     @Volatile
     private var memo: Memo? = null
@@ -537,32 +624,66 @@ class StatementModel(
         val rs = rebuilt(d)
         val h = held
         val w = writing
-        memo?.let { m -> if (m.d === d && m.rows === rs && m.held === h && m.writing == w) return m.view }
-        return work(d, rs).also { memo = Memo(d, rs, h, w, it) }
+        val c = listOf(added, namedAccount, noteDismissed, changing)
+        memo?.let { m -> if (m.d === d && m.rows === rs && m.held === h && m.writing == w && m.checks == c) return m.view }
+        return work(d, rs).also { memo = Memo(d, rs, h, w, c, it) }
     }
 
     private fun work(d: ProfileData, rows: List<ReviewRow>): StatementView {
         val names = d.categories.associate { it.id to it.name }
         val looks = rows.mapIndexed { i, r -> look(d, keys[i], r, rows) }
-        val eff = effective(looks, rows)
+        // the rows added by hand where the file breaks, and the differences set aside there, record with the file's (SPEC R152, R154)
+        val eff = effective(looks, rows) + added
         val sum = StatementImport.confirmSummary(d, eff)
         val live = names.keys
+        val checks = checks(d, rows, eff)
         // the ticked outflows to record with no category that exists: the note that keeps Record off counts them (SPEC R16, R107)
         val need = eff.indices.count { i ->
             val r = eff[i]
-            looks[i].look != RowLook.PAIRED && r.include && r.pairPaymentId == null && r.row.amount < 0 && r.payoffAccountId == null &&
+            looks.getOrNull(i)?.look != RowLook.PAIRED && r.include && r.pairPaymentId == null && r.row.amount < 0 && r.payoffAccountId == null &&
                 (r.draft?.parts?.any { it.categoryId !in live } ?: true)
         }
         // a review that only sets rows aside still keeps their reasons (SPEC R154)
-        val can = (sum.count > 0 || sum.moneySetAside > 0) && need == 0 && !writing && StatementImport.canConfirm(d, eff)
+        val can = (sum.count > 0 || sum.moneySetAside > 0) && need == 0 && !writing && StatementImport.canConfirm(d, eff, breaks)
         return StatementView(
             name, rows.minOf { it.row.date }, rows.maxOf { it.row.date }, looks, sum.count, sum.moneyOut, sum.moneyIn,
             looks.count { it.box != null }, looks.count { it.look == RowLook.PAIRED },
             looks.count { it.look == RowLook.RECORDED_ALREADY && !it.ticked }, need, can, writing, names,
             moneySetAside = sum.moneySetAside, leftUnticked = StatementImport.rowsNeedingReason(eff),
             setAside = looks.count { it.look == RowLook.SET_ASIDE }, setAsideBefore = looks.count { it.look == RowLook.SET_ASIDE_BEFORE },
+            checks = checks,
         )
     }
+
+    /** The checks of the statement's balances over the review [rows] and what Record records, [eff] (SPEC R150, R151, R152). */
+    private fun checks(d: ProfileData, rows: List<ReviewRow>, eff: List<ReviewRow>): Checks {
+        val views = breaks.map { br ->
+            val key = keys.getOrNull(rows.indexOfFirst { it.row == br.row }) ?: ""
+            val mine = added.filter { it.addedAt == br.row }
+            val row = mine.firstOrNull { it.include }
+            val aside = mine.firstOrNull { !it.include }?.setAside?.note
+            BreakView(key, br.row, br.fileBalance, br.rowsBalance, br.missing, !Balances.accounted(listOf(br), eff),
+                row?.let { addedView(it) }, aside)
+        }
+        val account = accountOf(d)
+        return Checks(
+            noBalance = !Balances.gives(statement),
+            breaks = views,
+            difference = views.filter { it.open }.sumOf { kotlin.math.abs(it.missing) },
+            added = added.count { it.include },
+            askAccount = changing || (Balances.asks(d, statement) && namedAccount == null),
+            accounts = d.importState.accounts,
+            account = account,
+            sinceLast = if (noteDismissed) null else Balances.sinceLast(d, statement, account),
+            asideMoney = added.filter { !it.include && it.setAside != null }.sumOf { kotlin.math.abs(it.row.amount) },
+        )
+    }
+
+    /** A row added by hand as shown (SPEC R152): ticked, filed, marked as added by hand. */
+    private fun addedView(r: ReviewRow) = RowView(
+        "added:" + r.addedAt?.let { keys.getOrNull(rows.indexOfFirst { x -> x.row == it }) }, r.row, RowLook.ADDED, null, true, false,
+        r.draft?.parts?.singleOrNull()?.categoryId, field = false, pairByHand = false, box = null, gone = false,
+    )
 
     private fun look(d: ProfileData, key: String, r: ReviewRow, rows: List<ReviewRow>): RowView {
         val out = r.row.amount < 0

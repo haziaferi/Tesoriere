@@ -39,6 +39,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import com.hazia.tesoriere.payments.BankKeys
+import com.hazia.tesoriere.statements.KeptAccount
 import com.hazia.tesoriere.statements.KeptSetAside
 import com.hazia.tesoriere.statements.SetAsideReason
 
@@ -100,8 +101,9 @@ class StatementChecksScreenTest {
 
     @Composable
     private fun Import(lang: Lang, phone: Boolean, text: String = december, name: String = "conto-dicembre.csv",
-                       screen: (StatementModel) -> Screen = { Screen.StatementImport }, prepare: (StatementModel) -> Unit = ::filed) {
-        val d = remember(lang) { profile(lang) }
+                       screen: (StatementModel) -> Screen = { Screen.StatementImport }, prepare: (StatementModel) -> Unit = ::filed,
+                       data: (Lang) -> ProfileData = ::profile) {
+        val d = remember(lang) { data(lang) }
         val m = remember(lang, text) { statement(d, text, name, prepare) }
         StatementScreens(m, d, emptyMap(), screen(m), today, phone, lang, go = {}, back = {}, nav = PlaceNav.NONE,
             behind = { PcFrame("x", null, {}, Place.THIS_MONTH, {}, {}) {} }, pickAnother = {}, openWaiting = { _, _ -> }, waiting = emptyList())
@@ -216,6 +218,178 @@ class StatementChecksScreenTest {
         assertTrue(r.ticked)
         assertEquals(0, m.view()!!.leftUnticked)
     }
+
+    // --- R150, R151, R152: the statement's balances and bank account ---
+
+    /** `estratto-novembre.csv`: an IBAN above its header and a balance column that breaks at ATM MILANO by 10.00. */
+    private val november = """Estratto conto
+IBAN: IT60 X054 2811 1010 0000 0123 456
+Data;Descrizione;Importo;Saldo
+27/11/2026;TIM S.P.A.;-29,90;961,90
+18/11/2026;BONIFICO DA M. ROSSI;60,00;991,80
+06/11/2026;ATM MILANO;-3,50;931,80
+04/11/2026;FARMACIA CENTRALE;-42,30;945,30
+03/11/2026;COOP VIA ROMA 0412;-12,40;987,60
+"""
+
+    private fun nFiled(m: StatementModel) {
+        m.file(m.k("COOP"), "groceries")
+        m.file(m.k("FARMACIA"), "health")
+        m.file(m.k("ATM"), "transport")
+    }
+
+    /** The Profile with the phone bill of 29.90 due on the 27th, whose row TIM S.P.A. arrives as a recurring expense paid already. */
+    private fun withTim(lang: Lang): ProfileData = profile(lang).let { d ->
+        d.copy(recurringExpenses = d.recurringExpenses + Fixture.recurring("tim", "29.90", com.hazia.tesoriere.model.Cadence.MONTHLY,
+            LocalDate(2026, 1, 27), LocalDate(2026, 12, 27), name = "TIM", categoryId = "household"))
+    }
+
+    private fun atm(m: StatementModel) = m.breaks.single().row
+
+    private fun nAdded(m: StatementModel) {
+        nFiled(m)
+        m.addMissing(atm(m), LocalDate(2026, 11, 6), -cents("10.00"), "Parcheggio Duomo", "transport")
+    }
+
+    private fun nAside(m: StatementModel) {
+        nFiled(m)
+        m.setAsideBreak(atm(m), "Export cut short")
+    }
+
+    @Composable
+    private fun November(lang: Lang, phone: Boolean, prepare: (StatementModel) -> Unit = ::nFiled, screen: (StatementModel) -> Screen = { Screen.StatementImport }) =
+        Import(lang, phone, november, "estratto-novembre.csv", screen, prepare, ::withTim)
+
+    // SPEC:R16 SPEC:R150 SPEC:R151
+    @Test
+    fun `the balances break at ATM MILANO by 10_00 and keep Record off, as statement-balance-break draws it`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            if (lang == Lang.EN) listOf("The balances break here",
+                "After this row the file says €931.80; its rows make €941.80. €10.00 went out that the file does not list.",
+                "Add the missing row", "Set aside as file incomplete",
+                "The balances break at ATM MILANO by €10.00: add the missing row or set it aside first.", "Record 4 rows: €58.20 out, €60.00 in")
+            else listOf("Qui i saldi non tornano", "Dopo questa riga il file dice €931,80; le sue righe fanno €941,80. Sono usciti €10,00 che il file non elenca.",
+                "Aggiungi la riga mancante", "Escludi come file incompleto",
+                "Ad ATM MILANO i saldi non tornano per €10,00: aggiungi la riga mancante o escludila prima.", "Registra 4 righe: €58,20 escono, €60,00 entrano")
+        }) { phone, lang -> November(lang, phone) }
+        val v = statement(withTim(Lang.EN), november, "estratto-novembre.csv", ::nFiled).view()!!
+        assertFalse(v.canRecord)
+        assertFalse(v.checks.askAccount, "the IBAN above the header names the account")
+        assertEquals(cents("10.00"), v.checks.difference)
+        pcTest {
+            show { November(Lang.EN, false) }
+            assertTrue(onAllNodes(hasText("Difference in the file")).fetchSemanticsNodes().isNotEmpty())
+        }
+    }
+
+    // SPEC:R16 SPEC:R152
+    @Test
+    fun `Add the missing row asks its day, payee and category at the break, as missing-row draws it`() =
+        checkScreen(FrameKind(null), texts = { lang ->
+            if (lang == Lang.EN) listOf("Add the missing row", "Where the balances break, at ATM MILANO, 6 Nov", "−€10.00", "Day", "Payee", "File under",
+                "Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.", "Add this row")
+            else listOf("Aggiungi la riga mancante", "Dove i saldi non tornano, ad ATM MILANO, 6 nov", "Giorno", "Beneficiario", "Archivia in",
+                "Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.", "Aggiungi questa riga")
+        }) { phone, lang -> November(lang, phone, screen = { m -> Screen.StatementStep(StatementStepKind.MISSING, m.k("ATM")) }) }
+
+    // SPEC:R16 SPEC:R150 SPEC:R152
+    @Test
+    fun `with the row added by hand the file adds up and Record names five rows, as statement-missing-added draws it`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            if (lang == Lang.EN) listOf("Parcheggio Duomo", "6 Nov · Added by hand · to record", "Record 5 rows: €68.20 out, €60.00 in")
+            else listOf("Parcheggio Duomo", "6 nov · Aggiunta a mano · da registrare", "Registra 5 righe: €68,20 escono, €60,00 entrano")
+        }) { phone, lang -> November(lang, phone, ::nAdded) }
+        val v = statement(withTim(Lang.EN), november, "estratto-novembre.csv", ::nAdded).view()!!
+        assertTrue(v.canRecord)
+        assertEquals(1, v.checks.added)
+        assertEquals(0L, v.checks.difference)
+    }
+
+    // SPEC:R16 SPEC:R150 SPEC:R154
+    @Test
+    fun `File incomplete asks a note before the 10_00 is set aside, as file-incomplete draws it`() =
+        checkScreen(FrameKind(null), texts = { lang ->
+            if (lang == Lang.EN) listOf("File incomplete", "€10.00 missing at ATM MILANO, 6 Nov",
+                "The €10.00 is kept with this statement as missing from the file. It moves no money.", "Note", "Set aside €10.00")
+            else listOf("File incompleto", "€10,00 mancanti ad ATM MILANO, 6 nov",
+                "I €10,00 restano con questo estratto come mancanti dal file. Non spostano denaro.", "Nota", "Escludi €10,00")
+        }) { phone, lang -> November(lang, phone, screen = { m -> Screen.StatementStep(StatementStepKind.INCOMPLETE, m.k("ATM")) }) }
+
+    // SPEC:R16 SPEC:R150 SPEC:R154
+    @Test
+    fun `the 10_00 set aside as file incomplete turns Record on and names it, as statement-file-incomplete draws it`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            if (lang == Lang.EN) listOf("€10.00 missing here, set aside as file incomplete: export cut short", "Change",
+                "Record 4 rows: €58.20 out, €60.00 in, €10.00 set aside")
+            else listOf("€10,00 mancanti qui, esclusi come file incompleto: export cut short", "Cambia",
+                "Registra 4 righe: €58,20 escono, €60,00 entrano, €10,00 esclusi")
+        }) { phone, lang -> November(lang, phone, ::nAside) }
+        assertTrue(statement(withTim(Lang.EN), november, "estratto-novembre.csv", ::nAside).view()!!.canRecord)
+    }
+
+    private fun withAccounts(lang: Lang): ProfileData = profile(lang).let { d ->
+        d.copy(importState = d.importState.copy(accounts = listOf(
+            KeptAccount(t(lang, "Current account", "Conto corrente"), null, cents("2400.00"), LocalDate(2026, 11, 30)),
+            KeptAccount(t(lang, "Joint account", "Conto cointestato"), null, cents("310.00"), LocalDate(2026, 10, 31)),
+        )))
+    }
+
+    // SPEC:R16 SPEC:R151
+    @Test
+    fun `a file with balances and no account number asks which bank account it is, Record on, as statement-account draws it`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            if (lang == Lang.EN) listOf("Which bank account is this?",
+                "The file gives balances but no account number. Files with the same columns will be matched to your answer.",
+                "Current account", "Last statement to 30 Nov, €2,400.00", "Joint account", "Last statement to 31 Oct, €310.00", "New bank account",
+                "Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside")
+            else listOf("Di quale conto bancario è?", "Ultimo estratto al 30 nov, €2.400,00", "Ultimo estratto al 31 ott, €310,00", "Nuovo conto bancario",
+                "Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi")
+        }) { phone, lang -> Import(lang, phone, prepare = ::giroAside, data = ::withAccounts) }
+        val v = statement(withAccounts(Lang.EN), december, "conto-dicembre.csv", ::giroAside).view()!!
+        assertTrue(v.checks.askAccount)
+        assertTrue(v.canRecord, "unanswered, nothing is compared or kept, and Record stays on")
+    }
+
+    private fun current(m: StatementModel) {
+        giroAside(m)
+        m.nameAccount("Current account")
+    }
+
+    // SPEC:R16 SPEC:R150 SPEC:R151
+    @Test
+    fun `named Current account, the 10_00 since its last statement is a note to dismiss, Record on, as statement-between draws it`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            if (lang == Lang.EN) listOf("Change",
+                "The last statement of Current account ended on 30 Nov at €2,400.00; this one starts from €2,390.00, €10.00 less. Payments you logged by hand may explain it.",
+                "Dismiss")
+            else listOf("Cambia",
+                "L’ultimo estratto di Current account finiva il 30 nov a €2.400,00; questo parte da €2.390,00, €10,00 in meno. I pagamenti inseriti a mano possono spiegarlo.",
+                "Ignora")
+        }) { phone, lang -> Import(lang, phone, prepare = ::current, data = { withAccounts(Lang.EN) }) }
+        val m = statement(withAccounts(Lang.EN), december, "conto-dicembre.csv", ::current)
+        assertEquals(-cents("10.00"), m.view()!!.checks.sinceLast!!.difference)
+        assertTrue(m.view()!!.canRecord)
+        assertFalse(m.view()!!.checks.askAccount)
+        m.dismissNote()
+        assertEquals(null, m.view()!!.checks.sinceLast)
+    }
+
+    // SPEC:R16 SPEC:R151
+    @Test
+    fun `New bank account asks its name, as statement-account-new draws it`() =
+        checkScreen(FrameKind(null), texts = { lang ->
+            if (lang == Lang.EN) listOf("New bank account", "conto-dicembre.csv", "Name", "Shown only in Tesoriere. Its closing balance is kept to check the next statement.", "Use this name")
+            else listOf("Nuovo conto bancario", "Nome", "Si vede solo in Tesoriere. Il saldo finale viene conservato per controllare il prossimo estratto.", "Usa questo nome")
+        }) { phone, lang -> Import(lang, phone, screen = { Screen.StatementStep(StatementStepKind.ACCOUNT, "") }) }
+
+    // SPEC:R16 SPEC:R150
+    @Test
+    fun `a file that gives no balance says so in one line, as statement-no-balance draws it`() =
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            listOf(t(lang, "This file gives no balance, so its rows are not checked against one.", "Questo file non dà saldi, quindi le righe non vengono controllate."))
+        }) { phone, lang ->
+            Import(lang, phone, "Data;Descrizione;Importo\n08/12/2026;FARMACIA CENTRALE;-12,00\n07/12/2026;ATM MILANO;-39,00\n", "movimenti-dicembre.csv")
+        }
 
     // --- R153: a payment logged by hand suggested as its bank row's pair ---
 

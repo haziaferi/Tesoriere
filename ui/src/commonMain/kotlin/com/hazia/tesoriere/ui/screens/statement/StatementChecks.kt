@@ -26,7 +26,188 @@ import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.text.MoneyText
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereType
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
+import com.hazia.tesoriere.ui.components.CategoryChoice
+import com.hazia.tesoriere.ui.components.CategoryPicker
+import com.hazia.tesoriere.ui.components.DatePicker
+import com.hazia.tesoriere.ui.components.Field
+import com.hazia.tesoriere.ui.components.Line2
+import com.hazia.tesoriere.ui.components.QuietButton
+import com.hazia.tesoriere.ui.components.SecondaryButton
+import com.hazia.tesoriere.ui.components.Tick
+import com.hazia.tesoriere.ui.components.ruleBelow
+import com.hazia.tesoriere.ui.frame.Dims
+import com.hazia.tesoriere.ui.state.BreakView
+import com.hazia.tesoriere.ui.state.Checks
+import com.hazia.tesoriere.ui.state.StatementView
+import com.hazia.tesoriere.ui.text.DateText
+import com.hazia.tesoriere.ui.text.Named
+import kotlinx.datetime.LocalDate
 import kotlin.math.abs
+
+/**
+ * What the statement's checks put above its rows (SPEC R150, R151; mockups `statement-no-balance`,
+ * `statement-account`, `statement-between`): the line saying the file gives no balance; the question
+ * of which bank account it is, with the accounts named before and New bank account; and the account
+ * it is of with Change, over the note from its previous statement and Dismiss.
+ */
+@Composable
+internal fun ChecksHead(c: Checks, lang: Lang, enabled: Boolean, onPick: (String) -> Unit, onNew: () -> Unit, onChange: () -> Unit, onDismiss: () -> Unit) {
+    val s = LocalStrings.current
+    val p = LocalPalette.current
+    if (c.noBalance) {
+        Box(Modifier.fillMaxWidth().ruleBelow().padding(16.dp).testTag("no-balance")) { Txt(s.noBalance, TesoriereType.small) }
+    }
+    if (c.askAccount) {
+        Column(Modifier.fillMaxWidth().ruleBelow().padding(16.dp).testTag("account-ask")) {
+            Txt(s.whichAccount, TesoriereType.strong)
+            Txt(s.whichAccountExplain, TesoriereType.small, p.secondary)
+            for (a in c.accounts) {
+                PickRow(a.name, s.lastStatement(DateText.dayShort(a.day, lang), MoneyText.format(a.closing, lang)), false) { if (enabled) onPick(a.name) }
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
+                SecondaryButton(s.newBankAccount, enabled, Modifier.testTag("account-new"), onNew)
+            }
+        }
+    }
+    val since = c.sinceLast ?: return
+    Row(Modifier.fillMaxWidth().ruleBelow().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Txt(s.bankAccount + " " + since.account, TesoriereType.small, modifier = Modifier.weight(1f))
+        QuietButton(s.change, enabled, Modifier.testTag("account-change"), onChange)
+    }
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp).edged(p.edge).testTag("between-note")) {
+        Txt(
+            s.betweenNote(since.account, DateText.dayShort(since.day, lang), MoneyText.format(since.kept, lang), MoneyText.format(since.start, lang),
+                MoneyText.format(abs(since.difference), lang).takeIf { since.difference < 0 }),
+            TesoriereType.small, modifier = Modifier.padding(start = 12.dp, top = 8.dp, end = 8.dp),
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { QuietButton(s.dismiss, enabled, Modifier.testTag("dismiss"), onDismiss) }
+    }
+}
+
+/**
+ * What a break shows under its row (SPEC R150, R152, R154; mockups `statement-balance-break`,
+ * `statement-file-incomplete`): while open, the box saying where the balances break, with Add the
+ * missing row and Set aside as file incomplete; once set aside, the note of it with Change.
+ */
+@Composable
+internal fun BreakBox(b: BreakView, lang: Lang, enabled: Boolean, onAdd: () -> Unit, onAside: () -> Unit, onUndo: () -> Unit) {
+    val s = LocalStrings.current
+    val p = LocalPalette.current
+    val missing = MoneyText.format(abs(b.missing), lang)
+    if (b.aside != null) {
+        Column(Modifier.padding(start = 48.dp, end = 16.dp, bottom = 12.dp).edged(p.edge).testTag("break-aside")) {
+            Txt(s.missingAside(missing, b.aside), TesoriereType.small, modifier = Modifier.padding(start = 12.dp, top = 8.dp, end = 8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { QuietButton(s.change, enabled, Modifier.testTag("break-undo"), onUndo) }
+        }
+        return
+    }
+    if (!b.open) return
+    Column(Modifier.padding(start = 48.dp, end = 16.dp, bottom = 12.dp).edged(p.edge, dashed = true).testTag("break")) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Txt(s.balancesBreakHere, TesoriereType.strong)
+            Txt(s.breakLine(MoneyText.format(b.fileBalance, lang), MoneyText.format(b.rowsBalance, lang), missing.takeIf { b.missing < 0 }), TesoriereType.small)
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                SecondaryButton(s.addMissingRow, enabled, Modifier.testTag("break-add"), onAdd)
+                QuietButton(s.setAsideIncomplete, enabled, Modifier.testTag("break-aside-open"), onAside)
+            }
+        }
+    }
+}
+
+/** A row added by hand (SPEC R152; mockup `statement-missing-added`): ticked, its day and that it was added by hand, its category. */
+@Composable
+internal fun AddedRowItem(r: RowView, v: StatementView, lang: Lang) {
+    val s = LocalStrings.current
+    val p = LocalPalette.current
+    Column(Modifier.fillMaxWidth().ruleBelow().testTag("added-row")) {
+        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Tick(true, Modifier, enabled = false) {}
+            Column(Modifier.weight(1f).padding(top = 8.dp)) {
+                Line2({ Txt(r.row.description, TesoriereType.strong) }, { Txt(MoneyText.format(r.row.amount, lang, signed = true)) })
+                Txt(s.dot(s.dot(DateText.rowDay(r.row.date, lang), s.statusAddedByHand), s.toRecordLower), TesoriereType.small, p.secondary)
+                r.categoryId?.let { v.names[it] }?.let { Field(it, Modifier.padding(top = 8.dp), false) {} }
+            }
+        }
+    }
+}
+
+/**
+ * Add the missing row (SPEC R152; mockup `missing-row`): the money the file misses, fixed; the day,
+ * the break's own to start with; the payee typed; the category; and Add this row, off until a payee
+ * and a category are given.
+ */
+@Composable
+internal fun MissingRow(
+    m: StatementModel, b: BreakView, choices: List<CategoryChoice>, today: LocalDate, phone: Boolean, lang: Lang, width: Dp, close: () -> Unit,
+) {
+    val s = LocalStrings.current
+    val p = LocalPalette.current
+    var day by remember(b.key) { mutableStateOf(b.at.date) }
+    var payee by remember(b.key) { mutableStateOf("") }
+    var category by remember(b.key) { mutableStateOf<String?>(null) }
+    var sub by remember(b.key) { mutableStateOf<String?>(null) }
+    val line = Named.of { n -> s.whereBreaks(n(b.at.description), DateText.dayShort(b.at.date, lang)) }
+    when (sub) {
+        "day" -> return DatePicker(day, today, line, phone, lang, onPick = { day = it; sub = null }, onClose = { sub = null }, width = width)
+        "category" -> return CategoryPicker(choices, category, line, phone, lang, onPick = { category = it; sub = null }, onNew = null, onClose = { sub = null }, width = width)
+    }
+    val ok = payee.isNotBlank() && category != null
+    PickerFrame(s.addMissingRow, line, phone, close, {
+        PrimaryAction(s.addThisRow, ok, Modifier.testTag("missing-save")) { m.addMissing(b.at, day, b.missing, payee, category!!); close() }
+    }, width) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column { Txt(s.amount, TesoriereType.small, p.secondary); Txt(MoneyText.format(b.missing, lang, signed = true), TesoriereType.title) }
+            Column { Txt(s.day, TesoriereType.small, p.secondary); Field(DateText.dayShort(day, lang), Modifier.testTag("missing-day")) { sub = "day" } }
+            Column { Txt(s.payee, TesoriereType.small, p.secondary); TextEntry(payee, { payee = it }, password = false, tag = "missing-payee") }
+            Column {
+                Txt(s.fileUnderTitle, TesoriereType.small, p.secondary)
+                Field(category?.let { id -> choices.firstOrNull { it.id == id }?.name } ?: s.fileUnder, Modifier.testTag("missing-category")) { sub = "category" }
+            }
+            Txt(s.addedNote, TesoriereType.small, p.secondary)
+        }
+    }
+}
+
+/** The difference set aside as File incomplete (SPEC R150, R154; mockup `file-incomplete`): what that does, the note it needs, and Set aside. */
+@Composable
+internal fun FileIncomplete(m: StatementModel, b: BreakView, phone: Boolean, lang: Lang, width: Dp, close: () -> Unit) {
+    val s = LocalStrings.current
+    var note by remember(b.key) { mutableStateOf(b.aside ?: "") }
+    val amount = MoneyText.format(abs(b.missing), lang)
+    val line = Named.of { n -> s.missingAt(amount, n(b.at.description), DateText.dayShort(b.at.date, lang)) }
+    PickerFrame(s.fileIncomplete, line, phone, close, {
+        PrimaryAction(s.setAsideAmount(amount), note.isNotBlank(), Modifier.testTag("incomplete-save")) { m.setAsideBreak(b.at, note); close() }
+    }, width) {
+        NoteRow(s.incompleteExplain(amount))
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Txt(s.note, TesoriereType.small, LocalPalette.current.secondary)
+            TextEntry(note, { note = it }, password = false, tag = "note")
+        }
+    }
+}
+
+/** A new bank account's name (SPEC R151; mockup `statement-account-new`): the name, what it is for, and Use this name. */
+@Composable
+internal fun NewAccount(m: StatementModel, phone: Boolean, width: Dp, close: () -> Unit) {
+    val s = LocalStrings.current
+    var name by remember { mutableStateOf("") }
+    PickerFrame(s.newBankAccount, m.name, phone, close, {
+        PrimaryAction(s.useThisName, name.isNotBlank(), Modifier.testTag("account-save")) { m.nameAccount(name); close() }
+    }, width) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Txt(s.name, TesoriereType.small, LocalPalette.current.secondary)
+            TextEntry(name, { name = it }, password = false, tag = "account-name")
+        }
+        NoteRow(s.newAccountExplain)
+    }
+}
 
 /**
  * Why a row is left out (SPEC R154; mockups `statement-set-aside-reason`, `statement-set-aside-note`):
