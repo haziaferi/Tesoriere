@@ -4,7 +4,12 @@ import com.hazia.tesoriere.cents
 import com.hazia.tesoriere.data.ProfileRepository
 import com.hazia.tesoriere.model.Money
 import com.hazia.tesoriere.model.ProfileData
+import com.hazia.tesoriere.payments.Part
+import com.hazia.tesoriere.payments.PaymentDraft
+import com.hazia.tesoriere.payments.PaymentSource
+import com.hazia.tesoriere.payments.Payments
 import com.hazia.tesoriere.payments.Spent
+import kotlinx.datetime.LocalDate
 import com.hazia.tesoriere.ui.screens.statement.StatementFixture.coop
 import com.hazia.tesoriere.ui.screens.statement.StatementFixture.esselunga
 import com.hazia.tesoriere.ui.screens.statement.StatementFixture.farmacia
@@ -103,5 +108,55 @@ class NothingTwiceTest {
         assertEquals(mapOf("groceries" to cents("81.55"), "household" to cents("5.35"), "health" to cents("12.00"), "transport" to cents("39.00")), a.spent)
         assertEquals(cents("902.10"), a.savings, "1,000.00 less 48.70, 38.20, 12.00 and 39.00, plus 40.00")
         assertEquals(a, statementFirst)
+    }
+
+    /** Farmacia's 12.00 logged by hand under Health on 8 December, the day before its bank row (SPEC R153). */
+    private val loggedFarmacia: (com.hazia.tesoriere.model.AppState, ProfileData, com.hazia.tesoriere.TestClock) -> ProfileData = { _, d, clock ->
+        Payments.record(d, PaymentDraft(LocalDate(2026, 12, 8), cents("12.00"), PaymentSource.Savings, "Farmacia Centrale", listOf(Part("health", cents("12.00")))), clock, "logged-farm")
+    }
+
+    /** The statement's rows filed as the screens file them: the two shops under Household, ATM under Transport, and Farmacia under Health unless it pairs. */
+    private suspend fun recordStatement(model: AppModel, pairFarmacia: Boolean) {
+        val m = model.read()
+        m.file(m.key("COOP"), "household")
+        m.file(m.key("ESSELUNGA"), "household")
+        m.file(m.key("ATM"), "transport")
+        if (pairFarmacia) {
+            val box = m.row("FARMACIA").box
+            assertNotNull(box, "Farmacia's row is suggested with the payment logged by hand")
+            assertTrue(box.logged)
+            m.askPair(m.key("FARMACIA"))
+            model.awaitWrites()
+            model.settled { s -> s.profile!!.payments.any { it.id == "logged-farm" && it.bankKeys != null } }
+            assertEquals(4, m.view()!!.count, "the pair is not counted again: Coop, Esselunga, ATM and the transfer in")
+        } else {
+            m.file(m.key("FARMACIA"), "health")
+        }
+        m.confirm()
+        model.awaitWrites()
+        model.settled { it.profile!!.payments.size == 4 }
+    }
+
+    // SPEC:R153 SPEC:R38 SPEC:R44
+    @Test
+    fun `a payment logged by hand then its statement gives the same payments and the same spent as the statement alone`() {
+        var loggedFirst: Outcome? = null
+        withModel(seed = listOf(loggedFarmacia)) { model, repo ->
+            recordStatement(model, pairFarmacia = true)
+            loggedFirst = outcome(repo)
+            val p = repo.load("p-1")!!.payments.single { it.id == "logged-farm" }
+            assertTrue(p.byHand, "kept as a mark")
+            assertEquals(LocalDate(2026, 12, 8), p.date)
+        }
+        var statementOnly: Outcome? = null
+        withModel { model, repo ->
+            recordStatement(model, pairFarmacia = false)
+            statementOnly = outcome(repo)
+        }
+        val a = loggedFirst!!
+        assertEquals(4, a.payments, "the payment logged by hand paired with its row: nothing twice")
+        assertEquals(cents("902.10"), a.savings)
+        assertEquals(cents("12.00"), a.spent["health"])
+        assertEquals(a, statementOnly)
     }
 }

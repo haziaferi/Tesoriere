@@ -315,9 +315,11 @@ private fun PairBoxItem(key: String, b: PairBox, v: StatementView, lang: Lang, o
     if (b.difference == 0L) {
         Box(box.edged(p.bar)) {
             Column(Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp, end = 8.dp, bottom = 8.dp)) {
-                Txt(s.suggestedReceipt, TesoriereType.small, p.secondary)
+                // a payment logged by hand is named as one (SPEC R153; mockup `statement-pair-logged`)
+                Txt(if (b.logged) s.suggestedLoggedPayment else s.suggestedReceipt, TesoriereType.small, p.secondary)
                 Line2({ Txt(s.nameAndDay(b.store, day), TesoriereType.strong) }, { Txt(MoneyText.format(-b.total, lang, signed = true), align = TextAlign.End) })
-                Txt(s.suggestionLine(b.categories.map(name)), TesoriereType.small, p.secondary)
+                val cats = b.categories.map(name)
+                Txt(if (b.logged) s.loggedSuggestionLine(cats) else s.suggestionLine(cats), TesoriereType.small, p.secondary)
                 missing()
                 acts()
             }
@@ -369,7 +371,7 @@ private fun StatementStepPanel(
         }
         StatementStepKind.PAIR_BY_HAND -> {
             if (!r.pairByHand) return Gone(close)
-            PairByHand(m, r, waiting, phone, lang, width, onClose = close) { id ->
+            PairByHand(m, r, waiting, phone, lang, width, v.names, onClose = close) { id ->
                 val file = m.pairByHand(r.key, id, waiting)
                 val target = file?.let { m.target(r.key) }
                 close()

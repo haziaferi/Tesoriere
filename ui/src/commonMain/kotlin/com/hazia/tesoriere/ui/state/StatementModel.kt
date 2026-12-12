@@ -52,6 +52,8 @@ data class PairBox(
     val replacementCategoryId: String?,
     val canPair: Boolean,
     val hand: Boolean,
+    /** The payment was logged by hand, not from a receipt (SPEC R153): the box names a payment, not a receipt. */
+    val logged: Boolean = false,
 )
 
 /**
@@ -98,8 +100,15 @@ data class StatementView(
     val names: Map<String, String>,
 )
 
-/** A receipt Pair by hand offers (SPEC R40): a receipt payment recorded ([waiting] false) or a receipt still waiting, and whether it meets the row as R37 says. */
-data class HandChoice(val id: String, val store: String, val day: LocalDate, val total: Money, val waiting: Boolean, val inRange: Boolean)
+/**
+ * What Pair by hand offers (SPEC R40, R153): a receipt payment recorded ([waiting] false), a receipt
+ * still waiting, or a payment logged by hand ([logged], filed under [categoryId]); and whether it
+ * meets the row as R37 says, or, logged by hand, is dated near the row's day.
+ */
+data class HandChoice(
+    val id: String, val store: String, val day: LocalDate, val total: Money, val waiting: Boolean, val inRange: Boolean,
+    val logged: Boolean = false, val categoryId: String? = null,
+)
 
 /** A Goal short of what Pair would take, asked first (SPEC R54, mockup `goal-short`), for the row under [key]. */
 data class PairGoalAsk(val key: String, val short: GoalShort)
@@ -380,7 +389,14 @@ class StatementModel(
         val waits = waiting.filter { !Receipts.recorded(d, it.receiptId) }.map {
             HandChoice("f:${it.receiptId}", it.store, it.date, it.totalPaid, true, Pairing.match(it.date, it.totalPaid, row) != null)
         }
-        return (recorded + waits).sortedWith(compareByDescending<HandChoice> { it.inRange }.thenByDescending { it.day })
+        // payments logged by hand, at any amount (SPEC R40, R153): those dated near the row's day first, then the newest
+        val near = row.date.minusDays(PAIR_DAYS_AFTER)..row.date
+        val logged = d.payments.filter { Pairing.handSide(it) }.map {
+            HandChoice("p:${it.id}", it.payee ?: "", it.date, it.total, false, it.date in near, logged = true,
+                categoryId = it.parts.firstOrNull { p -> !p.difference }?.categoryId)
+        }
+        val order = compareByDescending<HandChoice> { it.inRange }.thenByDescending { it.day }
+        return logged.sortedWith(order) + (recorded + waits).sortedWith(order)
     }
 
     /** The receipt picked on Pair by hand's page among [choices]; the first offered until one is tapped. */
@@ -540,7 +556,7 @@ class StatementModel(
         val box = PairBox(
             pid, p.payee ?: "", p.date, p.total, own.map { it.categoryId }.distinct(), difference, diff,
             missing.mapNotNull { it.categoryId }.distinct(), missing.sumOf { it.amount }, repl,
-            canPair = problem == null && !writing, hand = held[key]?.hand != null,
+            canPair = problem == null && !writing, hand = held[key]?.hand != null, logged = p.receiptId == null,
         )
         return RowView(key, r.row, if (difference != 0L) RowLook.PAIR_DIFFERENCE else RowLook.PAIR_SUGGESTED, null, false, false, null, false, false, box, false)
     }

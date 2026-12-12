@@ -149,6 +149,11 @@ object En : Strings {
         "Receipts from $from to $to whose total is within $within come first; any receipt can be picked."
     override fun pairWith(store: String, day: String) = "Pair with $store, $day"
     override fun toPairWith(text: String, day: String) = "To pair with $text, $day"
+    override val suggestedLoggedPayment = "Suggested payment, logged by you"
+    override fun loggedSuggestionLine(categories: List<String>) = "${categories.joinToString(", ")} · pairing makes them one payment"
+    override val loggedByYou = "Logged by you"
+    override val receiptsSection = "Receipts"
+    override val nearDayFirst = "Those near this row’s day come first; any of them can be picked."
 
     override val newPayment = "New payment"
     override val payment = "Payment"

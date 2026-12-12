@@ -786,7 +786,7 @@ object StatementImport {
             // names it: it took the row the user ticked, which Confirm would otherwise record a second
             // time (SPEC R118, R119); any other payment, a twin recorded by another review's Confirm
             // say, takes an unticked row first, as recordedSince does, the ticked one left to record
-            val tickedFirst = p.receiptId != null
+            val tickedFirst = p.receiptId != null || p.byHand
             val open = same.filter { it !in taken }.sortedBy { if (rows[it].include == tickedFirst) 0 else 1 }
             val pick = open.firstOrNull { rows[it].pairPaymentId == p.id } ?: open.firstOrNull { rows[it].keys == held } ?: open.firstOrNull() ?: continue
             taken += pick

@@ -82,10 +82,13 @@ class StatementImportScreenTest {
 
     private fun t(lang: Lang, en: String, it: String) = if (lang == Lang.EN) en else it
 
-    /** The mockups' Profile with an Esselunga receipt of 38.60 waiting for its row, and the rent's row recorded already. */
+    /**
+     * The mockups' Profile with an Esselunga receipt of 38.60 waiting for its row, and the rent's row recorded already;
+     * the fourth set's mockups draw no payment logged by hand, which R153 would suggest as a row's pair (Farmacia's 12.00 of 6 December).
+     */
     private fun profile(lang: Lang, store: String = "Esselunga"): ProfileData = MockupData.profile.withNames(lang).let { d ->
         d.copy(
-            payments = d.payments + MockupData.pay("esse-r", LocalDate(2026, 12, 9), "38.60", store, Part("groceries", cents("38.60")), receipt = "r-9"),
+            payments = d.payments.filter { it.receiptId != null || it.bankKeys != null } + MockupData.pay("esse-r", LocalDate(2026, 12, 9), "38.60", store, Part("groceries", cents("38.60")), receipt = "r-9"),
             importState = d.importState.copy(importedKeys = listOf("syn:2026-12-01|-650.00|affitto dicembre")),
             receiptSettings = ReceiptSettings(d.profileId, "folder-1"),
         )

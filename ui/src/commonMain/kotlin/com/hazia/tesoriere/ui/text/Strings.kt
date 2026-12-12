@@ -161,6 +161,13 @@ interface Strings {
     fun pairWith(store: String, day: String): String
     /** The line of a waiting receipt's review opened from Pair by hand: the bank row's text and day. */
     fun toPairWith(text: String, day: String): String
+    // the fifth set's statement checks (Task 17c; mockups `statement-pair-logged`, `pair-by-hand-logged`, SPEC R153)
+    val suggestedLoggedPayment: String
+    /** A payment logged by hand suggested as the row's pair: its categories, then that pairing makes them one payment. */
+    fun loggedSuggestionLine(categories: List<String>): String
+    val loggedByYou: String
+    val receiptsSection: String
+    val nearDayFirst: String
 
     // a payment, the split editor, the ledger
     val newPayment: String

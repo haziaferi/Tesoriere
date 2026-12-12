@@ -172,6 +172,11 @@ object It : Strings {
     override fun difference(amount: String) = "Differenza $amount"
     override fun suggestionLine(categories: List<String>) =
         "${categories.joinToString(", ")} · abbinare lo registra subito, come un solo pagamento"
+    override val suggestedLoggedPayment = "Pagamento suggerito, inserito da te"
+    override fun loggedSuggestionLine(categories: List<String>) = "${categories.joinToString(", ")} · abbinarli ne fa un solo pagamento"
+    override val loggedByYou = "Inseriti da te"
+    override val receiptsSection = "Scontrini"
+    override val nearDayFirst = "Prima quelli vicini al giorno della riga; se ne può scegliere uno qualsiasi."
 
     override val newPayment = "Nuovo pagamento"
     override val payment = "Pagamento"
