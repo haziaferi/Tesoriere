@@ -36,7 +36,11 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import com.hazia.tesoriere.payments.BankKeys
+import com.hazia.tesoriere.statements.KeptSetAside
+import com.hazia.tesoriere.statements.SetAsideReason
 
 /**
  * The statement checks' screens (SPEC R16 Statement import, R107, R150-R154; the fifth set of mockups, Task 17c)
@@ -101,6 +105,116 @@ class StatementChecksScreenTest {
         val m = remember(lang, text) { statement(d, text, name, prepare) }
         StatementScreens(m, d, emptyMap(), screen(m), today, phone, lang, go = {}, back = {}, nav = PlaceNav.NONE,
             behind = { PcFrame("x", null, {}, Place.THIS_MONTH, {}, {}) {} }, pickAnother = {}, openWaiting = { _, _ -> }, waiting = emptyList())
+    }
+
+    /** PRELIEVO filed too, and GIROCONTO left unticked (R154). */
+    private fun giroOpen(m: StatementModel) {
+        filed(m)
+        m.file(m.k("PRELIEVO"), "household")
+        m.tick(m.k("GIROCONTO"), false)
+    }
+
+    private fun giroAside(m: StatementModel) {
+        giroOpen(m)
+        m.setAside(m.k("GIROCONTO"), SetAsideReason.BETWEEN_OWN_ACCOUNTS, null)
+    }
+
+    // --- R154: a row left unticked is set aside with a reason ---
+
+    // SPEC:R16 SPEC:R154 SPEC:R107
+    @Test
+    fun `GIROCONTO left unticked with no reason keeps Record off with the note above it, as statement-set-aside draws it`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            if (lang == Lang.EN) listOf("GIROCONTO", "11 Dec · Left unticked", "Why is it left out?",
+                "1 row left unticked needs a reason before this can be recorded.", "Record 4 rows: €151.00 out, €40.00 in")
+            else listOf("11 dic · Non spuntata", "Perché resta fuori?", "1 riga non spuntata ha bisogno di un motivo prima di registrare.",
+                "Registra 4 righe: €151,00 escono, €40,00 entrano")
+        }) { phone, lang -> Import(lang, phone, prepare = ::giroOpen) }
+        val m = statement(profile(Lang.EN), december, "conto-dicembre.csv", ::giroOpen)
+        val v = m.view()!!
+        assertFalse(v.canRecord)
+        assertEquals(1, v.leftUnticked)
+    }
+
+    // SPEC:R16 SPEC:R154
+    @Test
+    fun `Why is it left out offers the four reasons, as statement-set-aside-reason draws it`() =
+        checkScreen(FrameKind(null), texts = { lang ->
+            if (lang == Lang.EN) listOf("Why is it left out?", "GIROCONTO · 11 Dec · −€500.00",
+                "A row set aside moves no money. Its reason is kept, and the row comes back set aside on a later statement.",
+                "Between my own accounts", "To or from another account of yours", "Not mine", "Someone else’s, on a shared account",
+                "Already counted", "You recorded it another way", "Other", "Anything else, with a note")
+            else listOf("Perché resta fuori?", "GIROCONTO · 11 dic · −€500,00", "Tra i miei conti", "Da o verso un altro tuo conto", "Non è mia",
+                "Di un’altra persona, su un conto condiviso", "Già contata", "L’hai registrata in un altro modo", "Altro", "Qualsiasi altra cosa, con una nota")
+        }) { phone, lang -> Import(lang, phone, prepare = ::giroOpen, screen = { m -> Screen.StatementStep(StatementStepKind.REASON, m.k("GIROCONTO")) }) }
+
+    // SPEC:R16 SPEC:R154
+    @Test
+    fun `Other asks a note before Set aside, as statement-set-aside-note draws it`() =
+        checkScreen(FrameKind(null), texts = { lang ->
+            if (lang == Lang.EN) listOf("Other", "Anything else, with a note", "Note", "Set aside €500.00")
+            else listOf("Altro", "Qualsiasi altra cosa, con una nota", "Nota", "Escludi €500,00")
+        }) { phone, lang ->
+            Import(lang, phone, prepare = { m -> giroOpen(m); m.setAside(m.k("GIROCONTO"), SetAsideReason.OTHER, null) },
+                screen = { m -> Screen.StatementStep(StatementStepKind.REASON, m.k("GIROCONTO")) })
+        }
+
+    // SPEC:R16 SPEC:R154 SPEC:R107
+    @Test
+    fun `set aside as between my own accounts, Record is on and names the money set aside`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            if (lang == Lang.EN) listOf("11 Dec · Set aside", "Between my own accounts", "Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside")
+            else listOf("11 dic · Esclusa", "Tra i miei conti", "Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi")
+        }) { phone, lang -> Import(lang, phone, prepare = ::giroAside) }
+        val v = statement(profile(Lang.EN), december, "conto-dicembre.csv", ::giroAside).view()!!
+        assertTrue(v.canRecord)
+        assertEquals(cents("500.00"), v.moneySetAside)
+        assertEquals(1, v.setAside)
+        pcTest {
+            show { Import(Lang.EN, false, prepare = ::giroAside) }
+            for (s in listOf("Set aside", "€500.00")) assertTrue(onAllNodes(hasText(s)).fetchSemanticsNodes().isNotEmpty(), s)
+        }
+    }
+
+    /** `conto-settimana.csv`: a later export overlapping the December one, GIROCONTO set aside by it. */
+    private val week = """Data;Descrizione;Importo;Saldo
+12/12/2026;BAR CENTRALE;-1,20;1.127,80
+11/12/2026;GIROCONTO;-500,00;1.129,00
+09/12/2026;BONIFICO DA M. ROSSI;40,00;1.729,00
+07/12/2026;ATM MILANO;-39,00;1.701,00
+"""
+
+    private fun afterDecember(lang: Lang): ProfileData = profile(lang).let { d ->
+        d.copy(importState = d.importState.copy(
+            importedKeys = listOf("syn:2026-12-12|-1.20|bar centrale", "syn:2026-12-09|40.00|bonifico da m. rossi", "syn:2026-12-07|-39.00|atm milano"),
+            setAside = listOf(KeptSetAside(BankKeys(null, "syn:2026-12-11|-500.00|giroconto"), SetAsideReason.BETWEEN_OWN_ACCOUNTS)),
+        ))
+    }
+
+    // SPEC:R16 SPEC:R154 SPEC:R26
+    @Test
+    fun `a row set aside before arrives set aside, its reason kept, unticked, as statement-set-aside-before draws it`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            if (lang == Lang.EN) listOf("conto-settimana.csv · 7–12 December · 4 rows", "11 Dec · Set aside before: tick to record it", "Between my own accounts",
+                "Nothing to record")
+            else listOf("11 dic · Esclusa in precedenza: spunta per registrarla", "Tra i miei conti", "Niente da registrare")
+        }) { phone, lang ->
+            val d = remember(lang) { afterDecember(lang) }
+            val m = remember(lang) { statement(d, week, "conto-settimana.csv") {} }
+            StatementScreens(m, d, emptyMap(), Screen.StatementImport, today, phone, lang, go = {}, back = {}, nav = PlaceNav.NONE,
+                behind = {}, pickAnother = {}, openWaiting = { _, _ -> })
+        }
+    }
+
+    // SPEC:R154 SPEC:R118
+    @Test
+    fun `turning a suggestion down leaves the row ticked, so no row is unticked without a reason while Record is on`() {
+        val m = statement(profile(Lang.EN), december, "conto-dicembre.csv", ::filed)
+        val k = m.k("BAR")
+        m.notThis(k)
+        val r = m.view()!!.rows.first { it.key == k }
+        assertTrue(r.ticked)
+        assertEquals(0, m.view()!!.leftUnticked)
     }
 
     // --- R153: a payment logged by hand suggested as its bank row's pair ---

@@ -18,6 +18,8 @@ import com.hazia.tesoriere.payments.Part
 import com.hazia.tesoriere.payments.PaymentSource
 import com.hazia.tesoriere.payments.ReceiptLine
 import com.hazia.tesoriere.receipts.PickupMode
+import com.hazia.tesoriere.statements.KeptAccount
+import com.hazia.tesoriere.statements.KeptSetAside
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
@@ -101,6 +103,10 @@ class Converters {
     @TypeConverter fun toParts(s: String): List<Part> = decode(PARTS, s, "parts")
     @TypeConverter fun fromLines(l: List<ReceiptLine>): String = encode(LINES, l)
     @TypeConverter fun toLines(s: String): List<ReceiptLine> = decode(LINES, s, "receipt lines")
+    @TypeConverter fun fromSetAside(l: List<KeptSetAside>): String = encode(SET_ASIDE, l)
+    @TypeConverter fun toSetAside(s: String): List<KeptSetAside> = decode(SET_ASIDE, s, "rows set aside")
+    @TypeConverter fun fromAccounts(l: List<KeptAccount>): String = encode(ACCOUNTS, l)
+    @TypeConverter fun toAccounts(s: String): List<KeptAccount> = decode(ACCOUNTS, s, "bank accounts")
 
     // a payment's bank keys may be none: keys that cannot be read read as none, the import's own
     // kept keys still holding the row (SPEC R26)
@@ -124,3 +130,5 @@ private val STRINGS: KSerializer<List<String>> = ListSerializer(String.serialize
 private val STRING_MAP: KSerializer<Map<String, String>> = MapSerializer(String.serializer(), String.serializer())
 private val PARTS: KSerializer<List<Part>> = ListSerializer(Part.serializer())
 private val LINES: KSerializer<List<ReceiptLine>> = ListSerializer(ReceiptLine.serializer())
+private val SET_ASIDE: KSerializer<List<KeptSetAside>> = ListSerializer(KeptSetAside.serializer())
+private val ACCOUNTS: KSerializer<List<KeptAccount>> = ListSerializer(KeptAccount.serializer())

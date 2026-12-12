@@ -133,10 +133,17 @@ interface Strings {
     val statusRecordedAlready: String
     /** The import's line: the statement file's name (a statement names no bank, SPEC R103), its days and its rows. */
     fun statementLine(file: String, range: String, rows: Int): String
-    /** Record naming the rows, the money out and the money in; a figure at zero, null, is left out (mockups `statement-import`, `statement-paired`). */
-    fun recordRows(n: Int, out: String?, inn: String?): String
-    /** The strip's counts; a count at zero is left out, and all at zero leave it empty (mockups `statement-paired`, `statement-nothing`). */
-    fun statementStrip(ticked: Int, pairs: Int, recorded: Int): String
+    /**
+     * Record naming the rows, the money out, the money in and the money set aside; a figure at zero, null, is
+     * left out (mockups `statement-import`, `statement-paired`, `statement-set-aside-note`).
+     */
+    fun recordRows(n: Int, out: String?, inn: String?, aside: String? = null): String
+    /**
+     * The strip's counts: ticked, pairs waiting, rows left unticked, set aside, the money set aside, set aside
+     * before, recorded already; a count at zero is left out, and all at zero leave it empty (mockups
+     * `statement-paired`, `statement-nothing`, the fifth set's `statement-set-aside*`).
+     */
+    fun statementStrip(ticked: Int, pairs: Int, recorded: Int, unticked: Int = 0, aside: Int = 0, asideMoney: String? = null, asideBefore: Int = 0): String
     fun pairsWithReceipt(store: String, day: String, total: String): String
     fun difference(amount: String): String
     fun suggestionLine(categories: List<String>): String
@@ -168,6 +175,27 @@ interface Strings {
     val loggedByYou: String
     val receiptsSection: String
     val nearDayFirst: String
+    // a row left unticked, set aside with a reason (SPEC R154; mockups `statement-set-aside*`)
+    val statusLeftUnticked: String
+    val statusSetAside: String
+    val statusSetAsideBefore: String
+    val whyLeftOut: String
+    val setAsideExplain: String
+    val reasonOwnAccounts: String
+    val reasonOwnAccountsSub: String
+    val reasonNotMine: String
+    val reasonNotMineSub: String
+    val reasonCounted: String
+    val reasonCountedSub: String
+    val reasonOther: String
+    val reasonOtherSub: String
+    val note: String
+    /** The summary's money set aside, and its count of rows set aside before. */
+    val moneySetAside: String
+    val setAsideBefore: String
+    fun setAsideAmount(amount: String): String
+    /** The note that keeps Record off: how many rows left unticked need a reason; many rows are the builder's count form. */
+    fun rowsNeedReason(n: Int): String
 
     // a payment, the split editor, the ledger
     val newPayment: String

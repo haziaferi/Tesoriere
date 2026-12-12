@@ -119,13 +119,6 @@ object En : Strings {
     override val statusMoneyIn = "Money in, to Savings, not income"
     override val statusRecordedAlready = "Recorded already: tick only to record it again"
     override fun statementLine(file: String, range: String, rows: Int) = "$file · $range · ${n(rows, "row", "rows")}"
-    override fun recordRows(n: Int, out: String?, inn: String?) =
-        "Record ${n(n, "row", "rows")}: " + listOfNotNull(out?.let { "$it out" }, inn?.let { "$it in" }).joinToString(", ")
-    override fun statementStrip(ticked: Int, pairs: Int, recorded: Int) = listOfNotNull(
-        "$ticked ticked".takeIf { ticked > 0 },
-        "${n(pairs, "pair", "pairs")} waiting for you".takeIf { pairs > 0 },
-        "$recorded recorded already".takeIf { recorded > 0 },
-    ).joinToString(" · ")
     override fun pairsWithReceipt(store: String, day: String, total: String) = "Pairs with the $store receipt of $day, $total"
     override fun difference(amount: String) = "Difference $amount"
     override fun suggestionLine(categories: List<String>) = "${categories.joinToString(", ")} · pairing records it now, as one payment"
@@ -154,6 +147,36 @@ object En : Strings {
     override val loggedByYou = "Logged by you"
     override val receiptsSection = "Receipts"
     override val nearDayFirst = "Those near this row’s day come first; any of them can be picked."
+    override val statusLeftUnticked = "Left unticked"
+    override val statusSetAside = "Set aside"
+    override val statusSetAsideBefore = "Set aside before: tick to record it"
+    override val whyLeftOut = "Why is it left out?"
+    override val setAsideExplain = "A row set aside moves no money. Its reason is kept, and the row comes back set aside on a later statement."
+    override val reasonOwnAccounts = "Between my own accounts"
+    override val reasonOwnAccountsSub = "To or from another account of yours"
+    override val reasonNotMine = "Not mine"
+    override val reasonNotMineSub = "Someone else’s, on a shared account"
+    override val reasonCounted = "Already counted"
+    override val reasonCountedSub = "You recorded it another way"
+    override val reasonOther = "Other"
+    override val reasonOtherSub = "Anything else, with a note"
+    override val note = "Note"
+    override val moneySetAside = "Set aside"
+    override val setAsideBefore = "Set aside before"
+    override fun setAsideAmount(amount: String) = "Set aside $amount"
+    override fun rowsNeedReason(n: Int) =
+        "${n(n, "row", "rows")} left unticked ${if (n == 1) "needs" else "need"} a reason before this can be recorded."
+    override fun recordRows(n: Int, out: String?, inn: String?, aside: String?) =
+        "Record ${n(n, "row", "rows")}: " + listOfNotNull(out?.let { "$it out" }, inn?.let { "$it in" }, aside?.let { "$it set aside" }).joinToString(", ")
+    override fun statementStrip(ticked: Int, pairs: Int, recorded: Int, unticked: Int, aside: Int, asideMoney: String?, asideBefore: Int) = listOfNotNull(
+        "$ticked ticked".takeIf { ticked > 0 },
+        "${n(pairs, "pair", "pairs")} waiting for you".takeIf { pairs > 0 },
+        "$unticked left unticked".takeIf { unticked > 0 },
+        "$aside set aside".takeIf { aside > 0 },
+        asideMoney?.let { "$it set aside" },
+        "$asideBefore set aside before".takeIf { asideBefore > 0 },
+        "$recorded recorded already".takeIf { recorded > 0 },
+    ).joinToString(" · ")
 
     override val newPayment = "New payment"
     override val payment = "Payment"

@@ -2160,8 +2160,9 @@ phone-statement-pair-refused	5 Dec · Money in, to Savings, not income	5 dic · 
 phone-statement-pair-refused	AFFITTO DICEMBRE	AFFITTO DICEMBRE
 phone-statement-pair-refused	−€650.00	−€650,00
 phone-statement-pair-refused	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
-phone-statement-pair-refused	3 ticked · 1 pair waiting for you · 1 recorded already	3 spuntate · 1 abbinamento in attesa · 1 già registrata
-phone-statement-pair-refused	Record 3 rows: €51.00 out, €40.00 in	Registra 3 righe: €51,00 escono, €40,00 entrano
+phone-statement-pair-refused	4 ticked · 1 pair waiting for you · 1 recorded already	4 spuntate · 1 abbinamento in attesa · 1 già registrata
+phone-statement-pair-refused	1 row needs a category before this can be recorded.	1 riga ha bisogno di una categoria prima di registrare.
+phone-statement-pair-refused	Record 4 rows: €89.20 out, €40.00 in	Registra 4 righe: €89,20 escono, €40,00 entrano
 phone-statement-paired	12:30	12:30
 phone-statement-paired	Close	Chiudi
 phone-statement-paired	Bank statement	Estratto conto
@@ -2193,8 +2194,9 @@ phone-statement-paired	▾	▾
 phone-statement-paired	AFFITTO DICEMBRE	AFFITTO DICEMBRE
 phone-statement-paired	−€650.00	−€650,00
 phone-statement-paired	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
-phone-statement-paired	2 ticked · 1 recorded already	2 spuntate · 1 già registrata
-phone-statement-paired	Record 2 rows: €51.00 out	Registra 2 righe: €51,00 escono
+phone-statement-paired	3 ticked · 1 recorded already	3 spuntate · 1 già registrata
+phone-statement-paired	1 row needs a category before this can be recorded.	1 riga ha bisogno di una categoria prima di registrare.
+phone-statement-paired	Record 3 rows: €89.20 out	Registra 3 righe: €89,20 escono
 phone-statement-pick-category	12:30	12:30
 phone-statement-pick-category	Close	Chiudi
 phone-statement-pick-category	Category	Categoria
@@ -6355,7 +6357,7 @@ windows-statement-pair-refused	Settings	Impostazioni
 windows-statement-pair-refused	Bank statement	Estratto conto
 windows-statement-pair-refused	movimenti-dicembre.csv · 1–14 December · 6 rows	movimenti-dicembre.csv · 1°–14 dicembre · 6 righe
 windows-statement-pair-refused	Close	Chiudi
-windows-statement-pair-refused	Record 3 rows: €51.00 out, €40.00 in	Registra 3 righe: €51,00 escono, €40,00 entrano
+windows-statement-pair-refused	Record 4 rows: €89.20 out, €40.00 in	Registra 4 righe: €89,20 escono, €40,00 entrano
 windows-statement-pair-refused	COOP VIA ROMA 0412	COOP VIA ROMA 0412
 windows-statement-pair-refused	−€48.70	−€48,70
 windows-statement-pair-refused	14 Dec · Pair suggested	14 dic · Abbinamento suggerito
@@ -6395,15 +6397,16 @@ windows-statement-pair-refused	−€650.00	−€650,00
 windows-statement-pair-refused	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
 windows-statement-pair-refused	This statement	Questo estratto
 windows-statement-pair-refused	To record, ticked	Da registrare, spuntate
-windows-statement-pair-refused	3	3
+windows-statement-pair-refused	4	4
 windows-statement-pair-refused	Money out	In uscita
-windows-statement-pair-refused	€51.00	€51,00
+windows-statement-pair-refused	€89.20	€89,20
 windows-statement-pair-refused	Money in, to Savings	In entrata, nei Risparmi
 windows-statement-pair-refused	€40.00	€40,00
 windows-statement-pair-refused	Pairs waiting for you	Abbinamenti in attesa
 windows-statement-pair-refused	1	1
 windows-statement-pair-refused	Recorded already	Già registrate
 windows-statement-pair-refused	1	1
+windows-statement-pair-refused	1 row needs a category before this can be recorded.	1 riga ha bisogno di una categoria prima di registrare.
 windows-statement-paired	T	T
 windows-statement-paired	This month	Questo mese
 windows-statement-paired	Ledger	Registro
@@ -6413,7 +6416,7 @@ windows-statement-paired	Settings	Impostazioni
 windows-statement-paired	Bank statement	Estratto conto
 windows-statement-paired	movimenti-dicembre.csv · 1–14 December · 6 rows	movimenti-dicembre.csv · 1°–14 dicembre · 6 righe
 windows-statement-paired	Close	Chiudi
-windows-statement-paired	Record 2 rows: €51.00 out	Registra 2 righe: €51,00 escono
+windows-statement-paired	Record 3 rows: €89.20 out	Registra 3 righe: €89,20 escono
 windows-statement-paired	COOP VIA ROMA 0412	COOP VIA ROMA 0412
 windows-statement-paired	−€48.70	−€48,70
 windows-statement-paired	14 Dec · Paired: recorded as one payment	14 dic · Abbinato: registrato come un solo pagamento
@@ -6443,13 +6446,14 @@ windows-statement-paired	−€650.00	−€650,00
 windows-statement-paired	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
 windows-statement-paired	This statement	Questo estratto
 windows-statement-paired	To record, ticked	Da registrare, spuntate
-windows-statement-paired	2	2
+windows-statement-paired	3	3
 windows-statement-paired	Money out	In uscita
-windows-statement-paired	€51.00	€51,00
+windows-statement-paired	€89.20	€89,20
 windows-statement-paired	Paired	Abbinate
 windows-statement-paired	1	1
 windows-statement-paired	Recorded already	Già registrate
 windows-statement-paired	1	1
+windows-statement-paired	1 row needs a category before this can be recorded.	1 riga ha bisogno di una categoria prima di registrare.
 windows-statement-pick-category	T	T
 windows-statement-pick-category	This month	Questo mese
 windows-statement-pick-category	Ledger	Registro

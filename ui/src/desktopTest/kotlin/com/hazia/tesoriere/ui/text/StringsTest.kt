@@ -166,10 +166,10 @@ class StringsTest {
     @Test
     fun `strings of the statement's states, Pair by hand and the waiting receipt's review read as the fourth set of mockups`() {
         // a figure at zero left out (mockup `statement-paired`), and every count at zero but one (mockup `statement-nothing`)
-        both(En.recordRows(2, m(5100, Lang.EN), null), It.recordRows(2, m(5100, Lang.IT), null))
-        both(En.statementStrip(2, 0, 1), It.statementStrip(2, 0, 1))
+        both(En.recordRows(3, m(8920, Lang.EN), null), It.recordRows(3, m(8920, Lang.IT), null))
+        both(En.statementStrip(3, 0, 1), It.statementStrip(3, 0, 1))
         both(En.statementStrip(0, 0, 6), It.statementStrip(0, 0, 6))
-        both(En.statementStrip(3, 1, 1), It.statementStrip(3, 1, 1))
+        both(En.statementStrip(4, 1, 1), It.statementStrip(4, 1, 1))
         both(En.rowsNeedCategory(1), It.rowsNeedCategory(1))
         both(En.categoryDeletedSince(listOf("Household"), m(535, Lang.EN)), It.categoryDeletedSince(listOf("Casa"), m(535, Lang.IT)))
         both(En.pairByHandNote("6", "9 December", m(50, Lang.EN)), It.pairByHandNote("6", "9 dicembre", m(50, Lang.IT)))
@@ -292,6 +292,20 @@ class StringsTest {
         assertTrue(functions.size > 30, "found ${functions.size} functions")
         val untested = functions - tested
         assertTrue(untested.isEmpty(), "no line of StringsTest checks: $untested")
+    }
+
+    // SPEC:R07 SPEC:R16 SPEC:R153 SPEC:R154
+    @Test
+    fun `strings of the statement checks read as the fifth set of mockups`() {
+        both(En.loggedSuggestionLine(listOf("Eating out")), It.loggedSuggestionLine(listOf("Ristoranti")))
+        both(En.rowsNeedReason(1), It.rowsNeedReason(1))
+        both(En.setAsideAmount(m(50000, Lang.EN)), It.setAsideAmount(m(50000, Lang.IT)))
+        both(En.recordRows(4, m(15100, Lang.EN), m(4000, Lang.EN), m(50000, Lang.EN)), It.recordRows(4, m(15100, Lang.IT), m(4000, Lang.IT), m(50000, Lang.IT)))
+        both(En.recordRows(4, m(15100, Lang.EN), m(4000, Lang.EN), null), It.recordRows(4, m(15100, Lang.IT), m(4000, Lang.IT), null))
+        both(En.statementStrip(4, 0, 1, 0, 1, null, 0), It.statementStrip(4, 0, 1, 0, 1, null, 0))
+        both(En.statementStrip(4, 0, 1, 1, 0, null, 0), It.statementStrip(4, 0, 1, 1, 0, null, 0))
+        both(En.statementStrip(0, 0, 3, 0, 0, null, 1), It.statementStrip(0, 0, 3, 0, 0, null, 1))
+        both(En.statementStrip(4, 0, 1, 0, 0, m(1000, Lang.EN), 0), It.statementStrip(4, 0, 1, 0, 0, m(1000, Lang.IT), 0))
     }
 
     // SPEC:R07

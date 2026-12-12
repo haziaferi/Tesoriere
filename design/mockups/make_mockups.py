@@ -1628,18 +1628,22 @@ def statement_pick_category():
 
 
 def statement_paired():
-    """After Pair and Not this: a paired row, a suggestion turned down, a recurring expense's row; parts at zero left out."""
+    """After Pair and Not this: a paired row, a suggestion turned down, a recurring expense's row; parts at zero left out.
+    The row turned down stays ticked and asks its category, so no row is left unticked without a reason (R154; owner, 2026-12-12)."""
     rows = "".join([
         bank(False, t("14 Dec", "14 dic"), "COOP VIA ROMA 0412", -48.70, t("Paired: recorded as one payment", "Abbinato: registrato come un solo pagamento"), kind="pair"),
-        bank(False, t("10 Dec", "10 dic"), "ESSELUNGA MI 22", -38.20, TO_RECORD(), pair_hand=True, filed=""),
+        bank(True, t("10 Dec", "10 dic"), "ESSELUNGA MI 22", -38.20, TO_RECORD(), pair_hand=True, filed=""),
         bank(True, t("9 Dec", "9 dic"), "FARMACIA CENTRALE", -12.00, TO_RECORD(), pair_hand=True, filed=t("Health", "Salute")),
         bank(False, t("8 Dec", "8 dic"), "TIM S.P.A.", -29.90, t("Recurring expense, paid already: tick only to record it again", "Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo")),
         bank(True, t("7 Dec", "7 dic"), "ATM MILANO", -39.00, TO_RECORD(), pair_hand=True, filed=t("Transport", "Trasporti")),
         bank(False, t("1 Dec", "1° dic"), "AFFITTO DICEMBRE", -650.00, DUP(), kind="dup"),
     ])
-    conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 2 rows: €51.00 out", "Registra 2 righe: €51,00 escono")}</button>'
-    return statement_screen(rows, t("2 ticked · 1 recorded already", "2 spuntate · 1 già registrata"), conf,
-                            [(S_TICKED(), "2"), (S_OUT(), eur(51.00)), (t("Paired", "Abbinate"), "1"), (S_DONE(), "1")])
+    # its own purpose: the Italian label fits one line, so it is shorter than the off Record of `statement-filing`
+    conf = (f'<button class="primary off" aria-disabled="true" data-purpose="import/confirm-off-paired">'
+            f'{t("Record 3 rows: €89.20 out", "Registra 3 righe: €89,20 escono")}</button>')
+    return statement_screen(rows, t("3 ticked · 1 recorded already", "3 spuntate · 1 già registrata"), conf,
+                            [(S_TICKED(), "3"), (S_OUT(), eur(89.20)), (t("Paired", "Abbinate"), "1"), (S_DONE(), "1")],
+                            note=t("1 row needs a category before this can be recorded.", "1 riga ha bisogno di una categoria prima di registrare."))
 
 
 def statement_pair_refused():
@@ -1654,15 +1658,19 @@ def statement_pair_refused():
     gone = f'<div class="sugg" data-ctx="gone">{t("This pair can no longer be recorded.", "Questo abbinamento non si può più registrare.")}</div>'
     rows = "".join([
         bank(False, t("14 Dec", "14 dic"), "COOP VIA ROMA 0412", -48.70, t("Pair suggested", "Abbinamento suggerito"), sugg, kind="pair"),
-        bank(False, t("10 Dec", "10 dic"), "ESSELUNGA MI 22", -38.20, TO_RECORD(), gone, pair_hand=True, filed=""),
+        bank(True, t("10 Dec", "10 dic"), "ESSELUNGA MI 22", -38.20, TO_RECORD(), gone, pair_hand=True, filed=""),
         bank(True, t("9 Dec", "9 dic"), "FARMACIA CENTRALE", -12.00, TO_RECORD(), pair_hand=True, filed=t("Health", "Salute")),
         bank(True, t("7 Dec", "7 dic"), "ATM MILANO", -39.00, TO_RECORD(), pair_hand=True, filed=t("Transport", "Trasporti")),
         bank(True, t("5 Dec", "5 dic"), "BONIFICO DA M. ROSSI", 40.00, t("Money in, to Savings, not income", "Entrata nei Risparmi, non reddito")),
         bank(False, t("1 Dec", "1° dic"), "AFFITTO DICEMBRE", -650.00, DUP(), kind="dup"),
     ])
-    conf = f'<button class="primary cut" data-drawn data-purpose="import/confirm">{t("Record 3 rows: €51.00 out, €40.00 in", "Registra 3 righe: €51,00 escono, €40,00 entrano")}</button>'
-    return statement_screen(rows, t("3 ticked · 1 pair waiting for you · 1 recorded already", "3 spuntate · 1 abbinamento in attesa · 1 già registrata"), conf,
-                            [(S_TICKED(), "3"), (S_OUT(), eur(51.00)), (S_IN(), eur(40.00)), (S_PAIRS(), "1"), (S_DONE(), "1")])
+    # the row whose pair is gone stays ticked and asks its category (R154; owner, 2026-12-12); its own purpose, as
+    # the Italian label wraps taller than the off Record of `statement-filing`
+    conf = (f'<button class="primary off" aria-disabled="true" data-purpose="import/confirm-off-gone">'
+            f'{t("Record 4 rows: €89.20 out, €40.00 in", "Registra 4 righe: €89,20 escono, €40,00 entrano")}</button>')
+    return statement_screen(rows, t("4 ticked · 1 pair waiting for you · 1 recorded already", "4 spuntate · 1 abbinamento in attesa · 1 già registrata"), conf,
+                            [(S_TICKED(), "4"), (S_OUT(), eur(89.20)), (S_IN(), eur(40.00)), (S_PAIRS(), "1"), (S_DONE(), "1")],
+                            note=t("1 row needs a category before this can be recorded.", "1 riga ha bisogno di una categoria prima di registrare."))
 
 
 def statement_nothing():

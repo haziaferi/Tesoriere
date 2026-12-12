@@ -16,6 +16,8 @@ import com.hazia.tesoriere.receipts.Receipts
 import com.hazia.tesoriere.statements.BankRow
 import com.hazia.tesoriere.statements.ReviewRow
 import com.hazia.tesoriere.statements.RowStatus
+import com.hazia.tesoriere.statements.SetAside
+import com.hazia.tesoriere.statements.SetAsideReason
 import com.hazia.tesoriere.statements.StatementImport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -31,7 +33,11 @@ enum class StatementStep { READING, NO_ROWS, REVIEW }
  * a pair suggested, or one whose difference is to be filed first; paired, recorded as one payment;
  * to record; money in; recorded already; a recurring expense paid already.
  */
-enum class RowLook { PAIR_SUGGESTED, PAIR_DIFFERENCE, PAIRED, TO_RECORD, MONEY_IN, RECORDED_ALREADY, RECURRING }
+enum class RowLook {
+    PAIR_SUGGESTED, PAIR_DIFFERENCE, PAIRED, TO_RECORD, MONEY_IN, RECORDED_ALREADY, RECURRING,
+    /** Left unticked with no reason yet, set aside with one, and set aside by an earlier review (SPEC R154). */
+    LEFT_UNTICKED, SET_ASIDE, SET_ASIDE_BEFORE,
+}
 
 /**
  * The receipt's payment a row pairs with, as its box shows it (SPEC R37, R39, R118, R119): its
@@ -74,6 +80,9 @@ data class RowView(
     val pairByHand: Boolean,
     val box: PairBox?,
     val gone: Boolean,
+    /** A row left unticked shows the reason's field in place of File under (SPEC R154), with [reason] given, if any. */
+    val reasonField: Boolean = false,
+    val reason: SetAside? = null,
 )
 
 /**
@@ -98,6 +107,11 @@ data class StatementView(
     val writing: Boolean,
     /** Category names by id. */
     val names: Map<String, String>,
+    /** The money set aside in this review, the rows left unticked with no reason, those set aside, and those set aside before (SPEC R154). */
+    val moneySetAside: Money = 0,
+    val leftUnticked: Int = 0,
+    val setAside: Int = 0,
+    val setAsideBefore: Int = 0,
 )
 
 /**
@@ -152,6 +166,8 @@ class StatementModel(
         val replacement: String? = null,
         val hand: String? = null,
         val rejected: Boolean = false,
+        /** Ticked or unticked by hand, as a row whose pair is gone keeps it. */
+        val ticked: Boolean? = null,
     )
 
     private var held by mutableStateOf<Map<String, Held>>(emptyMap())
@@ -277,17 +293,26 @@ class StatementModel(
         held = held + (key to change(held[key] ?: Held()))
     }
 
-    fun tick(key: String, on: Boolean) = change(key) { it.copy(include = on) }
+    fun tick(key: String, on: Boolean) {
+        change(key) { it.copy(include = on) }
+        hold(key) { it.copy(ticked = on) }
+    }
 
     /** The row filed under [categoryId], one part from Savings (SPEC R107; PR E files every outflow so). */
     fun file(key: String, categoryId: String) = change(key) { r -> r.copy(draft = StatementImport.draft(r.row, listOf(Part(categoryId, -r.row.amount)))) }
 
-    /** Not this: the row names no pair from now on, to record alone (SPEC R118). */
+    /**
+     * Not this: the row names no pair from now on, to record alone (SPEC R118), and is ticked, as a
+     * row to record arrives, so no row is left unticked without a reason (SPEC R154; owner, 2026-12-12).
+     */
     fun notThis(key: String) {
         if (writing || done) return
-        change(key) { it.copy(pairPaymentId = null) }
+        change(key) { it.copy(pairPaymentId = null, include = true) }
         hold(key) { Held(rejected = true) }
     }
+
+    /** The row under [key], left unticked, set aside with [reason] and [note] (SPEC R154). */
+    fun setAside(key: String, reason: SetAsideReason, note: String?) = change(key) { it.copy(setAside = SetAside(reason, note)) }
 
     fun fileDifference(key: String, categoryId: String) = hold(key) { it.copy(differenceCategory = categoryId) }
 
@@ -456,8 +481,9 @@ class StatementModel(
         val v = looks[i]
         when {
             v.look == RowLook.PAIRED -> r
-            v.gone -> r.copy(pairPaymentId = null)
-            held[keys[i]]?.hand != null -> r.copy(include = false)
+            v.gone -> r.copy(pairPaymentId = null, include = v.ticked == true)
+            // left out until it pairs, naming the receipt picked, so it records nothing and needs no reason (SPEC R154)
+            held[keys[i]]?.hand != null -> r.copy(include = false, pairPaymentId = r.pairPaymentId ?: held[keys[i]]?.hand)
             else -> r
         }
     }
@@ -527,28 +553,43 @@ class StatementModel(
             looks[i].look != RowLook.PAIRED && r.include && r.pairPaymentId == null && r.row.amount < 0 && r.payoffAccountId == null &&
                 (r.draft?.parts?.any { it.categoryId !in live } ?: true)
         }
-        val can = sum.count > 0 && need == 0 && !writing && StatementImport.canConfirm(d, eff)
+        // a review that only sets rows aside still keeps their reasons (SPEC R154)
+        val can = (sum.count > 0 || sum.moneySetAside > 0) && need == 0 && !writing && StatementImport.canConfirm(d, eff)
         return StatementView(
             name, rows.minOf { it.row.date }, rows.maxOf { it.row.date }, looks, sum.count, sum.moneyOut, sum.moneyIn,
             looks.count { it.box != null }, looks.count { it.look == RowLook.PAIRED },
             looks.count { it.look == RowLook.RECORDED_ALREADY && !it.ticked }, need, can, writing, names,
+            moneySetAside = sum.moneySetAside, leftUnticked = StatementImport.rowsNeedingReason(eff),
+            setAside = looks.count { it.look == RowLook.SET_ASIDE }, setAsideBefore = looks.count { it.look == RowLook.SET_ASIDE_BEFORE },
         )
     }
 
     private fun look(d: ProfileData, key: String, r: ReviewRow, rows: List<ReviewRow>): RowView {
         val out = r.row.amount < 0
         val category = r.draft?.parts?.singleOrNull()?.categoryId
-        fun plain(look: RowLook, gone: Boolean = false) = RowView(
-            key, r.row, look, r.include, r.include, r.status == RowStatus.DUPLICATE, category,
-            field = out && (look == RowLook.TO_RECORD || r.include), pairByHand = look == RowLook.TO_RECORD, box = null, gone = gone,
-        )
+        fun plain(look: RowLook, gone: Boolean = false, inc: Boolean = r.include): RowView {
+            // a row to record or of money in left unticked is set aside, and asks its reason in place of a category (SPEC R154)
+            val aside = !inc && r.status in ASIDEABLE
+            val shown = when {
+                !aside -> look
+                r.status == RowStatus.SET_ASIDE -> RowLook.SET_ASIDE_BEFORE
+                r.setAside?.complete == true -> RowLook.SET_ASIDE
+                else -> RowLook.LEFT_UNTICKED
+            }
+            return RowView(
+                key, r.row, shown, inc, inc, r.status == RowStatus.DUPLICATE, category,
+                field = out && !aside && (look == RowLook.TO_RECORD || inc), pairByHand = shown == RowLook.TO_RECORD, box = null, gone = gone,
+                reasonField = aside, reason = r.setAside,
+            )
+        }
         if (r.status == RowStatus.DUPLICATE) return plain(RowLook.RECORDED_ALREADY)
         if (!out) return plain(RowLook.MONEY_IN)
         if (paired(d, r)) return RowView(key, r.row, RowLook.PAIRED, null, false, false, null, false, false, null, false)
         val (pid, diff, repl) = pairing(d, key, r) ?: return plain(if (r.status == RowStatus.RECURRING) RowLook.RECURRING else RowLook.TO_RECORD)
         val problem = Pairing.bankPairProblem(d, pid, r, diff, rows, repl)
         val p = d.payments.firstOrNull { it.id == pid }
-        if (p == null || problem !in OPEN) return plain(RowLook.TO_RECORD, gone = true)
+        // a pair gone is a row to record, ticked as one arrives unless unticked by hand (SPEC R154)
+        if (p == null || problem !in OPEN) return plain(RowLook.TO_RECORD, gone = true, inc = held[key]?.ticked ?: true)
         val live = d.categories.mapTo(HashSet()) { it.id }
         val own = p.parts.filter { !it.difference }
         val missing = own.filter { it.categoryId !in live }
@@ -566,6 +607,9 @@ class StatementModel(
         const val MAX_ROWS = 2_000
 
         private val OFX = Regex("<OFX>", RegexOption.IGNORE_CASE)
+
+        /** The statuses whose row, left unticked, is set aside (SPEC R154): a pair only once turned down or gone. */
+        private val ASIDEABLE = setOf(RowStatus.READY, RowStatus.INCOMING, RowStatus.PAIR, RowStatus.SET_ASIDE)
 
         /** The pairing problems a box shows and waits on: none, a category gone to give, a difference to file (SPEC R39, R119). */
         private val OPEN = setOf(null, PairProblem.CATEGORY_MISSING, PairProblem.DIFFERENCE_UNFILED)

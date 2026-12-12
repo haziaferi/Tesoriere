@@ -139,13 +139,6 @@ object It : Strings {
     override val statusMoneyIn = "Entrata nei Risparmi, non reddito"
     override val statusRecordedAlready = "Già registrato: spunta solo per registrarlo di nuovo"
     override fun statementLine(file: String, range: String, rows: Int) = "$file · $range · ${n(rows, "riga", "righe")}"
-    override fun recordRows(n: Int, out: String?, inn: String?) =
-        "Registra ${n(n, "riga", "righe")}: " + listOfNotNull(out?.let { "$it escono" }, inn?.let { "$it entrano" }).joinToString(", ")
-    override fun statementStrip(ticked: Int, pairs: Int, recorded: Int) = listOfNotNull(
-        n(ticked, "spuntata", "spuntate").takeIf { ticked > 0 },
-        "${n(pairs, "abbinamento", "abbinamenti")} in attesa".takeIf { pairs > 0 },
-        n(recorded, "già registrata", "già registrate").takeIf { recorded > 0 },
-    ).joinToString(" · ")
     override val statusPaired = "Abbinato: registrato come un solo pagamento"
     override val statusRecurring = "Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo"
     override val paired = "Abbinate"
@@ -177,6 +170,36 @@ object It : Strings {
     override val loggedByYou = "Inseriti da te"
     override val receiptsSection = "Scontrini"
     override val nearDayFirst = "Prima quelli vicini al giorno della riga; se ne può scegliere uno qualsiasi."
+    override val statusLeftUnticked = "Non spuntata"
+    override val statusSetAside = "Esclusa"
+    override val statusSetAsideBefore = "Esclusa in precedenza: spunta per registrarla"
+    override val whyLeftOut = "Perché resta fuori?"
+    override val setAsideExplain = "Una riga esclusa non sposta denaro. Il motivo viene conservato, e la riga torna esclusa in un estratto successivo."
+    override val reasonOwnAccounts = "Tra i miei conti"
+    override val reasonOwnAccountsSub = "Da o verso un altro tuo conto"
+    override val reasonNotMine = "Non è mia"
+    override val reasonNotMineSub = "Di un’altra persona, su un conto condiviso"
+    override val reasonCounted = "Già contata"
+    override val reasonCountedSub = "L’hai registrata in un altro modo"
+    override val reasonOther = "Altro"
+    override val reasonOtherSub = "Qualsiasi altra cosa, con una nota"
+    override val note = "Nota"
+    override val moneySetAside = "Escluse"
+    override val setAsideBefore = "Escluse in precedenza"
+    override fun setAsideAmount(amount: String) = "Escludi $amount"
+    override fun rowsNeedReason(n: Int) =
+        "${n(n, "riga non spuntata", "righe non spuntate")} ${if (n == 1) "ha" else "hanno"} bisogno di un motivo prima di registrare."
+    override fun recordRows(n: Int, out: String?, inn: String?, aside: String?) =
+        "Registra ${n(n, "riga", "righe")}: " + listOfNotNull(out?.let { "$it escono" }, inn?.let { "$it entrano" }, aside?.let { "$it esclusi" }).joinToString(", ")
+    override fun statementStrip(ticked: Int, pairs: Int, recorded: Int, unticked: Int, aside: Int, asideMoney: String?, asideBefore: Int) = listOfNotNull(
+        n(ticked, "spuntata", "spuntate").takeIf { ticked > 0 },
+        "${n(pairs, "abbinamento", "abbinamenti")} in attesa".takeIf { pairs > 0 },
+        n(unticked, "non spuntata", "non spuntate").takeIf { unticked > 0 },
+        n(aside, "esclusa", "escluse").takeIf { aside > 0 },
+        asideMoney?.let { "$it esclusi" },
+        n(asideBefore, "esclusa in precedenza", "escluse in precedenza").takeIf { asideBefore > 0 },
+        n(recorded, "già registrata", "già registrate").takeIf { recorded > 0 },
+    ).joinToString(" · ")
 
     override val newPayment = "Nuovo pagamento"
     override val payment = "Pagamento"

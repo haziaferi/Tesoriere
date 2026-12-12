@@ -35,6 +35,7 @@ import com.hazia.tesoriere.engine.ymKey
 import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.payments.Spent
 import com.hazia.tesoriere.receipts.ReceiptFile
+import com.hazia.tesoriere.statements.SetAsideReason
 import com.hazia.tesoriere.ui.components.CategoryChoice
 import com.hazia.tesoriere.ui.components.CategoryPicker
 import com.hazia.tesoriere.ui.components.ConfirmDialog
@@ -91,6 +92,8 @@ data class StatementActions(
     val difference: (String) -> Unit,
     val replace: (String) -> Unit,
     val nav: PlaceNav,
+    /** A row left unticked: its reason's field opens the reasons (SPEC R154). */
+    val reason: (String) -> Unit = {},
 )
 
 /**
@@ -138,6 +141,7 @@ fun StatementScreens(
         difference = { go(Screen.StatementStep(StatementStepKind.DIFFERENCE, it)) },
         replace = { go(Screen.StatementStep(StatementStepKind.REPLACE, it)) },
         nav = nav,
+        reason = { go(Screen.StatementStep(StatementStepKind.REASON, it)) },
     )
     val panel: (@Composable () -> Unit)? = step?.let { s ->
         { StatementStepPanel(s, v, m, d, today, phone, lang, back, openWaiting, waiting) }
@@ -176,9 +180,14 @@ fun StatementImportScreen(
 ) {
     val s = LocalStrings.current
     val line = Named.of { n -> s.statementLine(n(v.name), DateText.range(v.from, v.to, lang), v.rows.size) }
-    val note = if (v.needCategory > 0) s.rowsNeedCategory(v.needCategory) else null
-    val label = if (v.count == 0) s.nothingToRecord
-    else s.recordRows(v.count, MoneyText.format(v.moneyOut, lang).takeIf { v.moneyOut != 0L }, MoneyText.format(v.moneyIn, lang).takeIf { v.moneyIn != 0L })
+    val note = when {
+        v.needCategory > 0 -> s.rowsNeedCategory(v.needCategory)
+        v.leftUnticked > 0 -> s.rowsNeedReason(v.leftUnticked)
+        else -> null
+    }
+    val label = if (v.count == 0 && v.moneySetAside == 0L) s.nothingToRecord
+    else s.recordRows(v.count, MoneyText.format(v.moneyOut, lang).takeIf { v.moneyOut != 0L }, MoneyText.format(v.moneyIn, lang).takeIf { v.moneyIn != 0L },
+        MoneyText.format(v.moneySetAside, lang).takeIf { v.moneySetAside != 0L })
     val record: @Composable () -> Unit = { PrimaryAction(label, v.canRecord, Modifier.testTag("record"), on.record) }
     val rows: @Composable (Modifier) -> Unit = { mod ->
         LazyColumn(mod) {
@@ -186,7 +195,7 @@ fun StatementImportScreen(
         }
     }
     if (phone) {
-        val strip = s.statementStrip(v.count, v.pairsWaiting, v.recordedAlready)
+        val strip = s.statementStrip(v.count, v.pairsWaiting, v.recordedAlready, v.leftUnticked, v.setAside, null, v.setAsideBefore)
         PhoneFrame(
             s.bankStatement, line, HeaderAction(s.close, "close", !v.writing, on.close), emptyList(), null, {},
             { Txt(strip, TesoriereType.small, modifier = Modifier.weight(1f).testTag("strip-text")) },
@@ -222,6 +231,8 @@ private fun Summary(v: StatementView, lang: Lang, note: String?) {
         if (v.count > 0) FigureRow(s.toRecordTicked, "${v.count}")
         if (v.moneyOut != 0L) FigureRow(s.moneyOut, MoneyText.format(v.moneyOut, lang))
         if (v.moneyIn != 0L) FigureRow(s.moneyInToSavings, MoneyText.format(v.moneyIn, lang))
+        if (v.moneySetAside != 0L) FigureRow(s.moneySetAside, MoneyText.format(v.moneySetAside, lang))
+        if (v.setAsideBefore > 0) FigureRow(s.setAsideBefore, "${v.setAsideBefore}")
         if (v.pairsWaiting > 0) FigureRow(s.pairsWaiting, "${v.pairsWaiting}")
         if (v.paired > 0) FigureRow(s.paired, "${v.paired}")
         if (v.recordedAlready > 0) FigureRow(s.recordedAlready, "${v.recordedAlready}")
@@ -237,6 +248,17 @@ private fun status(s: Strings, look: RowLook): String = when (look) {
     RowLook.MONEY_IN -> s.statusMoneyIn
     RowLook.RECORDED_ALREADY -> s.statusRecordedAlready
     RowLook.RECURRING -> s.statusRecurring
+    RowLook.LEFT_UNTICKED -> s.statusLeftUnticked
+    RowLook.SET_ASIDE -> s.statusSetAside
+    RowLook.SET_ASIDE_BEFORE -> s.statusSetAsideBefore
+}
+
+/** A reason's name (SPEC R154; mockups `statement-set-aside-reason`): File incomplete is never a row's. */
+internal fun reasonName(s: Strings, r: SetAsideReason): String = when (r) {
+    SetAsideReason.BETWEEN_OWN_ACCOUNTS -> s.reasonOwnAccounts
+    SetAsideReason.NOT_MINE -> s.reasonNotMine
+    SetAsideReason.ALREADY_COUNTED -> s.reasonCounted
+    SetAsideReason.OTHER, SetAsideReason.FILE_INCOMPLETE -> s.reasonOther
 }
 
 /** A bank row's own line: `FARMACIA CENTRALE · 9 Dec · −€12.00` (mockups `statement-pick-category`, `pair-by-hand`). */
@@ -266,6 +288,9 @@ private fun BankRowItem(r: RowView, v: StatementView, lang: Lang, on: StatementA
                 )
                 if (r.field) {
                     Field(r.categoryId?.let(v.names::get) ?: s.fileUnder, Modifier.padding(top = 8.dp).testTag("file-under"), enabled) { on.category(r.key) }
+                }
+                if (r.reasonField) {
+                    Field(r.reason?.let { reasonName(s, it.reason) } ?: s.whyLeftOut, Modifier.padding(top = 8.dp).testTag("reason"), enabled) { on.reason(r.key) }
                 }
             }
         }
@@ -368,6 +393,10 @@ private fun StatementStepPanel(
             val b = r.box?.takeIf { it.missing.isNotEmpty() } ?: return Gone(close)
             CategoryPicker(choices, b.replacementCategoryId, rowLine(s, r, lang), phone, lang,
                 onPick = { m.replace(r.key, it); close() }, onNew = null, onClose = close, width = width)
+        }
+        StatementStepKind.REASON -> {
+            if (!r.reasonField) return Gone(close)
+            Reasons(m, r, phone, lang, width, close)
         }
         StatementStepKind.PAIR_BY_HAND -> {
             if (!r.pairByHand) return Gone(close)

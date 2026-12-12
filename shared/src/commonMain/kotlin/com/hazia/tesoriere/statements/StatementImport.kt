@@ -82,8 +82,11 @@ import kotlin.math.abs
 /** One parsed statement row. [amount] is signed: negative is money out. */
 data class BankRow(val date: LocalDate, val amount: Money, val description: String, val fitid: String?)
 
-/** What the review thinks of a row (SPEC R107). PAIR: suggested as a receipt payment's pair (SPEC R37, R118). */
-enum class RowStatus { READY, INCOMING, DUPLICATE, RECURRING, PAIR }
+/**
+ * What the review thinks of a row (SPEC R107). PAIR: suggested as a receipt payment's pair, or a
+ * payment logged by hand's (SPEC R37, R118, R153); SET_ASIDE: set aside by an earlier review (SPEC R154).
+ */
+enum class RowStatus { READY, INCOMING, DUPLICATE, RECURRING, PAIR, SET_ASIDE }
 
 /**
  * A row in the review: what the app thinks, and what the user starts with. A ticked outflow is
@@ -127,13 +130,25 @@ data class ReviewRow(
      * the keys since, restored from the Trash say, stands for one of them and records no row.
      */
     val unheldAtReview: Int = 0,
+    /**
+     * Why the row is left unticked (SPEC R154): the reason the user gave, or, on a `SET_ASIDE` row,
+     * the one an earlier review kept, which ticking it releases. Null while none is given.
+     */
+    val setAside: SetAside? = null,
+    /**
+     * A row the file lacks, added by hand where its balances break after the file's row [addedAt]
+     * (SPEC R152), or, set aside as File incomplete, the difference itself (SPEC R154): it holds no
+     * bank keys, and its payment is marked as added by hand. Null for the file's own rows.
+     */
+    val addedAt: BankRow? = null,
 )
 
 /**
- * What the review's Confirm names (SPEC R107): how many ticked rows it records, and the money out
- * and the money in apart, each a positive figure. How it reads is the design pass's (SPEC R16).
+ * What the review's Confirm names (SPEC R107): how many ticked rows it records, and the money out,
+ * the money in and the money set aside (SPEC R154) apart, each a positive figure. How it reads is
+ * the design pass's (SPEC R16).
  */
-data class ConfirmSummary(val count: Int, val moneyOut: Money, val moneyIn: Money)
+data class ConfirmSummary(val count: Int, val moneyOut: Money, val moneyIn: Money, val moneySetAside: Money = 0)
 
 object StatementImport {
 
@@ -580,14 +595,17 @@ object StatementImport {
             Recurring.dueDatesBetween(e, from, to).any { due -> -r.amount == e.amount || held(due) } ||
                 rows.map { it.date }.filter { it >= from && it <= to }.distinct().any { held(it) }
         }
-        // money out not recorded yet may be a receipt payment's pair (SPEC R118)
-        val pairs = Pairing.suggest(d, rows, rows.indices.filterTo(HashSet()) { i -> rows[i].amount < 0 && i !in recorded })
+        val aside = setAsideRows(d, rowKeys, recorded)
+        // money out not recorded yet nor set aside may be a receipt payment's pair (SPEC R118, R153)
+        val pairs = Pairing.suggest(d, rows, rows.indices.filterTo(HashSet()) { i -> rows[i].amount < 0 && i !in recorded && i !in aside })
         return rows.mapIndexed { i, r ->
             val keys = rowKeys[i]
             val payee = normalisePayee(r.description)
             val pw = words(payee)
             val status = when {
                 i in recorded -> RowStatus.DUPLICATE
+                // set aside by an earlier review: counted as recorded, and arriving set aside (SPEC R26, R154)
+                i in aside -> RowStatus.SET_ASIDE
                 r.amount > 0 -> RowStatus.INCOMING
                 i in pairs -> RowStatus.PAIR
                 named(r, pw) -> RowStatus.RECURRING
@@ -607,9 +625,38 @@ object StatementImport {
                 include = status == RowStatus.READY || status == RowStatus.INCOMING,
                 draft = rule?.let { draft(r, listOf(Part(it, -r.amount))) },
                 payoffAccountId = null, pairPaymentId = pairs[i], heldAtReview = heldBy(keys), unheldAtReview = unheld(keys),
+                setAside = aside[i]?.let { SetAside(it.reason, it.note) },
             )
         }.sortedByDescending { it.row.date }
     }
+
+    /**
+     * The rows of a statement an earlier review set aside (SPEC R154, R26), indices into [rowKeys] to
+     * what was kept: each kept row taken once, by [sameRow], in the statement's order, among the rows
+     * not recorded already, so of two equal rows with one set aside the other arrives as new.
+     */
+    private fun setAsideRows(d: ProfileData, rowKeys: List<BankKeys>, recorded: Set<Int>): Map<Int, KeptSetAside> {
+        val open = d.importState.setAside.filter { it.keys != null }.toMutableList()
+        val out = HashMap<Int, KeptSetAside>()
+        for (i in rowKeys.indices) {
+            if (i in recorded) continue
+            val e = open.firstOrNull { sameRow(it.keys!!, rowKeys[i]) } ?: continue
+            open.remove(e)
+            out[i] = e
+        }
+        return out
+    }
+
+    /** Whether row [r], left unticked, is set aside and so needs a reason (SPEC R107, R154): a row to record or of money in, a suggestion turned down, or one set aside before. */
+    private fun asideable(r: ReviewRow): Boolean = !r.include && r.pairPaymentId == null &&
+        r.status in setOf(RowStatus.READY, RowStatus.INCOMING, RowStatus.PAIR, RowStatus.SET_ASIDE)
+
+    /**
+     * How many rows of [rows] are left unticked with no reason, or with Other and no note, which
+     * keeps Confirm off (SPEC R107, R154). A recurring expense's row, one recorded already and a
+     * suggested pair need none.
+     */
+    fun rowsNeedingReason(rows: List<ReviewRow>): Int = rows.count { asideable(it) && it.setAside?.complete != true }
 
     /** The payment a filed outflow records: the draft with the bank row's own day and amount. */
     private fun recorded(rr: ReviewRow): PaymentDraft? = rr.draft?.copy(date = rr.row.date, total = -rr.row.amount)
@@ -621,7 +668,21 @@ object StatementImport {
      * payment whose parts add up, sent into no Goal (SPEC R21). A Goal short of a row is no reason
      * to refuse: Savings pays the rest, after the warning of [rowNotices] (SPEC R54).
      */
-    fun canConfirm(d: ProfileData, rows: List<ReviewRow>): Boolean = walk(d, rows).first
+    fun canConfirm(d: ProfileData, rows: List<ReviewRow>, breaks: List<BalanceBreak> = emptyList()): Boolean =
+        rowsNeedingReason(rows) == 0 && Balances.accounted(breaks, rows) && walk(d, rows).first
+
+    /**
+     * A row the file lacks (SPEC R152), at the break after [at]: ticked, filed as any row, with no
+     * bank keys of its own (an empty pair stands for none), and no reason needed while ticked.
+     */
+    fun addedRow(at: BankRow, day: LocalDate, amount: Money, payee: String): ReviewRow {
+        val row = BankRow(day, amount, payee, null)
+        return ReviewRow(row, BankKeys(null, ""), payee, if (amount > 0) RowStatus.INCOMING else RowStatus.READY, true, null, null, null, addedAt = at)
+    }
+
+    /** The difference after [at] set aside as File incomplete, with [note] (SPEC R150, R154): a row of the money missing, unticked. */
+    fun fileIncomplete(br: BalanceBreak, note: String): ReviewRow =
+        addedRow(br.row, br.row.date, br.missing, StoredLabels.STATEMENT_ENTRY).copy(include = false, setAside = SetAside(SetAsideReason.FILE_INCOMPLETE, note))
 
     /**
      * The warning code of each row, in the order given, or null: the payment editor's warning
@@ -728,8 +789,32 @@ object StatementImport {
             // every recorded row kept once, so twins are counted (SPEC R26)
             keys.addAll(withRow(emptyList(), rr.keys))
         }
-        val state = next.copy(importState = next.importState.copy(importedKeys = keys, payeeRules = rules, lastImportDate = clock.today()))
+        val aside = keptSetAside(d.importState.setAside, rows, since)
+        val state = next.copy(importState = next.importState.copy(importedKeys = keys, payeeRules = rules, lastImportDate = clock.today(), setAside = aside))
         return Run(ok, notices, state)
+    }
+
+    /**
+     * The set-asides kept after Confirm (SPEC R154): [kept] less those of the `SET_ASIDE` rows ticked,
+     * whose reason is released as they are recorded, with a reason changed in the review kept in its
+     * place, and with each row newly left unticked with a reason added. A row recorded since the
+     * review was built ([since]) is left out.
+     */
+    private fun keptSetAside(kept: List<KeptSetAside>, rows: List<ReviewRow>, since: Set<Int>): List<KeptSetAside> {
+        val out = kept.toMutableList()
+        for ((i, rr) in rows.withIndex()) {
+            if (rr.status != RowStatus.SET_ASIDE || i in since) continue
+            val at = out.indexOfFirst { e -> e.keys?.let { sameRow(it, rr.keys) } == true }
+            if (at < 0) continue
+            val a = rr.setAside
+            if (rr.include || a == null) out.removeAt(at) else out[at] = out[at].copy(reason = a.reason, note = a.note?.trim())
+        }
+        for ((i, rr) in rows.withIndex()) {
+            if (rr.status == RowStatus.SET_ASIDE || i in since || !asideable(rr)) continue
+            val a = rr.setAside ?: continue
+            out += KeptSetAside(keys = rr.keys, reason = a.reason, note = a.note?.trim()?.ifEmpty { null })
+        }
+        return out
     }
 
     /**
@@ -822,10 +907,13 @@ object StatementImport {
     fun confirmSummary(d: ProfileData, rows: List<ReviewRow>): ConfirmSummary {
         val since = recordedSince(d, rows)
         val ticked = rows.filterIndexed { i, it -> it.include && it.pairPaymentId == null && i !in since }
+        // set aside in this review: a row set aside before and left so counts nowhere this time (SPEC R154)
+        val aside = rows.filterIndexed { i, it -> i !in since && it.status != RowStatus.SET_ASIDE && asideable(it) && it.setAside != null }
         return ConfirmSummary(
             count = ticked.size,
             moneyOut = ticked.filter { it.row.amount < 0 }.sumOf { -it.row.amount },
             moneyIn = ticked.filter { it.row.amount > 0 }.sumOf { it.row.amount },
+            moneySetAside = aside.sumOf { abs(it.row.amount) },
         )
     }
 

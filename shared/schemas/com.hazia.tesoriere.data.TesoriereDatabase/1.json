@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "9fe40d4fec7e788c9e72b60a22034530",
+    "identityHash": "c4bd984184a077ee6476aaeec7df500b",
     "entities": [
       {
         "tableName": "profiles",
@@ -779,7 +779,7 @@
       },
       {
         "tableName": "import_state",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`profileId` TEXT NOT NULL, `importedKeys` TEXT NOT NULL, `payeeRules` TEXT NOT NULL, `importReminderEnabled` INTEGER NOT NULL, `importReminderDay` INTEGER NOT NULL, `lastImportDate` TEXT, PRIMARY KEY(`profileId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`profileId` TEXT NOT NULL, `importedKeys` TEXT NOT NULL, `payeeRules` TEXT NOT NULL, `importReminderEnabled` INTEGER NOT NULL, `importReminderDay` INTEGER NOT NULL, `lastImportDate` TEXT, `setAside` TEXT NOT NULL, `accounts` TEXT NOT NULL, PRIMARY KEY(`profileId`))",
         "fields": [
           {
             "fieldPath": "profileId",
@@ -815,6 +815,18 @@
             "fieldPath": "lastImportDate",
             "columnName": "lastImportDate",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "setAside",
+            "columnName": "setAside",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accounts",
+            "columnName": "accounts",
+            "affinity": "TEXT",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -1284,7 +1296,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '9fe40d4fec7e788c9e72b60a22034530')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c4bd984184a077ee6476aaeec7df500b')"
     ]
   }
 }
