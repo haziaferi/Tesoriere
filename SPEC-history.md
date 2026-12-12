@@ -461,3 +461,4 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-07 · R44 · changed · phase 2 install conditions (R156, R144, R130, R146); phase 2b defined · owner
 - 2026-12-10 · R16 · changed · Screen header: a name too long for one line is cut in the middle with …, so the header keeps its height · owner
 - 2026-12-11 · R141 · changed · a field that may hold nothing and cannot be read keeps its stored text on the next write unless the user set it · owner
+- 2026-12-12 · R16 · changed · Statement import: closing with typed work (a row added, a note, a bank account's name) warns first with R33's dialog · owner

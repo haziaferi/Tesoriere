@@ -519,7 +519,7 @@ phone-pair-by-hand-logged	12:30	12:30
 phone-pair-by-hand-logged	Close	Chiudi
 phone-pair-by-hand-logged	Pair by hand	Abbina a mano
 phone-pair-by-hand-logged	FARMACIA CENTRALE · 8 Dec · −€12.00	FARMACIA CENTRALE · 8 dic · −€12,00
-phone-pair-by-hand-logged	Those near this row’s day come first; any of them can be picked.	Prima quelli vicini al giorno della riga; si può scegliere uno qualsiasi.
+phone-pair-by-hand-logged	Those near this row’s day come first; any of them can be picked.	Prima quelli vicini al giorno della riga; se ne può scegliere uno qualsiasi.
 phone-pair-by-hand-logged	Logged by you	Inseriti da te
 phone-pair-by-hand-logged	Farmacia Centrale	Farmacia Centrale
 phone-pair-by-hand-logged	−€11.50	−€11,50
@@ -1618,23 +1618,23 @@ phone-split-editor	€20.00 is in no category yet. Give it to a part to save.	�
 phone-split-editor	Save payment, €120.00	Salva pagamento, €120,00
 phone-statement-account-new	12:30	12:30
 phone-statement-account-new	Close	Chiudi
-phone-statement-account-new	New bank account	Nuovo conto in banca
+phone-statement-account-new	New bank account	Nuovo conto bancario
 phone-statement-account-new	conto-dicembre.csv	conto-dicembre.csv
 phone-statement-account-new	Name	Nome
 phone-statement-account-new	Household account	Conto di casa
-phone-statement-account-new	Shown only in Tesoriere. Its closing balance is kept to check the next statement.	Si vede solo in Tesoriere. Il saldo finale viene tenuto per controllare il prossimo estratto.
+phone-statement-account-new	Shown only in Tesoriere. Its closing balance is kept to check the next statement.	Si vede solo in Tesoriere. Il saldo finale viene conservato per controllare il prossimo estratto.
 phone-statement-account-new	Use this name	Usa questo nome
 phone-statement-account	12:30	12:30
 phone-statement-account	Close	Chiudi
 phone-statement-account	Bank statement	Estratto conto
 phone-statement-account	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
-phone-statement-account	Which bank account is this?	Di quale conto in banca è?
+phone-statement-account	Which bank account is this?	Di quale conto bancario è?
 phone-statement-account	The file gives balances but no account number. Files with the same columns will be matched to your answer.	Il file dà i saldi ma nessun numero di conto. I file con le stesse colonne verranno abbinati alla tua risposta.
 phone-statement-account	Current account	Conto corrente
 phone-statement-account	Last statement to 30 Nov, €2,400.00	Ultimo estratto al 30 nov, €2.400,00
 phone-statement-account	Joint account	Conto cointestato
 phone-statement-account	Last statement to 31 Oct, €310.00	Ultimo estratto al 31 ott, €310,00
-phone-statement-account	New bank account	Nuovo conto in banca
+phone-statement-account	New bank account	Nuovo conto bancario
 phone-statement-account	BAR CENTRALE	BAR CENTRALE
 phone-statement-account	−€1.20	−€1,20
 phone-statement-account	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
@@ -1702,13 +1702,13 @@ phone-statement-balance-break	Pair by hand	Abbina a mano
 phone-statement-balance-break	Groceries	Spesa
 phone-statement-balance-break	▾	▾
 phone-statement-balance-break	4 ticked · 1 recorded already	4 spuntate · 1 già registrata
-phone-statement-balance-break	The balances break at ATM MILANO by €10.00: add the missing row or set it aside first.	A ATM MILANO i saldi non tornano per €10,00: aggiungi la riga mancante o escludila prima.
+phone-statement-balance-break	The balances break at ATM MILANO by €10.00: add the missing row or set it aside first.	Ad ATM MILANO i saldi non tornano per €10,00: aggiungi la riga mancante o escludila prima.
 phone-statement-balance-break	Record 4 rows: €58.20 out, €60.00 in	Registra 4 righe: €58,20 escono, €60,00 entrano
 phone-statement-between	12:30	12:30
 phone-statement-between	Close	Chiudi
 phone-statement-between	Bank statement	Estratto conto
 phone-statement-between	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
-phone-statement-between	Bank account:	Conto in banca:
+phone-statement-between	Bank account:	Conto bancario:
 phone-statement-between	Current account	Conto corrente
 phone-statement-between	Change	Cambia
 phone-statement-between	The last statement of Current account ended on 30 Nov at €2,400.00; this one starts from €2,390.00, €10.00 less. Payments you logged by hand may explain it.	L’ultimo estratto di Conto corrente finiva il 30 nov a €2.400,00; questo parte da €2.390,00, €10,00 in meno. I pagamenti inseriti a mano possono spiegarlo.
@@ -1747,6 +1747,45 @@ phone-statement-between	−€650.00	−€650,00
 phone-statement-between	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
 phone-statement-between	4 ticked · 1 set aside · 1 recorded already	4 spuntate · 1 esclusa · 1 già registrata
 phone-statement-between	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
+phone-statement-close-typed	12:30	12:30
+phone-statement-close-typed	Close	Chiudi
+phone-statement-close-typed	Bank statement	Estratto conto
+phone-statement-close-typed	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+phone-statement-close-typed	TIM S.P.A.	TIM S.P.A.
+phone-statement-close-typed	−€29.90	−€29,90
+phone-statement-close-typed	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+phone-statement-close-typed	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-close-typed	+€60.00	+€60,00
+phone-statement-close-typed	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+phone-statement-close-typed	Parcheggio Duomo	Parcheggio Duomo
+phone-statement-close-typed	−€10.00	−€10,00
+phone-statement-close-typed	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+phone-statement-close-typed	Transport	Trasporti
+phone-statement-close-typed	▾	▾
+phone-statement-close-typed	ATM MILANO	ATM MILANO
+phone-statement-close-typed	−€3.50	−€3,50
+phone-statement-close-typed	6 Nov · To record	6 nov · Da registrare
+phone-statement-close-typed	Pair by hand	Abbina a mano
+phone-statement-close-typed	Transport	Trasporti
+phone-statement-close-typed	▾	▾
+phone-statement-close-typed	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-close-typed	−€42.30	−€42,30
+phone-statement-close-typed	4 Nov · To record	4 nov · Da registrare
+phone-statement-close-typed	Pair by hand	Abbina a mano
+phone-statement-close-typed	Health	Salute
+phone-statement-close-typed	▾	▾
+phone-statement-close-typed	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+phone-statement-close-typed	−€12.40	−€12,40
+phone-statement-close-typed	3 Nov · To record	3 nov · Da registrare
+phone-statement-close-typed	Pair by hand	Abbina a mano
+phone-statement-close-typed	Groceries	Spesa
+phone-statement-close-typed	▾	▾
+phone-statement-close-typed	5 ticked · 1 recorded already	5 spuntate · 1 già registrata
+phone-statement-close-typed	Record 5 rows: €68.20 out, €60.00 in	Registra 5 righe: €68,20 escono, €60,00 entrano
+phone-statement-close-typed	Close this statement?	Chiudere questo estratto?
+phone-statement-close-typed	Your change here will be lost: 1 row added by hand.	La modifica andrà persa: 1 riga aggiunta a mano.
+phone-statement-close-typed	Stay in the review	Resta nella revisione
+phone-statement-close-typed	Close and lose the changes	Chiudi e perdi le modifiche
 phone-statement-file-incomplete-note	12:30	12:30
 phone-statement-file-incomplete-note	Close	Chiudi
 phone-statement-file-incomplete-note	File incomplete	File incompleto
@@ -2190,7 +2229,7 @@ phone-statement-pick-target	Gifts	Regali
 phone-statement-pick-target	€0.00 of €30.00 this month	€0,00 di €30,00 questo mese
 phone-statement-pick-target	Or move it into a goal, to spend later	Oppure spostalo in un obiettivo, da spendere poi
 phone-statement-pick-target	Cash	Contanti
-phone-statement-pick-target	€20.00 held · counts in no spending now	€20,00 messi da parte · non conta nella spesa ora
+phone-statement-pick-target	€20.00 held · counts in no spending now	€20,00 messi da parte · non contano nella spesa ora
 phone-statement-pick-target	Holiday	Vacanze
 phone-statement-pick-target	€400.00 held	€400,00 messi da parte
 phone-statement-set-aside-before	12:30	12:30
@@ -2226,13 +2265,13 @@ phone-statement-set-aside-reason	12:30	12:30
 phone-statement-set-aside-reason	Close	Chiudi
 phone-statement-set-aside-reason	Why is it left out?	Perché resta fuori?
 phone-statement-set-aside-reason	GIROCONTO · 11 Dec · −€500.00	GIROCONTO · 11 dic · −€500,00
-phone-statement-set-aside-reason	A row set aside moves no money. Its reason is kept, and the row comes back set aside on a later statement.	Una riga esclusa non sposta denaro. Il motivo viene tenuto, e la riga torna esclusa in un estratto successivo.
+phone-statement-set-aside-reason	A row set aside moves no money. Its reason is kept, and the row comes back set aside on a later statement.	Una riga esclusa non sposta denaro. Il motivo viene conservato, e la riga torna esclusa in un estratto successivo.
 phone-statement-set-aside-reason	Between my own accounts	Tra i miei conti
 phone-statement-set-aside-reason	To or from another account of yours	Da o verso un altro tuo conto
-phone-statement-set-aside-reason	Not mine	Non è mio
+phone-statement-set-aside-reason	Not mine	Non è mia
 phone-statement-set-aside-reason	Someone else’s, on a shared account	Di un’altra persona, su un conto condiviso
-phone-statement-set-aside-reason	Already counted	Già contato
-phone-statement-set-aside-reason	You recorded it another way	L’hai registrato in un altro modo
+phone-statement-set-aside-reason	Already counted	Già contata
+phone-statement-set-aside-reason	You recorded it another way	L’hai registrata in un altro modo
 phone-statement-set-aside-reason	Other	Altro
 phone-statement-set-aside-reason	Anything else, with a note	Qualsiasi altra cosa, con una nota
 phone-statement-set-aside	12:30	12:30
@@ -3574,7 +3613,7 @@ windows-pair-by-hand-logged	1 Dec · Recorded already: tick only to record it ag
 windows-pair-by-hand-logged	Pair by hand	Abbina a mano
 windows-pair-by-hand-logged	FARMACIA CENTRALE · 8 Dec · −€12.00	FARMACIA CENTRALE · 8 dic · −€12,00
 windows-pair-by-hand-logged	Close	Chiudi
-windows-pair-by-hand-logged	Those near this row’s day come first; any of them can be picked.	Prima quelli vicini al giorno della riga; si può scegliere uno qualsiasi.
+windows-pair-by-hand-logged	Those near this row’s day come first; any of them can be picked.	Prima quelli vicini al giorno della riga; se ne può scegliere uno qualsiasi.
 windows-pair-by-hand-logged	Logged by you	Inseriti da te
 windows-pair-by-hand-logged	Farmacia Centrale	Farmacia Centrale
 windows-pair-by-hand-logged	−€11.50	−€11,50
@@ -5462,13 +5501,13 @@ windows-statement-account-new	Settings	Impostazioni
 windows-statement-account-new	Bank statement	Estratto conto
 windows-statement-account-new	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
 windows-statement-account-new	Close	Chiudi
-windows-statement-account-new	Which bank account is this?	Di quale conto in banca è?
+windows-statement-account-new	Which bank account is this?	Di quale conto bancario è?
 windows-statement-account-new	The file gives balances but no account number. Files with the same columns will be matched to your answer.	Il file dà i saldi ma nessun numero di conto. I file con le stesse colonne verranno abbinati alla tua risposta.
 windows-statement-account-new	Current account	Conto corrente
 windows-statement-account-new	Last statement to 30 Nov, €2,400.00	Ultimo estratto al 30 nov, €2.400,00
 windows-statement-account-new	Joint account	Conto cointestato
 windows-statement-account-new	Last statement to 31 Oct, €310.00	Ultimo estratto al 31 ott, €310,00
-windows-statement-account-new	New bank account	Nuovo conto in banca
+windows-statement-account-new	New bank account	Nuovo conto bancario
 windows-statement-account-new	BAR CENTRALE	BAR CENTRALE
 windows-statement-account-new	−€1.20	−€1,20
 windows-statement-account-new	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
@@ -5501,12 +5540,12 @@ windows-statement-account-new	▾	▾
 windows-statement-account-new	AFFITTO DICEMBRE	AFFITTO DICEMBRE
 windows-statement-account-new	−€650.00	−€650,00
 windows-statement-account-new	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
-windows-statement-account-new	New bank account	Nuovo conto in banca
+windows-statement-account-new	New bank account	Nuovo conto bancario
 windows-statement-account-new	conto-dicembre.csv	conto-dicembre.csv
 windows-statement-account-new	Close	Chiudi
 windows-statement-account-new	Name	Nome
 windows-statement-account-new	Household account	Conto di casa
-windows-statement-account-new	Shown only in Tesoriere. Its closing balance is kept to check the next statement.	Si vede solo in Tesoriere. Il saldo finale viene tenuto per controllare il prossimo estratto.
+windows-statement-account-new	Shown only in Tesoriere. Its closing balance is kept to check the next statement.	Si vede solo in Tesoriere. Il saldo finale viene conservato per controllare il prossimo estratto.
 windows-statement-account-new	Use this name	Usa questo nome
 windows-statement-account	T	T
 windows-statement-account	This month	Questo mese
@@ -5518,13 +5557,13 @@ windows-statement-account	Bank statement	Estratto conto
 windows-statement-account	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
 windows-statement-account	Close	Chiudi
 windows-statement-account	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
-windows-statement-account	Which bank account is this?	Di quale conto in banca è?
+windows-statement-account	Which bank account is this?	Di quale conto bancario è?
 windows-statement-account	The file gives balances but no account number. Files with the same columns will be matched to your answer.	Il file dà i saldi ma nessun numero di conto. I file con le stesse colonne verranno abbinati alla tua risposta.
 windows-statement-account	Current account	Conto corrente
 windows-statement-account	Last statement to 30 Nov, €2,400.00	Ultimo estratto al 30 nov, €2.400,00
 windows-statement-account	Joint account	Conto cointestato
 windows-statement-account	Last statement to 31 Oct, €310.00	Ultimo estratto al 31 ott, €310,00
-windows-statement-account	New bank account	Nuovo conto in banca
+windows-statement-account	New bank account	Nuovo conto bancario
 windows-statement-account	BAR CENTRALE	BAR CENTRALE
 windows-statement-account	−€1.20	−€1,20
 windows-statement-account	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
@@ -5619,7 +5658,7 @@ windows-statement-balance-break	Difference in the file	Differenza nel file
 windows-statement-balance-break	€10.00	€10,00
 windows-statement-balance-break	Recorded already	Già registrate
 windows-statement-balance-break	1	1
-windows-statement-balance-break	The balances break at ATM MILANO by €10.00: add the missing row or set it aside first.	A ATM MILANO i saldi non tornano per €10,00: aggiungi la riga mancante o escludila prima.
+windows-statement-balance-break	The balances break at ATM MILANO by €10.00: add the missing row or set it aside first.	Ad ATM MILANO i saldi non tornano per €10,00: aggiungi la riga mancante o escludila prima.
 windows-statement-between	T	T
 windows-statement-between	This month	Questo mese
 windows-statement-between	Ledger	Registro
@@ -5630,7 +5669,7 @@ windows-statement-between	Bank statement	Estratto conto
 windows-statement-between	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
 windows-statement-between	Close	Chiudi
 windows-statement-between	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
-windows-statement-between	Bank account:	Conto in banca:
+windows-statement-between	Bank account:	Conto bancario:
 windows-statement-between	Current account	Conto corrente
 windows-statement-between	Change	Cambia
 windows-statement-between	The last statement of Current account ended on 30 Nov at €2,400.00; this one starts from €2,390.00, €10.00 less. Payments you logged by hand may explain it.	L’ultimo estratto di Conto corrente finiva il 30 nov a €2.400,00; questo parte da €2.390,00, €10,00 in meno. I pagamenti inseriti a mano possono spiegarlo.
@@ -5680,6 +5719,60 @@ windows-statement-between	Paired	Abbinate
 windows-statement-between	1	1
 windows-statement-between	Recorded already	Già registrate
 windows-statement-between	1	1
+windows-statement-close-typed	T	T
+windows-statement-close-typed	This month	Questo mese
+windows-statement-close-typed	Ledger	Registro
+windows-statement-close-typed	Plan	Piano
+windows-statement-close-typed	Reports	Resoconti
+windows-statement-close-typed	Settings	Impostazioni
+windows-statement-close-typed	Bank statement	Estratto conto
+windows-statement-close-typed	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-close-typed	Close	Chiudi
+windows-statement-close-typed	Record 5 rows: €68.20 out, €60.00 in	Registra 5 righe: €68,20 escono, €60,00 entrano
+windows-statement-close-typed	TIM S.P.A.	TIM S.P.A.
+windows-statement-close-typed	−€29.90	−€29,90
+windows-statement-close-typed	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-close-typed	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-close-typed	+€60.00	+€60,00
+windows-statement-close-typed	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-close-typed	Parcheggio Duomo	Parcheggio Duomo
+windows-statement-close-typed	−€10.00	−€10,00
+windows-statement-close-typed	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+windows-statement-close-typed	Transport	Trasporti
+windows-statement-close-typed	▾	▾
+windows-statement-close-typed	ATM MILANO	ATM MILANO
+windows-statement-close-typed	−€3.50	−€3,50
+windows-statement-close-typed	6 Nov · To record	6 nov · Da registrare
+windows-statement-close-typed	Pair by hand	Abbina a mano
+windows-statement-close-typed	Transport	Trasporti
+windows-statement-close-typed	▾	▾
+windows-statement-close-typed	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-close-typed	−€42.30	−€42,30
+windows-statement-close-typed	4 Nov · To record	4 nov · Da registrare
+windows-statement-close-typed	Pair by hand	Abbina a mano
+windows-statement-close-typed	Health	Salute
+windows-statement-close-typed	▾	▾
+windows-statement-close-typed	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-close-typed	−€12.40	−€12,40
+windows-statement-close-typed	3 Nov · To record	3 nov · Da registrare
+windows-statement-close-typed	Pair by hand	Abbina a mano
+windows-statement-close-typed	Groceries	Spesa
+windows-statement-close-typed	▾	▾
+windows-statement-close-typed	This statement	Questo estratto
+windows-statement-close-typed	To record, ticked	Da registrare, spuntate
+windows-statement-close-typed	5	5
+windows-statement-close-typed	Money out	In uscita
+windows-statement-close-typed	€68.20	€68,20
+windows-statement-close-typed	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-close-typed	€60.00	€60,00
+windows-statement-close-typed	Added by hand	Aggiunte a mano
+windows-statement-close-typed	1	1
+windows-statement-close-typed	Recorded already	Già registrate
+windows-statement-close-typed	1	1
+windows-statement-close-typed	Close this statement?	Chiudere questo estratto?
+windows-statement-close-typed	Your change here will be lost: 1 row added by hand.	La modifica andrà persa: 1 riga aggiunta a mano.
+windows-statement-close-typed	Stay in the review	Resta nella revisione
+windows-statement-close-typed	Close and lose the changes	Chiudi e perdi le modifiche
 windows-statement-file-incomplete-note	T	T
 windows-statement-file-incomplete-note	This month	Questo mese
 windows-statement-file-incomplete-note	Ledger	Registro
@@ -6477,7 +6570,7 @@ windows-statement-pick-target	Gifts	Regali
 windows-statement-pick-target	€0.00 of €30.00 this month	€0,00 di €30,00 questo mese
 windows-statement-pick-target	Or move it into a goal, to spend later	Oppure spostalo in un obiettivo, da spendere poi
 windows-statement-pick-target	Cash	Contanti
-windows-statement-pick-target	€20.00 held · counts in no spending now	€20,00 messi da parte · non conta nella spesa ora
+windows-statement-pick-target	€20.00 held · counts in no spending now	€20,00 messi da parte · non contano nella spesa ora
 windows-statement-pick-target	Holiday	Vacanze
 windows-statement-pick-target	€400.00 held	€400,00 messi da parte
 windows-statement-set-aside-before	T	T
@@ -6603,13 +6696,13 @@ windows-statement-set-aside-reason	1 Dec · Recorded already: tick only to recor
 windows-statement-set-aside-reason	Why is it left out?	Perché resta fuori?
 windows-statement-set-aside-reason	GIROCONTO · 11 Dec · −€500.00	GIROCONTO · 11 dic · −€500,00
 windows-statement-set-aside-reason	Close	Chiudi
-windows-statement-set-aside-reason	A row set aside moves no money. Its reason is kept, and the row comes back set aside on a later statement.	Una riga esclusa non sposta denaro. Il motivo viene tenuto, e la riga torna esclusa in un estratto successivo.
+windows-statement-set-aside-reason	A row set aside moves no money. Its reason is kept, and the row comes back set aside on a later statement.	Una riga esclusa non sposta denaro. Il motivo viene conservato, e la riga torna esclusa in un estratto successivo.
 windows-statement-set-aside-reason	Between my own accounts	Tra i miei conti
 windows-statement-set-aside-reason	To or from another account of yours	Da o verso un altro tuo conto
-windows-statement-set-aside-reason	Not mine	Non è mio
+windows-statement-set-aside-reason	Not mine	Non è mia
 windows-statement-set-aside-reason	Someone else’s, on a shared account	Di un’altra persona, su un conto condiviso
-windows-statement-set-aside-reason	Already counted	Già contato
-windows-statement-set-aside-reason	You recorded it another way	L’hai registrato in un altro modo
+windows-statement-set-aside-reason	Already counted	Già contata
+windows-statement-set-aside-reason	You recorded it another way	L’hai registrata in un altro modo
 windows-statement-set-aside-reason	Other	Altro
 windows-statement-set-aside-reason	Anything else, with a note	Qualsiasi altra cosa, con una nota
 windows-statement-set-aside	T	T

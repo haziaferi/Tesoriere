@@ -1706,7 +1706,7 @@ def pair_by_hand_empty():
 # fifth set (Task 17c, 2026-12-11): the statement checks, R150–R154 and R107's move into a Goal ---------------------
 # Two invented statements. `conto-dicembre.csv` gives a balance column and no account number, so the review asks which
 # bank account it is (R151); its balances add up. `estratto-novembre.csv` names its bank account above the header and
-# gives an opening and a closing balance, and breaks at ATM MILANO by 10.00 (R150). "Bank account" / "conto in banca"
+# gives an opening and a closing balance, and breaks at ATM MILANO by 10.00 (R150). "Bank account" / "conto bancario"
 # throughout, as the app's own Accounts (cards and loans, R89) are "Conti" in Italian; "set aside" is "escluso" in
 # Italian, as "messi da parte" already names money held in a Goal.
 
@@ -1716,8 +1716,8 @@ N_FILE = "estratto-novembre.csv"
 N_LINE = lambda n=5: t(f"{N_FILE} · 3–27 November · {n} rows", f"{N_FILE} · 3–27 novembre · {n} righe")
 ASIDE = lambda: t("Set aside", "Esclusa")
 REASONS = lambda: [(t("Between my own accounts", "Tra i miei conti"), t("To or from another account of yours", "Da o verso un altro tuo conto")),
-                   (t("Not mine", "Non è mio"), t("Someone else’s, on a shared account", "Di un’altra persona, su un conto condiviso")),
-                   (t("Already counted", "Già contato"), t("You recorded it another way", "L’hai registrato in un altro modo")),
+                   (t("Not mine", "Non è mia"), t("Someone else’s, on a shared account", "Di un’altra persona, su un conto condiviso")),
+                   (t("Already counted", "Già contata"), t("You recorded it another way", "L’hai registrata in un altro modo")),
                    (t("Other", "Altro"), t("Anything else, with a note", "Qualsiasi altra cosa, con una nota"))]
 
 
@@ -1775,10 +1775,10 @@ def account_ask():
     """R151: a CSV with balances and no account number asks once which bank account it is."""
     opts = (opt(t("Current account", "Conto corrente"), t("Last statement to 30 Nov, €2,400.00", "Ultimo estratto al 30 nov, €2.400,00"), purpose="account/pick")
             + opt(t("Joint account", "Conto cointestato"), t("Last statement to 31 Oct, €310.00", "Ultimo estratto al 31 ott, €310,00"), purpose="account/pick"))
-    return (f'<div class="ask" data-ctx="ask"><div class="strong">{t("Which bank account is this?", "Di quale conto in banca è?")}</div>'
+    return (f'<div class="ask" data-ctx="ask"><div class="strong">{t("Which bank account is this?", "Di quale conto bancario è?")}</div>'
             f'<div class="small">{t("The file gives balances but no account number. Files with the same columns will be matched to your answer.", "Il file dà i saldi ma nessun numero di conto. I file con le stesse colonne verranno abbinati alla tua risposta.")}</div>'
             f'<div style="margin-top:8px">{opts}</div>'
-            f'<div class="acts"><button class="secondary" data-purpose="account/new">{t("New bank account", "Nuovo conto in banca")}</button></div></div>')
+            f'<div class="acts"><button class="secondary" data-purpose="account/new">{t("New bank account", "Nuovo conto bancario")}</button></div></div>')
 
 
 def statement_account():
@@ -1789,14 +1789,14 @@ def statement_account():
 
 def statement_account_new():
     body = (f'<div class="row"><div class="small">{t("Name", "Nome")}</div><div class="field" data-drawn><span>{t("Household account", "Conto di casa")}</span></div></div>'
-            f'<div class="row small">{t("Shown only in Tesoriere. Its closing balance is kept to check the next statement.", "Si vede solo in Tesoriere. Il saldo finale viene tenuto per controllare il prossimo estratto.")}</div>')
+            f'<div class="row small">{t("Shown only in Tesoriere. Its closing balance is kept to check the next statement.", "Si vede solo in Tesoriere. Il saldo finale viene conservato per controllare il prossimo estratto.")}</div>')
     act = f'<button class="primary cut" data-drawn data-purpose="account/save">{t("Use this name", "Usa questo nome")}</button>'
-    return task(t("New bank account", "Nuovo conto in banca"), D_FILE, body, act, rail="this", close="close/account")
+    return task(t("New bank account", "Nuovo conto bancario"), D_FILE, body, act, rail="this", close="close/account")
 
 
 def between_note():
     """R150: a difference from the previous statement is a note that can be dismissed; Record stays on."""
-    acct = (f'<div class="row rule-b line2" style="align-items:center"><span class="small">{t("Bank account", "Conto in banca")}: '
+    acct = (f'<div class="row rule-b line2" style="align-items:center"><span class="small">{t("Bank account", "Conto bancario")}: '
             f'<span class="strong">{t("Current account", "Conto corrente")}</span></span>'
             f'<button class="quiet" data-purpose="account/change">{t("Change", "Cambia")}</button></div>')
     note = (f'<div class="note-l" data-ctx="note" style="margin-top:8px"><div class="small">'
@@ -1819,7 +1819,7 @@ def statement_set_aside():
 
 
 def set_aside_reason():
-    body = (f'<div class="row rule-b small">{t("A row set aside moves no money. Its reason is kept, and the row comes back set aside on a later statement.", "Una riga esclusa non sposta denaro. Il motivo viene tenuto, e la riga torna esclusa in un estratto successivo.")}</div>'
+    body = (f'<div class="row rule-b small">{t("A row set aside moves no money. Its reason is kept, and the row comes back set aside on a later statement.", "Una riga esclusa non sposta denaro. Il motivo viene conservato, e la riga torna esclusa in un estratto successivo.")}</div>'
             + "".join(opt(a, b, purpose="pick/why") for a, b in REASONS()))
     return task(t("Why is it left out?", "Perché resta fuori?"), t("GIROCONTO · 11 Dec · −€500.00", "GIROCONTO · 11 dic · −€500,00"), body, close="close/reason")
 
@@ -1854,7 +1854,7 @@ def statement_goal():
 def pick_target():
     """The row's picker: categories first, then the Goals it can be moved into instead (R107, R54)."""
     goals = (f'<div class="sec">{t("Or move it into a goal, to spend later", "Oppure spostalo in un obiettivo, da spendere poi")}</div>'
-             + opt(t("Cash", "Contanti"), t("€20.00 held · counts in no spending now", "€20,00 messi da parte · non conta nella spesa ora"), on=True, purpose="pick/goal")
+             + opt(t("Cash", "Contanti"), t("€20.00 held · counts in no spending now", "€20,00 messi da parte · non contano nella spesa ora"), on=True, purpose="pick/goal")
              + opt(t("Holiday", "Vacanze"), t("€400.00 held", "€400,00 messi da parte"), purpose="pick/goal"))
     return task(t("File under", "Archivia in"), t("PRELIEVO BANCOMAT · 10 Dec · −€100.00", "PRELIEVO BANCOMAT · 10 dic · −€100,00"),
                 cat_options() + goals, rail="this", close="close/task")
@@ -1868,7 +1868,7 @@ def statement_pair_logged():
 
 def pair_by_hand_logged():
     """R40, R153: Pair by hand lists receipts and payments logged by hand, those near the row's day first."""
-    head = f'<div class="row rule-b small">{t("Those near this row’s day come first; any of them can be picked.", "Prima quelli vicini al giorno della riga; si può scegliere uno qualsiasi.")}</div>'
+    head = f'<div class="row rule-b small">{t("Those near this row’s day come first; any of them can be picked.", "Prima quelli vicini al giorno della riga; se ne può scegliere uno qualsiasi.")}</div>'
     logged = [("Farmacia Centrale", t("6 Dec · Health", "6 dic · Salute"), -11.50, True), ("Edicola Duomo", t("5 Dec · Household", "5 dic · Casa"), -4.00, False)]
     rec = [("Farmacia Centrale", t("2 Dec · recorded", "2 dic · registrato"), -12.40, False)]
     body = (head + f'<div class="sec">{t("Logged by you", "Inseriti da te")}</div>' + "".join(opt(p, d, on=on, purpose="pair/pick", end=eur(v, True)) for p, d, v, on in logged)
@@ -1902,7 +1902,7 @@ def n_rows(state="break"):
 
 N_STRIP = lambda n=4: t(f"{n} ticked · 1 recorded already", f"{n} spuntate · 1 già registrata")
 N_BREAK_NOTE = lambda: t("The balances break at ATM MILANO by €10.00: add the missing row or set it aside first.",
-                         "A ATM MILANO i saldi non tornano per €10,00: aggiungi la riga mancante o escludila prima.")
+                         "Ad ATM MILANO i saldi non tornano per €10,00: aggiungi la riga mancante o escludila prima.")
 
 
 def statement_balance_break():
@@ -1932,6 +1932,16 @@ def statement_missing_added():
     return statement_screen(n_rows("added"), N_STRIP(5), record(5, 68.20, 60.00),
                             [(S_TICKED(), "5"), (S_OUT(), eur(68.20)), (S_IN(), eur(60.00)), (t("Added by hand", "Aggiunte a mano"), "1"), (S_DONE(), "1")],
                             line=N_LINE())
+
+
+def statement_close_typed():
+    """R16 (owner, 2026-12-12): closing a statement that holds typed work warns first, with R33's dialog."""
+    phone, pc = statement_missing_added()
+    d = stay_dialog(t("Close this statement?", "Chiudere questo estratto?"),
+                    t("Your change here will be lost: 1 row added by hand.",
+                      "La modifica andrà persa: 1 riga aggiunta a mano."),
+                    t("Close and lose the changes", "Chiudi e perdi le modifiche"), "close/discard")
+    return phone + d, pc + d
 
 
 def file_incomplete():
@@ -2018,6 +2028,7 @@ SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "statement-balance-break": statement_balance_break,
            "statement-missing-row": beside(missing_row, lambda p: statement_beside(n_rows(), N_REC(), N_LINE())(p)),
            "statement-missing-added": statement_missing_added,
+           "statement-close-typed": statement_close_typed,
            "statement-file-incomplete-note": beside(file_incomplete, lambda p: statement_beside(n_rows(), N_REC(), N_LINE())(p)),
            "statement-file-incomplete": statement_file_incomplete,
            "statement-no-balance": statement_no_balance}
