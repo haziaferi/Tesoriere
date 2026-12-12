@@ -222,6 +222,12 @@ interface Strings {
     /** The note from the previous statement; [less] the difference when this one starts lower (the mockups have no words for higher). */
     fun betweenNote(account: String, day: String, kept: String, start: String, less: String?): String
     val dismiss: String
+    // a statement row moved into a Goal (SPEC R107; mockups `pick-target`, `statement-goal`)
+    val moveIntoGoalSection: String
+    fun goalHeld(amount: String): String
+    val countsInNoSpending: String
+    fun intoGoal(goal: String): String
+    val movedIntoGoals: String
     /** The summary's money set aside, and its count of rows set aside before. */
     val moneySetAside: String
     val setAsideBefore: String

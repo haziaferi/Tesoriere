@@ -90,6 +90,8 @@ data class RowView(
     /** A row left unticked shows the reason's field in place of File under (SPEC R154), with [reason] given, if any. */
     val reasonField: Boolean = false,
     val reason: SetAside? = null,
+    /** The Goal an outflow is moved into, shown in place of its category (SPEC R107). */
+    val intoGoalId: String? = null,
 )
 
 /**
@@ -121,6 +123,9 @@ data class StatementView(
     val setAsideBefore: Int = 0,
     /** The checks of the statement's balances (SPEC R150, R151, R152). */
     val checks: Checks = Checks(),
+    /** Of the money out, what moves into Goals (SPEC R107), and the Goals' names by id. */
+    val movedIntoGoals: Money = 0,
+    val goals: Map<String, String> = emptyMap(),
 )
 
 /**
@@ -386,7 +391,10 @@ class StatementModel(
     }
 
     /** The row filed under [categoryId], one part from Savings (SPEC R107; PR E files every outflow so). */
-    fun file(key: String, categoryId: String) = change(key) { r -> r.copy(draft = StatementImport.draft(r.row, listOf(Part(categoryId, -r.row.amount)))) }
+    fun file(key: String, categoryId: String) = change(key) { r -> r.copy(draft = StatementImport.draft(r.row, listOf(Part(categoryId, -r.row.amount))), intoGoalId = null) }
+
+    /** The outflow under [key] moved into the Goal [goalId], as cash to spend later from it, in place of a category (SPEC R107, R54). */
+    fun moveIntoGoal(key: String, goalId: String) = change(key) { r -> if (r.row.amount < 0) r.copy(draft = null, intoGoalId = goalId) else r }
 
     /**
      * Not this: the row names no pair from now on, to record alone (SPEC R118), and is ticked, as a
@@ -641,7 +649,7 @@ class StatementModel(
         val need = eff.indices.count { i ->
             val r = eff[i]
             looks.getOrNull(i)?.look != RowLook.PAIRED && r.include && r.pairPaymentId == null && r.row.amount < 0 && r.payoffAccountId == null &&
-                (r.draft?.parts?.any { it.categoryId !in live } ?: true)
+                r.intoGoalId == null && (r.draft?.parts?.any { it.categoryId !in live } ?: true)
         }
         // a review that only sets rows aside still keeps their reasons (SPEC R154)
         val can = (sum.count > 0 || sum.moneySetAside > 0) && need == 0 && !writing && StatementImport.canConfirm(d, eff, breaks)
@@ -652,6 +660,8 @@ class StatementModel(
             moneySetAside = sum.moneySetAside, leftUnticked = StatementImport.rowsNeedingReason(eff),
             setAside = looks.count { it.look == RowLook.SET_ASIDE }, setAsideBefore = looks.count { it.look == RowLook.SET_ASIDE_BEFORE },
             checks = checks,
+            movedIntoGoals = sum.movedIntoGoals,
+            goals = d.goals.associate { it.id to it.name },
         )
     }
 
@@ -700,7 +710,7 @@ class StatementModel(
             return RowView(
                 key, r.row, shown, inc, inc, r.status == RowStatus.DUPLICATE, category,
                 field = out && !aside && (look == RowLook.TO_RECORD || inc), pairByHand = shown == RowLook.TO_RECORD, box = null, gone = gone,
-                reasonField = aside, reason = r.setAside,
+                reasonField = aside, reason = r.setAside, intoGoalId = r.intoGoalId,
             )
         }
         if (r.status == RowStatus.DUPLICATE) return plain(RowLook.RECORDED_ALREADY)

@@ -216,6 +216,11 @@ object It : Strings {
         "L’ultimo estratto di $account finiva il $day a $kept; questo parte da $start" + (less?.let { ", $it in meno" } ?: "") +
             ". I pagamenti inseriti a mano possono spiegarlo."
     override val dismiss = "Ignora"
+    override val moveIntoGoalSection = "Oppure spostalo in un obiettivo, da spendere poi"
+    override fun goalHeld(amount: String) = "$amount messi da parte"
+    override val countsInNoSpending = "non contano nella spesa ora"
+    override fun intoGoal(goal: String) = "In $goal, da spendere poi"
+    override val movedIntoGoals = "Di cui spostati negli obiettivi"
     override val moneySetAside = "Escluse"
     override val setAsideBefore = "Escluse in precedenza"
     override fun setAsideAmount(amount: String) = "Escludi $amount"

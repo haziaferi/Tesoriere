@@ -258,6 +258,7 @@ private fun Summary(v: StatementView, lang: Lang, note: String?) {
         SectionHead(s.thisStatement)
         if (v.count > 0) FigureRow(s.toRecordTicked, "${v.count}")
         if (v.moneyOut != 0L) FigureRow(s.moneyOut, MoneyText.format(v.moneyOut, lang))
+        if (v.movedIntoGoals != 0L) FigureRow(s.movedIntoGoals, MoneyText.format(v.movedIntoGoals, lang))
         if (v.moneyIn != 0L) FigureRow(s.moneyInToSavings, MoneyText.format(v.moneyIn, lang))
         if (v.checks.difference != 0L) FigureRow(s.differenceInFile, MoneyText.format(v.checks.difference, lang))
         if (v.moneySetAside != 0L) FigureRow(s.moneySetAside, MoneyText.format(v.moneySetAside, lang))
@@ -318,7 +319,9 @@ private fun BankRowItem(r: RowView, v: StatementView, lang: Lang, on: StatementA
                     { if (r.pairByHand) QuietButton(s.pairByHand, enabled, Modifier.testTag("pair-by-hand")) { on.pairByHand(r.key) } },
                 )
                 if (r.field) {
-                    Field(r.categoryId?.let(v.names::get) ?: s.fileUnder, Modifier.padding(top = 8.dp).testTag("file-under"), enabled) { on.category(r.key) }
+                    // a row moved into a Goal names it in place of a category (SPEC R107; mockup `statement-goal`)
+                    val filed = r.intoGoalId?.let { v.goals[it] }?.let(s::intoGoal) ?: r.categoryId?.let(v.names::get) ?: s.fileUnder
+                    Field(filed, Modifier.padding(top = 8.dp).testTag("file-under"), enabled) { on.category(r.key) }
                 }
                 if (r.reasonField) {
                     Field(r.reason?.let { reasonName(s, it.reason) } ?: s.whyLeftOut, Modifier.padding(top = 8.dp).testTag("reason"), enabled) { on.reason(r.key) }
@@ -422,8 +425,23 @@ private fun StatementStepPanel(
     }
     val r = v.rows.firstOrNull { it.key == step.key } ?: return Gone(close)
     when (step.what) {
-        StatementStepKind.CATEGORY -> CategoryPicker(choices, r.categoryId, rowLine(s, r, lang), phone, lang,
-            onPick = { m.file(r.key, it); close() }, onNew = null, onClose = close, width = width)
+        StatementStepKind.CATEGORY -> {
+            // an outflow can instead be moved into a Goal, to spend later (SPEC R107, R54; mockup `pick-target`)
+            val goals = if (r.row.amount < 0) d.goals else emptyList()
+            CategoryPicker(choices, r.categoryId.takeIf { r.intoGoalId == null }, rowLine(s, r, lang), phone, lang,
+                onPick = { m.file(r.key, it); close() }, onNew = null, onClose = close, width = width,
+                title = if (goals.isEmpty()) null else s.fileUnderTitle,
+                extra = if (goals.isEmpty()) null else {
+                    {
+                        SectionHead(s.moveIntoGoalSection)
+                        for (g in goals) {
+                            val held = s.goalHeld(MoneyText.format(g.saved, lang))
+                            val on = g.id == r.intoGoalId
+                            com.hazia.tesoriere.ui.components.PickRow(g.name, if (on) s.dot(held, s.countsInNoSpending) else held, on) { m.moveIntoGoal(r.key, g.id); close() }
+                        }
+                    }
+                })
+        }
         StatementStepKind.DIFFERENCE -> {
             val b = r.box?.takeIf { it.difference != 0L } ?: return Gone(close)
             val line = Named.of { n -> s.dot(MoneyText.format(b.difference, lang, signed = true), s.nameAndDay(n(b.store), DateText.dayShort(b.day, lang))) }

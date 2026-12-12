@@ -312,6 +312,8 @@ class StringsTest {
         both(En.whereBreaks("ATM MILANO", "6 Nov"), It.whereBreaks("ATM MILANO", "6 nov"))
         both(En.missingAt(m(1000, Lang.EN), "ATM MILANO", "6 Nov"), It.missingAt(m(1000, Lang.IT), "ATM MILANO", "6 nov"))
         both(En.incompleteExplain(m(1000, Lang.EN)), It.incompleteExplain(m(1000, Lang.IT)))
+        both(En.goalHeld(m(40000, Lang.EN)), It.goalHeld(m(40000, Lang.IT)))
+        both(En.intoGoal("Cash"), It.intoGoal("Contanti"))
         both(En.lastStatement("30 Nov", m(240000, Lang.EN)), It.lastStatement("30 nov", m(240000, Lang.IT)))
         both(En.betweenNote("Current account", "30 Nov", m(240000, Lang.EN), m(239000, Lang.EN), m(1000, Lang.EN)),
             It.betweenNote("Conto corrente", "30 nov", m(240000, Lang.IT), m(239000, Lang.IT), m(1000, Lang.IT)))

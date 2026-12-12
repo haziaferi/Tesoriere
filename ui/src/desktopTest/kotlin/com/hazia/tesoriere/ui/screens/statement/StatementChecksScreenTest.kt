@@ -391,6 +391,40 @@ Data;Descrizione;Importo;Saldo
             Import(lang, phone, "Data;Descrizione;Importo\n08/12/2026;FARMACIA CENTRALE;-12,00\n07/12/2026;ATM MILANO;-39,00\n", "movimenti-dicembre.csv")
         }
 
+    // --- R107: an outflow moved into a Goal, as cash to spend later ---
+
+    private fun intoCash(m: StatementModel) {
+        giroAside(m)
+        m.moveIntoGoal(m.k("PRELIEVO"), "cash")
+        m.nameAccount("Current account")
+    }
+
+    // SPEC:R16 SPEC:R107 SPEC:R54
+    @Test
+    fun `File under offers the goals after the categories, as pick-target draws it`() =
+        checkScreen(FrameKind(null), texts = { lang ->
+            if (lang == Lang.EN) listOf("File under", "PRELIEVO BANCOMAT · 10 Dec · −€100.00", "Or move it into a goal, to spend later", "Cash",
+                "€20.00 held · counts in no spending now")
+            else listOf("Archivia in", "PRELIEVO BANCOMAT · 10 dic · −€100,00", "Oppure spostalo in un obiettivo, da spendere poi", "Contanti",
+                "€20,00 messi da parte · non contano nella spesa ora")
+        }) { phone, lang -> Import(lang, phone, prepare = ::intoCash, screen = { m -> Screen.StatementStep(StatementStepKind.CATEGORY, m.k("PRELIEVO")) }) }
+
+    // SPEC:R16 SPEC:R107
+    @Test
+    fun `PRELIEVO moved into Cash counts in Record's money out, with its own line, as statement-goal draws it`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            if (lang == Lang.EN) listOf("Into Cash, to spend later", "Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside")
+            else listOf("In Contanti, da spendere poi", "Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi")
+        }) { phone, lang -> Import(lang, phone, prepare = ::intoCash) }
+        val v = statement(profile(Lang.EN), december, "conto-dicembre.csv", ::intoCash).view()!!
+        assertTrue(v.canRecord)
+        assertEquals(cents("100.00"), v.movedIntoGoals)
+        pcTest {
+            show { Import(Lang.EN, false, prepare = ::intoCash) }
+            for (s in listOf("Of it, moved into goals", "€100.00")) assertTrue(onAllNodes(hasText(s)).fetchSemanticsNodes().isNotEmpty(), s)
+        }
+    }
+
     // --- R153: a payment logged by hand suggested as its bank row's pair ---
 
     // SPEC:R16 SPEC:R153

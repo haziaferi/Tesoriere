@@ -192,6 +192,11 @@ object En : Strings {
         "The last statement of $account ended on $day at $kept; this one starts from $start" + (less?.let { ", $it less" } ?: "") +
             ". Payments you logged by hand may explain it."
     override val dismiss = "Dismiss"
+    override val moveIntoGoalSection = "Or move it into a goal, to spend later"
+    override fun goalHeld(amount: String) = "$amount held"
+    override val countsInNoSpending = "counts in no spending now"
+    override fun intoGoal(goal: String) = "Into $goal, to spend later"
+    override val movedIntoGoals = "Of it, moved into goals"
     override val moneySetAside = "Set aside"
     override val setAsideBefore = "Set aside before"
     override fun setAsideAmount(amount: String) = "Set aside $amount"
