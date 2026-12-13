@@ -1936,18 +1936,9 @@ def statement_balance_break():
 
 
 def missing_row():
-    """R152: a row the file lacks, at the place of the break; marked as added by hand, with no bank keys."""
-    rows = [(t("Day", "Giorno"), t("Friday 6 November", "venerdì 6 novembre"), "missing/date"),
-            (t("Payee", "Beneficiario"), "Parcheggio Duomo", "missing/payee"),
-            (t("File under", "Archivia in"), t("Transport", "Trasporti"), "missing/category")]
-    amount = (f'<div class="row"><div class="small">{t("Amount", "Importo")}</div>'
-              f'<div class="fig" data-text-scale="fixed" style="border-bottom:2px solid var(--ink);padding-bottom:4px">{eur(-10.00)}</div></div>')
-    fields = "".join(f'<div class="row"><div class="small">{a}</div><button class="field" data-purpose="{p}"><span>{b}</span><span class="caret">▾</span></button></div>'
-                     for a, b, p in rows)
-    note = f'<div class="row small">{t("Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.", "Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.")}</div>'
-    act = f'<button class="primary cut" data-drawn data-purpose="break/save">{t("Add this row", "Aggiungi questa riga")}</button>'
-    return task(t("Add the missing row", "Aggiungi la riga mancante"), t("Where the balances break, at ATM MILANO, 6 Nov", "Dove i saldi non tornano, ad ATM MILANO, 6 nov"),
-                amount + fields + note, act, close="close/missing")
+    """R152: a row the file lacks, at the place of the break; marked as added by hand, with no bank keys. Its amount
+    prefilled with the whole difference, under the switch set to money out (owner, 2026-12-13)."""
+    return add_row_form(-10.00, "Parcheggio Duomo", ("Transport", "Trasporti"), K_MISSING(10.00))
 
 
 def statement_missing_added():
@@ -2023,18 +2014,9 @@ def statement_break_in():
 
 
 def missing_row_in():
-    """D1: the add-row form for money in has no File under: the row goes to Savings, as every money-in row does."""
-    amount = (f'<div class="row"><div class="small">{t("Amount", "Importo")}</div>'
-              f'<div class="fig" data-text-scale="fixed" style="border-bottom:2px solid var(--ink);padding-bottom:4px">{eur(10.00, True)}</div></div>')
-    rows = [(t("Day", "Giorno"), t("Friday 6 November", "venerdì 6 novembre"), "missing/date"),
-            (t("Payee", "Beneficiario"), "Rimborso cena", "missing/payee")]
-    fields = "".join(f'<div class="row"><div class="small">{a}</div><button class="field" data-purpose="{p}"><span>{b}</span><span class="caret">▾</span></button></div>'
-                     for a, b, p in rows)
-    fields += f'<div class="row rule-b small">{t("Money in, to Savings, not income", "Entrata nei Risparmi, non reddito")}</div>'
-    note = f'<div class="row small">{t("Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.", "Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.")}</div>'
-    act = f'<button class="primary cut" data-drawn data-purpose="break/save">{t("Add this row", "Aggiungi questa riga")}</button>'
-    return task(t("Add the missing row", "Aggiungi la riga mancante"), t("Where the balances break, at ATM MILANO, 6 Nov", "Dove i saldi non tornano, ad ATM MILANO, 6 nov"),
-                amount + fields + note, act, close="close/missing")
+    """D1: the add-row form for money in has no File under: the row goes to Savings, as every money-in row does; the
+    switch set to money in, the direction of the break (owner, 2026-12-13)."""
+    return add_row_form(10.00, "Rimborso cena", None, K_MISSING(10.00))
 
 
 def statement_account_shown():
@@ -2116,6 +2098,145 @@ N_REC = lambda: record(4, 58.20, 60.00, on=False, purpose="import/confirm-break"
 N_BESIDE = lambda rows_fn: (lambda p: statement_beside(rows_fn(), N_REC(), N_LINE())(p))
 
 
+# several rows at one balance break (owner, 2026-12-13: K1, L1, M1, N1, O2) ---------------------------------------
+# The amount is a field, prefilled with what is left of the break, with a line under it (K1); a Money out | Money in
+# switch above it, set to the direction of what is left (O2); the box says what is left once a row is added (L1) and
+# offers Add another row (M1); an amount past the break is allowed, its excess left to add the other way (N1).
+
+WHERE = lambda: t("Where the balances break, at ATM MILANO, 6 Nov", "Dove i saldi non tornano, ad ATM MILANO, 6 nov")
+ADDED = lambda: t("Added by hand · to record", "Aggiunta a mano · da registrare")
+BREAK_NOTE = lambda v: t(f"The balances break at ATM MILANO by {eur(v)}: add the missing row or set it aside first.",
+                         f"Ad ATM MILANO i saldi non tornano per {eur(v)}: aggiungi la riga mancante o escludila prima.")
+LEFT = lambda: t("Left to add", "Da aggiungere")
+PARCHEGGIO = ("Parcheggio Duomo", -6.00, ("Transport", "Trasporti"))
+EDICOLA = ("Edicola Duomo", -4.00, ("Household", "Casa"))
+OTTICA = ("Ottica Brera", -50.00, ("Health", "Salute"))
+RIMBORSO = ("Rimborso cena", 40.00, None)
+
+# K1: the line under the amount, from what is left (missing here) and what the amount leaves
+K_MISSING = lambda v: t(f"{eur(v)} missing here", f"{eur(v)} mancanti qui")
+K_LEFT = lambda v, rest: t(f"{eur(v)} missing here · {eur(rest)} left to add", f"{eur(v)} mancanti qui · {eur(rest)} da aggiungere")
+K_OVER = lambda v, more: t(f"{eur(v)} missing here · {eur(more)} more: add the money in next",
+                           f"{eur(v)} mancanti qui · {eur(more)} in più: aggiungi poi l’entrata")
+# L1: the box's line once a row is added, while part is left or the rows went past the break; M1: its button
+L_LEFT = lambda added, rest: t(f"{eur(added)} added by hand · {eur(rest)} left to add", f"{eur(added)} aggiunti a mano · {eur(rest)} da aggiungere")
+L_OVER = lambda added, more: t(f"{eur(added)} added by hand · {eur(more)} more than is missing: add the money that came in",
+                               f"{eur(added)} aggiunti a mano · {eur(more)} in più di quanto manca: aggiungi il denaro entrato")
+ANOTHER = lambda: t("Add another row", "Aggiungi un’altra riga")
+
+
+def break_box(line, add_label):
+    """The break's box, as approved, with its line and its add button given."""
+    return (f'<div class="diff" data-ctx="diff"><div class="strong">{t("The balances break here", "Qui i saldi non tornano")}</div>'
+            f'<div class="small">{line}</div>'
+            f'<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="secondary" data-purpose="break/add">{add_label}</button>'
+            f'<button class="quiet" data-purpose="break/aside">{t("Set aside as file incomplete", "Escludi come file incompleto")}</button></div></div>')
+
+
+def n3_rows(added=(), box="", after=""):
+    """The November statement, newest first, with [added] rows (payee, amount, (category en, it) or None for money
+    in) above ATM MILANO, the newest added on top, each with Remove (C1); [box] under ATM MILANO; [after] a note in
+    its place (File incomplete for what is left)."""
+    rows = [bank(False, t("27 Nov", "27 nov"), "TIM S.P.A.", -29.90, t("Recurring expense, paid already: tick only to record it again", "Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo")),
+            bank(True, t("18 Nov", "18 nov"), "BONIFICO DA M. ROSSI", 60.00, t("Money in, to Savings, not income", "Entrata nei Risparmi, non reddito"))]
+    for payee, amt, cat in added:
+        rows.append(bank(True, t("6 Nov", "6 nov"), payee, amt, ADDED(), filed=t(*cat) if cat else None, remove=True))
+    rows += [bank(True, t("6 Nov", "6 nov"), "ATM MILANO", -3.50, TO_RECORD(), box + after, pair_hand=True, filed=t("Transport", "Trasporti")),
+             bank(True, t("4 Nov", "4 nov"), "FARMACIA CENTRALE", -42.30, TO_RECORD(), pair_hand=True, filed=t("Health", "Salute")),
+             bank(True, t("3 Nov", "3 nov"), "COOP VIA ROMA 0412", -12.40, TO_RECORD(), pair_hand=True, filed=t("Groceries", "Spesa"))]
+    return "".join(rows)
+
+
+def add_row_form(v, payee, cat, line):
+    """Add the missing row (R152): the Money out | Money in switch, set to the direction of [v] (O2); the amount as Add
+    payment's field, [v] typed or prefilled with what is left, and [line] under it (K1); the day, the payee, the
+    category of money out, or for money in the line saying it goes to Savings (D1); the note and Add this row."""
+    seg = (f'<div class="row"><span class="seg" role="radiogroup">'
+           f'<span class="{"on" if v < 0 else ""}" role="radio" data-purpose="missing/out">{t("Money out", "In uscita")}</span>'
+           f'<span class="{"on" if v > 0 else ""}" role="radio" data-purpose="missing/in">{t("Money in", "In entrata")}</span></span></div>')
+    amount = (f'<div class="row"><div class="small">{t("Amount", "Importo")}</div>'
+              f'<div class="fig" role="button" data-purpose="missing/amount" data-text-scale="fixed" style="border-bottom:2px solid var(--ink);padding-bottom:4px">{eur(v, v > 0)}</div>'
+              f'<div class="small" style="margin-top:4px">{line}</div></div>')
+    rows = [(t("Day", "Giorno"), t("Friday 6 November", "venerdì 6 novembre"), "missing/date"),
+            (t("Payee", "Beneficiario"), payee, "missing/payee")]
+    if cat:
+        rows.append((t("File under", "Archivia in"), t(*cat), "missing/category"))
+    fields = "".join(f'<div class="row"><div class="small">{a}</div><button class="field" data-purpose="{p}"><span>{b}</span><span class="caret">▾</span></button></div>'
+                     for a, b, p in rows)
+    if not cat:
+        fields += f'<div class="row rule-b small">{t("Money in, to Savings, not income", "Entrata nei Risparmi, non reddito")}</div>'
+    note = f'<div class="row small">{t("Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.", "Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.")}</div>'
+    act = f'<button class="primary cut" data-drawn data-purpose="break/save">{t("Add this row", "Aggiungi questa riga")}</button>'
+    return task(t("Add the missing row", "Aggiungi la riga mancante"), WHERE(), seg + amount + fields + note, act, close="close/missing")
+
+
+N3_OPEN = lambda: n3_rows(box=break_box(t("After this row the file says €931.80; its rows make €941.80. €10.00 went out that the file does not list.",
+                                          "Dopo questa riga il file dice €931,80; le sue righe fanno €941,80. Sono usciti €10,00 che il file non elenca."),
+                                        t("Add the missing row", "Aggiungi la riga mancante")))
+PART_ROWS = lambda: n3_rows([PARCHEGGIO], break_box(L_LEFT(6.00, 4.00), ANOTHER()))
+OVER_ROWS = lambda: n3_rows([OTTICA], break_box(L_OVER(50.00, 40.00), ANOTHER()))
+PART_REC = lambda: record(5, 64.20, 60.00, on=False, purpose="import/confirm-break")
+OVER_REC = lambda: record(5, 108.20, 60.00, on=False, purpose="import/confirm-break")
+B_OPEN = lambda p: statement_beside(N3_OPEN(), N_REC(), N_LINE())(p)
+B_PART = lambda p: statement_beside(PART_ROWS(), PART_REC(), N_LINE())(p)
+B_OVER = lambda p: statement_beside(OVER_ROWS(), OVER_REC(), N_LINE())(p)
+
+
+def statement_part():
+    """L1, M1: one -€6.00 row at a -€10.00 break: the box keeps its title, says what is left, and offers Add another
+    row and File incomplete; the note above Record names what is still missing; Record off."""
+    return statement_screen(PART_ROWS(), N_STRIP(5), PART_REC(),
+                            [(S_TICKED(), "5"), (S_OUT(), eur(64.20)), (S_IN(), eur(60.00)), (t("Difference in the file", "Differenza nel file"), eur(10.00)),
+                             (t("Added by hand", "Aggiunte a mano"), "1"), (LEFT(), eur(-4.00, True)), (S_DONE(), "1")],
+                            note=BREAK_NOTE(4.00), line=N_LINE())
+
+
+def statement_covered():
+    """-€6.00 and -€4.00 cover the break: no box, as statement-missing-added; Record on."""
+    return statement_screen(n3_rows([EDICOLA, PARCHEGGIO]), N_STRIP(6), record(6, 68.20, 60.00),
+                            [(S_TICKED(), "6"), (S_OUT(), eur(68.20)), (S_IN(), eur(60.00)), (t("Added by hand", "Aggiunte a mano"), "2"), (S_DONE(), "1")],
+                            line=N_LINE())
+
+
+def rest_aside_form():
+    """M1: File incomplete for what is left only, the approved panel with €4.00."""
+    body = (f'<div class="row rule-b small">{t("The €4.00 is kept with this statement as missing from the file. It moves no money.", "I €4,00 restano con questo estratto come mancanti dal file. Non spostano denaro.")}</div>'
+            f'<div class="row"><div class="small">{t("Note", "Nota")}</div><div class="field" data-drawn><span>{t("Export cut short", "Esportazione troncata")}</span></div></div>')
+    act = f'<button class="primary cut" data-drawn data-purpose="break/aside-save">{t("Set aside €4.00", "Escludi €4,00")}</button>'
+    return task(t("File incomplete", "File incompleto"), t("€4.00 missing at ATM MILANO, 6 Nov", "€4,00 mancanti ad ATM MILANO, 6 nov"), body, act, close="close/aside")
+
+
+def statement_rest_aside():
+    """-€6.00 added and the €4.00 left set aside as File incomplete: the break is covered, Record on."""
+    after = (f'<div class="note-l" data-ctx="note" style="margin-left:48px"><div class="small">'
+             f'{t("€4.00 missing here, set aside as file incomplete: export cut short", "€4,00 mancanti qui, esclusi come file incompleto: esportazione troncata")}</div>'
+             f'<div class="acts"><button class="quiet" data-purpose="break/undo">{t("Change", "Cambia")}</button></div></div>')
+    return statement_screen(n3_rows([PARCHEGGIO], after=after), t("5 ticked · €4.00 set aside · 1 recorded already", "5 spuntate · €4,00 esclusi · 1 già registrata"),
+                            record(5, 64.20, 60.00, 4.00, purpose="import/confirm-aside"),
+                            [(S_TICKED(), "5"), (S_OUT(), eur(64.20)), (S_IN(), eur(60.00)), (t("Added by hand", "Aggiunte a mano"), "1"), (S_ASIDE(), eur(4.00)), (S_DONE(), "1")],
+                            line=N_LINE())
+
+
+def statement_over():
+    """N1: a -€50.00 row at a -€10.00 break: the box says €40.00 more than is missing and asks for the money that came
+    in; Record off, its note naming the €40.00."""
+    return statement_screen(OVER_ROWS(), N_STRIP(5), OVER_REC(),
+                            [(S_TICKED(), "5"), (S_OUT(), eur(108.20)), (S_IN(), eur(60.00)), (t("Difference in the file", "Differenza nel file"), eur(10.00)),
+                             (t("Added by hand", "Aggiunte a mano"), "1"), (LEFT(), eur(40.00, True)), (S_DONE(), "1")],
+                            note=BREAK_NOTE(40.00), line=N_LINE())
+
+
+def statement_mixed_covered():
+    """N1: -€50.00 out and +€40.00 in cover the break; Record on, naming both."""
+    return statement_screen(n3_rows([RIMBORSO, OTTICA]), N_STRIP(6), record(6, 108.20, 100.00),
+                            [(S_TICKED(), "6"), (S_OUT(), eur(108.20)), (S_IN(), eur(100.00)), (t("Added by hand", "Aggiunte a mano"), "2"), (S_DONE(), "1")],
+                            line=N_LINE())
+
+
+# the phone list scrolled just enough to show the whole break box, as the owner reviewed these screens
+SCROLL_TO_BREAK = {"statement-part", "statement-over"}
+
+
 SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "receipt-close": lambda: receipt_review(dialog=True), "statement-import": statement_import,
            "split-editor": split_editor, "add-payment": add_payment, "first-run": first_run, "ledger": ledger, "plan": plan, "reports": reports,
@@ -2188,7 +2309,21 @@ SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "statement-plurals": statement_plurals, "statement-plurals-close": statement_plurals_close,  # F1
            "statement-between-higher": statement_between_higher,  # G1
            "statement-set-aside-other": statement_set_aside_other,  # H1
-           "statement-close-note": statement_close_note, "statement-close-account": statement_close_account}  # I1
+           "statement-close-note": statement_close_note, "statement-close-account": statement_close_account,  # I1
+           # several rows at one break (owner, 2026-12-13): the first row typed over to -€6.00 (K1); what is left (L1, M1);
+           # the next form prefilled with it; covered by two rows, or by one row and File incomplete for the rest
+           "statement-missing-part": beside(lambda: add_row_form(-6.00, PARCHEGGIO[0], PARCHEGGIO[2], K_LEFT(10.00, 4.00)), B_OPEN),
+           "statement-part": statement_part,
+           "statement-missing-next": beside(lambda: add_row_form(-4.00, EDICOLA[0], EDICOLA[2], K_MISSING(4.00)), B_PART),
+           "statement-covered": statement_covered,
+           "statement-rest-aside-note": beside(rest_aside_form, B_PART),
+           "statement-rest-aside": statement_rest_aside,
+           # N1: a row past the break, then the money in prefilled with the excess; O2: money in added first
+           "statement-missing-over": beside(lambda: add_row_form(-50.00, OTTICA[0], OTTICA[2], K_OVER(10.00, 40.00)), B_OPEN),
+           "statement-over": statement_over,
+           "statement-missing-in-next": beside(lambda: add_row_form(40.00, RIMBORSO[0], None, K_MISSING(40.00)), B_OVER),
+           "statement-mixed-covered": statement_mixed_covered,
+           "statement-missing-in-first": beside(lambda: add_row_form(40.00, RIMBORSO[0], None, K_LEFT(10.00, 50.00)), B_OPEN)}
 
 
 def main():
@@ -2199,6 +2334,8 @@ def main():
         out.mkdir(exist_ok=True)
         for name, fn in SCREENS.items():
             phone, pc = fn()
+            if name in SCROLL_TO_BREAK:
+                phone += "<script>document.querySelector('[data-ctx=diff]').scrollIntoView({block:'nearest'})</script>"
             (out / f"phone-{name}.html").write_text(doc(phone), encoding="utf-8")
             (out / f"windows-{name}.html").write_text(doc(pc, "pc" if pc.startswith("<nav") else ""), encoding="utf-8")
             n += 2

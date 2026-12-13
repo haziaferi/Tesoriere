@@ -1993,6 +1993,48 @@ phone-statement-close-typed	Close this statement?	Chiudere questo estratto?
 phone-statement-close-typed	Your change here will be lost: 1 row added by hand.	La modifica andrà persa: 1 riga aggiunta a mano.
 phone-statement-close-typed	Stay in the review	Resta nella revisione
 phone-statement-close-typed	Close and lose the changes	Chiudi e perdi le modifiche
+phone-statement-covered	12:30	12:30
+phone-statement-covered	Close	Chiudi
+phone-statement-covered	Bank statement	Estratto conto
+phone-statement-covered	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+phone-statement-covered	TIM S.P.A.	TIM S.P.A.
+phone-statement-covered	−€29.90	−€29,90
+phone-statement-covered	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+phone-statement-covered	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-covered	+€60.00	+€60,00
+phone-statement-covered	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+phone-statement-covered	Edicola Duomo	Edicola Duomo
+phone-statement-covered	−€4.00	−€4,00
+phone-statement-covered	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+phone-statement-covered	Remove	Rimuovi
+phone-statement-covered	Household	Casa
+phone-statement-covered	▾	▾
+phone-statement-covered	Parcheggio Duomo	Parcheggio Duomo
+phone-statement-covered	−€6.00	−€6,00
+phone-statement-covered	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+phone-statement-covered	Remove	Rimuovi
+phone-statement-covered	Transport	Trasporti
+phone-statement-covered	▾	▾
+phone-statement-covered	ATM MILANO	ATM MILANO
+phone-statement-covered	−€3.50	−€3,50
+phone-statement-covered	6 Nov · To record	6 nov · Da registrare
+phone-statement-covered	Pair by hand	Abbina a mano
+phone-statement-covered	Transport	Trasporti
+phone-statement-covered	▾	▾
+phone-statement-covered	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-covered	−€42.30	−€42,30
+phone-statement-covered	4 Nov · To record	4 nov · Da registrare
+phone-statement-covered	Pair by hand	Abbina a mano
+phone-statement-covered	Health	Salute
+phone-statement-covered	▾	▾
+phone-statement-covered	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+phone-statement-covered	−€12.40	−€12,40
+phone-statement-covered	3 Nov · To record	3 nov · Da registrare
+phone-statement-covered	Pair by hand	Abbina a mano
+phone-statement-covered	Groceries	Spesa
+phone-statement-covered	▾	▾
+phone-statement-covered	6 ticked · 1 recorded already	6 spuntate · 1 già registrata
+phone-statement-covered	Record 6 rows: €68.20 out, €60.00 in	Registra 6 righe: €68,20 escono, €60,00 entrano
 phone-statement-file-incomplete-note	12:30	12:30
 phone-statement-file-incomplete-note	Close	Chiudi
 phone-statement-file-incomplete-note	File incomplete	File incompleto
@@ -2192,6 +2234,102 @@ phone-statement-missing-added	Groceries	Spesa
 phone-statement-missing-added	▾	▾
 phone-statement-missing-added	5 ticked · 1 recorded already	5 spuntate · 1 già registrata
 phone-statement-missing-added	Record 5 rows: €68.20 out, €60.00 in	Registra 5 righe: €68,20 escono, €60,00 entrano
+phone-statement-missing-in-first	12:30	12:30
+phone-statement-missing-in-first	Close	Chiudi
+phone-statement-missing-in-first	Add the missing row	Aggiungi la riga mancante
+phone-statement-missing-in-first	Where the balances break, at ATM MILANO, 6 Nov	Dove i saldi non tornano, ad ATM MILANO, 6 nov
+phone-statement-missing-in-first	Money out	In uscita
+phone-statement-missing-in-first	Money in	In entrata
+phone-statement-missing-in-first	Amount	Importo
+phone-statement-missing-in-first	+€40.00	+€40,00
+phone-statement-missing-in-first	€10.00 missing here · €50.00 left to add	€10,00 mancanti qui · €50,00 da aggiungere
+phone-statement-missing-in-first	Day	Giorno
+phone-statement-missing-in-first	Friday 6 November	venerdì 6 novembre
+phone-statement-missing-in-first	▾	▾
+phone-statement-missing-in-first	Payee	Beneficiario
+phone-statement-missing-in-first	Rimborso cena	Rimborso cena
+phone-statement-missing-in-first	▾	▾
+phone-statement-missing-in-first	Money in, to Savings, not income	Entrata nei Risparmi, non reddito
+phone-statement-missing-in-first	Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.	Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.
+phone-statement-missing-in-first	Add this row	Aggiungi questa riga
+phone-statement-missing-in-next	12:30	12:30
+phone-statement-missing-in-next	Close	Chiudi
+phone-statement-missing-in-next	Add the missing row	Aggiungi la riga mancante
+phone-statement-missing-in-next	Where the balances break, at ATM MILANO, 6 Nov	Dove i saldi non tornano, ad ATM MILANO, 6 nov
+phone-statement-missing-in-next	Money out	In uscita
+phone-statement-missing-in-next	Money in	In entrata
+phone-statement-missing-in-next	Amount	Importo
+phone-statement-missing-in-next	+€40.00	+€40,00
+phone-statement-missing-in-next	€40.00 missing here	€40,00 mancanti qui
+phone-statement-missing-in-next	Day	Giorno
+phone-statement-missing-in-next	Friday 6 November	venerdì 6 novembre
+phone-statement-missing-in-next	▾	▾
+phone-statement-missing-in-next	Payee	Beneficiario
+phone-statement-missing-in-next	Rimborso cena	Rimborso cena
+phone-statement-missing-in-next	▾	▾
+phone-statement-missing-in-next	Money in, to Savings, not income	Entrata nei Risparmi, non reddito
+phone-statement-missing-in-next	Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.	Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.
+phone-statement-missing-in-next	Add this row	Aggiungi questa riga
+phone-statement-missing-next	12:30	12:30
+phone-statement-missing-next	Close	Chiudi
+phone-statement-missing-next	Add the missing row	Aggiungi la riga mancante
+phone-statement-missing-next	Where the balances break, at ATM MILANO, 6 Nov	Dove i saldi non tornano, ad ATM MILANO, 6 nov
+phone-statement-missing-next	Money out	In uscita
+phone-statement-missing-next	Money in	In entrata
+phone-statement-missing-next	Amount	Importo
+phone-statement-missing-next	−€4.00	−€4,00
+phone-statement-missing-next	€4.00 missing here	€4,00 mancanti qui
+phone-statement-missing-next	Day	Giorno
+phone-statement-missing-next	Friday 6 November	venerdì 6 novembre
+phone-statement-missing-next	▾	▾
+phone-statement-missing-next	Payee	Beneficiario
+phone-statement-missing-next	Edicola Duomo	Edicola Duomo
+phone-statement-missing-next	▾	▾
+phone-statement-missing-next	File under	Archivia in
+phone-statement-missing-next	Household	Casa
+phone-statement-missing-next	▾	▾
+phone-statement-missing-next	Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.	Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.
+phone-statement-missing-next	Add this row	Aggiungi questa riga
+phone-statement-missing-over	12:30	12:30
+phone-statement-missing-over	Close	Chiudi
+phone-statement-missing-over	Add the missing row	Aggiungi la riga mancante
+phone-statement-missing-over	Where the balances break, at ATM MILANO, 6 Nov	Dove i saldi non tornano, ad ATM MILANO, 6 nov
+phone-statement-missing-over	Money out	In uscita
+phone-statement-missing-over	Money in	In entrata
+phone-statement-missing-over	Amount	Importo
+phone-statement-missing-over	−€50.00	−€50,00
+phone-statement-missing-over	€10.00 missing here · €40.00 more: add the money in next	€10,00 mancanti qui · €40,00 in più: aggiungi poi l’entrata
+phone-statement-missing-over	Day	Giorno
+phone-statement-missing-over	Friday 6 November	venerdì 6 novembre
+phone-statement-missing-over	▾	▾
+phone-statement-missing-over	Payee	Beneficiario
+phone-statement-missing-over	Ottica Brera	Ottica Brera
+phone-statement-missing-over	▾	▾
+phone-statement-missing-over	File under	Archivia in
+phone-statement-missing-over	Health	Salute
+phone-statement-missing-over	▾	▾
+phone-statement-missing-over	Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.	Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.
+phone-statement-missing-over	Add this row	Aggiungi questa riga
+phone-statement-missing-part	12:30	12:30
+phone-statement-missing-part	Close	Chiudi
+phone-statement-missing-part	Add the missing row	Aggiungi la riga mancante
+phone-statement-missing-part	Where the balances break, at ATM MILANO, 6 Nov	Dove i saldi non tornano, ad ATM MILANO, 6 nov
+phone-statement-missing-part	Money out	In uscita
+phone-statement-missing-part	Money in	In entrata
+phone-statement-missing-part	Amount	Importo
+phone-statement-missing-part	−€6.00	−€6,00
+phone-statement-missing-part	€10.00 missing here · €4.00 left to add	€10,00 mancanti qui · €4,00 da aggiungere
+phone-statement-missing-part	Day	Giorno
+phone-statement-missing-part	Friday 6 November	venerdì 6 novembre
+phone-statement-missing-part	▾	▾
+phone-statement-missing-part	Payee	Beneficiario
+phone-statement-missing-part	Parcheggio Duomo	Parcheggio Duomo
+phone-statement-missing-part	▾	▾
+phone-statement-missing-part	File under	Archivia in
+phone-statement-missing-part	Transport	Trasporti
+phone-statement-missing-part	▾	▾
+phone-statement-missing-part	Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.	Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.
+phone-statement-missing-part	Add this row	Aggiungi questa riga
 phone-statement-missing-payee	12:30	12:30
 phone-statement-missing-payee	Close	Chiudi
 phone-statement-missing-payee	Payee	Beneficiario
@@ -2208,8 +2346,11 @@ phone-statement-missing-row-in	12:30	12:30
 phone-statement-missing-row-in	Close	Chiudi
 phone-statement-missing-row-in	Add the missing row	Aggiungi la riga mancante
 phone-statement-missing-row-in	Where the balances break, at ATM MILANO, 6 Nov	Dove i saldi non tornano, ad ATM MILANO, 6 nov
+phone-statement-missing-row-in	Money out	In uscita
+phone-statement-missing-row-in	Money in	In entrata
 phone-statement-missing-row-in	Amount	Importo
 phone-statement-missing-row-in	+€10.00	+€10,00
+phone-statement-missing-row-in	€10.00 missing here	€10,00 mancanti qui
 phone-statement-missing-row-in	Day	Giorno
 phone-statement-missing-row-in	Friday 6 November	venerdì 6 novembre
 phone-statement-missing-row-in	▾	▾
@@ -2223,8 +2364,11 @@ phone-statement-missing-row	12:30	12:30
 phone-statement-missing-row	Close	Chiudi
 phone-statement-missing-row	Add the missing row	Aggiungi la riga mancante
 phone-statement-missing-row	Where the balances break, at ATM MILANO, 6 Nov	Dove i saldi non tornano, ad ATM MILANO, 6 nov
+phone-statement-missing-row	Money out	In uscita
+phone-statement-missing-row	Money in	In entrata
 phone-statement-missing-row	Amount	Importo
 phone-statement-missing-row	−€10.00	−€10,00
+phone-statement-missing-row	€10.00 missing here	€10,00 mancanti qui
 phone-statement-missing-row	Day	Giorno
 phone-statement-missing-row	Friday 6 November	venerdì 6 novembre
 phone-statement-missing-row	▾	▾
@@ -2236,6 +2380,46 @@ phone-statement-missing-row	Transport	Trasporti
 phone-statement-missing-row	▾	▾
 phone-statement-missing-row	Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.	Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.
 phone-statement-missing-row	Add this row	Aggiungi questa riga
+phone-statement-mixed-covered	12:30	12:30
+phone-statement-mixed-covered	Close	Chiudi
+phone-statement-mixed-covered	Bank statement	Estratto conto
+phone-statement-mixed-covered	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+phone-statement-mixed-covered	TIM S.P.A.	TIM S.P.A.
+phone-statement-mixed-covered	−€29.90	−€29,90
+phone-statement-mixed-covered	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+phone-statement-mixed-covered	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-mixed-covered	+€60.00	+€60,00
+phone-statement-mixed-covered	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+phone-statement-mixed-covered	Rimborso cena	Rimborso cena
+phone-statement-mixed-covered	+€40.00	+€40,00
+phone-statement-mixed-covered	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+phone-statement-mixed-covered	Remove	Rimuovi
+phone-statement-mixed-covered	Ottica Brera	Ottica Brera
+phone-statement-mixed-covered	−€50.00	−€50,00
+phone-statement-mixed-covered	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+phone-statement-mixed-covered	Remove	Rimuovi
+phone-statement-mixed-covered	Health	Salute
+phone-statement-mixed-covered	▾	▾
+phone-statement-mixed-covered	ATM MILANO	ATM MILANO
+phone-statement-mixed-covered	−€3.50	−€3,50
+phone-statement-mixed-covered	6 Nov · To record	6 nov · Da registrare
+phone-statement-mixed-covered	Pair by hand	Abbina a mano
+phone-statement-mixed-covered	Transport	Trasporti
+phone-statement-mixed-covered	▾	▾
+phone-statement-mixed-covered	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-mixed-covered	−€42.30	−€42,30
+phone-statement-mixed-covered	4 Nov · To record	4 nov · Da registrare
+phone-statement-mixed-covered	Pair by hand	Abbina a mano
+phone-statement-mixed-covered	Health	Salute
+phone-statement-mixed-covered	▾	▾
+phone-statement-mixed-covered	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+phone-statement-mixed-covered	−€12.40	−€12,40
+phone-statement-mixed-covered	3 Nov · To record	3 nov · Da registrare
+phone-statement-mixed-covered	Pair by hand	Abbina a mano
+phone-statement-mixed-covered	Groceries	Spesa
+phone-statement-mixed-covered	▾	▾
+phone-statement-mixed-covered	6 ticked · 1 recorded already	6 spuntate · 1 già registrata
+phone-statement-mixed-covered	Record 6 rows: €108.20 out, €100.00 in	Registra 6 righe: €108,20 escono, €100,00 entrano
 phone-statement-no-balance	12:30	12:30
 phone-statement-no-balance	Close	Chiudi
 phone-statement-no-balance	Bank statement	Estratto conto
@@ -2310,6 +2494,47 @@ phone-statement-nothing	−€650.00	−€650,00
 phone-statement-nothing	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
 phone-statement-nothing	6 recorded already	6 già registrate
 phone-statement-nothing	Nothing to record	Niente da registrare
+phone-statement-over	12:30	12:30
+phone-statement-over	Close	Chiudi
+phone-statement-over	Bank statement	Estratto conto
+phone-statement-over	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+phone-statement-over	TIM S.P.A.	TIM S.P.A.
+phone-statement-over	−€29.90	−€29,90
+phone-statement-over	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+phone-statement-over	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-over	+€60.00	+€60,00
+phone-statement-over	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+phone-statement-over	Ottica Brera	Ottica Brera
+phone-statement-over	−€50.00	−€50,00
+phone-statement-over	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+phone-statement-over	Remove	Rimuovi
+phone-statement-over	Health	Salute
+phone-statement-over	▾	▾
+phone-statement-over	ATM MILANO	ATM MILANO
+phone-statement-over	−€3.50	−€3,50
+phone-statement-over	6 Nov · To record	6 nov · Da registrare
+phone-statement-over	Pair by hand	Abbina a mano
+phone-statement-over	Transport	Trasporti
+phone-statement-over	▾	▾
+phone-statement-over	The balances break here	Qui i saldi non tornano
+phone-statement-over	€50.00 added by hand · €40.00 more than is missing: add the money that came in	€50,00 aggiunti a mano · €40,00 in più di quanto manca: aggiungi il denaro entrato
+phone-statement-over	Add another row	Aggiungi un’altra riga
+phone-statement-over	Set aside as file incomplete	Escludi come file incompleto
+phone-statement-over	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-over	−€42.30	−€42,30
+phone-statement-over	4 Nov · To record	4 nov · Da registrare
+phone-statement-over	Pair by hand	Abbina a mano
+phone-statement-over	Health	Salute
+phone-statement-over	▾	▾
+phone-statement-over	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+phone-statement-over	−€12.40	−€12,40
+phone-statement-over	3 Nov · To record	3 nov · Da registrare
+phone-statement-over	Pair by hand	Abbina a mano
+phone-statement-over	Groceries	Spesa
+phone-statement-over	▾	▾
+phone-statement-over	5 ticked · 1 recorded already	5 spuntate · 1 già registrata
+phone-statement-over	The balances break at ATM MILANO by €40.00: add the missing row or set it aside first.	Ad ATM MILANO i saldi non tornano per €40,00: aggiungi la riga mancante o escludila prima.
+phone-statement-over	Record 5 rows: €108.20 out, €60.00 in	Registra 5 righe: €108,20 escono, €60,00 entrano
 phone-statement-pair-logged	12:30	12:30
 phone-statement-pair-logged	Close	Chiudi
 phone-statement-pair-logged	Bank statement	Estratto conto
@@ -2432,6 +2657,47 @@ phone-statement-paired	1 Dec · Recorded already: tick only to record it again	1
 phone-statement-paired	3 ticked · 1 recorded already	3 spuntate · 1 già registrata
 phone-statement-paired	1 row needs a category before this can be recorded.	1 riga ha bisogno di una categoria prima di registrare.
 phone-statement-paired	Record 3 rows: €89.20 out	Registra 3 righe: €89,20 escono
+phone-statement-part	12:30	12:30
+phone-statement-part	Close	Chiudi
+phone-statement-part	Bank statement	Estratto conto
+phone-statement-part	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+phone-statement-part	TIM S.P.A.	TIM S.P.A.
+phone-statement-part	−€29.90	−€29,90
+phone-statement-part	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+phone-statement-part	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-part	+€60.00	+€60,00
+phone-statement-part	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+phone-statement-part	Parcheggio Duomo	Parcheggio Duomo
+phone-statement-part	−€6.00	−€6,00
+phone-statement-part	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+phone-statement-part	Remove	Rimuovi
+phone-statement-part	Transport	Trasporti
+phone-statement-part	▾	▾
+phone-statement-part	ATM MILANO	ATM MILANO
+phone-statement-part	−€3.50	−€3,50
+phone-statement-part	6 Nov · To record	6 nov · Da registrare
+phone-statement-part	Pair by hand	Abbina a mano
+phone-statement-part	Transport	Trasporti
+phone-statement-part	▾	▾
+phone-statement-part	The balances break here	Qui i saldi non tornano
+phone-statement-part	€6.00 added by hand · €4.00 left to add	€6,00 aggiunti a mano · €4,00 da aggiungere
+phone-statement-part	Add another row	Aggiungi un’altra riga
+phone-statement-part	Set aside as file incomplete	Escludi come file incompleto
+phone-statement-part	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-part	−€42.30	−€42,30
+phone-statement-part	4 Nov · To record	4 nov · Da registrare
+phone-statement-part	Pair by hand	Abbina a mano
+phone-statement-part	Health	Salute
+phone-statement-part	▾	▾
+phone-statement-part	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+phone-statement-part	−€12.40	−€12,40
+phone-statement-part	3 Nov · To record	3 nov · Da registrare
+phone-statement-part	Pair by hand	Abbina a mano
+phone-statement-part	Groceries	Spesa
+phone-statement-part	▾	▾
+phone-statement-part	5 ticked · 1 recorded already	5 spuntate · 1 già registrata
+phone-statement-part	The balances break at ATM MILANO by €4.00: add the missing row or set it aside first.	Ad ATM MILANO i saldi non tornano per €4,00: aggiungi la riga mancante o escludila prima.
+phone-statement-part	Record 5 rows: €64.20 out, €60.00 in	Registra 5 righe: €64,20 escono, €60,00 entrano
 phone-statement-pick-category	12:30	12:30
 phone-statement-pick-category	Close	Chiudi
 phone-statement-pick-category	Category	Categoria
@@ -2589,6 +2855,52 @@ phone-statement-plurals	1 Dec · Recorded already: tick only to record it again	
 phone-statement-plurals	3 ticked · 2 left unticked · 2 set aside · 2 set aside before · 1 recorded already	3 spuntate · 2 non spuntate · 2 escluse · 2 escluse in precedenza · 1 già registrata
 phone-statement-plurals	2 rows left unticked need a reason before this can be recorded.	2 righe non spuntate hanno bisogno di un motivo prima di registrare.
 phone-statement-plurals	Record 3 rows: €26.00 out, €225.00 set aside	Registra 3 righe: €26,00 escono, €225,00 esclusi
+phone-statement-rest-aside-note	12:30	12:30
+phone-statement-rest-aside-note	Close	Chiudi
+phone-statement-rest-aside-note	File incomplete	File incompleto
+phone-statement-rest-aside-note	€4.00 missing at ATM MILANO, 6 Nov	€4,00 mancanti ad ATM MILANO, 6 nov
+phone-statement-rest-aside-note	The €4.00 is kept with this statement as missing from the file. It moves no money.	I €4,00 restano con questo estratto come mancanti dal file. Non spostano denaro.
+phone-statement-rest-aside-note	Note	Nota
+phone-statement-rest-aside-note	Export cut short	Esportazione troncata
+phone-statement-rest-aside-note	Set aside €4.00	Escludi €4,00
+phone-statement-rest-aside	12:30	12:30
+phone-statement-rest-aside	Close	Chiudi
+phone-statement-rest-aside	Bank statement	Estratto conto
+phone-statement-rest-aside	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+phone-statement-rest-aside	TIM S.P.A.	TIM S.P.A.
+phone-statement-rest-aside	−€29.90	−€29,90
+phone-statement-rest-aside	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+phone-statement-rest-aside	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-rest-aside	+€60.00	+€60,00
+phone-statement-rest-aside	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+phone-statement-rest-aside	Parcheggio Duomo	Parcheggio Duomo
+phone-statement-rest-aside	−€6.00	−€6,00
+phone-statement-rest-aside	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+phone-statement-rest-aside	Remove	Rimuovi
+phone-statement-rest-aside	Transport	Trasporti
+phone-statement-rest-aside	▾	▾
+phone-statement-rest-aside	ATM MILANO	ATM MILANO
+phone-statement-rest-aside	−€3.50	−€3,50
+phone-statement-rest-aside	6 Nov · To record	6 nov · Da registrare
+phone-statement-rest-aside	Pair by hand	Abbina a mano
+phone-statement-rest-aside	Transport	Trasporti
+phone-statement-rest-aside	▾	▾
+phone-statement-rest-aside	€4.00 missing here, set aside as file incomplete: export cut short	€4,00 mancanti qui, esclusi come file incompleto: esportazione troncata
+phone-statement-rest-aside	Change	Cambia
+phone-statement-rest-aside	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-rest-aside	−€42.30	−€42,30
+phone-statement-rest-aside	4 Nov · To record	4 nov · Da registrare
+phone-statement-rest-aside	Pair by hand	Abbina a mano
+phone-statement-rest-aside	Health	Salute
+phone-statement-rest-aside	▾	▾
+phone-statement-rest-aside	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+phone-statement-rest-aside	−€12.40	−€12,40
+phone-statement-rest-aside	3 Nov · To record	3 nov · Da registrare
+phone-statement-rest-aside	Pair by hand	Abbina a mano
+phone-statement-rest-aside	Groceries	Spesa
+phone-statement-rest-aside	▾	▾
+phone-statement-rest-aside	5 ticked · €4.00 set aside · 1 recorded already	5 spuntate · €4,00 esclusi · 1 già registrata
+phone-statement-rest-aside	Record 5 rows: €64.20 out, €60.00 in, €4.00 set aside	Registra 5 righe: €64,20 escono, €60,00 entrano, €4,00 esclusi
 phone-statement-set-aside-before	12:30	12:30
 phone-statement-set-aside-before	Close	Chiudi
 phone-statement-set-aside-before	Bank statement	Estratto conto
@@ -6458,6 +6770,63 @@ windows-statement-close-typed	Close this statement?	Chiudere questo estratto?
 windows-statement-close-typed	Your change here will be lost: 1 row added by hand.	La modifica andrà persa: 1 riga aggiunta a mano.
 windows-statement-close-typed	Stay in the review	Resta nella revisione
 windows-statement-close-typed	Close and lose the changes	Chiudi e perdi le modifiche
+windows-statement-covered	T	T
+windows-statement-covered	This month	Questo mese
+windows-statement-covered	Ledger	Registro
+windows-statement-covered	Plan	Piano
+windows-statement-covered	Reports	Resoconti
+windows-statement-covered	Settings	Impostazioni
+windows-statement-covered	Bank statement	Estratto conto
+windows-statement-covered	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-covered	Close	Chiudi
+windows-statement-covered	Record 6 rows: €68.20 out, €60.00 in	Registra 6 righe: €68,20 escono, €60,00 entrano
+windows-statement-covered	TIM S.P.A.	TIM S.P.A.
+windows-statement-covered	−€29.90	−€29,90
+windows-statement-covered	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-covered	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-covered	+€60.00	+€60,00
+windows-statement-covered	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-covered	Edicola Duomo	Edicola Duomo
+windows-statement-covered	−€4.00	−€4,00
+windows-statement-covered	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+windows-statement-covered	Remove	Rimuovi
+windows-statement-covered	Household	Casa
+windows-statement-covered	▾	▾
+windows-statement-covered	Parcheggio Duomo	Parcheggio Duomo
+windows-statement-covered	−€6.00	−€6,00
+windows-statement-covered	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+windows-statement-covered	Remove	Rimuovi
+windows-statement-covered	Transport	Trasporti
+windows-statement-covered	▾	▾
+windows-statement-covered	ATM MILANO	ATM MILANO
+windows-statement-covered	−€3.50	−€3,50
+windows-statement-covered	6 Nov · To record	6 nov · Da registrare
+windows-statement-covered	Pair by hand	Abbina a mano
+windows-statement-covered	Transport	Trasporti
+windows-statement-covered	▾	▾
+windows-statement-covered	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-covered	−€42.30	−€42,30
+windows-statement-covered	4 Nov · To record	4 nov · Da registrare
+windows-statement-covered	Pair by hand	Abbina a mano
+windows-statement-covered	Health	Salute
+windows-statement-covered	▾	▾
+windows-statement-covered	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-covered	−€12.40	−€12,40
+windows-statement-covered	3 Nov · To record	3 nov · Da registrare
+windows-statement-covered	Pair by hand	Abbina a mano
+windows-statement-covered	Groceries	Spesa
+windows-statement-covered	▾	▾
+windows-statement-covered	This statement	Questo estratto
+windows-statement-covered	To record, ticked	Da registrare, spuntate
+windows-statement-covered	6	6
+windows-statement-covered	Money out	In uscita
+windows-statement-covered	€68.20	€68,20
+windows-statement-covered	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-covered	€60.00	€60,00
+windows-statement-covered	Added by hand	Aggiunte a mano
+windows-statement-covered	2	2
+windows-statement-covered	Recorded already	Già registrate
+windows-statement-covered	1	1
 windows-statement-file-incomplete-note	T	T
 windows-statement-file-incomplete-note	This month	Questo mese
 windows-statement-file-incomplete-note	Ledger	Registro
@@ -6772,6 +7141,294 @@ windows-statement-missing-added	Added by hand	Aggiunte a mano
 windows-statement-missing-added	1	1
 windows-statement-missing-added	Recorded already	Già registrate
 windows-statement-missing-added	1	1
+windows-statement-missing-in-first	T	T
+windows-statement-missing-in-first	This month	Questo mese
+windows-statement-missing-in-first	Ledger	Registro
+windows-statement-missing-in-first	Plan	Piano
+windows-statement-missing-in-first	Reports	Resoconti
+windows-statement-missing-in-first	Settings	Impostazioni
+windows-statement-missing-in-first	Bank statement	Estratto conto
+windows-statement-missing-in-first	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-missing-in-first	Close	Chiudi
+windows-statement-missing-in-first	TIM S.P.A.	TIM S.P.A.
+windows-statement-missing-in-first	−€29.90	−€29,90
+windows-statement-missing-in-first	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-missing-in-first	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-missing-in-first	+€60.00	+€60,00
+windows-statement-missing-in-first	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-missing-in-first	ATM MILANO	ATM MILANO
+windows-statement-missing-in-first	−€3.50	−€3,50
+windows-statement-missing-in-first	6 Nov · To record	6 nov · Da registrare
+windows-statement-missing-in-first	Pair by hand	Abbina a mano
+windows-statement-missing-in-first	Transport	Trasporti
+windows-statement-missing-in-first	▾	▾
+windows-statement-missing-in-first	The balances break here	Qui i saldi non tornano
+windows-statement-missing-in-first	After this row the file says €931.80; its rows make €941.80. €10.00 went out that the file does not list.	Dopo questa riga il file dice €931,80; le sue righe fanno €941,80. Sono usciti €10,00 che il file non elenca.
+windows-statement-missing-in-first	Add the missing row	Aggiungi la riga mancante
+windows-statement-missing-in-first	Set aside as file incomplete	Escludi come file incompleto
+windows-statement-missing-in-first	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-missing-in-first	−€42.30	−€42,30
+windows-statement-missing-in-first	4 Nov · To record	4 nov · Da registrare
+windows-statement-missing-in-first	Pair by hand	Abbina a mano
+windows-statement-missing-in-first	Health	Salute
+windows-statement-missing-in-first	▾	▾
+windows-statement-missing-in-first	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-missing-in-first	−€12.40	−€12,40
+windows-statement-missing-in-first	3 Nov · To record	3 nov · Da registrare
+windows-statement-missing-in-first	Pair by hand	Abbina a mano
+windows-statement-missing-in-first	Groceries	Spesa
+windows-statement-missing-in-first	▾	▾
+windows-statement-missing-in-first	Add the missing row	Aggiungi la riga mancante
+windows-statement-missing-in-first	Where the balances break, at ATM MILANO, 6 Nov	Dove i saldi non tornano, ad ATM MILANO, 6 nov
+windows-statement-missing-in-first	Close	Chiudi
+windows-statement-missing-in-first	Money out	In uscita
+windows-statement-missing-in-first	Money in	In entrata
+windows-statement-missing-in-first	Amount	Importo
+windows-statement-missing-in-first	+€40.00	+€40,00
+windows-statement-missing-in-first	€10.00 missing here · €50.00 left to add	€10,00 mancanti qui · €50,00 da aggiungere
+windows-statement-missing-in-first	Day	Giorno
+windows-statement-missing-in-first	Friday 6 November	venerdì 6 novembre
+windows-statement-missing-in-first	▾	▾
+windows-statement-missing-in-first	Payee	Beneficiario
+windows-statement-missing-in-first	Rimborso cena	Rimborso cena
+windows-statement-missing-in-first	▾	▾
+windows-statement-missing-in-first	Money in, to Savings, not income	Entrata nei Risparmi, non reddito
+windows-statement-missing-in-first	Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.	Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.
+windows-statement-missing-in-first	Add this row	Aggiungi questa riga
+windows-statement-missing-in-next	T	T
+windows-statement-missing-in-next	This month	Questo mese
+windows-statement-missing-in-next	Ledger	Registro
+windows-statement-missing-in-next	Plan	Piano
+windows-statement-missing-in-next	Reports	Resoconti
+windows-statement-missing-in-next	Settings	Impostazioni
+windows-statement-missing-in-next	Bank statement	Estratto conto
+windows-statement-missing-in-next	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-missing-in-next	Close	Chiudi
+windows-statement-missing-in-next	TIM S.P.A.	TIM S.P.A.
+windows-statement-missing-in-next	−€29.90	−€29,90
+windows-statement-missing-in-next	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-missing-in-next	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-missing-in-next	+€60.00	+€60,00
+windows-statement-missing-in-next	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-missing-in-next	Ottica Brera	Ottica Brera
+windows-statement-missing-in-next	−€50.00	−€50,00
+windows-statement-missing-in-next	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+windows-statement-missing-in-next	Remove	Rimuovi
+windows-statement-missing-in-next	Health	Salute
+windows-statement-missing-in-next	▾	▾
+windows-statement-missing-in-next	ATM MILANO	ATM MILANO
+windows-statement-missing-in-next	−€3.50	−€3,50
+windows-statement-missing-in-next	6 Nov · To record	6 nov · Da registrare
+windows-statement-missing-in-next	Pair by hand	Abbina a mano
+windows-statement-missing-in-next	Transport	Trasporti
+windows-statement-missing-in-next	▾	▾
+windows-statement-missing-in-next	The balances break here	Qui i saldi non tornano
+windows-statement-missing-in-next	€50.00 added by hand · €40.00 more than is missing: add the money that came in	€50,00 aggiunti a mano · €40,00 in più di quanto manca: aggiungi il denaro entrato
+windows-statement-missing-in-next	Add another row	Aggiungi un’altra riga
+windows-statement-missing-in-next	Set aside as file incomplete	Escludi come file incompleto
+windows-statement-missing-in-next	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-missing-in-next	−€42.30	−€42,30
+windows-statement-missing-in-next	4 Nov · To record	4 nov · Da registrare
+windows-statement-missing-in-next	Pair by hand	Abbina a mano
+windows-statement-missing-in-next	Health	Salute
+windows-statement-missing-in-next	▾	▾
+windows-statement-missing-in-next	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-missing-in-next	−€12.40	−€12,40
+windows-statement-missing-in-next	3 Nov · To record	3 nov · Da registrare
+windows-statement-missing-in-next	Pair by hand	Abbina a mano
+windows-statement-missing-in-next	Groceries	Spesa
+windows-statement-missing-in-next	▾	▾
+windows-statement-missing-in-next	Add the missing row	Aggiungi la riga mancante
+windows-statement-missing-in-next	Where the balances break, at ATM MILANO, 6 Nov	Dove i saldi non tornano, ad ATM MILANO, 6 nov
+windows-statement-missing-in-next	Close	Chiudi
+windows-statement-missing-in-next	Money out	In uscita
+windows-statement-missing-in-next	Money in	In entrata
+windows-statement-missing-in-next	Amount	Importo
+windows-statement-missing-in-next	+€40.00	+€40,00
+windows-statement-missing-in-next	€40.00 missing here	€40,00 mancanti qui
+windows-statement-missing-in-next	Day	Giorno
+windows-statement-missing-in-next	Friday 6 November	venerdì 6 novembre
+windows-statement-missing-in-next	▾	▾
+windows-statement-missing-in-next	Payee	Beneficiario
+windows-statement-missing-in-next	Rimborso cena	Rimborso cena
+windows-statement-missing-in-next	▾	▾
+windows-statement-missing-in-next	Money in, to Savings, not income	Entrata nei Risparmi, non reddito
+windows-statement-missing-in-next	Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.	Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.
+windows-statement-missing-in-next	Add this row	Aggiungi questa riga
+windows-statement-missing-next	T	T
+windows-statement-missing-next	This month	Questo mese
+windows-statement-missing-next	Ledger	Registro
+windows-statement-missing-next	Plan	Piano
+windows-statement-missing-next	Reports	Resoconti
+windows-statement-missing-next	Settings	Impostazioni
+windows-statement-missing-next	Bank statement	Estratto conto
+windows-statement-missing-next	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-missing-next	Close	Chiudi
+windows-statement-missing-next	TIM S.P.A.	TIM S.P.A.
+windows-statement-missing-next	−€29.90	−€29,90
+windows-statement-missing-next	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-missing-next	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-missing-next	+€60.00	+€60,00
+windows-statement-missing-next	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-missing-next	Parcheggio Duomo	Parcheggio Duomo
+windows-statement-missing-next	−€6.00	−€6,00
+windows-statement-missing-next	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+windows-statement-missing-next	Remove	Rimuovi
+windows-statement-missing-next	Transport	Trasporti
+windows-statement-missing-next	▾	▾
+windows-statement-missing-next	ATM MILANO	ATM MILANO
+windows-statement-missing-next	−€3.50	−€3,50
+windows-statement-missing-next	6 Nov · To record	6 nov · Da registrare
+windows-statement-missing-next	Pair by hand	Abbina a mano
+windows-statement-missing-next	Transport	Trasporti
+windows-statement-missing-next	▾	▾
+windows-statement-missing-next	The balances break here	Qui i saldi non tornano
+windows-statement-missing-next	€6.00 added by hand · €4.00 left to add	€6,00 aggiunti a mano · €4,00 da aggiungere
+windows-statement-missing-next	Add another row	Aggiungi un’altra riga
+windows-statement-missing-next	Set aside as file incomplete	Escludi come file incompleto
+windows-statement-missing-next	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-missing-next	−€42.30	−€42,30
+windows-statement-missing-next	4 Nov · To record	4 nov · Da registrare
+windows-statement-missing-next	Pair by hand	Abbina a mano
+windows-statement-missing-next	Health	Salute
+windows-statement-missing-next	▾	▾
+windows-statement-missing-next	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-missing-next	−€12.40	−€12,40
+windows-statement-missing-next	3 Nov · To record	3 nov · Da registrare
+windows-statement-missing-next	Pair by hand	Abbina a mano
+windows-statement-missing-next	Groceries	Spesa
+windows-statement-missing-next	▾	▾
+windows-statement-missing-next	Add the missing row	Aggiungi la riga mancante
+windows-statement-missing-next	Where the balances break, at ATM MILANO, 6 Nov	Dove i saldi non tornano, ad ATM MILANO, 6 nov
+windows-statement-missing-next	Close	Chiudi
+windows-statement-missing-next	Money out	In uscita
+windows-statement-missing-next	Money in	In entrata
+windows-statement-missing-next	Amount	Importo
+windows-statement-missing-next	−€4.00	−€4,00
+windows-statement-missing-next	€4.00 missing here	€4,00 mancanti qui
+windows-statement-missing-next	Day	Giorno
+windows-statement-missing-next	Friday 6 November	venerdì 6 novembre
+windows-statement-missing-next	▾	▾
+windows-statement-missing-next	Payee	Beneficiario
+windows-statement-missing-next	Edicola Duomo	Edicola Duomo
+windows-statement-missing-next	▾	▾
+windows-statement-missing-next	File under	Archivia in
+windows-statement-missing-next	Household	Casa
+windows-statement-missing-next	▾	▾
+windows-statement-missing-next	Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.	Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.
+windows-statement-missing-next	Add this row	Aggiungi questa riga
+windows-statement-missing-over	T	T
+windows-statement-missing-over	This month	Questo mese
+windows-statement-missing-over	Ledger	Registro
+windows-statement-missing-over	Plan	Piano
+windows-statement-missing-over	Reports	Resoconti
+windows-statement-missing-over	Settings	Impostazioni
+windows-statement-missing-over	Bank statement	Estratto conto
+windows-statement-missing-over	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-missing-over	Close	Chiudi
+windows-statement-missing-over	TIM S.P.A.	TIM S.P.A.
+windows-statement-missing-over	−€29.90	−€29,90
+windows-statement-missing-over	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-missing-over	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-missing-over	+€60.00	+€60,00
+windows-statement-missing-over	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-missing-over	ATM MILANO	ATM MILANO
+windows-statement-missing-over	−€3.50	−€3,50
+windows-statement-missing-over	6 Nov · To record	6 nov · Da registrare
+windows-statement-missing-over	Pair by hand	Abbina a mano
+windows-statement-missing-over	Transport	Trasporti
+windows-statement-missing-over	▾	▾
+windows-statement-missing-over	The balances break here	Qui i saldi non tornano
+windows-statement-missing-over	After this row the file says €931.80; its rows make €941.80. €10.00 went out that the file does not list.	Dopo questa riga il file dice €931,80; le sue righe fanno €941,80. Sono usciti €10,00 che il file non elenca.
+windows-statement-missing-over	Add the missing row	Aggiungi la riga mancante
+windows-statement-missing-over	Set aside as file incomplete	Escludi come file incompleto
+windows-statement-missing-over	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-missing-over	−€42.30	−€42,30
+windows-statement-missing-over	4 Nov · To record	4 nov · Da registrare
+windows-statement-missing-over	Pair by hand	Abbina a mano
+windows-statement-missing-over	Health	Salute
+windows-statement-missing-over	▾	▾
+windows-statement-missing-over	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-missing-over	−€12.40	−€12,40
+windows-statement-missing-over	3 Nov · To record	3 nov · Da registrare
+windows-statement-missing-over	Pair by hand	Abbina a mano
+windows-statement-missing-over	Groceries	Spesa
+windows-statement-missing-over	▾	▾
+windows-statement-missing-over	Add the missing row	Aggiungi la riga mancante
+windows-statement-missing-over	Where the balances break, at ATM MILANO, 6 Nov	Dove i saldi non tornano, ad ATM MILANO, 6 nov
+windows-statement-missing-over	Close	Chiudi
+windows-statement-missing-over	Money out	In uscita
+windows-statement-missing-over	Money in	In entrata
+windows-statement-missing-over	Amount	Importo
+windows-statement-missing-over	−€50.00	−€50,00
+windows-statement-missing-over	€10.00 missing here · €40.00 more: add the money in next	€10,00 mancanti qui · €40,00 in più: aggiungi poi l’entrata
+windows-statement-missing-over	Day	Giorno
+windows-statement-missing-over	Friday 6 November	venerdì 6 novembre
+windows-statement-missing-over	▾	▾
+windows-statement-missing-over	Payee	Beneficiario
+windows-statement-missing-over	Ottica Brera	Ottica Brera
+windows-statement-missing-over	▾	▾
+windows-statement-missing-over	File under	Archivia in
+windows-statement-missing-over	Health	Salute
+windows-statement-missing-over	▾	▾
+windows-statement-missing-over	Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.	Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.
+windows-statement-missing-over	Add this row	Aggiungi questa riga
+windows-statement-missing-part	T	T
+windows-statement-missing-part	This month	Questo mese
+windows-statement-missing-part	Ledger	Registro
+windows-statement-missing-part	Plan	Piano
+windows-statement-missing-part	Reports	Resoconti
+windows-statement-missing-part	Settings	Impostazioni
+windows-statement-missing-part	Bank statement	Estratto conto
+windows-statement-missing-part	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-missing-part	Close	Chiudi
+windows-statement-missing-part	TIM S.P.A.	TIM S.P.A.
+windows-statement-missing-part	−€29.90	−€29,90
+windows-statement-missing-part	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-missing-part	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-missing-part	+€60.00	+€60,00
+windows-statement-missing-part	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-missing-part	ATM MILANO	ATM MILANO
+windows-statement-missing-part	−€3.50	−€3,50
+windows-statement-missing-part	6 Nov · To record	6 nov · Da registrare
+windows-statement-missing-part	Pair by hand	Abbina a mano
+windows-statement-missing-part	Transport	Trasporti
+windows-statement-missing-part	▾	▾
+windows-statement-missing-part	The balances break here	Qui i saldi non tornano
+windows-statement-missing-part	After this row the file says €931.80; its rows make €941.80. €10.00 went out that the file does not list.	Dopo questa riga il file dice €931,80; le sue righe fanno €941,80. Sono usciti €10,00 che il file non elenca.
+windows-statement-missing-part	Add the missing row	Aggiungi la riga mancante
+windows-statement-missing-part	Set aside as file incomplete	Escludi come file incompleto
+windows-statement-missing-part	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-missing-part	−€42.30	−€42,30
+windows-statement-missing-part	4 Nov · To record	4 nov · Da registrare
+windows-statement-missing-part	Pair by hand	Abbina a mano
+windows-statement-missing-part	Health	Salute
+windows-statement-missing-part	▾	▾
+windows-statement-missing-part	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-missing-part	−€12.40	−€12,40
+windows-statement-missing-part	3 Nov · To record	3 nov · Da registrare
+windows-statement-missing-part	Pair by hand	Abbina a mano
+windows-statement-missing-part	Groceries	Spesa
+windows-statement-missing-part	▾	▾
+windows-statement-missing-part	Add the missing row	Aggiungi la riga mancante
+windows-statement-missing-part	Where the balances break, at ATM MILANO, 6 Nov	Dove i saldi non tornano, ad ATM MILANO, 6 nov
+windows-statement-missing-part	Close	Chiudi
+windows-statement-missing-part	Money out	In uscita
+windows-statement-missing-part	Money in	In entrata
+windows-statement-missing-part	Amount	Importo
+windows-statement-missing-part	−€6.00	−€6,00
+windows-statement-missing-part	€10.00 missing here · €4.00 left to add	€10,00 mancanti qui · €4,00 da aggiungere
+windows-statement-missing-part	Day	Giorno
+windows-statement-missing-part	Friday 6 November	venerdì 6 novembre
+windows-statement-missing-part	▾	▾
+windows-statement-missing-part	Payee	Beneficiario
+windows-statement-missing-part	Parcheggio Duomo	Parcheggio Duomo
+windows-statement-missing-part	▾	▾
+windows-statement-missing-part	File under	Archivia in
+windows-statement-missing-part	Transport	Trasporti
+windows-statement-missing-part	▾	▾
+windows-statement-missing-part	Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.	Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.
+windows-statement-missing-part	Add this row	Aggiungi questa riga
 windows-statement-missing-payee	T	T
 windows-statement-missing-payee	This month	Questo mese
 windows-statement-missing-payee	Ledger	Registro
@@ -6860,8 +7517,11 @@ windows-statement-missing-row-in	▾	▾
 windows-statement-missing-row-in	Add the missing row	Aggiungi la riga mancante
 windows-statement-missing-row-in	Where the balances break, at ATM MILANO, 6 Nov	Dove i saldi non tornano, ad ATM MILANO, 6 nov
 windows-statement-missing-row-in	Close	Chiudi
+windows-statement-missing-row-in	Money out	In uscita
+windows-statement-missing-row-in	Money in	In entrata
 windows-statement-missing-row-in	Amount	Importo
 windows-statement-missing-row-in	+€10.00	+€10,00
+windows-statement-missing-row-in	€10.00 missing here	€10,00 mancanti qui
 windows-statement-missing-row-in	Day	Giorno
 windows-statement-missing-row-in	Friday 6 November	venerdì 6 novembre
 windows-statement-missing-row-in	▾	▾
@@ -6911,8 +7571,11 @@ windows-statement-missing-row	▾	▾
 windows-statement-missing-row	Add the missing row	Aggiungi la riga mancante
 windows-statement-missing-row	Where the balances break, at ATM MILANO, 6 Nov	Dove i saldi non tornano, ad ATM MILANO, 6 nov
 windows-statement-missing-row	Close	Chiudi
+windows-statement-missing-row	Money out	In uscita
+windows-statement-missing-row	Money in	In entrata
 windows-statement-missing-row	Amount	Importo
 windows-statement-missing-row	−€10.00	−€10,00
+windows-statement-missing-row	€10.00 missing here	€10,00 mancanti qui
 windows-statement-missing-row	Day	Giorno
 windows-statement-missing-row	Friday 6 November	venerdì 6 novembre
 windows-statement-missing-row	▾	▾
@@ -6924,6 +7587,61 @@ windows-statement-missing-row	Transport	Trasporti
 windows-statement-missing-row	▾	▾
 windows-statement-missing-row	Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.	Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.
 windows-statement-missing-row	Add this row	Aggiungi questa riga
+windows-statement-mixed-covered	T	T
+windows-statement-mixed-covered	This month	Questo mese
+windows-statement-mixed-covered	Ledger	Registro
+windows-statement-mixed-covered	Plan	Piano
+windows-statement-mixed-covered	Reports	Resoconti
+windows-statement-mixed-covered	Settings	Impostazioni
+windows-statement-mixed-covered	Bank statement	Estratto conto
+windows-statement-mixed-covered	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-mixed-covered	Close	Chiudi
+windows-statement-mixed-covered	Record 6 rows: €108.20 out, €100.00 in	Registra 6 righe: €108,20 escono, €100,00 entrano
+windows-statement-mixed-covered	TIM S.P.A.	TIM S.P.A.
+windows-statement-mixed-covered	−€29.90	−€29,90
+windows-statement-mixed-covered	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-mixed-covered	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-mixed-covered	+€60.00	+€60,00
+windows-statement-mixed-covered	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-mixed-covered	Rimborso cena	Rimborso cena
+windows-statement-mixed-covered	+€40.00	+€40,00
+windows-statement-mixed-covered	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+windows-statement-mixed-covered	Remove	Rimuovi
+windows-statement-mixed-covered	Ottica Brera	Ottica Brera
+windows-statement-mixed-covered	−€50.00	−€50,00
+windows-statement-mixed-covered	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+windows-statement-mixed-covered	Remove	Rimuovi
+windows-statement-mixed-covered	Health	Salute
+windows-statement-mixed-covered	▾	▾
+windows-statement-mixed-covered	ATM MILANO	ATM MILANO
+windows-statement-mixed-covered	−€3.50	−€3,50
+windows-statement-mixed-covered	6 Nov · To record	6 nov · Da registrare
+windows-statement-mixed-covered	Pair by hand	Abbina a mano
+windows-statement-mixed-covered	Transport	Trasporti
+windows-statement-mixed-covered	▾	▾
+windows-statement-mixed-covered	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-mixed-covered	−€42.30	−€42,30
+windows-statement-mixed-covered	4 Nov · To record	4 nov · Da registrare
+windows-statement-mixed-covered	Pair by hand	Abbina a mano
+windows-statement-mixed-covered	Health	Salute
+windows-statement-mixed-covered	▾	▾
+windows-statement-mixed-covered	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-mixed-covered	−€12.40	−€12,40
+windows-statement-mixed-covered	3 Nov · To record	3 nov · Da registrare
+windows-statement-mixed-covered	Pair by hand	Abbina a mano
+windows-statement-mixed-covered	Groceries	Spesa
+windows-statement-mixed-covered	▾	▾
+windows-statement-mixed-covered	This statement	Questo estratto
+windows-statement-mixed-covered	To record, ticked	Da registrare, spuntate
+windows-statement-mixed-covered	6	6
+windows-statement-mixed-covered	Money out	In uscita
+windows-statement-mixed-covered	€108.20	€108,20
+windows-statement-mixed-covered	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-mixed-covered	€100.00	€100,00
+windows-statement-mixed-covered	Added by hand	Aggiunte a mano
+windows-statement-mixed-covered	2	2
+windows-statement-mixed-covered	Recorded already	Già registrate
+windows-statement-mixed-covered	1	1
 windows-statement-no-balance	T	T
 windows-statement-no-balance	This month	Questo mese
 windows-statement-no-balance	Ledger	Registro
@@ -7070,6 +7788,66 @@ windows-statement-nothing	1 Dec · Recorded already: tick only to record it agai
 windows-statement-nothing	This statement	Questo estratto
 windows-statement-nothing	Recorded already	Già registrate
 windows-statement-nothing	6	6
+windows-statement-over	T	T
+windows-statement-over	This month	Questo mese
+windows-statement-over	Ledger	Registro
+windows-statement-over	Plan	Piano
+windows-statement-over	Reports	Resoconti
+windows-statement-over	Settings	Impostazioni
+windows-statement-over	Bank statement	Estratto conto
+windows-statement-over	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-over	Close	Chiudi
+windows-statement-over	Record 5 rows: €108.20 out, €60.00 in	Registra 5 righe: €108,20 escono, €60,00 entrano
+windows-statement-over	TIM S.P.A.	TIM S.P.A.
+windows-statement-over	−€29.90	−€29,90
+windows-statement-over	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-over	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-over	+€60.00	+€60,00
+windows-statement-over	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-over	Ottica Brera	Ottica Brera
+windows-statement-over	−€50.00	−€50,00
+windows-statement-over	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+windows-statement-over	Remove	Rimuovi
+windows-statement-over	Health	Salute
+windows-statement-over	▾	▾
+windows-statement-over	ATM MILANO	ATM MILANO
+windows-statement-over	−€3.50	−€3,50
+windows-statement-over	6 Nov · To record	6 nov · Da registrare
+windows-statement-over	Pair by hand	Abbina a mano
+windows-statement-over	Transport	Trasporti
+windows-statement-over	▾	▾
+windows-statement-over	The balances break here	Qui i saldi non tornano
+windows-statement-over	€50.00 added by hand · €40.00 more than is missing: add the money that came in	€50,00 aggiunti a mano · €40,00 in più di quanto manca: aggiungi il denaro entrato
+windows-statement-over	Add another row	Aggiungi un’altra riga
+windows-statement-over	Set aside as file incomplete	Escludi come file incompleto
+windows-statement-over	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-over	−€42.30	−€42,30
+windows-statement-over	4 Nov · To record	4 nov · Da registrare
+windows-statement-over	Pair by hand	Abbina a mano
+windows-statement-over	Health	Salute
+windows-statement-over	▾	▾
+windows-statement-over	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-over	−€12.40	−€12,40
+windows-statement-over	3 Nov · To record	3 nov · Da registrare
+windows-statement-over	Pair by hand	Abbina a mano
+windows-statement-over	Groceries	Spesa
+windows-statement-over	▾	▾
+windows-statement-over	This statement	Questo estratto
+windows-statement-over	To record, ticked	Da registrare, spuntate
+windows-statement-over	5	5
+windows-statement-over	Money out	In uscita
+windows-statement-over	€108.20	€108,20
+windows-statement-over	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-over	€60.00	€60,00
+windows-statement-over	Difference in the file	Differenza nel file
+windows-statement-over	€10.00	€10,00
+windows-statement-over	Added by hand	Aggiunte a mano
+windows-statement-over	1	1
+windows-statement-over	Left to add	Da aggiungere
+windows-statement-over	+€40.00	+€40,00
+windows-statement-over	Recorded already	Già registrate
+windows-statement-over	1	1
+windows-statement-over	The balances break at ATM MILANO by €40.00: add the missing row or set it aside first.	Ad ATM MILANO i saldi non tornano per €40,00: aggiungi la riga mancante o escludila prima.
 windows-statement-pair-logged	T	T
 windows-statement-pair-logged	This month	Questo mese
 windows-statement-pair-logged	Ledger	Registro
@@ -7237,6 +8015,66 @@ windows-statement-paired	1	1
 windows-statement-paired	Recorded already	Già registrate
 windows-statement-paired	1	1
 windows-statement-paired	1 row needs a category before this can be recorded.	1 riga ha bisogno di una categoria prima di registrare.
+windows-statement-part	T	T
+windows-statement-part	This month	Questo mese
+windows-statement-part	Ledger	Registro
+windows-statement-part	Plan	Piano
+windows-statement-part	Reports	Resoconti
+windows-statement-part	Settings	Impostazioni
+windows-statement-part	Bank statement	Estratto conto
+windows-statement-part	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-part	Close	Chiudi
+windows-statement-part	Record 5 rows: €64.20 out, €60.00 in	Registra 5 righe: €64,20 escono, €60,00 entrano
+windows-statement-part	TIM S.P.A.	TIM S.P.A.
+windows-statement-part	−€29.90	−€29,90
+windows-statement-part	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-part	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-part	+€60.00	+€60,00
+windows-statement-part	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-part	Parcheggio Duomo	Parcheggio Duomo
+windows-statement-part	−€6.00	−€6,00
+windows-statement-part	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+windows-statement-part	Remove	Rimuovi
+windows-statement-part	Transport	Trasporti
+windows-statement-part	▾	▾
+windows-statement-part	ATM MILANO	ATM MILANO
+windows-statement-part	−€3.50	−€3,50
+windows-statement-part	6 Nov · To record	6 nov · Da registrare
+windows-statement-part	Pair by hand	Abbina a mano
+windows-statement-part	Transport	Trasporti
+windows-statement-part	▾	▾
+windows-statement-part	The balances break here	Qui i saldi non tornano
+windows-statement-part	€6.00 added by hand · €4.00 left to add	€6,00 aggiunti a mano · €4,00 da aggiungere
+windows-statement-part	Add another row	Aggiungi un’altra riga
+windows-statement-part	Set aside as file incomplete	Escludi come file incompleto
+windows-statement-part	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-part	−€42.30	−€42,30
+windows-statement-part	4 Nov · To record	4 nov · Da registrare
+windows-statement-part	Pair by hand	Abbina a mano
+windows-statement-part	Health	Salute
+windows-statement-part	▾	▾
+windows-statement-part	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-part	−€12.40	−€12,40
+windows-statement-part	3 Nov · To record	3 nov · Da registrare
+windows-statement-part	Pair by hand	Abbina a mano
+windows-statement-part	Groceries	Spesa
+windows-statement-part	▾	▾
+windows-statement-part	This statement	Questo estratto
+windows-statement-part	To record, ticked	Da registrare, spuntate
+windows-statement-part	5	5
+windows-statement-part	Money out	In uscita
+windows-statement-part	€64.20	€64,20
+windows-statement-part	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-part	€60.00	€60,00
+windows-statement-part	Difference in the file	Differenza nel file
+windows-statement-part	€10.00	€10,00
+windows-statement-part	Added by hand	Aggiunte a mano
+windows-statement-part	1	1
+windows-statement-part	Left to add	Da aggiungere
+windows-statement-part	−€4.00	−€4,00
+windows-statement-part	Recorded already	Già registrate
+windows-statement-part	1	1
+windows-statement-part	The balances break at ATM MILANO by €4.00: add the missing row or set it aside first.	Ad ATM MILANO i saldi non tornano per €4,00: aggiungi la riga mancante o escludila prima.
 windows-statement-pick-category	T	T
 windows-statement-pick-category	This month	Questo mese
 windows-statement-pick-category	Ledger	Registro
@@ -7514,6 +8352,111 @@ windows-statement-plurals	2	2
 windows-statement-plurals	Recorded already	Già registrate
 windows-statement-plurals	1	1
 windows-statement-plurals	2 rows left unticked need a reason before this can be recorded.	2 righe non spuntate hanno bisogno di un motivo prima di registrare.
+windows-statement-rest-aside-note	T	T
+windows-statement-rest-aside-note	This month	Questo mese
+windows-statement-rest-aside-note	Ledger	Registro
+windows-statement-rest-aside-note	Plan	Piano
+windows-statement-rest-aside-note	Reports	Resoconti
+windows-statement-rest-aside-note	Settings	Impostazioni
+windows-statement-rest-aside-note	Bank statement	Estratto conto
+windows-statement-rest-aside-note	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-rest-aside-note	Close	Chiudi
+windows-statement-rest-aside-note	TIM S.P.A.	TIM S.P.A.
+windows-statement-rest-aside-note	−€29.90	−€29,90
+windows-statement-rest-aside-note	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-rest-aside-note	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-rest-aside-note	+€60.00	+€60,00
+windows-statement-rest-aside-note	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-rest-aside-note	Parcheggio Duomo	Parcheggio Duomo
+windows-statement-rest-aside-note	−€6.00	−€6,00
+windows-statement-rest-aside-note	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+windows-statement-rest-aside-note	Remove	Rimuovi
+windows-statement-rest-aside-note	Transport	Trasporti
+windows-statement-rest-aside-note	▾	▾
+windows-statement-rest-aside-note	ATM MILANO	ATM MILANO
+windows-statement-rest-aside-note	−€3.50	−€3,50
+windows-statement-rest-aside-note	6 Nov · To record	6 nov · Da registrare
+windows-statement-rest-aside-note	Pair by hand	Abbina a mano
+windows-statement-rest-aside-note	Transport	Trasporti
+windows-statement-rest-aside-note	▾	▾
+windows-statement-rest-aside-note	The balances break here	Qui i saldi non tornano
+windows-statement-rest-aside-note	€6.00 added by hand · €4.00 left to add	€6,00 aggiunti a mano · €4,00 da aggiungere
+windows-statement-rest-aside-note	Add another row	Aggiungi un’altra riga
+windows-statement-rest-aside-note	Set aside as file incomplete	Escludi come file incompleto
+windows-statement-rest-aside-note	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-rest-aside-note	−€42.30	−€42,30
+windows-statement-rest-aside-note	4 Nov · To record	4 nov · Da registrare
+windows-statement-rest-aside-note	Pair by hand	Abbina a mano
+windows-statement-rest-aside-note	Health	Salute
+windows-statement-rest-aside-note	▾	▾
+windows-statement-rest-aside-note	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-rest-aside-note	−€12.40	−€12,40
+windows-statement-rest-aside-note	3 Nov · To record	3 nov · Da registrare
+windows-statement-rest-aside-note	Pair by hand	Abbina a mano
+windows-statement-rest-aside-note	Groceries	Spesa
+windows-statement-rest-aside-note	▾	▾
+windows-statement-rest-aside-note	File incomplete	File incompleto
+windows-statement-rest-aside-note	€4.00 missing at ATM MILANO, 6 Nov	€4,00 mancanti ad ATM MILANO, 6 nov
+windows-statement-rest-aside-note	Close	Chiudi
+windows-statement-rest-aside-note	The €4.00 is kept with this statement as missing from the file. It moves no money.	I €4,00 restano con questo estratto come mancanti dal file. Non spostano denaro.
+windows-statement-rest-aside-note	Note	Nota
+windows-statement-rest-aside-note	Export cut short	Esportazione troncata
+windows-statement-rest-aside-note	Set aside €4.00	Escludi €4,00
+windows-statement-rest-aside	T	T
+windows-statement-rest-aside	This month	Questo mese
+windows-statement-rest-aside	Ledger	Registro
+windows-statement-rest-aside	Plan	Piano
+windows-statement-rest-aside	Reports	Resoconti
+windows-statement-rest-aside	Settings	Impostazioni
+windows-statement-rest-aside	Bank statement	Estratto conto
+windows-statement-rest-aside	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-rest-aside	Close	Chiudi
+windows-statement-rest-aside	Record 5 rows: €64.20 out, €60.00 in, €4.00 set aside	Registra 5 righe: €64,20 escono, €60,00 entrano, €4,00 esclusi
+windows-statement-rest-aside	TIM S.P.A.	TIM S.P.A.
+windows-statement-rest-aside	−€29.90	−€29,90
+windows-statement-rest-aside	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-rest-aside	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-rest-aside	+€60.00	+€60,00
+windows-statement-rest-aside	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-rest-aside	Parcheggio Duomo	Parcheggio Duomo
+windows-statement-rest-aside	−€6.00	−€6,00
+windows-statement-rest-aside	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+windows-statement-rest-aside	Remove	Rimuovi
+windows-statement-rest-aside	Transport	Trasporti
+windows-statement-rest-aside	▾	▾
+windows-statement-rest-aside	ATM MILANO	ATM MILANO
+windows-statement-rest-aside	−€3.50	−€3,50
+windows-statement-rest-aside	6 Nov · To record	6 nov · Da registrare
+windows-statement-rest-aside	Pair by hand	Abbina a mano
+windows-statement-rest-aside	Transport	Trasporti
+windows-statement-rest-aside	▾	▾
+windows-statement-rest-aside	€4.00 missing here, set aside as file incomplete: export cut short	€4,00 mancanti qui, esclusi come file incompleto: esportazione troncata
+windows-statement-rest-aside	Change	Cambia
+windows-statement-rest-aside	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-rest-aside	−€42.30	−€42,30
+windows-statement-rest-aside	4 Nov · To record	4 nov · Da registrare
+windows-statement-rest-aside	Pair by hand	Abbina a mano
+windows-statement-rest-aside	Health	Salute
+windows-statement-rest-aside	▾	▾
+windows-statement-rest-aside	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-rest-aside	−€12.40	−€12,40
+windows-statement-rest-aside	3 Nov · To record	3 nov · Da registrare
+windows-statement-rest-aside	Pair by hand	Abbina a mano
+windows-statement-rest-aside	Groceries	Spesa
+windows-statement-rest-aside	▾	▾
+windows-statement-rest-aside	This statement	Questo estratto
+windows-statement-rest-aside	To record, ticked	Da registrare, spuntate
+windows-statement-rest-aside	5	5
+windows-statement-rest-aside	Money out	In uscita
+windows-statement-rest-aside	€64.20	€64,20
+windows-statement-rest-aside	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-rest-aside	€60.00	€60,00
+windows-statement-rest-aside	Added by hand	Aggiunte a mano
+windows-statement-rest-aside	1	1
+windows-statement-rest-aside	Set aside	Escluse
+windows-statement-rest-aside	€4.00	€4,00
+windows-statement-rest-aside	Recorded already	Già registrate
+windows-statement-rest-aside	1	1
 windows-statement-set-aside-before	T	T
 windows-statement-set-aside-before	This month	Questo mese
 windows-statement-set-aside-before	Ledger	Registro
