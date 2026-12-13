@@ -131,7 +131,8 @@ internal fun BreakBox(b: BreakView, lang: Lang, enabled: Boolean, onAdd: () -> U
                 s.breakLine(MoneyText.format(b.fileBalance, lang), MoneyText.format(b.rowsBalance, lang), missing.takeIf { b.missing < 0 }, missing.takeIf { b.missing > 0 })
             } else {
                 val left = MoneyText.format(abs(b.left), lang)
-                s.addedLeft(MoneyText.format(abs(b.addedSum), lang), left.takeIf { !pastBreak(b.missing, b.left) }, left.takeIf { pastBreak(b.missing, b.left) })
+                s.addedLeft(MoneyText.format(abs(b.addedSum), lang), left.takeIf { !pastBreak(b.missing, b.left) && !pastBreakOut(b.missing, b.left) },
+                    left.takeIf { pastBreak(b.missing, b.left) }, left.takeIf { pastBreakOut(b.missing, b.left) })
             }
             Txt(line, TesoriereType.small)
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -144,10 +145,12 @@ internal fun BreakBox(b: BreakView, lang: Lang, enabled: Boolean, onAdd: () -> U
 
 /**
  * Whether what is [left] lies past the break of [missing] money out, as money in still to come (owner, 2026-12-13, N1):
- * the approved lines name it as "more" only that way. Past a break of money in, as money out still to come, they say
- * what is left to add.
+ * the approved lines name it as "more" and ask for the money in; [pastBreakOut] is the other way.
  */
 internal fun pastBreak(missing: Money, left: Money): Boolean = missing < 0 && left > 0
+
+/** Whether what is [left] lies past the break of [missing] money in, as money out still to come (owner, 2026-12-13). */
+internal fun pastBreakOut(missing: Money, left: Money): Boolean = missing > 0 && left < 0
 
 /**
  * A row added by hand (SPEC R152; mockup `statement-missing-added`): ticked, its day and that it was added by hand,
@@ -244,14 +247,18 @@ internal fun MissingRow(
 
 /**
  * K1's line under the amount (owner, 2026-12-13): what is [left] missing here, and what [amount] leaves: nothing, the
- * rest to add, or, past a break of money out, the money in to add next; null [amount], none typed, names what is missing.
+ * rest to add, or, past the break, the money in or out to add next; null [amount], none typed, names what is missing.
  */
 internal fun missingHereLine(s: Strings, left: Money, amount: Money?, lang: Lang): String {
     val here = MoneyText.format(abs(left), lang)
     val after = amount?.let { left - it } ?: return s.missingHere(here)
     if (after == 0L) return s.missingHere(here)
     val rest = MoneyText.format(abs(after), lang)
-    return if (pastBreak(left, after)) s.missingHere(here, more = rest) else s.missingHere(here, left = rest)
+    return when {
+        pastBreak(left, after) -> s.missingHere(here, more = rest)
+        pastBreakOut(left, after) -> s.missingHere(here, moreOut = rest)
+        else -> s.missingHere(here, left = rest)
+    }
 }
 
 /**

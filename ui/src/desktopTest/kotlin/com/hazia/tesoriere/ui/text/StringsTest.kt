@@ -357,6 +357,9 @@ class StringsTest {
         // L1: the box once a row is added; M1, its button; the summary's figure; O2, the switch
         both(En.addedLeft(m(600, Lang.EN), left = m(400, Lang.EN)), It.addedLeft(m(600, Lang.IT), left = m(400, Lang.IT)))
         both(En.addedLeft(m(5000, Lang.EN), more = m(4000, Lang.EN)), It.addedLeft(m(5000, Lang.IT), more = m(4000, Lang.IT)))
+        // past a break of money in, the money out comes next (owner, 2026-12-13)
+        both(En.missingHere(m(1000, Lang.EN), moreOut = m(4000, Lang.EN)), It.missingHere(m(1000, Lang.IT), moreOut = m(4000, Lang.IT)))
+        both(En.addedLeft(m(5000, Lang.EN), moreOut = m(4000, Lang.EN)), It.addedLeft(m(5000, Lang.IT), moreOut = m(4000, Lang.IT)))
         both(En.addAnotherRow, It.addAnotherRow)
         both(En.leftToAdd, It.leftToAdd)
         both(En.moneyOut, It.moneyOut)

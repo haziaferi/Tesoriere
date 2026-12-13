@@ -200,11 +200,15 @@ interface Strings {
     fun breakNote(payee: String, amount: String): String
     /**
      * The line under the added row's amount (owner, 2026-12-13, K1; mockups `statement-missing-part`, `statement-missing-over`):
-     * what is [missing] at the break, with what the amount leaves [left] to add, or, past the break, how much [more].
+     * what is [missing] at the break, with what the amount leaves [left] to add, or, past the break, how much [more] money
+     * in, or [moreOut] money out (`statement-missing-over-out`), comes next.
      */
-    fun missingHere(missing: String, left: String? = null, more: String? = null): String
-    /** The break's line once a row is added (L1; mockups `statement-part`, `statement-over`): the money [added], with [left] to add or [more] than is missing. */
-    fun addedLeft(added: String, left: String? = null, more: String? = null): String
+    fun missingHere(missing: String, left: String? = null, more: String? = null, moreOut: String? = null): String
+    /**
+     * The break's line once a row is added (L1; mockups `statement-part`, `statement-over`, `statement-over-out`): the
+     * money [added], with [left] to add, or [more] than is missing, money in to come, or [moreOut], money out to come.
+     */
+    fun addedLeft(added: String, left: String? = null, more: String? = null, moreOut: String? = null): String
     val addAnotherRow: String
     val leftToAdd: String
     /** The add-row form's switch beside [moneyOut] (O2). */

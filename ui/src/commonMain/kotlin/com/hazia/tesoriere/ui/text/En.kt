@@ -169,10 +169,12 @@ object En : Strings {
     override val addMissingRow = "Add the missing row"
     override val setAsideIncomplete = "Set aside as file incomplete"
     override fun breakNote(payee: String, amount: String) = "The balances break at $payee by $amount: add the missing row or set it aside first."
-    override fun missingHere(missing: String, left: String?, more: String?) = "$missing missing here" +
-        (left?.let { " · $it left to add" } ?: "") + (more?.let { " · $it more: add the money in next" } ?: "")
-    override fun addedLeft(added: String, left: String?, more: String?) = "$added added by hand" +
-        (left?.let { " · $it left to add" } ?: "") + (more?.let { " · $it more than is missing: add the money that came in" } ?: "")
+    override fun missingHere(missing: String, left: String?, more: String?, moreOut: String?) = "$missing missing here" +
+        (left?.let { " · $it left to add" } ?: "") + (more?.let { " · $it more: add the money in next" } ?: "") +
+        (moreOut?.let { " · $it more: add the money out next" } ?: "")
+    override fun addedLeft(added: String, left: String?, more: String?, moreOut: String?) = "$added added by hand" +
+        (left?.let { " · $it left to add" } ?: "") + (more?.let { " · $it more than is missing: add the money that came in" } ?: "") +
+        (moreOut?.let { " · $it more than is missing: add the money that went out" } ?: "")
     override val addAnotherRow = "Add another row"
     override val leftToAdd = "Left to add"
     override val moneyIn = "Money in"

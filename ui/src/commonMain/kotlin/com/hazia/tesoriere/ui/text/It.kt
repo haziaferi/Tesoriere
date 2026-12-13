@@ -193,10 +193,12 @@ object It : Strings {
     override val setAsideIncomplete = "Escludi come file incompleto"
     override fun breakNote(payee: String, amount: String) =
         "${a(payee).replaceFirstChar { it.uppercaseChar() }} i saldi non tornano per $amount: aggiungi la riga mancante o escludila prima."
-    override fun missingHere(missing: String, left: String?, more: String?) = "$missing mancanti qui" +
-        (left?.let { " · $it da aggiungere" } ?: "") + (more?.let { " · $it in più: aggiungi poi l’entrata" } ?: "")
-    override fun addedLeft(added: String, left: String?, more: String?) = "$added aggiunti a mano" +
-        (left?.let { " · $it da aggiungere" } ?: "") + (more?.let { " · $it in più di quanto manca: aggiungi il denaro entrato" } ?: "")
+    override fun missingHere(missing: String, left: String?, more: String?, moreOut: String?) = "$missing mancanti qui" +
+        (left?.let { " · $it da aggiungere" } ?: "") + (more?.let { " · $it in più: aggiungi poi l’entrata" } ?: "") +
+        (moreOut?.let { " · $it in più: aggiungi poi l’uscita" } ?: "")
+    override fun addedLeft(added: String, left: String?, more: String?, moreOut: String?) = "$added aggiunti a mano" +
+        (left?.let { " · $it da aggiungere" } ?: "") + (more?.let { " · $it in più di quanto manca: aggiungi il denaro entrato" } ?: "") +
+        (moreOut?.let { " · $it in più di quanto manca: aggiungi il denaro uscito" } ?: "")
     override val addAnotherRow = "Aggiungi un’altra riga"
     override val leftToAdd = "Da aggiungere"
     override val moneyIn = "In entrata"

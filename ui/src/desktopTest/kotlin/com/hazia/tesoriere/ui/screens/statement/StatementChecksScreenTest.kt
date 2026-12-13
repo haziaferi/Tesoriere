@@ -645,6 +645,27 @@ Data;Descrizione;Importo;Saldo
                 "Dopo questa riga il file dice €951,80; le sue righe fanno €941,80. Sono entrati €10,00 che il file non elenca."))
         }) { phone, lang -> Import(lang, phone, novemberIn, "estratto-novembre.csv", { Screen.StatementImport }, ::nFiled, ::withTim) }
 
+    private fun nOverIn(m: StatementModel) {
+        nFiled(m)
+        m.addMissing(atm(m), nov6(), cents("50.00"), "Rimborso cena", null)
+    }
+
+    // SPEC:R16 SPEC:R152
+    @Test
+    fun `rows past a break of money in ask for the money out next, as statement-missing-over-out and statement-over-out draw it`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            listOf(t(lang, "€50.00 added by hand · €40.00 more than is missing: add the money that went out",
+                "€50,00 aggiunti a mano · €40,00 in più di quanto manca: aggiungi il denaro uscito"))
+        }) { phone, lang -> Import(lang, phone, novemberIn, "estratto-novembre.csv", { Screen.StatementImport }, ::nOverIn, ::withTim) }
+        pcTest {
+            show { Import(Lang.EN, false, novemberIn, "estratto-novembre.csv", { mm -> Screen.StatementStep(StatementStepKind.MISSING, mm.k("ATM")) }, ::nFiled, ::withTim) }
+            onNodeWithTag("missing-amount").performClick()
+            onNodeWithTag("missing-amount").performTextReplacement("50.00")
+            waitForIdle()
+            assertTrue(onAllNodes(hasText("€10.00 missing here · €40.00 more: add the money out next")).fetchSemanticsNodes().isNotEmpty())
+        }
+    }
+
     private fun withAccountsLower(lang: Lang): ProfileData = withAccounts(lang).let { d ->
         d.copy(importState = d.importState.copy(accounts = d.importState.accounts.map { if (it.closing == cents("2400.00")) it.copy(closing = cents("2380.00")) else it }))
     }

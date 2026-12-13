@@ -2123,6 +2123,11 @@ L_LEFT = lambda added, rest: t(f"{eur(added)} added by hand · {eur(rest)} left 
 L_OVER = lambda added, more: t(f"{eur(added)} added by hand · {eur(more)} more than is missing: add the money that came in",
                                f"{eur(added)} aggiunti a mano · {eur(more)} in più di quanto manca: aggiungi il denaro entrato")
 ANOTHER = lambda: t("Add another row", "Aggiungi un’altra riga")
+# past a break of money in, the money out comes next (owner, 2026-12-13)
+K_OVER_OUT = lambda v, more: t(f"{eur(v)} missing here · {eur(more)} more: add the money out next",
+                               f"{eur(v)} mancanti qui · {eur(more)} in più: aggiungi poi l’uscita")
+L_OVER_OUT = lambda added, more: t(f"{eur(added)} added by hand · {eur(more)} more than is missing: add the money that went out",
+                                   f"{eur(added)} aggiunti a mano · {eur(more)} in più di quanto manca: aggiungi il denaro uscito")
 
 
 def break_box(line, add_label):
@@ -2233,8 +2238,28 @@ def statement_mixed_covered():
                             line=N_LINE())
 
 
+def over_out_rows():
+    """The November statement breaking by €10.00 of money in at ATM MILANO, with +€50.00 added by hand: €40.00 past the
+    break, so the money out comes next (owner, 2026-12-13)."""
+    rows = [bank(False, t("27 Nov", "27 nov"), "TIM S.P.A.", -29.90, t("Recurring expense, paid already: tick only to record it again", "Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo")),
+            bank(True, t("18 Nov", "18 nov"), "BONIFICO DA M. ROSSI", 60.00, t("Money in, to Savings, not income", "Entrata nei Risparmi, non reddito")),
+            bank(True, t("6 Nov", "6 nov"), "Rimborso cena", 50.00, ADDED(), remove=True),
+            bank(True, t("6 Nov", "6 nov"), "ATM MILANO", -3.50, TO_RECORD(), break_box(L_OVER_OUT(50.00, 40.00), ANOTHER()), pair_hand=True, filed=t("Transport", "Trasporti")),
+            bank(True, t("4 Nov", "4 nov"), "FARMACIA CENTRALE", -42.30, TO_RECORD(), pair_hand=True, filed=t("Health", "Salute")),
+            bank(True, t("3 Nov", "3 nov"), "COOP VIA ROMA 0412", -12.40, TO_RECORD(), pair_hand=True, filed=t("Groceries", "Spesa"))]
+    return "".join(rows)
+
+
+def statement_over_out():
+    """Past a break of money in: +€50.00 at a +€10.00 break asks for the money that went out; Record off."""
+    return statement_screen(over_out_rows(), N_STRIP(5), record(5, 58.20, 110.00, on=False, purpose="import/confirm-break"),
+                            [(S_TICKED(), "5"), (S_OUT(), eur(58.20)), (S_IN(), eur(110.00)), (t("Difference in the file", "Differenza nel file"), eur(10.00)),
+                             (t("Added by hand", "Aggiunte a mano"), "1"), (LEFT(), eur(-40.00, True)), (S_DONE(), "1")],
+                            note=BREAK_NOTE(40.00), line=N_LINE())
+
+
 # the phone list scrolled just enough to show the whole break box, as the owner reviewed these screens
-SCROLL_TO_BREAK = {"statement-part", "statement-over"}
+SCROLL_TO_BREAK = {"statement-part", "statement-over", "statement-over-out"}
 
 
 SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
@@ -2323,7 +2348,10 @@ SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "statement-over": statement_over,
            "statement-missing-in-next": beside(lambda: add_row_form(40.00, RIMBORSO[0], None, K_MISSING(40.00)), B_OVER),
            "statement-mixed-covered": statement_mixed_covered,
-           "statement-missing-in-first": beside(lambda: add_row_form(40.00, RIMBORSO[0], None, K_LEFT(10.00, 50.00)), B_OPEN)}
+           "statement-missing-in-first": beside(lambda: add_row_form(40.00, RIMBORSO[0], None, K_LEFT(10.00, 50.00)), B_OPEN),
+           # past a break of money in, the money out comes next (owner, 2026-12-13)
+           "statement-missing-over-out": beside(lambda: add_row_form(50.00, RIMBORSO[0], None, K_OVER_OUT(10.00, 40.00)), N_BESIDE(n_rows_in)),
+           "statement-over-out": statement_over_out}
 
 
 def main():
