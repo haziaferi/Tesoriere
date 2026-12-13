@@ -455,6 +455,20 @@ class StatementModel(
 
     fun stay() {
         goalAsk = null
+        asking = false
+    }
+
+    /** R33's question on Close, while the review holds typed work (SPEC R16; mockup `statement-close-typed`). */
+    var asking by mutableStateOf(false)
+        private set
+
+    /** The rows added by hand, typed work that Close would lose (SPEC R16, R152). */
+    val addedByHand: Int get() = added.count { it.include }
+
+    /** Close and lose the changes (SPEC R16, R33). */
+    fun discardAndClose() {
+        if (writing) return
+        end()
     }
 
     /**
@@ -597,9 +611,16 @@ class StatementModel(
         settle(model.recordStatement(eff, finished(mine), breaks, statement, accountOf(d)) { if (mine == generation) end() }, mine)
     }
 
-    /** Close (SPEC R16): nothing is recorded before Record, so nothing is asked; BUSY while a write runs. */
+    /**
+     * Close (SPEC R16): nothing is recorded before Record; with a row added by hand, typed work,
+     * R33's question is asked first (owner, 2026-12-12), else nothing; BUSY while a write runs.
+     */
     fun close(): CloseOutcome {
         if (writing) return CloseOutcome.BUSY
+        if (addedByHand > 0) {
+            asking = true
+            return CloseOutcome.ASK
+        }
         end()
         return CloseOutcome.CLOSED
     }
@@ -609,6 +630,7 @@ class StatementModel(
         generation++
         writing = false
         goalAsk = null
+        asking = false
         done = true
     }
 

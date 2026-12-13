@@ -314,6 +314,7 @@ class StringsTest {
         both(En.incompleteExplain(m(1000, Lang.EN)), It.incompleteExplain(m(1000, Lang.IT)))
         both(En.goalHeld(m(40000, Lang.EN)), It.goalHeld(m(40000, Lang.IT)))
         both(En.intoGoal("Cash"), It.intoGoal("Contanti"))
+        both(En.closeStatementBody(1), It.closeStatementBody(1))
         both(En.lastStatement("30 Nov", m(240000, Lang.EN)), It.lastStatement("30 nov", m(240000, Lang.IT)))
         both(En.betweenNote("Current account", "30 Nov", m(240000, Lang.EN), m(239000, Lang.EN), m(1000, Lang.EN)),
             It.betweenNote("Conto corrente", "30 nov", m(240000, Lang.IT), m(239000, Lang.IT), m(1000, Lang.IT)))

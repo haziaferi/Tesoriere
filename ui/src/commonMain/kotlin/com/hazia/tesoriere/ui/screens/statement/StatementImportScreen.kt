@@ -168,6 +168,9 @@ fun StatementScreens(
             ConfirmDialog(s.goalHolds(g.short.goal, MoneyText.format(g.short.holds, lang)), s.goalShortBody(rest), s.takeFromSavings(rest), s.changeThePayment,
                 onStay = m::takeFromSavings, onLeave = m::stay)
         }
+        // Close with typed work warns first, with R33's dialog (SPEC R16; mockup `statement-close-typed`)
+        if (m.asking) ConfirmDialog(s.closeThisStatement, s.closeStatementBody(m.addedByHand), s.stayInReview, s.closeAndLose,
+            onStay = m::stay, onLeave = m::discardAndClose)
     }
 }
 

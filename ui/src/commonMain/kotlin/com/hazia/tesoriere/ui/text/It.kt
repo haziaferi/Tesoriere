@@ -221,6 +221,9 @@ object It : Strings {
     override val countsInNoSpending = "non contano nella spesa ora"
     override fun intoGoal(goal: String) = "In $goal, da spendere poi"
     override val movedIntoGoals = "Di cui spostati negli obiettivi"
+    override val closeThisStatement = "Chiudere questo estratto?"
+    override fun closeStatementBody(added: Int) =
+        "${if (added == 1) "La modifica andrà persa" else "Le modifiche andranno perse"}: ${n(added, "riga aggiunta", "righe aggiunte")} a mano."
     override val moneySetAside = "Escluse"
     override val setAsideBefore = "Escluse in precedenza"
     override fun setAsideAmount(amount: String) = "Escludi $amount"

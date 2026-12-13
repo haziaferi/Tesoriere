@@ -371,15 +371,15 @@ private fun leaveReview(model: AppModel, nav: Nav) {
 /**
  * The system's back gesture on the review (SPEC R16, R33): it leaves through Close, which asks first
  * when the review holds changes; on a question shown, it stays in the review. A step goes back as usual.
- * On the statement import it asks nothing (SPEC R16), but does nothing while a write runs, and a
- * Goal-short question shown goes first.
+ * On the statement import it asks only when a row was added by hand (SPEC R16), does nothing while a
+ * write runs, and a question shown goes first.
  */
 private fun receiptBack(model: AppModel, s: Screen): Boolean {
     if (s == Screen.StatementImport) {
-        // the import asks nothing on the way out (SPEC R16), but waits for a write under way, and a question shown goes first
+        // the import asks on the way out only with typed work (SPEC R16), waits for a write under way, and a question shown goes first
         val m = model.statement.value ?: return false
-        if (m.goalAsk != null) { m.stay(); return true }
-        return m.close() == CloseOutcome.BUSY
+        if (m.goalAsk != null || m.asking) { m.stay(); return true }
+        return m.close() != CloseOutcome.CLOSED
     }
     if (s != Screen.ReceiptReview) return false
     val r = model.review.value ?: return false

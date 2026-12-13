@@ -228,6 +228,9 @@ interface Strings {
     val countsInNoSpending: String
     fun intoGoal(goal: String): String
     val movedIntoGoals: String
+    // Close with typed work (SPEC R16, R33; mockup `statement-close-typed`)
+    val closeThisStatement: String
+    fun closeStatementBody(added: Int): String
     /** The summary's money set aside, and its count of rows set aside before. */
     val moneySetAside: String
     val setAsideBefore: String

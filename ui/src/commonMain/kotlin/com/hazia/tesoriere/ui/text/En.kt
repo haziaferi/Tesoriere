@@ -197,6 +197,9 @@ object En : Strings {
     override val countsInNoSpending = "counts in no spending now"
     override fun intoGoal(goal: String) = "Into $goal, to spend later"
     override val movedIntoGoals = "Of it, moved into goals"
+    override val closeThisStatement = "Close this statement?"
+    override fun closeStatementBody(added: Int) =
+        "${if (added == 1) "Your change here will be lost" else "Your changes here will be lost"}: ${n(added, "row", "rows")} added by hand."
     override val moneySetAside = "Set aside"
     override val setAsideBefore = "Set aside before"
     override fun setAsideAmount(amount: String) = "Set aside $amount"

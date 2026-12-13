@@ -425,6 +425,28 @@ Data;Descrizione;Importo;Saldo
         }
     }
 
+    // --- R16: Close with typed work warns first, with R33's dialog ---
+
+    // SPEC:R16 SPEC:R33 SPEC:R152
+    @Test
+    fun `Close with a row added by hand asks first, as statement-close-typed draws it, and with nothing typed asks nothing`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            if (lang == Lang.EN) listOf("Close this statement?", "Your change here will be lost: 1 row added by hand.", "Close and lose the changes")
+            else listOf("Chiudere questo estratto?", "La modifica andrà persa: 1 riga aggiunta a mano.", "Chiudi e perdi le modifiche")
+        }) { phone, lang -> November(lang, phone, { m -> nAdded(m); m.close() }) }
+        val typed = statement(withTim(Lang.EN), november, "estratto-novembre.csv", ::nAdded)
+        assertEquals(com.hazia.tesoriere.ui.state.CloseOutcome.ASK, typed.close())
+        assertFalse(typed.done)
+        typed.stay()
+        assertFalse(typed.done)
+        typed.close()
+        typed.discardAndClose()
+        assertTrue(typed.done)
+        val plain = statement(profile(Lang.EN), december, "conto-dicembre.csv", ::filed)
+        assertEquals(com.hazia.tesoriere.ui.state.CloseOutcome.CLOSED, plain.close())
+        assertTrue(plain.done)
+    }
+
     // --- R153: a payment logged by hand suggested as its bank row's pair ---
 
     // SPEC:R16 SPEC:R153
