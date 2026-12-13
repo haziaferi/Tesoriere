@@ -163,8 +163,9 @@ object En : Strings {
     override val note = "Note"
     override val noBalance = "This file gives no balance, so its rows are not checked against one."
     override val balancesBreakHere = "The balances break here"
-    override fun breakLine(file: String, rows: String, wentOut: String?) =
-        "After this row the file says $file; its rows make $rows." + (wentOut?.let { " $it went out that the file does not list." } ?: "")
+    override fun breakLine(file: String, rows: String, wentOut: String?, cameIn: String?) =
+        "After this row the file says $file; its rows make $rows." + (wentOut?.let { " $it went out that the file does not list." } ?: "") +
+            (cameIn?.let { " $it came in that the file does not list." } ?: "")
     override val addMissingRow = "Add the missing row"
     override val setAsideIncomplete = "Set aside as file incomplete"
     override fun breakNote(payee: String, amount: String) = "The balances break at $payee by $amount: add the missing row or set it aside first."
@@ -188,9 +189,10 @@ object En : Strings {
     override val newAccountExplain = "Shown only in Tesoriere. Its closing balance is kept to check the next statement."
     override val useThisName = "Use this name"
     override val bankAccount = "Bank account:"
-    override fun betweenNote(account: String, day: String, kept: String, start: String, less: String?) =
-        "The last statement of $account ended on $day at $kept; this one starts from $start" + (less?.let { ", $it less" } ?: "") +
-            ". Payments you logged by hand may explain it."
+    override fun betweenNote(account: String, day: String, kept: String, start: String, less: String?, more: String?) =
+        "The last statement of $account ended on $day at $kept; this one starts from $start" +
+            (more?.let { ", $it more. Money that came in between the two statements may explain it." }
+                ?: ((less?.let { ", $it less" } ?: "") + ". Payments you logged by hand may explain it."))
     override val dismiss = "Dismiss"
     override val moveIntoGoalSection = "Or move it into a goal, to spend later"
     override fun goalHeld(amount: String) = "$amount held"
@@ -198,8 +200,18 @@ object En : Strings {
     override fun intoGoal(goal: String) = "Into $goal, to spend later"
     override val movedIntoGoals = "Of it, moved into goals"
     override val closeThisStatement = "Close this statement?"
-    override fun closeStatementBody(added: Int) =
-        "${if (added == 1) "Your change here will be lost" else "Your changes here will be lost"}: ${n(added, "row", "rows")} added by hand."
+    override fun closeStatementBody(added: Int, notes: Int, account: String?, incomplete: String?): String {
+        val pieces = listOfNotNull(
+            "${n(added, "row", "rows")} added by hand".takeIf { added > 0 },
+            "${n(notes, "row", "rows")} set aside with a note".takeIf { notes > 0 },
+            account?.let { "$it added as a bank account" },
+            incomplete?.let { "$it set aside as file incomplete" },
+        )
+        val one = added + notes + (if (account != null) 1 else 0) + (if (incomplete != null) 1 else 0) == 1
+        return "${if (one) "Your change here will be lost" else "Your changes here will be lost"}: ${pieces.joinToString(", ")}."
+    }
+    override fun otherNote(note: String) = "Other: $note"
+    override val remove = "Remove"
     override val moneySetAside = "Set aside"
     override val setAsideBefore = "Set aside before"
     override fun setAsideAmount(amount: String) = "Set aside $amount"

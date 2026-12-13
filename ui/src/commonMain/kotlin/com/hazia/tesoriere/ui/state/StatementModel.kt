@@ -291,8 +291,19 @@ class StatementModel(
         added = added.filter { it.addedAt != at } + StatementImport.fileIncomplete(br, note.trim())
     }
 
-    /** Takes back what accounts for the break after [at], to choose again (mockup `statement-file-incomplete`'s Change). */
+    /**
+     * Takes back what accounts for the break after [at], to choose again (mockup `statement-file-incomplete`'s Change),
+     * and a row added there by hand, whose Remove brings the break back (mockup `statement-missing-added`).
+     */
     fun undoBreak(at: BankRow) { if (!writing && !done) added = added.filter { it.addedAt != at } }
+
+    /** The outflow added by hand after [at] filed under [categoryId] instead (SPEC R152; its category stays a live field). */
+    fun fileAdded(at: BankRow, categoryId: String) {
+        if (writing || done) return
+        added = added.map {
+            if (it.addedAt == at && it.include && it.row.amount < 0) it.copy(draft = StatementImport.draft(it.row, listOf(Part(categoryId, -it.row.amount)))) else it
+        }
+    }
     private var today: LocalDate = LocalDate(1970, 1, 1)
 
     /** The Profile data the review was built from, or null when it is to be built again (PR E review, M2). */
@@ -416,7 +427,14 @@ class StatementModel(
     }
 
     /** The row under [key], left unticked, set aside with [reason] and [note] (SPEC R154). */
-    fun setAside(key: String, reason: SetAsideReason, note: String?) = change(key) { it.copy(setAside = SetAside(reason, note)) }
+    fun setAside(key: String, reason: SetAsideReason, note: String?) {
+        if (writing || done || index(key) < 0) return
+        change(key) { it.copy(setAside = SetAside(reason, note)) }
+        typedNotes = if (reason == SetAsideReason.OTHER && !note.isNullOrBlank()) typedNotes + key else typedNotes - key
+    }
+
+    /** The rows set aside here as Other with a note typed, typed work Close would lose (SPEC R16, R154). */
+    private var typedNotes by mutableStateOf<Set<String>>(emptySet())
 
     fun fileDifference(key: String, categoryId: String) = hold(key) { it.copy(differenceCategory = categoryId) }
 
@@ -482,6 +500,20 @@ class StatementModel(
 
     /** The rows added by hand, typed work that Close would lose (SPEC R16, R152). */
     val addedByHand: Int get() = added.count { it.include }
+
+    /** The rows still set aside here as Other with the note typed for them (SPEC R16, R154). */
+    val notesTyped: Int get() = typedNotes.count { k ->
+        rows.getOrNull(index(k))?.let { r -> val a = r.setAside; !r.include && a?.reason == SetAsideReason.OTHER && !a.note.isNullOrBlank() } == true
+    }
+
+    /** The bank account named here, when it is a new name and not one named before (SPEC R16, R151). */
+    val accountTyped: String? get() = namedAccount?.takeIf { n -> data()?.importState?.accounts?.none { it.name == n } != false }
+
+    /** The money set aside here as file incomplete, with its note (SPEC R16, R154). */
+    val incompleteTyped: Money get() = added.filter { !it.include && it.setAside != null }.sumOf { kotlin.math.abs(it.row.amount) }
+
+    /** Whether the review holds typed work that Close would lose (SPEC R16; owner, 2026-12-12). */
+    private val typedWork: Boolean get() = addedByHand > 0 || notesTyped > 0 || accountTyped != null || incompleteTyped != 0L
 
     /** Close and lose the changes (SPEC R16, R33). */
     fun discardAndClose() {
@@ -632,15 +664,16 @@ class StatementModel(
     }
 
     /**
-     * Close (SPEC R16): nothing is recorded before Record; with a row added by hand, typed work,
-     * R33's question is asked first (owner, 2026-12-12), else nothing; BUSY while a write runs.
+     * Close (SPEC R16): nothing is recorded before Record; with typed work, a row added by hand, a
+     * note, a new bank account's name or the money set aside as file incomplete, R33's question is
+     * asked first (owner, 2026-12-12), else nothing; BUSY while a write runs.
      * [to] is where the user was going, a place or Settings from the rail, kept in [exitTo] so
      * Close and lose the changes goes there; null for back where the import was opened.
      */
     fun close(to: Screen? = null): CloseOutcome {
         if (writing) return CloseOutcome.BUSY
         exitTo = to
-        if (addedByHand > 0) {
+        if (typedWork) {
             asking = true
             return CloseOutcome.ASK
         }

@@ -169,8 +169,9 @@ fun StatementScreens(
                 onStay = m::takeFromSavings, onLeave = m::stay)
         }
         // Close with typed work warns first, with R33's dialog (SPEC R16; mockup `statement-close-typed`)
-        if (m.asking) ConfirmDialog(s.closeThisStatement, s.closeStatementBody(m.addedByHand), s.stayInReview, s.closeAndLose,
-            onStay = m::stay, onLeave = m::discardAndClose)
+        if (m.asking) ConfirmDialog(s.closeThisStatement,
+            s.closeStatementBody(m.addedByHand, m.notesTyped, m.accountTyped, MoneyText.format(m.incompleteTyped, lang).takeIf { m.incompleteTyped != 0L }),
+            s.stayInReview, s.closeAndLose, onStay = m::stay, onLeave = m::discardAndClose)
     }
 }
 
@@ -215,7 +216,9 @@ fun StatementImportScreen(
                 val br = v.checks.breaks.firstOrNull { it.key == r.key }
                 Column {
                     // a row added by hand stands just above the row where the balances break, as its day sorts it (SPEC R152)
-                    br?.added?.let { AddedRowItem(it, v, lang) }
+                    br?.added?.let {
+                        AddedRowItem(it, v, lang, { on.step(StatementStepKind.ADDED_CATEGORY, r.key) }, { on.undoBreak(r.key) })
+                    }
                     BankRowItem(r, v, lang, on, trashed)
                     br?.let { b ->
                         BreakBox(b, lang, !v.writing, { on.step(StatementStepKind.MISSING, r.key) }, { on.step(StatementStepKind.INCOMPLETE, r.key) }, { on.undoBreak(r.key) })
@@ -327,7 +330,9 @@ private fun BankRowItem(r: RowView, v: StatementView, lang: Lang, on: StatementA
                     Field(filed, Modifier.padding(top = 8.dp).testTag("file-under"), enabled) { on.category(r.key) }
                 }
                 if (r.reasonField) {
-                    Field(r.reason?.let { reasonName(s, it.reason) } ?: s.whyLeftOut, Modifier.padding(top = 8.dp).testTag("reason"), enabled) { on.reason(r.key) }
+                    // Other names its note as typed (owner, 2026-12-13; mockup `statement-set-aside-other`)
+                    val reason = r.reason?.let { a -> a.note?.takeIf { a.reason == SetAsideReason.OTHER && it.isNotBlank() }?.let(s::otherNote) ?: reasonName(s, a.reason) }
+                    Field(reason ?: s.whyLeftOut, Modifier.padding(top = 8.dp).testTag("reason"), enabled) { on.reason(r.key) }
                 }
             }
         }
@@ -422,8 +427,15 @@ private fun StatementStepPanel(
         StatementStepKind.ACCOUNT -> return NewAccount(m, phone, width, close)
         StatementStepKind.MISSING, StatementStepKind.INCOMPLETE -> {
             val b = v.checks.breaks.firstOrNull { it.key == step.key }?.takeIf { it.open || it.aside != null } ?: return Gone(close)
-            return if (step.what == StatementStepKind.MISSING) MissingRow(m, b, choices, today, phone, lang, width, close)
+            return if (step.what == StatementStepKind.MISSING) MissingRow(m, d, b, choices, today, phone, lang, width, close)
             else FileIncomplete(m, b, phone, lang, width, close)
+        }
+        // the category of a row added by hand stays a live field (owner, 2026-12-13; mockup `statement-missing-added`)
+        StatementStepKind.ADDED_CATEGORY -> {
+            val b = v.checks.breaks.firstOrNull { it.key == step.key } ?: return Gone(close)
+            val a = b.added?.takeIf { it.row.amount < 0 } ?: return Gone(close)
+            return CategoryPicker(choices, a.categoryId, rowLine(s, a, lang), phone, lang,
+                onPick = { m.fileAdded(b.at, it); close() }, onNew = null, onClose = close, width = width)
         }
         else -> {}
     }

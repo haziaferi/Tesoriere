@@ -193,8 +193,8 @@ interface Strings {
     // the statement's balances and bank account (SPEC R150, R151, R152; the fifth set of mockups)
     val noBalance: String
     val balancesBreakHere: String
-    /** The break's line: the file's figure and the rows'; [wentOut], when money is missing out, says so (the mockups have no line for money in). */
-    fun breakLine(file: String, rows: String, wentOut: String?): String
+    /** The break's line: the file's figure and the rows'; [wentOut], when money is missing out, says so, and [cameIn] when money in is (mockup `statement-break-in`). */
+    fun breakLine(file: String, rows: String, wentOut: String?, cameIn: String? = null): String
     val addMissingRow: String
     val setAsideIncomplete: String
     fun breakNote(payee: String, amount: String): String
@@ -219,8 +219,11 @@ interface Strings {
     val newAccountExplain: String
     val useThisName: String
     val bankAccount: String
-    /** The note from the previous statement; [less] the difference when this one starts lower (the mockups have no words for higher). */
-    fun betweenNote(account: String, day: String, kept: String, start: String, less: String?): String
+    /**
+     * The note from the previous statement; [less] the difference when this one starts lower, [more] when it starts
+     * higher, which money that came in may explain (mockup `statement-between-higher`).
+     */
+    fun betweenNote(account: String, day: String, kept: String, start: String, less: String?, more: String? = null): String
     val dismiss: String
     // a statement row moved into a Goal (SPEC R107; mockups `pick-target`, `statement-goal`)
     val moveIntoGoalSection: String
@@ -228,9 +231,17 @@ interface Strings {
     val countsInNoSpending: String
     fun intoGoal(goal: String): String
     val movedIntoGoals: String
-    // Close with typed work (SPEC R16, R33; mockup `statement-close-typed`)
+    // Close with typed work (SPEC R16, R33; mockups `statement-close-typed`, `statement-close-note`, `statement-close-account`)
     val closeThisStatement: String
-    fun closeStatementBody(added: Int): String
+    /**
+     * What Close would lose, as one list: the rows [added] by hand, the rows set aside with a typed note ([notes]), the
+     * new bank [account] named here, and the money set aside as file incomplete ([incomplete]).
+     */
+    fun closeStatementBody(added: Int, notes: Int = 0, account: String? = null, incomplete: String? = null): String
+    /** A row set aside as Other names its note as typed (mockup `statement-set-aside-other`). */
+    fun otherNote(note: String): String
+    /** A row added by hand is taken out again (mockup `statement-missing-added`). */
+    val remove: String
     /** The summary's money set aside, and its count of rows set aside before. */
     val moneySetAside: String
     val setAsideBefore: String

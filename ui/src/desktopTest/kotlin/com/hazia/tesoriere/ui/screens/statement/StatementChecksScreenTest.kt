@@ -7,6 +7,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import com.hazia.tesoriere.Fixture
 import com.hazia.tesoriere.TestClock
 import com.hazia.tesoriere.cents
@@ -287,11 +288,11 @@ Data;Descrizione;Importo;Saldo
 
     // SPEC:R16 SPEC:R152
     @Test
-    fun `Add the missing row asks its day, payee and category at the break, as missing-row draws it`() =
+    fun `Add the missing row asks its day, long, its payee and category at the break, as missing-row draws it`() =
         checkScreen(FrameKind(null), texts = { lang ->
-            if (lang == Lang.EN) listOf("Add the missing row", "Where the balances break, at ATM MILANO, 6 Nov", "−€10.00", "Day", "Payee", "File under",
+            if (lang == Lang.EN) listOf("Add the missing row", "Where the balances break, at ATM MILANO, 6 Nov", "−€10.00", "Day", "Friday 6 November", "Payee", "File under",
                 "Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair.", "Add this row")
-            else listOf("Aggiungi la riga mancante", "Dove i saldi non tornano, ad ATM MILANO, 6 nov", "Giorno", "Beneficiario", "Archivia in",
+            else listOf("Aggiungi la riga mancante", "Dove i saldi non tornano, ad ATM MILANO, 6 nov", "Giorno", "venerdì 6 novembre", "Beneficiario", "Archivia in",
                 "Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento.", "Aggiungi questa riga")
         }) { phone, lang -> November(lang, phone, screen = { m -> Screen.StatementStep(StatementStepKind.MISSING, m.k("ATM")) }) }
 
@@ -299,13 +300,58 @@ Data;Descrizione;Importo;Saldo
     @Test
     fun `with the row added by hand the file adds up and Record names five rows, as statement-missing-added draws it`() {
         checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
-            if (lang == Lang.EN) listOf("Parcheggio Duomo", "6 Nov · Added by hand · to record", "Record 5 rows: €68.20 out, €60.00 in")
-            else listOf("Parcheggio Duomo", "6 nov · Aggiunta a mano · da registrare", "Registra 5 righe: €68,20 escono, €60,00 entrano")
+            if (lang == Lang.EN) listOf("Parcheggio Duomo", "6 Nov · Added by hand · to record", "Remove", "Transport", "Record 5 rows: €68.20 out, €60.00 in")
+            else listOf("Parcheggio Duomo", "6 nov · Aggiunta a mano · da registrare", "Rimuovi", "Trasporti", "Registra 5 righe: €68,20 escono, €60,00 entrano")
         }) { phone, lang -> November(lang, phone, ::nAdded) }
         val v = statement(withTim(Lang.EN), november, "estratto-novembre.csv", ::nAdded).view()!!
         assertTrue(v.canRecord)
         assertEquals(1, v.checks.added)
         assertEquals(0L, v.checks.difference)
+    }
+
+    // SPEC:R16 SPEC:R150 SPEC:R152
+    @Test
+    fun `Remove on the added row takes it out and brings the break back, and its category stays a live field`() {
+        val m = statement(withTim(Lang.EN), november, "estratto-novembre.csv", ::nAdded)
+        m.fileAdded(atm(m), "health")
+        assertEquals("health", m.view()!!.checks.breaks.single().added!!.categoryId)
+        pcTest {
+            show { November(Lang.EN, false, ::nAdded) }
+            assertTrue(onAllNodesWithTag("added-category").fetchSemanticsNodes().isNotEmpty())
+            onNodeWithTag("added-remove").performClick()
+            waitForIdle()
+            assertTrue(onAllNodesWithTag("added-row").fetchSemanticsNodes().isEmpty(), "the added row is gone")
+            assertTrue(onAllNodesWithTag("break").fetchSemanticsNodes().isNotEmpty(), "the break is back")
+        }
+        m.undoBreak(atm(m))
+        val v = m.view()!!
+        assertTrue(v.checks.breaks.single().open, "the break is back")
+        assertEquals(cents("10.00"), v.checks.difference)
+        assertFalse(v.canRecord)
+        assertEquals(com.hazia.tesoriere.ui.state.CloseOutcome.CLOSED, m.close(), "nothing typed is left")
+    }
+
+    // SPEC:R16 SPEC:R152
+    @Test
+    fun `the added row's category opens the category picker on its own line`() =
+        checkScreen(FrameKind(null), texts = { lang ->
+            if (lang == Lang.EN) listOf("Parcheggio Duomo · 6 Nov · −€10.00", "Transport") else listOf("Parcheggio Duomo · 6 nov · −€10,00", "Trasporti")
+        }) { phone, lang -> November(lang, phone, ::nAdded, screen = { m -> Screen.StatementStep(StatementStepKind.ADDED_CATEGORY, m.k("ATM")) }) }
+
+    // SPEC:R16 SPEC:R152
+    @Test
+    fun `the added row's Payee opens Add payment's payee picker, the payees used before under what is typed`() = pcTest {
+        show { November(Lang.EN, false, screen = { m -> Screen.StatementStep(StatementStepKind.MISSING, m.k("ATM")) }) }
+        onNodeWithTag("missing-payee").performClick()
+        waitForIdle()
+        assertTrue(onAllNodes(hasText("Who was paid")).fetchSemanticsNodes().isNotEmpty())
+        onNodeWithTag("payee-text").performTextInput("Bar")
+        waitForIdle()
+        for (s in listOf("Used before", "Bar Centrale", "Eating out · last on 10 December")) assertTrue(onAllNodes(hasText(s)).fetchSemanticsNodes().isNotEmpty(), s)
+        onAllNodes(hasText("Bar Centrale"))[0].performClick()
+        waitForIdle()
+        assertTrue(onAllNodes(hasText("Bar Centrale")).fetchSemanticsNodes().isNotEmpty(), "back on the form, the payee picked")
+        assertTrue(onAllNodes(hasText("Add this row")).fetchSemanticsNodes().isNotEmpty())
     }
 
     // SPEC:R16 SPEC:R150 SPEC:R154
@@ -518,6 +564,7 @@ Data;Descrizione;Importo;Saldo
         pcTest {
             show { Import(Lang.EN, false, novemberIn, "estratto-novembre.csv", { mm -> Screen.StatementStep(StatementStepKind.MISSING, mm.k("ATM")) }, ::nFiled, ::withTim) }
             assertTrue(onAllNodes(hasText("File under")).fetchSemanticsNodes().isEmpty(), "money in is filed under no category")
+            assertTrue(onAllNodes(hasText("Money in, to Savings, not income")).fetchSemanticsNodes().isNotEmpty(), "and goes to Savings, as statement-missing-row-in says")
             onNodeWithTag("missing-day").performClick()
             waitForIdle()
             assertTrue(onAllNodesWithTag("day-3").fetchSemanticsNodes().isEmpty(), "before the row ahead of the break")
@@ -584,6 +631,80 @@ Data;Descrizione;Importo;Saldo
         pcTest {
             show { StatementScreens(m, d, emptyMap(), Screen.StatementStep(StatementStepKind.PAIR_BY_HAND, m.k("FARMACIA")), today, false, Lang.EN, {}, {}, PlaceNav.NONE, {}, {}, { _, _ -> }) }
             for (s in listOf("Logged by you", "Receipts", "2 Dec · recorded", "−€12.40")) assertTrue(onAllNodes(hasText(s)).fetchSemanticsNodes().isNotEmpty(), s)
+        }
+    }
+
+    // --- the owner's answers to the open decisions (2026-12-13) ---
+
+    // SPEC:R16 SPEC:R150 SPEC:R152
+    @Test
+    fun `money in missing at a break says it came in, as statement-break-in draws it`() =
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            listOf(t(lang, "After this row the file says €951.80; its rows make €941.80. €10.00 came in that the file does not list.",
+                "Dopo questa riga il file dice €951,80; le sue righe fanno €941,80. Sono entrati €10,00 che il file non elenca."))
+        }) { phone, lang -> Import(lang, phone, novemberIn, "estratto-novembre.csv", { Screen.StatementImport }, ::nFiled, ::withTim) }
+
+    private fun withAccountsLower(lang: Lang): ProfileData = withAccounts(lang).let { d ->
+        d.copy(importState = d.importState.copy(accounts = d.importState.accounts.map { if (it.closing == cents("2400.00")) it.copy(closing = cents("2380.00")) else it }))
+    }
+
+    // SPEC:R16 SPEC:R150
+    @Test
+    fun `a statement that starts higher than the last one ended names the difference as more, as statement-between-higher draws it`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            listOf(t(lang,
+                "The last statement of Current account ended on 30 Nov at €2,380.00; this one starts from €2,390.00, €10.00 more. Money that came in between the two statements may explain it.",
+                "L’ultimo estratto di Current account finiva il 30 nov a €2.380,00; questo parte da €2.390,00, €10,00 in più. Il denaro entrato tra i due estratti può spiegarlo."))
+        }) { phone, lang -> Import(lang, phone, prepare = ::current, data = { withAccountsLower(Lang.EN) }) }
+        assertEquals(cents("10.00"), statement(withAccountsLower(Lang.EN), december, "conto-dicembre.csv", ::current).view()!!.checks.sinceLast!!.difference)
+    }
+
+    private fun giroOther(m: StatementModel) {
+        giroOpen(m)
+        m.setAside(m.k("GIROCONTO"), SetAsideReason.OTHER, "Loan to my brother")
+    }
+
+    // SPEC:R16 SPEC:R154
+    @Test
+    fun `a row set aside as Other names its note as typed, as statement-set-aside-other draws it`() =
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            listOf(t(lang, "Other: Loan to my brother", "Altro: Loan to my brother"), t(lang, "11 Dec · Set aside", "11 dic · Esclusa"))
+        }) { phone, lang -> Import(lang, phone, prepare = ::giroOther) }
+
+    // SPEC:R16 SPEC:R33 SPEC:R154
+    @Test
+    fun `Close with a note typed asks first, as statement-close-note draws it`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            listOf(t(lang, "Your change here will be lost: 1 row set aside with a note.", "La modifica andrà persa: 1 riga esclusa con una nota."))
+        }) { phone, lang -> Import(lang, phone, prepare = { m -> giroOther(m); m.close() }) }
+        val m = statement(profile(Lang.EN), december, "conto-dicembre.csv", ::giroOther)
+        assertEquals(1, m.notesTyped)
+        // a reason picked from the list is no typed note
+        m.setAside(m.k("GIROCONTO"), SetAsideReason.NOT_MINE, null)
+        assertEquals(0, m.notesTyped)
+        assertEquals(com.hazia.tesoriere.ui.state.CloseOutcome.CLOSED, m.close())
+    }
+
+    // SPEC:R16 SPEC:R33 SPEC:R151
+    @Test
+    fun `Close after naming a new bank account asks first, as statement-close-account draws it, and an account named before asks nothing`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            listOf(t(lang, "Your change here will be lost: Household account added as a bank account.", "La modifica andrà persa: Household account aggiunto come conto bancario."))
+        }) { phone, lang -> Import(lang, phone, prepare = { m -> giroAside(m); m.nameAccount("Household account"); m.close() }, data = ::withAccounts) }
+        val picked = statement(withAccounts(Lang.EN), december, "conto-dicembre.csv", ::current)
+        assertEquals(null, picked.accountTyped)
+        assertEquals(com.hazia.tesoriere.ui.state.CloseOutcome.CLOSED, picked.close())
+    }
+
+    // SPEC:R16 SPEC:R33 SPEC:R154
+    @Test
+    fun `Close with the difference set aside as file incomplete asks first, naming the money`() {
+        val m = statement(withTim(Lang.EN), november, "estratto-novembre.csv", ::nAside)
+        assertEquals(cents("10.00"), m.incompleteTyped)
+        assertEquals(com.hazia.tesoriere.ui.state.CloseOutcome.ASK, m.close())
+        pcTest {
+            show { November(Lang.EN, false, { mm -> nAside(mm); mm.close() }) }
+            assertTrue(onAllNodes(hasText("Your change here will be lost: €10.00 set aside as file incomplete.")).fetchSemanticsNodes().isNotEmpty())
         }
     }
 }

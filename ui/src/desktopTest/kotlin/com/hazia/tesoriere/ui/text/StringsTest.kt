@@ -320,6 +320,32 @@ class StringsTest {
             It.betweenNote("Conto corrente", "30 nov", m(240000, Lang.IT), m(239000, Lang.IT), m(1000, Lang.IT)))
     }
 
+    // SPEC:R07 SPEC:R16 SPEC:R150 SPEC:R154
+    @Test
+    fun `strings of the owner's answers to the statement checks' open decisions read as their mockups`() {
+        // D: money in missing at a break; G1: a statement that starts higher
+        both(En.breakLine(m(95180, Lang.EN), m(94180, Lang.EN), null, m(1000, Lang.EN)), It.breakLine(m(95180, Lang.IT), m(94180, Lang.IT), null, m(1000, Lang.IT)))
+        both(En.betweenNote("Current account", "30 Nov", m(240000, Lang.EN), m(241000, Lang.EN), null, m(1000, Lang.EN)),
+            It.betweenNote("Conto corrente", "30 nov", m(240000, Lang.IT), m(241000, Lang.IT), null, m(1000, Lang.IT)))
+        // F1: the count forms for 2
+        both(En.statementStrip(3, 0, 1, 2, 2, null, 2), It.statementStrip(3, 0, 1, 2, 2, null, 2))
+        both(En.rowsNeedReason(2), It.rowsNeedReason(2))
+        both(En.closeStatementBody(2), It.closeStatementBody(2))
+        both(En.recordRows(3, m(2600, Lang.EN), null, m(22500, Lang.EN)), It.recordRows(3, m(2600, Lang.IT), null, m(22500, Lang.IT)))
+        // H1: Other with its note as typed
+        both(En.otherNote("Loan to my brother"), It.otherNote("Prestito a mio fratello"))
+        // I1: what Close would lose, drawn and as approved but not drawn
+        both(En.closeStatementBody(0, notes = 1), It.closeStatementBody(0, notes = 1))
+        both(En.closeStatementBody(0, account = "Household account"), It.closeStatementBody(0, account = "Conto di casa"))
+        assertEquals("Your changes here will be lost: 2 rows set aside with a note." to "Le modifiche andranno perse: 2 righe escluse con una nota.",
+            En.closeStatementBody(0, notes = 2) to It.closeStatementBody(0, notes = 2))
+        assertEquals("Your change here will be lost: €10.00 set aside as file incomplete." to "La modifica andrà persa: €10,00 esclusi come file incompleto.",
+            En.closeStatementBody(0, incomplete = m(1000, Lang.EN)) to It.closeStatementBody(0, incomplete = m(1000, Lang.IT)))
+        // joined into one list, as R33's
+        assertEquals("Your changes here will be lost: 1 row added by hand, 1 row set aside with a note.", En.closeStatementBody(1, notes = 1))
+        assertEquals("Le modifiche andranno perse: 1 riga aggiunta a mano, 1 riga esclusa con una nota.", It.closeStatementBody(1, notes = 1))
+    }
+
     // SPEC:R07
     @Test
     fun `Italian is chosen for an Italian device and an override wins`() {
