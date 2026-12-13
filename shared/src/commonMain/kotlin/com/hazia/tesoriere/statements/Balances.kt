@@ -39,9 +39,11 @@ data class KeptAccount(val name: String, val header: String? = null, val closing
 /**
  * Where the balances inside a file break (SPEC R150): after [row], the file says [fileBalance]
  * while its rows make [rowsBalance]; [missing] is the money the file does not list, signed as a
- * row would be (-10.00 went out unlisted).
+ * row would be (-10.00 went out unlisted). [from] is the earliest day a missing row can be dated:
+ * the day of the row before [row] in time, or, with none before it, or a break of the whole file,
+ * the file's first day (SPEC R152).
  */
-data class BalanceBreak(val row: BankRow, val fileBalance: Money, val rowsBalance: Money) {
+data class BalanceBreak(val row: BankRow, val fileBalance: Money, val rowsBalance: Money, val from: LocalDate = row.date) {
     val missing: Money get() = fileBalance - rowsBalance
 }
 
@@ -81,20 +83,23 @@ object Balances {
         val out = ArrayList<BalanceBreak>()
         if (column != null && column.any { it != null }) {
             var prev: Money? = b.opening
-            for (i in order) {
+            for ((k, i) in order.withIndex()) {
                 val bal = column.getOrNull(i)
                 val expected = prev?.let { it + rows[i].amount }
-                if (bal != null && expected != null && bal != expected) out += BalanceBreak(rows[i], bal, expected)
+                // the missing row lies after the row before this one, or anywhere up to this one when none is before it
+                val from = order.getOrNull(k - 1)?.let { rows[it].date } ?: rows[i].date
+                if (bal != null && expected != null && bal != expected) out += BalanceBreak(rows[i], bal, expected, from)
                 prev = bal ?: expected
             }
             val closing = b.closing
-            if (closing != null && prev != null && closing != prev) out += BalanceBreak(rows[order.last()], closing, prev)
+            if (closing != null && prev != null && closing != prev) out += BalanceBreak(rows[order.last()], closing, prev, rows[order.last()].date)
             return out
         }
         val opening = b.opening ?: return emptyList()
         val closing = b.closing ?: return emptyList()
         val sum = opening + rows.sumOf { it.amount }
-        if (sum != closing) out += BalanceBreak(rows[order.last()], closing, sum)
+        // the whole file breaks: the missing row may be dated any day the file covers
+        if (sum != closing) out += BalanceBreak(rows[order.last()], closing, sum, rows[order.first()].date)
         return out
     }
 
@@ -145,16 +150,27 @@ object Balances {
     /**
      * The import memory with the statement's closing balance kept for [account] (SPEC R150, R151):
      * only when its day is the latest any of the account's statements covered, so an older statement
-     * imported afterwards keeps nothing; a header line is kept with an account named by the user.
+     * imported afterwards keeps nothing; a header line is kept with an account named by the user,
+     * and taken from any other account that had it, so Change re-answers the question for that
+     * header line and the next file with it is matched to the account picked (gap scan 23).
      */
     fun keep(d: ProfileData, s: Statement, account: String?): ProfileData {
         val name = account ?: return d
-        val (closing, day) = closing(s) ?: return d
-        val list = d.importState.accounts
+        val header = s.header?.takeIf { s.account == null }
+        // the header line moves to the account picked, even from an older statement that keeps no balance
+        val list = d.importState.accounts.map {
+            when {
+                header == null -> it
+                it.name == name -> it.copy(header = header)
+                it.header == header -> it.copy(header = null)
+                else -> it
+            }
+        }
+        val moved = d.copy(importState = d.importState.copy(accounts = list))
+        val (closing, day) = closing(s) ?: return moved
         val old = list.firstOrNull { it.name == name }
-        if (old != null && day < old.day) return d
-        val header = if (s.account == null && s.header != null) s.header else old?.header
-        val kept = KeptAccount(name, header, closing, day)
+        if (old != null && day < old.day) return moved
+        val kept = KeptAccount(name, header ?: old?.header, closing, day)
         val next = if (old == null) list + kept else list.map { if (it.name == name) kept else it }
         return d.copy(importState = d.importState.copy(accounts = next))
     }

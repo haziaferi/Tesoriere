@@ -254,7 +254,8 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
                 thisMonth(null)
             } else {
                 // a place or Settings from the rail leaves as Close does; nothing while a write runs
-                val exit = { to: Screen -> if (m.close() == CloseOutcome.CLOSED) { leaveStatement(model, nav); nav.go(to) } }
+                // with a row added by hand Close asks first, and the place tapped is kept for Close and lose the changes, as the receipt review keeps it
+                val exit = { to: Screen -> if (m.close(to) == CloseOutcome.CLOSED) leaveStatement(model, nav) }
                 StatementScreens(
                     m, d, ui.trashed, screen, ui.today, phone, ui.lang, go = nav::panel, back = { nav.back() },
                     nav = PlaceNav(onPlace = { exit(Screen.AtPlace(it)) }, onSettings = { exit(Screen.Settings) }),
@@ -344,12 +345,14 @@ private fun openStatementFrom(model: AppModel, nav: Nav) {
     model.openStatement { if (nav.current == from) nav.go(Screen.StatementImport) }
 }
 
-/** Leaves the statement import for the screen it was opened from, and lets it go. */
+/** Leaves the statement import for the screen it was opened from, or for the place or Settings the rail was asked for, and lets it go. */
 private fun leaveStatement(model: AppModel, nav: Nav) {
+    val to = model.statement.value?.exitTo
     while (nav.current.isStatement()) {
         if (!nav.back()) break
     }
     model.endStatement()
+    to?.let(nav::go)
 }
 
 /** The receipt review's screens: the review and its steps. */

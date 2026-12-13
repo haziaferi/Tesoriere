@@ -11,6 +11,7 @@ import com.hazia.tesoriere.cents
 import com.hazia.tesoriere.engine.savingsAmount
 import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.payments.Part
+import com.hazia.tesoriere.payments.Spent
 import com.hazia.tesoriere.receipts.Receipts
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -54,6 +55,9 @@ class SetAsideTest {
         val d1 = StatementImport.confirm(d0, aside, clock, Ids()::next)
         assertEquals(cents("995.50"), d1.savingsAmount, "only the coffee moves Savings")
         assertEquals(1, d1.payments.size)
+        // the row set aside counts in no spent: Household holds nothing, Food only the coffee
+        assertEquals(0L, Spent.of(d1, "home", "2026-03"))
+        assertEquals(cents("4.50"), Spent.of(d1, "food", "2026-03"))
         val kept = d1.importState.setAside.single()
         assertEquals(StatementImport.keys(giro), kept.keys)
         assertEquals(SetAsideReason.BETWEEN_OWN_ACCOUNTS, kept.reason)
@@ -105,7 +109,18 @@ class SetAsideTest {
     @Test fun `a recurring or recorded row left unticked needs no reason, and a suggestion turned down then left unticked does`() {
         val d0 = world()
         val recorded = StatementImport.confirm(d0, review(d0, coffee).map { filed(it, "food") }, clock, Ids()::next)
-        assertEquals(0, StatementImport.rowsNeedingReason(review(recorded, coffee)))
+        val again = review(recorded, coffee)
+        assertEquals(RowStatus.DUPLICATE, again.single().status)
+        assertFalse(again.single().include)
+        assertEquals(0, StatementImport.rowsNeedingReason(again))
+        // a recurring expense's row: the rent of 650.00 due on the 1st arrives RECURRING, unticked, needing no reason
+        val rent = Fixture.recurring("rent", "650.00", com.hazia.tesoriere.model.Cadence.MONTHLY, on(1), name = "Affitto", categoryId = "home")
+        val withRent = d0.copy(recurringExpenses = listOf(rent))
+        val rentRow = review(withRent, BankRow(on(2), -cents("650.00"), "BONIFICO AFFITTO MARZO", null))
+        assertEquals(RowStatus.RECURRING, rentRow.single().status)
+        assertFalse(rentRow.single().include)
+        assertEquals(0, StatementImport.rowsNeedingReason(rentRow))
+        assertTrue(StatementImport.canConfirm(withRent, rentRow))
         // a 4.50 receipt of 9 March: the coffee's row arrives PAIR, unticked, needing nothing
         val app = Fixture.receiptApp
         val withReceipt = Receipts.confirm(app, d0.copy(receiptSettings = Fixture.receiptSettings()),

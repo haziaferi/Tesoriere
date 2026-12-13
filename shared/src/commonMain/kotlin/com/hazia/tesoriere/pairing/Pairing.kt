@@ -354,28 +354,50 @@ object Pairing {
     }
 
     /**
+     * The payments logged by hand a bank row may complete (SPEC R153), indices into [d]'s payments:
+     * [handSide], less those whose own row the import keeps, recorded from that row by an import
+     * that put no keys on them, as Sci-Fin's (SPEC R138): each stands for that row, and is no
+     * hand-logged twin's pair.
+     */
+    fun loggedPayments(d: ProfileData): List<Int> {
+        val keptSyn = StatementImport.keptRows(d).mapNotNullTo(HashSet()) { it.synKey }
+        return d.payments.indices.filter { j ->
+            val p = d.payments[j]
+            handSide(p) && StatementImport.keys(BankRow(p.date, -p.total, p.payee ?: "", null)).synKey !in keptSyn
+        }
+    }
+
+    /**
+     * Whether bank row [row] may be the row of payment [p] logged by hand (SPEC R153): equal totals to
+     * the cent, the row dated the payment's day or up to [PAIR_DAYS_AFTER] days after; a row added by
+     * hand at a break, from the break's earliest day on ([Payment.addedFrom], SPEC R152).
+     */
+    fun loggedMatch(p: Payment, row: BankRow): Boolean =
+        -row.amount == p.total && row.amount < 0 && inWindow(p.addedFrom ?: p.date, p.date, row.date)
+
+    /** Whether [day] is from [from] to [PAIR_DAYS_AFTER] days after [to]. */
+    private fun inWindow(from: LocalDate, to: LocalDate, day: LocalDate): Boolean =
+        from.daysTo(day) >= 0 && to.daysTo(day) <= PAIR_DAYS_AFTER
+
+    /**
      * The payments logged by hand the rows of [eligible] left free by the receipts' payments name
-     * (SPEC R153): equal totals to the cent, the row dated the payment's day or up to
-     * [PAIR_DAYS_AFTER] days after, taken as [suggest] takes them, the row dated closest to the
-     * payment first, then the earlier row, the row listed first, and the payment logged first.
+     * (SPEC R153): as [loggedMatch] meets them, taken as [suggest] takes them, the row dated closest
+     * to the payment first, then the earlier row, the row listed first, and the payment logged first.
      */
     private fun suggestLogged(d: ProfileData, rows: List<BankRow>, eligible: Set<Int>): Map<Int, String> {
         val payments = d.payments
-        // a payment whose own row the import keeps was recorded from that row by an import that put no
-        // keys on it, as Sci-Fin's (SPEC R138): it stands for that row, and is no hand-logged twin's pair
-        val keptSyn = StatementImport.keptRows(d).mapNotNullTo(HashSet()) { it.synKey }
-        val logged = payments.indices.filter { j ->
-            val p = payments[j]
-            handSide(p) && StatementImport.keys(BankRow(p.date, -p.total, p.payee ?: "", null)).synKey !in keptSyn
-        }
+        val logged = loggedPayments(d)
         val options = eligible.flatMap { i ->
-            logged.mapNotNull { j ->
-                j.takeIf { match(payments[j].date, payments[j].total, rows[i]) == Match.EXACT }?.let { i to j }
-            }
+            logged.mapNotNull { j -> j.takeIf { loggedMatch(payments[j], rows[i]) }?.let { i to j } }
         }.sortedWith(compareBy(
             { abs(payments[it.second].date.daysTo(rows[it.first].date)) }, { rows[it.first].date }, { it.first },
             { payments[it.second].loggedAt }, { it.second },
         ))
+        return pick(options).associate { it.first to payments[it.second].id }
+    }
+
+    /** Of [options] (row, other) in their order, the most pairs any choice names, each kept when the rest can still reach that count. */
+    private fun pick(options: List<Pair<Int, Int>>): List<Pair<Int, Int>> {
         val best = maxPairs(options)
         val kept = ArrayList<Pair<Int, Int>>()
         for (o in options) {
@@ -383,7 +405,31 @@ object Pairing {
             val rest = options.filter { r -> (kept + o).none { it.first == r.first || it.second == r.second } }
             if (kept.size + 1 + maxPairs(rest) == best) kept += o
         }
-        return kept.associate { it.first to payments[it.second].id }
+        return kept
+    }
+
+    // --- money in added by hand at a break, and its bank row (SPEC R152, R153) ---
+
+    /** The Savings row of money in added by hand at a break, waiting for its bank row (Transaction.addedFrom), named [id]; or null. */
+    fun addedIn(d: ProfileData, id: String): com.hazia.tesoriere.model.Transaction? =
+        d.transactions.firstOrNull { it.id == id && it.addedFrom != null && it.amount > 0 }
+
+    /**
+     * The Savings rows of money in added by hand that the rows of [eligible], money in not recorded
+     * yet, name (SPEC R152, R153): equal amounts to the cent, the row dated from the break's earliest
+     * day to [PAIR_DAYS_AFTER] days after the added row's, the row dated closest first, then the
+     * earlier row, the row listed first, the Savings row logged first. Indices into [rows] to their ids.
+     */
+    internal fun suggestAddedIn(d: ProfileData, rows: List<BankRow>, eligible: Set<Int>): Map<Int, String> {
+        val waiting = d.transactions.withIndex().filter { (_, t) -> t.addedFrom != null && t.amount > 0 }
+        if (waiting.isEmpty()) return emptyMap()
+        val options = eligible.flatMap { i ->
+            waiting.mapNotNull { (j, t) -> j.takeIf { rows[i].amount == t.amount && inWindow(t.addedFrom!!, t.date, rows[i].date) }?.let { i to j } }
+        }.sortedWith(compareBy(
+            { abs(d.transactions[it.second].date.daysTo(rows[it.first].date)) }, { rows[it.first].date }, { it.first },
+            { d.transactions[it.second].loggedAt }, { it.second },
+        ))
+        return pick(options).associate { it.first to d.transactions[it.second].id }
     }
 
     /** The most pairs [edges] (row, payment) can name, each row and each payment once at most (Kuhn's matching). */
@@ -441,6 +487,12 @@ object Pairing {
         d: ProfileData, paymentId: String, row: ReviewRow, differenceCategoryId: String?, review: List<ReviewRow>,
         replacementCategoryId: String? = null,
     ): PairProblem? {
+        // money in added by hand at a break meets only its own bank row of money in (SPEC R152, R153)
+        if (addedIn(d, paymentId) != null) return when {
+            row.row.amount <= 0 -> PairProblem.ROW_NOT_PAIRABLE
+            StatementImport.rowRecorded(d, row, review) -> PairProblem.ROW_RECORDED
+            else -> null
+        }
         val p = d.payments.firstOrNull { it.id == paymentId }
         if (p == null || !(receiptSide(p) || handSide(p))) return PairProblem.PAYMENT_NOT_PAIRABLE
         if (row.row.amount >= 0) return PairProblem.ROW_NOT_PAIRABLE
@@ -473,6 +525,7 @@ object Pairing {
         review: List<ReviewRow>, replacementCategoryId: String? = null,
     ): BankPairing {
         if (bankPairProblem(d, paymentId, row, differenceCategoryId, review, replacementCategoryId) != null) return BankPairing(d, review)
+        if (addedIn(d, paymentId) != null) return pairAddedIn(d, paymentId, row, review)
         val before = d.payments.first { it.id == paymentId }
         val store = before.payee
         val edited = Payments.edit(d, paymentId, bankPairDraft(d, paymentId, row, differenceCategoryId, replacementCategoryId)!!, clock, txId, pairing = true)
@@ -485,6 +538,22 @@ object Pairing {
             return BankPairing(keyed.copy(payments = keyed.payments.map { if (it.id == paymentId) it.copy(byHand = true) else it }), named)
         }
         return BankPairing(linkStore(keyed, store, row.row.description), named)
+    }
+
+    /**
+     * Pairs the bank row of money in [row] with the Savings row [txId] that stood for it, added by
+     * hand at a break (SPEC R152, R153): the money moved already, so nothing moves; the row's keys are
+     * kept by the import, so it arrives `DUPLICATE` from now on (SPEC R26), and the Savings row is
+     * suggested no more. The review names [txId] on [row], so its Confirm leaves the row alone.
+     */
+    private fun pairAddedIn(d: ProfileData, txId: String, row: ReviewRow, review: List<ReviewRow>): BankPairing {
+        val at = review.indexOfFirst { it === row }.takeIf { it >= 0 } ?: review.indexOf(row)
+        val named = review.mapIndexed { i, r -> if (i == at) r.copy(pairPaymentId = txId) else r }
+        val data = d.copy(
+            transactions = d.transactions.map { if (it.id == txId) it.copy(addedFrom = null) else it },
+            importState = d.importState.copy(importedKeys = StatementImport.withRow(d.importState.importedKeys, row.keys)),
+        )
+        return BankPairing(data, named)
     }
 
     // --- bank row first, then its receipt (SPEC R38 row 2) ---

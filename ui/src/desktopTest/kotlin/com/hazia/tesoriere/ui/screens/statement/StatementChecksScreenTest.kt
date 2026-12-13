@@ -4,6 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import com.hazia.tesoriere.Fixture
 import com.hazia.tesoriere.TestClock
 import com.hazia.tesoriere.cents
@@ -445,6 +448,106 @@ Data;Descrizione;Importo;Saldo
         val plain = statement(profile(Lang.EN), december, "conto-dicembre.csv", ::filed)
         assertEquals(com.hazia.tesoriere.ui.state.CloseOutcome.CLOSED, plain.close())
         assertTrue(plain.done)
+    }
+
+    // SPEC:R16 SPEC:R33 SPEC:R152
+    @Test
+    fun `leaving through the rail with a row added by hand asks first, and Close and lose the changes goes where the rail was tapped`() {
+        val typed = statement(withTim(Lang.EN), november, "estratto-novembre.csv", ::nAdded)
+        assertEquals(com.hazia.tesoriere.ui.state.CloseOutcome.ASK, typed.close(Screen.Settings))
+        assertEquals(Screen.Settings, typed.exitTo)
+        typed.stay()
+        assertEquals(null, typed.exitTo, "staying forgets the place tapped")
+        typed.close(Screen.AtPlace(Place.PLAN))
+        typed.discardAndClose()
+        assertTrue(typed.done)
+        assertEquals(Screen.AtPlace(Place.PLAN), typed.exitTo)
+    }
+
+    // SPEC:R151 SPEC:R16
+    @Test
+    fun `the account line shows whenever the statement has an account, with no note from a previous statement`() {
+        val m = statement(withTim(Lang.EN), november, "estratto-novembre.csv", ::nFiled)
+        assertEquals(null, m.view()!!.checks.sinceLast)
+        pcTest {
+            show { November(Lang.EN, false) }
+            assertTrue(onAllNodes(hasText("Bank account: IT60X0542811101000000123456")).fetchSemanticsNodes().isNotEmpty())
+            assertTrue(onAllNodesWithTag("account-change").fetchSemanticsNodes().isNotEmpty())
+            assertTrue(onAllNodesWithTag("between-note").fetchSemanticsNodes().isEmpty())
+        }
+    }
+
+    // SPEC:R154 SPEC:R107
+    @Test
+    fun `a review whose only change is a new reason on a row set aside before can be recorded`() {
+        // the week's rows with no balance column, so no break keeps Record off
+        val plainWeek = week.lines().joinToString("\n") { it.substringBeforeLast(';') }
+        val m = statement(afterDecember(Lang.EN), plainWeek, "conto-settimana.csv") {}
+        assertFalse(m.view()!!.canRecord, "nothing changed, nothing to record")
+        m.setAside(m.k("GIROCONTO"), SetAsideReason.NOT_MINE, null)
+        assertTrue(m.view()!!.canRecord)
+    }
+
+    // SPEC:R40 SPEC:R153 SPEC:R138
+    @Test
+    fun `Pair by hand's Logged by you leaves out a payment that stands for a row the import keeps`() {
+        val d = profile(Lang.EN).let {
+            it.copy(
+                payments = it.payments + MockupData.pay("sf-1", LocalDate(2026, 12, 2), "5.00", "Edicola Duomo", Part("household", cents("5.00"))),
+                importState = it.importState.copy(importedKeys = it.importState.importedKeys + "syn:2026-12-02|-5.00|edicola duomo"),
+            )
+        }
+        val m = statement(d, december, "conto-dicembre.csv", ::filed)
+        val ids = m.handChoices(m.k("FARMACIA"), emptyList()).map { it.id }
+        assertTrue("p:bar-1" in ids)
+        assertFalse("p:sf-1" in ids, "a Sci-Fin import's payment stands for its kept row")
+    }
+
+    /** `estratto-novembre.csv` with its last balance 951.80: 10.00 came in at ATM MILANO that the file does not list. */
+    private val novemberIn = november.replace("06/11/2026;ATM MILANO;-3,50;931,80", "06/11/2026;ATM MILANO;-3,50;951,80")
+        .replace("18/11/2026;BONIFICO DA M. ROSSI;60,00;991,80", "18/11/2026;BONIFICO DA M. ROSSI;60,00;1.011,80")
+        .replace("27/11/2026;TIM S.P.A.;-29,90;961,90", "27/11/2026;TIM S.P.A.;-29,90;981,90")
+
+    // SPEC:R152 SPEC:R107 SPEC:R16
+    @Test
+    fun `money in missing at a break is added with no category, to Savings, and its day is picked between the rows around the break`() {
+        val m = statement(withTim(Lang.EN), novemberIn, "estratto-novembre.csv", ::nFiled)
+        val b = m.view()!!.checks.breaks.single()
+        assertEquals(cents("10.00"), b.missing)
+        assertEquals(LocalDate(2026, 11, 4), b.from)
+        pcTest {
+            show { Import(Lang.EN, false, novemberIn, "estratto-novembre.csv", { mm -> Screen.StatementStep(StatementStepKind.MISSING, mm.k("ATM")) }, ::nFiled, ::withTim) }
+            assertTrue(onAllNodes(hasText("File under")).fetchSemanticsNodes().isEmpty(), "money in is filed under no category")
+            onNodeWithTag("missing-day").performClick()
+            waitForIdle()
+            assertTrue(onAllNodesWithTag("day-3").fetchSemanticsNodes().isEmpty(), "before the row ahead of the break")
+            assertTrue(onAllNodesWithTag("day-4").fetchSemanticsNodes().isNotEmpty())
+            assertTrue(onAllNodesWithTag("day-6").fetchSemanticsNodes().isNotEmpty())
+            assertTrue(onAllNodesWithTag("day-7").fetchSemanticsNodes().isEmpty(), "after the break's own row")
+        }
+        m.addMissing(atm(m), LocalDate(2026, 11, 5), cents("10.00"), "Versamento", null)
+        val v = m.view()!!
+        assertTrue(v.canRecord)
+        assertEquals(cents("70.00"), v.moneyIn)
+        assertEquals(0L, v.checks.difference)
+    }
+
+    // SPEC:R152 SPEC:R153
+    @OptIn(kotlin.time.ExperimentalTime::class)
+    @Test
+    fun `money in added by hand before is suggested as its bank row's pair, in the box of a payment logged by you`() {
+        val d = profile(Lang.EN).let {
+            it.copy(transactions = it.transactions + com.hazia.tesoriere.model.Transaction(
+                "in-1", it.profileId, LocalDate(2026, 12, 8), kotlin.time.Instant.fromEpochMilliseconds(0), "Versamento", cents("40.00"),
+                "savings", "Savings", addedFrom = LocalDate(2026, 12, 7),
+            ))
+        }
+        val m = statement(d, december, "conto-dicembre.csv", ::filed)
+        val r = m.view()!!.rows.first { it.row.description.startsWith("BONIFICO") }
+        assertEquals(com.hazia.tesoriere.ui.state.RowLook.PAIR_SUGGESTED, r.look)
+        assertEquals("in-1", r.box!!.paymentId)
+        assertTrue(r.box!!.canPair)
+        assertEquals(cents("40.00"), -r.box!!.total)
     }
 
     // --- R153: a payment logged by hand suggested as its bank row's pair ---

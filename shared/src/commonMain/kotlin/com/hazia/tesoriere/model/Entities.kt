@@ -194,6 +194,13 @@ data class Transaction(
      * place; false on every other row and on a Sci-Fin backup's rows.
      */
     val share: Boolean = false,
+    /**
+     * On the Savings row of money in the file lacked, added by hand where a statement's balances
+     * break (SPEC R152), while its bank row has not come: the earliest day that row can be dated,
+     * the day of the row before the break, so it is suggested as the row's pair (SPEC R153). Null
+     * once paired, and on every other row. Part of schema 1, still edited in place (SPEC R142).
+     */
+    val addedFrom: LocalDate? = null,
 )
 
 /** One per Profile. The defaults are a fresh install's: every piece SPEC R18 starts off is off. */

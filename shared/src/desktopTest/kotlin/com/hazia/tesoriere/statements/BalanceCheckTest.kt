@@ -5,6 +5,7 @@ import com.hazia.tesoriere.Fixture.profile
 import com.hazia.tesoriere.Ids
 import com.hazia.tesoriere.TestClock
 import com.hazia.tesoriere.cents
+import com.hazia.tesoriere.engine.savingsAmount
 import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.payments.Part
 import kotlinx.datetime.LocalDate
@@ -111,6 +112,119 @@ class BalanceCheckTest {
         assertEquals("Export cut short", kept.note)
         assertNull(kept.keys)
         assertEquals(-cents("10.00"), kept.amount)
+        assertEquals(iban, kept.account, "kept with the statement's bank account")
+        assertEquals(march(6), kept.day)
+    }
+
+    // SPEC:R152 SPEC:R153 SPEC:R150
+    @Test
+    fun `a row added at the break with its default day pairs with the real PRELIEVO of -10_00 dated before it, and pairing makes one payment`() {
+        val d = world()
+        val s = StatementImport.statement(text("csv-balance-column-iban.csv"))
+        val br = Balances.breaks(s).single()
+        // the missing row lies between the row before the break and the break's own row
+        assertEquals(march(4), br.from)
+        val added = filed(StatementImport.addedRow(br.row, br.row.date, br.missing, "PRELIEVO", br.from), "cash")
+        val after = StatementImport.confirm(d, review(d, s) + added, clock, Ids()::next, listOf(br), s, iban)
+        val p = after.payments.single { it.payee == "PRELIEVO" }
+        assertEquals(march(6), p.date)
+        assertEquals(march(4), p.addedFrom)
+        val bank = BankRow(march(5), -cents("10.00"), "PRELIEVO BANCOMAT", null)
+        val rv = StatementImport.review(after, listOf(bank), clock.today())
+        assertEquals(RowStatus.PAIR, rv.single().status, "the real row, a day before the added row's, is suggested as its pair")
+        assertEquals(p.id, rv.single().pairPaymentId)
+        val paired = com.hazia.tesoriere.pairing.Pairing.pairBankWithPayment(after, p.id, rv.single(), null, clock, "tx-p", rv)
+        val done = StatementImport.confirm(paired.data, paired.review.map { it.copy(include = true) }, clock, Ids("c")::next)
+        assertEquals(1, done.payments.count { it.total == cents("10.00") }, "one payment, not two")
+        assertEquals(RowStatus.DUPLICATE, StatementImport.review(done, listOf(bank), clock.today()).single().status)
+        // before the row ahead of the break, or past three days after the added row's day, it is a row of its own
+        assertEquals(RowStatus.READY, StatementImport.review(after, listOf(bank.copy(date = march(3))), clock.today()).single().status)
+        assertEquals(RowStatus.READY, StatementImport.review(after, listOf(bank.copy(date = march(10))), clock.today()).single().status)
+    }
+
+    /** R150's file whose last balance reads 951.80: 10.00 came in that the file does not list. */
+    private fun moneyIn() = StatementImport.statement(text("csv-balance-column-iban.csv").replace("931,80", "951,80"))
+
+    // SPEC:R152 SPEC:R107
+    @Test
+    fun `a row of money in added at a break goes to Savings, never as a refund under a category, marked as added by hand`() {
+        val d = world()
+        val s = moneyIn()
+        val br = Balances.breaks(s).single()
+        assertEquals(cents("10.00"), br.missing)
+        val added = StatementImport.addedRow(br.row, br.row.date, br.missing, "VERSAMENTO", br.from)
+        assertEquals(RowStatus.INCOMING, added.status)
+        // a category put on it by mistake files nothing: money in is never a refund here
+        val misfiled = filed(added, "cash")
+        val rows = review(d, s)
+        assertTrue(StatementImport.canConfirm(d, rows + misfiled, listOf(br)))
+        assertEquals(cents("10.00"), StatementImport.confirmSummary(d, rows + misfiled).moneyIn)
+        val after = StatementImport.confirm(d, rows + misfiled, clock, Ids()::next, listOf(br), s, iban)
+        assertEquals(3, after.payments.size, "no refund payment")
+        assertTrue(after.payments.none { it.total < 0 })
+        assertEquals(0L, com.hazia.tesoriere.payments.Spent.of(after, "cash", "2026-03"))
+        val withoutIt = StatementImport.confirm(d, rows + StatementImport.fileIncomplete(br, "x"), clock, Ids()::next, listOf(br), s, iban)
+        assertEquals(cents("10.00"), after.savingsAmount - withoutIt.savingsAmount, "the 10.00 came into Savings")
+        val t = after.transactions.single { it.addedFrom != null }
+        assertEquals(cents("10.00"), t.amount)
+        assertEquals(march(4), t.addedFrom)
+        assertEquals(march(6), t.date)
+    }
+
+    // SPEC:R152 SPEC:R153
+    @Test
+    fun `the bank row of money in added by hand, arriving later, is suggested as its pair, and pairing records it once`() {
+        val d = world()
+        val s = moneyIn()
+        val br = Balances.breaks(s).single()
+        val added = StatementImport.addedRow(br.row, br.row.date, br.missing, "VERSAMENTO", br.from)
+        val after = StatementImport.confirm(d, review(d, s) + added, clock, Ids()::next, listOf(br), s, iban)
+        val t = after.transactions.single { it.addedFrom != null }
+        val bank = BankRow(march(5), cents("10.00"), "VERSAMENTO CONTANTI", null)
+        val rv = StatementImport.review(after, listOf(bank), clock.today())
+        assertEquals(RowStatus.PAIR, rv.single().status)
+        assertEquals(t.id, rv.single().pairPaymentId)
+        assertFalse(rv.single().include)
+        assertNull(com.hazia.tesoriere.pairing.Pairing.bankPairProblem(after, t.id, rv.single(), null, rv))
+        val paired = com.hazia.tesoriere.pairing.Pairing.pairBankWithPayment(after, t.id, rv.single(), null, clock, "tx-p", rv)
+        assertEquals(t.id, paired.review.single().pairPaymentId)
+        val done = StatementImport.confirm(paired.data, paired.review.map { it.copy(include = true) }, clock, Ids("c")::next)
+        assertEquals(after.savingsAmount, done.savingsAmount, "recorded once: Savings moves no more")
+        assertNull(done.transactions.single { it.id == t.id }.addedFrom, "paired, it is suggested no more")
+        assertEquals(RowStatus.DUPLICATE, StatementImport.review(done, listOf(bank), clock.today()).single().status)
+        // of another amount, or before the row ahead of the break, it is money in of its own
+        assertEquals(RowStatus.INCOMING, StatementImport.review(after, listOf(bank.copy(amount = cents("10.50"))), clock.today()).single().status)
+        assertEquals(RowStatus.INCOMING, StatementImport.review(after, listOf(bank.copy(date = march(3))), clock.today()).single().status)
+    }
+
+    // SPEC:R151
+    @Test
+    fun `an IBAN is read in its groups only, a word after it never taken in`() {
+        fun account(line: String) = StatementImport.statement("$line\nData;Descrizione;Importo;Saldo\n06/03/2026;ATM MILANO;-3,50;931,80\n").account
+        assertEquals(iban, account("IBAN IT60X0542811101000000123456 EUR"))
+        assertEquals(iban, account("IBAN IT60X0542811101000000123456 Intestato a Mario Rossi"))
+        assertEquals("DE89370400440532013000", account("IBAN: DE89 3704 0044 0532 0130 00 Kontoinhaber"))
+        assertEquals(iban, account("IBAN: IT60 X054 2811 1010 0000 0123 456"))
+        assertEquals("GB82WEST12345698765432", account("IBAN GB82 WEST 1234 5698 7654 32 GBP"))
+        assertEquals(iban, StatementImport.statement(text("csv-balance-column-iban.csv")).account)
+    }
+
+    // SPEC:R151
+    @Test
+    fun `Change moves the header line to the account picked, so the next file with it is matched to that account`() {
+        val h = "Data;Descrizione;Importo;Saldo"
+        val d = world().let {
+            it.copy(importState = it.importState.copy(accounts = listOf(
+                KeptAccount("Current account", h, cents("1000.00"), LocalDate(2026, 11, 30)),
+                KeptAccount("Joint account", null, cents("310.00"), LocalDate(2026, 10, 31)),
+            )))
+        }
+        val s = StatementImport.statement("$h\n15/12/2026;BAR CENTRALE;-1,20;1.127,80\n")
+        assertEquals("Current account", Balances.account(d, s))
+        val after = StatementImport.confirm(d, review(d, s), clock, Ids()::next, emptyList(), s, "Joint account")
+        val next = StatementImport.statement("$h\n20/12/2026;EDICOLA DUOMO;-2,00;1.125,80\n")
+        assertEquals("Joint account", Balances.account(after, next))
+        assertNull(after.importState.accounts.single { it.name == "Current account" }.header)
     }
 
     private fun april(sum: String, from: Int = 1): Statement {
@@ -160,7 +274,9 @@ class BalanceCheckTest {
         assertEquals(KeptAccount("000123456", null, cents("1200.00"), LocalDate(2026, 4, 30)), after.importState.accounts.single())
         val february = StatementImport.statement(text("ofx-ledger-balance.ofx").replace("20260430</LEDGERBAL>", "20260228</LEDGERBAL>")
             .replace("<DTASOF>20260430", "<DTASOF>20260228"))
-        assertEquals(after.importState.accounts, Balances.keep(after, february, "000123456").importState.accounts)
+        val afterFebruary = StatementImport.confirm(after, review(after, february), clock, Ids("f")::next, emptyList(), february, Balances.account(after, february))
+        assertTrue(afterFebruary !== after, "Confirm went through")
+        assertEquals(after.importState.accounts, afterFebruary.importState.accounts)
     }
 
     // SPEC:R151

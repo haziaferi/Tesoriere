@@ -40,7 +40,8 @@ import kotlinx.datetime.plus
 /**
  * The date picker (SPEC R16, mockup `pick-date`): the month with the months either side to step to,
  * the days under the week's initials, Monday first, the picked day in ink, and Today at the foot; a
- * tap on a day picks it and closes.
+ * tap on a day picks it and closes. With [range], only its days can be picked: the others are shown
+ * in the secondary ink and take no tap, and Today is off when it falls outside.
  */
 @Composable
 fun DatePicker(
@@ -52,6 +53,7 @@ fun DatePicker(
     onPick: (LocalDate) -> Unit,
     onClose: () -> Unit,
     width: Dp = 420.dp,
+    range: ClosedRange<LocalDate>? = null,
 ) {
     val s = LocalStrings.current
     val p = LocalPalette.current
@@ -81,19 +83,20 @@ fun DatePicker(
                     week.forEach { n ->
                         val day = n?.let { LocalDate(month.year, month.month, it) }
                         val on = day == selected
+                        val open = day != null && (range == null || day in range)
                         Box(
                             Modifier.weight(1f).heightIn(min = 44.dp)
-                                .then(if (day != null) Modifier.testTag("day-$n").clickable(role = Role.Button) { onPick(day) } else Modifier)
+                                .then(if (open) Modifier.testTag("day-$n").clickable(role = Role.Button) { onPick(day!!) } else Modifier)
                                 .clip(TesoriereShapes.control).then(if (on) Modifier.background(p.ink) else Modifier),
                             contentAlignment = Alignment.Center,
-                        ) { if (n != null) Txt("$n", TesoriereType.strong, if (on) p.page else p.ink) }
+                        ) { if (n != null) Txt("$n", TesoriereType.strong, if (on) p.page else if (open) p.ink else p.secondary) }
                     }
                     repeat(7 - week.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            SecondaryButton(s.today(DateText.dayLong(today, lang, today.year))) { onPick(today) }
+            SecondaryButton(s.today(DateText.dayLong(today, lang, today.year)), range == null || today in range, Modifier) { onPick(today) }
         }
     }
 }

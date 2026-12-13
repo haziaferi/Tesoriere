@@ -38,8 +38,9 @@ data class SetAside(val reason: SetAsideReason, val note: String? = null) {
 /**
  * A set-aside kept in the import memory (SPEC R154): a row's [keys], reason and note, so the row
  * arrives `SET_ASIDE` on a later import; or, with no keys, a File incomplete difference of
- * [amount] (positive: money the file does not list as gone out; negative: come in) at [day] in
- * bank account [account], a note of what the file lacked, never matched on a later import.
+ * [amount], signed as a row would be (-10.00: money gone out that the file does not list; positive:
+ * come in), at [day] in bank account [account], a note of what the file lacked, never matched on a
+ * later import.
  */
 @Serializable
 data class KeptSetAside(

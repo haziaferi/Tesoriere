@@ -101,7 +101,11 @@ class HandLoggedPairTest {
         assertNull(p.bankKeys)
         assertEquals(on(10), p.date)
         assertEquals(cents("998.80"), d1.savingsAmount)
-        assertTrue(review(d1, bar("1.30", 12)).single().status != RowStatus.DUPLICATE)
+        // of 1.30, it meets the 1.20 coffee at no equal total: a row to record
+        val again = review(d1, bar("1.30", 12)).single()
+        assertEquals(RowStatus.READY, again.status)
+        assertTrue(again.include)
+        assertNull(again.pairPaymentId)
     }
 
     // SPEC:R118 SPEC:R153
@@ -150,6 +154,9 @@ class HandLoggedPairTest {
         // unpaired after the merge, the coffee stands alone and the row arrives as new
         val d3 = Pairing.unpair(d2, "coffee", clock, "tx-c", emptyList())
         assertNull(d3.payments.single().bankKeys)
-        assertTrue(review(d3, bar("1.20", 12)).single().status != RowStatus.DUPLICATE)
+        // the coffee, logged by hand again, is the row's suggested pair once more
+        val again = review(d3, bar("1.20", 12)).single()
+        assertEquals(RowStatus.PAIR, again.status)
+        assertEquals("coffee", again.pairPaymentId)
     }
 }

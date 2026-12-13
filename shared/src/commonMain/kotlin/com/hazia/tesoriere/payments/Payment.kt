@@ -124,6 +124,12 @@ data class Payment(
      * row, so Unpair gives it back as it was logged (SPEC R128); false otherwise.
      */
     val byHand: Boolean = false,
+    /**
+     * On a row the file lacks, added where a statement's balances break (SPEC R152): the earliest
+     * day its bank row can be dated, the day of the row before the break, so that row, arriving
+     * later, is suggested as its pair from that day on (SPEC R153); null otherwise.
+     */
+    val addedFrom: LocalDate? = null,
 )
 
 /**

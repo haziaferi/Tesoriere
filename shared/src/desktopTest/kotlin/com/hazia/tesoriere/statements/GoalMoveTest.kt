@@ -20,7 +20,7 @@ class GoalMoveTest {
     private val clock = TestClock(LocalDate(2026, 3, 31))
     private val cash = BankRow(LocalDate(2026, 3, 9), -cents("100.00"), "PRELIEVO BANCOMAT", null)
 
-    private fun world(): ProfileData = profile(categories = listOf(category("home", "Household")))
+    private fun world(): ProfileData = profile(categories = listOf(category("home", "Household"), category("food", "Food"), category("cash-c", "Cash")))
         .let { it.copy(goals = listOf(Fixture.goal("cash", "Cash", saved = "0.00"))) }
 
     // SPEC:R107 SPEC:R54
@@ -35,7 +35,8 @@ class GoalMoveTest {
         val after = StatementImport.confirm(d, listOf(row), clock, Ids()::next)
         assertEquals(cents("100.00"), after.goals.single().saved)
         assertEquals(before - cents("100.00"), after.savingsAmount)
-        assertEquals(0L, Spent.of(after, "home", "2026-03"))
+        // in no spent of any category
+        for (c in after.categories) assertEquals(0L, Spent.of(after, c.id, "2026-03"), c.name)
         assertTrue(after.payments.isEmpty(), "a move into a Goal is no payment")
         assertEquals(RowStatus.DUPLICATE, StatementImport.review(after, listOf(cash), clock.today()).single().status)
     }

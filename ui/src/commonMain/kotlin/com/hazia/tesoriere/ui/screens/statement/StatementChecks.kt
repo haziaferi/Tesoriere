@@ -76,11 +76,13 @@ internal fun ChecksHead(c: Checks, lang: Lang, enabled: Boolean, onPick: (String
             }
         }
     }
-    val since = c.sinceLast ?: return
+    // the account the statement is of, with Change, whenever it has one and the question is not asked (gap scan 23)
+    val account = c.account?.takeIf { !c.askAccount } ?: return
     Row(Modifier.fillMaxWidth().ruleBelow().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Txt(s.bankAccount + " " + since.account, TesoriereType.small, modifier = Modifier.weight(1f))
+        Txt(s.bankAccount + " " + account, TesoriereType.small, modifier = Modifier.weight(1f))
         QuietButton(s.change, enabled, Modifier.testTag("account-change"), onChange)
     }
+    val since = c.sinceLast ?: return
     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp).edged(p.edge).testTag("between-note")) {
         Txt(
             s.betweenNote(since.account, DateText.dayShort(since.day, lang), MoneyText.format(since.kept, lang), MoneyText.format(since.start, lang),
@@ -140,8 +142,9 @@ internal fun AddedRowItem(r: RowView, v: StatementView, lang: Lang) {
 
 /**
  * Add the missing row (SPEC R152; mockup `missing-row`): the money the file misses, fixed; the day,
- * the break's own to start with; the payee typed; the category; and Add this row, off until a payee
- * and a category are given.
+ * the break's own to start with, picked from the row before's day to the break's (gap scan 19); the
+ * payee typed; the category; and Add this row, off until a payee and a category are given. Money in
+ * goes to Savings as an `INCOMING` row does, which offers no field: no category is asked for it.
  */
 @Composable
 internal fun MissingRow(
@@ -154,19 +157,20 @@ internal fun MissingRow(
     var category by remember(b.key) { mutableStateOf<String?>(null) }
     var sub by remember(b.key) { mutableStateOf<String?>(null) }
     val line = Named.of { n -> s.whereBreaks(n(b.at.description), DateText.dayShort(b.at.date, lang)) }
+    val inflow = b.missing > 0
     when (sub) {
-        "day" -> return DatePicker(day, today, line, phone, lang, onPick = { day = it; sub = null }, onClose = { sub = null }, width = width)
+        "day" -> return DatePicker(day, today, line, phone, lang, onPick = { day = it; sub = null }, onClose = { sub = null }, width = width, range = b.from..b.at.date)
         "category" -> return CategoryPicker(choices, category, line, phone, lang, onPick = { category = it; sub = null }, onNew = null, onClose = { sub = null }, width = width)
     }
-    val ok = payee.isNotBlank() && category != null
+    val ok = payee.isNotBlank() && (inflow || category != null)
     PickerFrame(s.addMissingRow, line, phone, close, {
-        PrimaryAction(s.addThisRow, ok, Modifier.testTag("missing-save")) { m.addMissing(b.at, day, b.missing, payee, category!!); close() }
+        PrimaryAction(s.addThisRow, ok, Modifier.testTag("missing-save")) { m.addMissing(b.at, day, b.missing, payee, category.takeIf { !inflow }); close() }
     }, width) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column { Txt(s.amount, TesoriereType.small, p.secondary); Txt(MoneyText.format(b.missing, lang, signed = true), TesoriereType.title) }
             Column { Txt(s.day, TesoriereType.small, p.secondary); Field(DateText.dayShort(day, lang), Modifier.testTag("missing-day")) { sub = "day" } }
             Column { Txt(s.payee, TesoriereType.small, p.secondary); TextEntry(payee, { payee = it }, password = false, tag = "missing-payee") }
-            Column {
+            if (!inflow) Column {
                 Txt(s.fileUnderTitle, TesoriereType.small, p.secondary)
                 Field(category?.let { id -> choices.firstOrNull { it.id == id }?.name } ?: s.fileUnder, Modifier.testTag("missing-category")) { sub = "category" }
             }

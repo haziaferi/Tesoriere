@@ -381,7 +381,8 @@ private fun PairBoxItem(key: String, b: PairBox, v: StatementView, lang: Lang, o
                 Txt(if (b.logged) s.suggestedLoggedPayment else s.suggestedReceipt, TesoriereType.small, p.secondary)
                 Line2({ Txt(s.nameAndDay(b.store, day), TesoriereType.strong) }, { Txt(MoneyText.format(-b.total, lang, signed = true), align = TextAlign.End) })
                 val cats = b.categories.map(name)
-                Txt(if (b.logged) s.loggedSuggestionLine(cats) else s.suggestionLine(cats), TesoriereType.small, p.secondary)
+                // money in added by hand is filed under no category: its line has nothing to name (SPEC R152)
+                if (!(b.logged && cats.isEmpty())) Txt(if (b.logged) s.loggedSuggestionLine(cats) else s.suggestionLine(cats), TesoriereType.small, p.secondary)
                 missing()
                 acts()
             }
