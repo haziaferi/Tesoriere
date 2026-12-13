@@ -227,6 +227,62 @@ class BalanceCheckTest {
         assertNull(after.importState.accounts.single { it.name == "Current account" }.header)
     }
 
+    /**
+     * A layout that sorts one day's rows by value day while its balance column follows booking
+     * order: on 5 March FARMACIA was booked first and EDICOLA second, the file lists them the other
+     * way. [lines] are oldest first; [newestFirst] writes them the other way up, the day's two rows
+     * still listed against their balances.
+     */
+    private fun sameDay(lines: List<String>, newestFirst: Boolean = false): Statement {
+        val body = if (newestFirst) lines.reversed() else lines
+        return StatementImport.statement("Data;Descrizione;Importo;Saldo\n" + body.joinToString("\n") + "\n")
+    }
+
+    private val coop = "04/03/2026;COOP VIA ROMA 0412;-20,00;980,00"
+    private val atm = "06/03/2026;ATM MILANO;-2,00;970,00"
+
+    // SPEC:R150
+    @Test
+    fun `two rows of one day listed opposite to their balances check clean, the file oldest or newest first`() {
+        val oldest = listOf(coop, "05/03/2026;EDICOLA DUOMO;-3,00;972,00", "05/03/2026;FARMACIA CENTRALE;-5,00;975,00", atm)
+        assertTrue(Balances.breaks(sameDay(oldest)).isEmpty())
+        // newest first, the day's rows again listed against their balances: FARMACIA above EDICOLA
+        val newest = listOf(coop, "05/03/2026;FARMACIA CENTRALE;-5,00;975,00", "05/03/2026;EDICOLA DUOMO;-3,00;972,00", atm)
+        assertTrue(Balances.breaks(sameDay(newest, newestFirst = true)).isEmpty())
+        assertEquals(cents("970.00") to march(6), Balances.closing(sameDay(oldest)))
+        // the swapped day first in the file, with no opening balance before it
+        assertTrue(Balances.breaks(sameDay(oldest.drop(1))).isEmpty())
+    }
+
+    // SPEC:R150
+    @Test
+    fun `the same two rows on different days still break`() {
+        val lines = listOf(coop, "05/03/2026;EDICOLA DUOMO;-3,00;972,00", "06/03/2026;FARMACIA CENTRALE;-5,00;975,00",
+            "07/03/2026;ATM MILANO;-2,00;970,00")
+        val b = Balances.breaks(sameDay(lines))
+        assertTrue(b.isNotEmpty())
+        assertEquals("EDICOLA DUOMO", b.first().row.description)
+        assertEquals(-cents("5.00"), b.first().missing)
+    }
+
+    // SPEC:R150 SPEC:R152
+    @Test
+    fun `a row missing inside a day listed out of order breaks once, by 10_00, at the row after it and from that day`() {
+        // booked: FARMACIA -5.00 to 975.00, an unlisted -10.00 to 965.00, EDICOLA -3.00 to 962.00
+        val oldest = listOf(coop, "05/03/2026;EDICOLA DUOMO;-3,00;962,00", "05/03/2026;FARMACIA CENTRALE;-5,00;975,00",
+            "06/03/2026;ATM MILANO;-2,00;960,00")
+        val newest = listOf(coop, "05/03/2026;FARMACIA CENTRALE;-5,00;975,00", "05/03/2026;EDICOLA DUOMO;-3,00;962,00",
+            "06/03/2026;ATM MILANO;-2,00;960,00")
+        for (s in listOf(sameDay(oldest), sameDay(newest, newestFirst = true))) {
+            val b = Balances.breaks(s).single()
+            assertEquals("EDICOLA DUOMO", b.row.description)
+            assertEquals(-cents("10.00"), b.missing)
+            assertEquals(cents("962.00"), b.fileBalance)
+            assertEquals(cents("972.00"), b.rowsBalance)
+            assertEquals(march(5), b.from)
+        }
+    }
+
     private fun april(sum: String, from: Int = 1): Statement {
         val rest = cents(sum) - cents("300.00")
         val body = buildString {

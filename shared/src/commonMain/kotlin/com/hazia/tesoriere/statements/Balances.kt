@@ -70,7 +70,10 @@ object Balances {
      * Where the balances inside the file break (SPEC R150). With a balance column each row's balance
      * is the one before it plus its amount, the first row's before it being the opening balance or,
      * with none, its own balance less its amount; after a break the walk goes on from the file's
-     * figure, so one missing row is one break. With an opening and a closing balance and no column,
+     * figure, so one missing row is one break. Rows of one day may be listed out of booking order
+     * (by value day, say): when some order of the day's rows chains every balance, that order is
+     * walked, and when one break in some order lets the rest chain, the break is that one; else the
+     * day is walked as listed. With an opening and a closing balance and no column,
      * the opening plus the rows is the closing, a break shown at the newest row. A closing balance
      * alone, as OFX's `LEDGERBAL`, checks nothing inside the file.
      */
@@ -83,13 +86,23 @@ object Balances {
         val out = ArrayList<BalanceBreak>()
         if (column != null && column.any { it != null }) {
             var prev: Money? = b.opening
-            for ((k, i) in order.withIndex()) {
-                val bal = column.getOrNull(i)
-                val expected = prev?.let { it + rows[i].amount }
-                // the missing row lies after the row before this one, or anywhere up to this one when none is before it
-                val from = order.getOrNull(k - 1)?.let { rows[it].date } ?: rows[i].date
-                if (bal != null && expected != null && bal != expected) out += BalanceBreak(rows[i], bal, expected, from)
-                prev = bal ?: expected
+            var k = 0
+            while (k < order.size) {
+                var end = k
+                while (end + 1 < order.size && rows[order[end + 1]].date == rows[order[k]].date) end++
+                val day = order.subList(k, end + 1)
+                val before = order.getOrNull(k - 1)?.let { rows[it].date }
+                // the day's rows walked in the order that chains them, or as listed
+                val path = (if (day.size > 1) dayOrder(day, prev, rows, column) else null) ?: day
+                for ((j, i) in path.withIndex()) {
+                    val bal = column.getOrNull(i)
+                    val expected = prev?.let { it + rows[i].amount }
+                    // the missing row lies after the row before this one, or anywhere up to this one when none is before it
+                    val from = path.getOrNull(j - 1)?.let { rows[it].date } ?: before ?: rows[i].date
+                    if (bal != null && expected != null && bal != expected) out += BalanceBreak(rows[i], bal, expected, from)
+                    prev = bal ?: expected
+                }
+                k = end + 1
             }
             val closing = b.closing
             if (closing != null && prev != null && closing != prev) out += BalanceBreak(rows[order.last()], closing, prev, rows[order.last()].date)
@@ -101,6 +114,33 @@ object Balances {
         // the whole file breaks: the missing row may be dated any day the file covers
         if (sum != closing) out += BalanceBreak(rows[order.last()], closing, sum, rows[order.first()].date)
         return out
+    }
+
+    /**
+     * An order of one day's rows [day] in which each balance is the one before it plus the row's
+     * amount, from [prev] (or, with none, from any row's balance less its amount), or else one in
+     * which a single row breaks and the rest chain after it; null when every row has no balance to
+     * chain or neither order exists. Picked greedily: at each step a row whose balance follows.
+     */
+    private fun dayOrder(day: List<Int>, prev: Money?, rows: List<BankRow>, column: List<Money?>): List<Int>? {
+        if (day.any { column.getOrNull(it) == null }) return null
+        fun chain(left: List<Int>, start: Money, oneBreak: Boolean): List<Int>? {
+            val rest = left.toMutableList()
+            val path = ArrayList<Int>()
+            var p = start
+            var broke = !oneBreak
+            while (rest.isNotEmpty()) {
+                val next = rest.firstOrNull { column[it] == p + rows[it].amount }
+                    ?: if (broke) return null
+                    else (rest.firstOrNull { r -> chain(rest - r, column[r]!!, false) != null } ?: return null).also { broke = true }
+                rest.remove(next)
+                path += next
+                p = column[next]!!
+            }
+            return path
+        }
+        if (prev == null) return day.map { column[it]!! - rows[it].amount }.distinct().firstNotNullOfOrNull { chain(day, it, false) }
+        return chain(day, prev, false) ?: chain(day, prev, true)
     }
 
     /**
