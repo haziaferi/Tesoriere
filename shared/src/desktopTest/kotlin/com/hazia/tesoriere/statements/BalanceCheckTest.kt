@@ -355,4 +355,98 @@ class BalanceCheckTest {
         assertFalse(Balances.gives(plain))
         assertFalse(Balances.asks(d, plain))
     }
+
+    // --- several rows at one break (SPEC R152; owner, 2026-12-13) ---
+
+    // SPEC:R150 SPEC:R152 SPEC:R154
+    @Test
+    fun `what is left at a -10_00 break is signed, -4_00 after a -6_00 row, +40_00 after a -50_00 row, none once covered`() {
+        val s = StatementImport.statement(text("csv-balance-column-iban.csv"))
+        val br = Balances.breaks(s).single()
+        assertEquals(-cents("10.00"), Balances.left(br, emptyList()))
+        val six = filed(StatementImport.addedRow(br.row, march(6), -cents("6.00"), "Parcheggio Duomo", br.from), "cash")
+        assertEquals(-cents("4.00"), Balances.left(br, listOf(six)))
+        val fifty = filed(StatementImport.addedRow(br.row, march(6), -cents("50.00"), "Ottica Brera", br.from), "health")
+        assertEquals(cents("40.00"), Balances.left(br, listOf(fifty)), "past the break: money in is left to add")
+        val forty = StatementImport.addedRow(br.row, march(6), cents("40.00"), "Rimborso cena", br.from)
+        assertEquals(0L, Balances.left(br, listOf(fifty, forty)))
+        // a row unticked counts for nothing, nor does a row added at another break
+        assertEquals(-cents("10.00"), Balances.left(br, listOf(six.copy(include = false))))
+        val elsewhere = StatementImport.addedRow(s.rows.last(), march(4), -cents("6.00"), "X", march(4))
+        assertEquals(-cents("10.00"), Balances.left(br, listOf(elsewhere)))
+    }
+
+    // SPEC:R150 SPEC:R152 SPEC:R154
+    @Test
+    fun `File incomplete sets aside only what is left, of either sign, and with the rows it turns Confirm on`() {
+        val d = world()
+        val s = StatementImport.statement(text("csv-balance-column-iban.csv"))
+        val br = Balances.breaks(s).single()
+        val rows = review(d, s)
+        val six = filed(StatementImport.addedRow(br.row, march(6), -cents("6.00"), "Parcheggio Duomo", br.from), "cash")
+        assertFalse(StatementImport.canConfirm(d, rows + six, listOf(br)), "4.00 is still missing")
+        val rest = StatementImport.fileIncomplete(br, "Export cut short", rows + six)
+        assertEquals(-cents("4.00"), rest.row.amount)
+        assertTrue(StatementImport.canConfirm(d, rows + six + rest, listOf(br)))
+        assertEquals(ConfirmSummary(4, cents("64.20"), 0, cents("4.00")), StatementImport.confirmSummary(d, rows + six + rest))
+        val after = StatementImport.confirm(d, rows + six + rest, clock, Ids()::next, listOf(br), s, iban)
+        assertEquals(-cents("4.00"), after.importState.setAside.single().amount)
+        assertEquals(cents("6.00"), after.payments.single { it.payee == "Parcheggio Duomo" }.total)
+        // past the break, what is left is money in, set aside as such
+        val fifty = filed(StatementImport.addedRow(br.row, march(6), -cents("50.00"), "Ottica Brera", br.from), "health")
+        val over = StatementImport.fileIncomplete(br, "Export cut short", rows + fifty)
+        assertEquals(cents("40.00"), over.row.amount)
+        assertTrue(StatementImport.canConfirm(d, rows + fifty + over, listOf(br)))
+        // with no row added it is the whole difference, as before
+        assertEquals(br.missing, StatementImport.fileIncomplete(br, "x", rows).row.amount)
+        // a File incomplete given before is not counted in what is left: it is set aside again in its place
+        assertEquals(-cents("4.00"), StatementImport.fileIncomplete(br, "y", rows + six + rest).row.amount)
+    }
+
+    // SPEC:R150 SPEC:R152 SPEC:R107
+    @Test
+    fun `a -50_00 row out and a +40_00 row in cover a -10_00 break, and Confirm records a payment and money in to Savings, both added by hand`() {
+        val d = world()
+        val s = StatementImport.statement(text("csv-balance-column-iban.csv"))
+        val br = Balances.breaks(s).single()
+        val rows = review(d, s)
+        val fifty = filed(StatementImport.addedRow(br.row, march(5), -cents("50.00"), "Ottica Brera", br.from), "health")
+        val forty = StatementImport.addedRow(br.row, march(6), cents("40.00"), "Rimborso cena", br.from)
+        assertFalse(StatementImport.canConfirm(d, rows + fifty, listOf(br)), "past the break by 40.00")
+        assertFalse(StatementImport.canConfirm(d, rows + forty, listOf(br)), "the other way by 50.00")
+        // in either order
+        assertTrue(StatementImport.canConfirm(d, rows + forty + fifty, listOf(br)))
+        assertTrue(StatementImport.canConfirm(d, rows + fifty + forty, listOf(br)))
+        assertEquals(ConfirmSummary(5, cents("108.20"), cents("40.00")),StatementImport.confirmSummary(d, rows + fifty + forty))
+        val after = StatementImport.confirm(d, rows + fifty + forty, clock, Ids()::next, listOf(br), s, iban)
+        val p = after.payments.single { it.payee == "Ottica Brera" }
+        assertTrue(p.byHand)
+        assertNull(p.bankKeys)
+        assertEquals(march(4), p.addedFrom)
+        val t = after.transactions.single { it.addedFrom != null }
+        assertEquals(cents("40.00"), t.amount)
+        assertEquals(march(4), t.addedFrom)
+        assertEquals(3, after.importState.importedKeys.size, "the rows added by hand keep no keys")
+    }
+
+    // SPEC:R152 SPEC:R153
+    @Test
+    fun `two rows added at one break each pair with their own bank row later, on their own amount, from the break's earliest day`() {
+        val d = world()
+        val s = StatementImport.statement(text("csv-balance-column-iban.csv"))
+        val br = Balances.breaks(s).single()
+        val six = filed(StatementImport.addedRow(br.row, march(6), -cents("6.00"), "Parcheggio Duomo", br.from), "cash")
+        val four = filed(StatementImport.addedRow(br.row, march(6), -cents("4.00"), "Edicola Duomo", br.from), "food")
+        val after = StatementImport.confirm(d, review(d, s) + six + four, clock, Ids()::next, listOf(br), s, iban)
+        val p6 = after.payments.single { it.payee == "Parcheggio Duomo" }
+        val p4 = after.payments.single { it.payee == "Edicola Duomo" }
+        assertEquals(march(4), p6.addedFrom)
+        assertEquals(march(4), p4.addedFrom)
+        val later = listOf(BankRow(march(5), -cents("4.00"), "EDICOLA", null), BankRow(march(4), -cents("6.00"), "PARCHEGGIO", null))
+        val rv = StatementImport.review(after, later, clock.today())
+        assertEquals(listOf(RowStatus.PAIR, RowStatus.PAIR), rv.map { it.status })
+        assertEquals(listOf(p4.id, p6.id), rv.map { it.pairPaymentId }, "each on its own amount")
+        // before the row ahead of the break it is a row of its own
+        assertEquals(RowStatus.READY, StatementImport.review(after, listOf(BankRow(march(3), -cents("4.00"), "EDICOLA", null)), clock.today()).single().status)
+    }
 }

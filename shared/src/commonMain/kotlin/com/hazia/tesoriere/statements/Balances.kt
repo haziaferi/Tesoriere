@@ -183,9 +183,15 @@ object Balances {
      * Whether every break is accounted for (SPEC R150, R152, R154): the rows added at it, ticked, and
      * those set aside there as File incomplete with a note, make up the money it misses.
      */
-    fun accounted(breaks: List<BalanceBreak>, rows: List<ReviewRow>): Boolean = breaks.all { br ->
-        rows.filter { it.addedAt == br.row && (it.include || it.setAside?.complete == true) }.sumOf { it.row.amount } == br.missing
-    }
+    fun accounted(breaks: List<BalanceBreak>, rows: List<ReviewRow>): Boolean = breaks.all { left(it, rows) == 0L }
+
+    /**
+     * What is left to add at [br] (SPEC R152): the money it misses less the rows added there, ticked, of
+     * either sign, and those set aside there as File incomplete with a note; signed as a row would be,
+     * so -4.00 is money out still missing and +40.00 money in, the rows having gone past the break.
+     */
+    fun left(br: BalanceBreak, rows: List<ReviewRow>): Money =
+        br.missing - rows.filter { it.addedAt == br.row && (it.include || it.setAside?.complete == true) }.sumOf { it.row.amount }
 
     /**
      * The import memory with the statement's closing balance kept for [account] (SPEC R150, R151):

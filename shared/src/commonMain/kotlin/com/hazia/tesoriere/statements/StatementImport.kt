@@ -804,9 +804,15 @@ object StatementImport {
             addedAt = at, addedFrom = minOf(from, day))
     }
 
-    /** The difference after [at] set aside as File incomplete, with [note] (SPEC R150, R154): a row of the money missing, unticked. */
-    fun fileIncomplete(br: BalanceBreak, note: String): ReviewRow =
-        addedRow(br.row, br.row.date, br.missing, StoredLabels.STATEMENT_ENTRY, br.from).copy(include = false, setAside = SetAside(SetAsideReason.FILE_INCOMPLETE, note))
+    /**
+     * What is left at [br] set aside as File incomplete, with [note] (SPEC R150, R152, R154): a row of
+     * the money still missing once the rows added there by hand among [rows] are counted, of either
+     * sign, unticked; a File incomplete among them is not counted, as this one takes its place.
+     */
+    fun fileIncomplete(br: BalanceBreak, note: String, rows: List<ReviewRow> = emptyList()): ReviewRow {
+        val left = Balances.left(br, rows.filter { it.include })
+        return addedRow(br.row, br.row.date, left, StoredLabels.STATEMENT_ENTRY, br.from).copy(include = false, setAside = SetAside(SetAsideReason.FILE_INCOMPLETE, note))
+    }
 
     /**
      * The warning code of each row, in the order given, or null: the payment editor's warning
