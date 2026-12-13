@@ -12,8 +12,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.hazia.tesoriere.model.Money
 import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.statements.SetAsideReason
+import com.hazia.tesoriere.statements.StatementImport
+import com.hazia.tesoriere.ui.components.AmountEntry
+import com.hazia.tesoriere.ui.components.Seg
+import com.hazia.tesoriere.ui.state.typedAmount
+import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.components.NoteRow
 import com.hazia.tesoriere.ui.components.PayeePicker
 import com.hazia.tesoriere.ui.screens.entry.payeesUsed
@@ -100,34 +106,48 @@ internal fun ChecksHead(c: Checks, lang: Lang, enabled: Boolean, onPick: (String
 
 /**
  * What a break shows under its row (SPEC R150, R152, R154; mockups `statement-balance-break`,
- * `statement-file-incomplete`): while open, the box saying where the balances break, with Add the
- * missing row and Set aside as file incomplete; once set aside, the note of it with Change.
+ * `statement-file-incomplete`, `statement-part`, `statement-over`, `statement-rest-aside`): while open,
+ * the box saying where the balances break, with Add the missing row and Set aside as file incomplete;
+ * once a row is added, what was added and what is left (L1), with Add another row (M1); once what is
+ * left is set aside, the note of it with Change.
  */
 @Composable
 internal fun BreakBox(b: BreakView, lang: Lang, enabled: Boolean, onAdd: () -> Unit, onAside: () -> Unit, onUndo: () -> Unit) {
     val s = LocalStrings.current
     val p = LocalPalette.current
-    val missing = MoneyText.format(abs(b.missing), lang)
     if (b.aside != null) {
         Column(Modifier.padding(start = 48.dp, end = 16.dp, bottom = 12.dp).edged(p.edge).testTag("break-aside")) {
-            Txt(s.missingAside(missing, b.aside), TesoriereType.small, modifier = Modifier.padding(start = 12.dp, top = 8.dp, end = 8.dp))
+            Txt(s.missingAside(MoneyText.format(abs(b.asideAmount), lang), b.aside), TesoriereType.small, modifier = Modifier.padding(start = 12.dp, top = 8.dp, end = 8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { QuietButton(s.change, enabled, Modifier.testTag("break-undo"), onUndo) }
         }
         return
     }
     if (!b.open) return
+    val missing = MoneyText.format(abs(b.missing), lang)
     Column(Modifier.padding(start = 48.dp, end = 16.dp, bottom = 12.dp).edged(p.edge, dashed = true).testTag("break")) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             Txt(s.balancesBreakHere, TesoriereType.strong)
-            Txt(s.breakLine(MoneyText.format(b.fileBalance, lang), MoneyText.format(b.rowsBalance, lang), missing.takeIf { b.missing < 0 }, missing.takeIf { b.missing > 0 }),
-                TesoriereType.small)
+            val line = if (b.added.isEmpty()) {
+                s.breakLine(MoneyText.format(b.fileBalance, lang), MoneyText.format(b.rowsBalance, lang), missing.takeIf { b.missing < 0 }, missing.takeIf { b.missing > 0 })
+            } else {
+                val left = MoneyText.format(abs(b.left), lang)
+                s.addedLeft(MoneyText.format(abs(b.addedSum), lang), left.takeIf { !pastBreak(b.missing, b.left) }, left.takeIf { pastBreak(b.missing, b.left) })
+            }
+            Txt(line, TesoriereType.small)
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                SecondaryButton(s.addMissingRow, enabled, Modifier.testTag("break-add"), onAdd)
+                SecondaryButton(if (b.added.isEmpty()) s.addMissingRow else s.addAnotherRow, enabled, Modifier.testTag("break-add"), onAdd)
                 QuietButton(s.setAsideIncomplete, enabled, Modifier.testTag("break-aside-open"), onAside)
             }
         }
     }
 }
+
+/**
+ * Whether what is [left] lies past the break of [missing] money out, as money in still to come (owner, 2026-12-13, N1):
+ * the approved lines name it as "more" only that way. Past a break of money in, as money out still to come, they say
+ * what is left to add.
+ */
+internal fun pastBreak(missing: Money, left: Money): Boolean = missing < 0 && left > 0
 
 /**
  * A row added by hand (SPEC R152; mockup `statement-missing-added`): ticked, its day and that it was added by hand,
@@ -157,11 +177,14 @@ internal fun AddedRowItem(r: RowView, v: StatementView, lang: Lang, onCategory: 
 }
 
 /**
- * Add the missing row (SPEC R152; mockups `missing-row`, `statement-missing-payee`, `statement-missing-row-in`):
- * the money the file misses, fixed; the day, long, the break's own to start with, picked from the row before's day
- * to the break's (gap scan 19); the payee, picked as Add payment's is; the category; and Add this row, off until a
- * payee and a category are given. Money in goes to Savings as an `INCOMING` row does, which offers no field: no
- * category is asked for it, and the line says where it goes (owner, 2026-12-13).
+ * Add the missing row (SPEC R152; mockups `missing-row`, `statement-missing-payee`, `statement-missing-row-in`,
+ * `statement-missing-part`, `statement-missing-next`, `statement-missing-over`, `statement-missing-in-next`,
+ * `statement-missing-in-first`): the Money out | Money in switch, set to the direction of what is left (O2); the amount
+ * as Add payment's field, prefilled with what is left, with the line under it saying what is missing here and what the
+ * amount leaves (K1), any amount allowed (N1); the day, long, the break's own to start with, picked from the row
+ * before's day to the break's (gap scan 19); the payee, picked as Add payment's is; the category; and Add this row,
+ * off until an amount, a payee and a category are given. Money in goes to Savings as an `INCOMING` row does, which
+ * offers no field: no category is asked for it, and the line says where it goes (owner, 2026-12-13).
  */
 @Composable
 internal fun MissingRow(
@@ -173,8 +196,11 @@ internal fun MissingRow(
     var payee by remember(b.key) { mutableStateOf("") }
     var category by remember(b.key) { mutableStateOf<String?>(null) }
     var sub by remember(b.key) { mutableStateOf<String?>(null) }
+    var inflow by remember(b.key) { mutableStateOf(b.left > 0) }
+    var text by remember(b.key) { mutableStateOf(typedAmount(abs(b.left), lang)) }
     val line = Named.of { n -> s.whereBreaks(n(b.at.description), DateText.dayShort(b.at.date, lang)) }
-    val inflow = b.missing > 0
+    val typed = StatementImport.amount(text)?.let { abs(it) }?.takeIf { it > 0 }
+    val amount = typed?.let { if (inflow) it else -it }
     when (sub) {
         "day" -> return DatePicker(day, today, line, phone, lang, onPick = { day = it; sub = null }, onClose = { sub = null }, width = width, range = b.from..b.at.date)
         "category" -> return CategoryPicker(choices, category, line, phone, lang, onPick = { category = it; sub = null }, onNew = null, onClose = { sub = null }, width = width)
@@ -190,12 +216,20 @@ internal fun MissingRow(
             phone, onUse = { payee = it; sub = null }, onClose = { sub = null }, width = width,
         )
     }
-    val ok = payee.isNotBlank() && (inflow || category != null)
+    val ok = amount != null && payee.isNotBlank() && (inflow || category != null)
     PickerFrame(s.addMissingRow, line, phone, close, {
-        PrimaryAction(s.addThisRow, ok, Modifier.testTag("missing-save")) { m.addMissing(b.at, day, b.missing, payee, category.takeIf { !inflow }); close() }
+        PrimaryAction(s.addThisRow, ok, Modifier.testTag("missing-save")) {
+            if (amount != null) m.addMissing(b.at, day, amount, payee, category.takeIf { !inflow })
+            close()
+        }
     }, width) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column { Txt(s.amount, TesoriereType.small, p.secondary); Txt(MoneyText.format(b.missing, lang, signed = true), TesoriereType.title) }
+            Seg(listOf(s.moneyOut, s.moneyIn), if (inflow) 1 else 0, tags = listOf("missing-out", "missing-in")) { inflow = it == 1 }
+            Column {
+                Txt(s.amount, TesoriereType.small, p.secondary)
+                AmountEntry(text, lang, { text = it }, Modifier.fillMaxWidth().testTag("missing-amount"), large = true, sign = if (inflow) 1 else -1)
+                Txt(missingHereLine(s, b.left, amount, lang), TesoriereType.small, p.secondary, modifier = Modifier.padding(top = 4.dp).testTag("missing-line"))
+            }
             Column { Txt(s.day, TesoriereType.small, p.secondary); Field(DateText.dayLong(day, lang, today.year), Modifier.testTag("missing-day")) { sub = "day" } }
             Column { Txt(s.payee, TesoriereType.small, p.secondary); Field(payee, Modifier.testTag("missing-payee")) { sub = "payee" } }
             if (!inflow) Column {
@@ -208,12 +242,28 @@ internal fun MissingRow(
     }
 }
 
-/** The difference set aside as File incomplete (SPEC R150, R154; mockup `file-incomplete`): what that does, the note it needs, and Set aside. */
+/**
+ * K1's line under the amount (owner, 2026-12-13): what is [left] missing here, and what [amount] leaves: nothing, the
+ * rest to add, or, past a break of money out, the money in to add next; null [amount], none typed, names what is missing.
+ */
+internal fun missingHereLine(s: Strings, left: Money, amount: Money?, lang: Lang): String {
+    val here = MoneyText.format(abs(left), lang)
+    val after = amount?.let { left - it } ?: return s.missingHere(here)
+    if (after == 0L) return s.missingHere(here)
+    val rest = MoneyText.format(abs(after), lang)
+    return if (pastBreak(left, after)) s.missingHere(here, more = rest) else s.missingHere(here, left = rest)
+}
+
+/**
+ * What is left of the difference set aside as File incomplete (SPEC R150, R152, R154; mockups `file-incomplete`,
+ * `statement-rest-aside-note`): what that does, the note it needs, and Set aside; the money is what the rows added
+ * there leave, a File incomplete given before not counted.
+ */
 @Composable
 internal fun FileIncomplete(m: StatementModel, b: BreakView, phone: Boolean, lang: Lang, width: Dp, close: () -> Unit) {
     val s = LocalStrings.current
     var note by remember(b.key) { mutableStateOf(b.aside ?: "") }
-    val amount = MoneyText.format(abs(b.missing), lang)
+    val amount = MoneyText.format(abs(b.left + b.asideAmount), lang)
     val line = Named.of { n -> s.missingAt(amount, n(b.at.description), DateText.dayShort(b.at.date, lang)) }
     PickerFrame(s.fileIncomplete, line, phone, close, {
         PrimaryAction(s.setAsideAmount(amount), note.isNotBlank(), Modifier.testTag("incomplete-save")) { m.setAsideBreak(b.at, note); close() }

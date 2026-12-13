@@ -131,13 +131,16 @@ data class StatementView(
 
 /**
  * Where a file's balances break (SPEC R150) after the row under [key]: the file's figure, the rows'
- * one, and what accounts for it, a row added by hand (SPEC R152) or the money set aside as File
- * incomplete with its note (SPEC R154); [open] while neither does. A row added there is dated from
- * [from], the row before's day, to the break row's own (gap scan 19).
+ * one, and what accounts for it, the rows added by hand (SPEC R152), the newest on top, and the money
+ * set aside as File incomplete with its note (SPEC R154); [open] while they do not cover it. A row
+ * added there is dated from [from], the row before's day, to the break row's own (gap scan 19).
+ * [left] is what is left to add, signed as a row would be; [addedSum] the rows added, signed; and
+ * [asideAmount] the money set aside, signed (owner, 2026-12-13).
  */
 data class BreakView(
     val key: String, val at: BankRow, val fileBalance: Money, val rowsBalance: Money, val missing: Money,
-    val open: Boolean, val added: RowView?, val aside: String?, val from: LocalDate = at.date,
+    val open: Boolean, val added: List<RowView>, val aside: String?, val from: LocalDate = at.date,
+    val left: Money = missing, val addedSum: Money = 0, val asideAmount: Money = 0,
 )
 
 /**
@@ -157,6 +160,8 @@ data class Checks(
     val sinceLast: SinceLast? = null,
     /** The money in breaks set aside as File incomplete, which the strip names as money (mockup `statement-file-incomplete`). */
     val asideMoney: Money = 0,
+    /** What is left to add at the open breaks a row was added at, signed, which the PC's summary names (mockup `statement-part`); null with none. */
+    val leftToAdd: Money? = null,
 )
 
 /**
@@ -245,7 +250,15 @@ class StatementModel(
     private var statement: Statement = Statement(emptyList())
     var breaks: List<BalanceBreak> = emptyList()
         private set
-    private var added by mutableStateOf<List<ReviewRow>>(emptyList())
+
+    /** A row added by hand at a break, or a File incomplete set aside there, under its own [key] (SPEC R152, R154). */
+    private data class Hand(val key: String, val row: ReviewRow)
+
+    private var added by mutableStateOf<List<Hand>>(emptyList())
+    private var handCount = 0
+
+    /** The rows added by hand and set aside at breaks, as Record takes them. */
+    private val addedRows: List<ReviewRow> get() = added.map { it.row }
 
     /** The bank account the user named for a file that names none (SPEC R151), and whether the note from the previous statement was dismissed (SPEC R150). */
     private var namedAccount by mutableStateOf<String?>(null)
@@ -271,37 +284,52 @@ class StatementModel(
     fun dismissNote() { noteDismissed = true }
 
     /**
-     * Adds the row the file lacks where it breaks after [at] (SPEC R152): ticked, an outflow filed
+     * Adds a row the file lacks where it breaks after [at] (SPEC R152), beside any added there before:
+     * ticked, of either sign and any amount, past the break too (owner, 2026-12-13); an outflow filed
      * under [categoryId]; money in goes to Savings as any row of money in, under no category
      * (gap scan 19), so [categoryId] is then not asked.
      */
     fun addMissing(at: BankRow, day: LocalDate, amount: Money, payee: String, categoryId: String?) {
-        if (writing || done || payee.isBlank()) return
+        if (writing || done || payee.isBlank() || amount == 0L) return
         if (amount < 0 && categoryId == null) return
         val from = breaks.firstOrNull { it.row == at }?.from ?: at.date
         val r = StatementImport.addedRow(at, day, amount, payee.trim(), from)
         val filed = if (amount < 0 && categoryId != null) r.copy(draft = StatementImport.draft(r.row, listOf(Part(categoryId, -amount)))) else r
-        added = added.filter { it.addedAt != at } + filed
+        added = added + Hand("added:${++handCount}", filed)
     }
 
-    /** Sets the difference after [at] aside as File incomplete with [note] (SPEC R150, R154). */
+    /** Sets what is left of the difference after [at] aside as File incomplete with [note], in place of one set aside before (SPEC R150, R152, R154). */
     fun setAsideBreak(at: BankRow, note: String) {
         if (writing || done || note.isBlank()) return
         val br = breaks.firstOrNull { it.row == at } ?: return
-        added = added.filter { it.addedAt != at } + StatementImport.fileIncomplete(br, note.trim())
+        val rest = added.filter { it.row.addedAt != at || it.row.include }
+        val aside = StatementImport.fileIncomplete(br, note.trim(), rest.map { it.row })
+        if (aside.row.amount == 0L) return
+        added = rest + Hand("added:${++handCount}", aside)
     }
 
-    /**
-     * Takes back what accounts for the break after [at], to choose again (mockup `statement-file-incomplete`'s Change),
-     * and a row added there by hand, whose Remove brings the break back (mockup `statement-missing-added`).
-     */
-    fun undoBreak(at: BankRow) { if (!writing && !done) added = added.filter { it.addedAt != at } }
+    /** Takes back everything that accounts for the break after [at]: the rows added there and a File incomplete. */
+    fun undoBreak(at: BankRow) { if (!writing && !done) added = added.filter { it.row.addedAt != at } }
 
-    /** The outflow added by hand after [at] filed under [categoryId] instead (SPEC R152; its category stays a live field). */
-    fun fileAdded(at: BankRow, categoryId: String) {
+    /** Takes back the File incomplete after [at], to choose again (mockups `statement-file-incomplete`, `statement-rest-aside`'s Change); the rows added there stay. */
+    fun undoAside(at: BankRow) { if (!writing && !done) added = added.filter { it.row.addedAt != at || it.row.include } }
+
+    /**
+     * Remove on the row added by hand under [key] (mockup `statement-missing-added`): it alone goes, and with it a File
+     * incomplete set aside at its break, which was for the rest it left; the break comes back with what is left.
+     */
+    fun removeAdded(key: String) {
         if (writing || done) return
-        added = added.map {
-            if (it.addedAt == at && it.include && it.row.amount < 0) it.copy(draft = StatementImport.draft(it.row, listOf(Part(categoryId, -it.row.amount)))) else it
+        val at = added.firstOrNull { it.key == key }?.row?.addedAt ?: return
+        added = added.filter { it.key != key && (it.row.addedAt != at || it.row.include) }
+    }
+
+    /** The outflow added by hand under [key] filed under [categoryId] instead (SPEC R152; its category stays a live field). */
+    fun fileAdded(key: String, categoryId: String) {
+        if (writing || done) return
+        added = added.map { h ->
+            val r = h.row
+            if (h.key == key && r.include && r.row.amount < 0) h.copy(row = r.copy(draft = StatementImport.draft(r.row, listOf(Part(categoryId, -r.row.amount))))) else h
         }
     }
     private var today: LocalDate = LocalDate(1970, 1, 1)
@@ -499,7 +527,7 @@ class StatementModel(
         private set
 
     /** The rows added by hand, typed work that Close would lose (SPEC R16, R152). */
-    val addedByHand: Int get() = added.count { it.include }
+    val addedByHand: Int get() = added.count { it.row.include }
 
     /** The rows still set aside here as Other with the note typed for them (SPEC R16, R154). */
     val notesTyped: Int get() = typedNotes.count { k ->
@@ -510,7 +538,7 @@ class StatementModel(
     val accountTyped: String? get() = namedAccount?.takeIf { n -> data()?.importState?.accounts?.none { it.name == n } != false }
 
     /** The money set aside here as file incomplete, with its note (SPEC R16, R154). */
-    val incompleteTyped: Money get() = added.filter { !it.include && it.setAside != null }.sumOf { kotlin.math.abs(it.row.amount) }
+    val incompleteTyped: Money get() = addedRows.filter { !it.include && it.setAside != null }.sumOf { kotlin.math.abs(it.row.amount) }
 
     /** Whether the review holds typed work that Close would lose (SPEC R16; owner, 2026-12-12). */
     private val typedWork: Boolean get() = addedByHand > 0 || notesTyped > 0 || accountTyped != null || incompleteTyped != 0L
@@ -657,7 +685,7 @@ class StatementModel(
         refresh(d)
         val v = view(d) ?: return
         if (!v.canRecord) return
-        val eff = effective(v.rows) + added
+        val eff = effective(v.rows) + addedRows
         val mine = ++generation
         writing = true
         settle(model.recordStatement(eff, finished(mine), breaks, statement, accountOf(d)) { if (mine == generation) end() }, mine)
@@ -719,7 +747,7 @@ class StatementModel(
         val names = d.categories.associate { it.id to it.name }
         val looks = rows.mapIndexed { i, r -> look(d, keys[i], r, rows) }
         // the rows added by hand where the file breaks, and the differences set aside there, record with the file's (SPEC R152, R154)
-        val eff = effective(looks, rows) + added
+        val eff = effective(looks, rows) + addedRows
         val sum = StatementImport.confirmSummary(d, eff)
         val live = names.keys
         val checks = checks(d, rows, eff)
@@ -748,30 +776,34 @@ class StatementModel(
     private fun checks(d: ProfileData, rows: List<ReviewRow>, eff: List<ReviewRow>): Checks {
         val views = breaks.map { br ->
             val key = keys.getOrNull(rows.indexOfFirst { it.row == br.row }) ?: ""
-            val mine = added.filter { it.addedAt == br.row }
-            val row = mine.firstOrNull { it.include }
-            val aside = mine.firstOrNull { !it.include }?.setAside?.note
+            val mine = added.filter { it.row.addedAt == br.row }
+            // the newest day on top, and of one day the newest added (mockup `statement-covered`)
+            val shown = mine.filter { it.row.include }.reversed().sortedByDescending { it.row.row.date }
+            val aside = mine.firstOrNull { !it.row.include }?.row
             BreakView(key, br.row, br.fileBalance, br.rowsBalance, br.missing, !Balances.accounted(listOf(br), eff),
-                row?.let { addedView(it) }, aside, br.from)
+                shown.map { addedView(it) }, aside?.setAside?.note, br.from,
+                left = Balances.left(br, eff), addedSum = shown.sumOf { it.row.row.amount }, asideAmount = aside?.row?.amount ?: 0)
         }
+        val partly = views.filter { it.open && it.added.isNotEmpty() }
         val account = accountOf(d)
         return Checks(
             noBalance = !Balances.gives(statement),
             breaks = views,
             difference = views.filter { it.open }.sumOf { kotlin.math.abs(it.missing) },
-            added = added.count { it.include },
+            added = added.count { it.row.include },
             askAccount = changing || (Balances.asks(d, statement) && namedAccount == null),
             accounts = d.importState.accounts,
             account = account,
             sinceLast = if (noteDismissed) null else Balances.sinceLast(d, statement, account),
-            asideMoney = added.filter { !it.include && it.setAside != null }.sumOf { kotlin.math.abs(it.row.amount) },
+            asideMoney = incompleteTyped,
+            leftToAdd = partly.takeIf { it.isNotEmpty() }?.sumOf { it.left },
         )
     }
 
-    /** A row added by hand as shown (SPEC R152): ticked, filed, marked as added by hand. */
-    private fun addedView(r: ReviewRow) = RowView(
-        "added:" + r.addedAt?.let { keys.getOrNull(rows.indexOfFirst { x -> x.row == it }) }, r.row, RowLook.ADDED, null, true, false,
-        r.draft?.parts?.singleOrNull()?.categoryId, field = false, pairByHand = false, box = null, gone = false,
+    /** A row added by hand as shown (SPEC R152), under its own key: ticked, filed, marked as added by hand. */
+    private fun addedView(h: Hand) = RowView(
+        h.key, h.row.row, RowLook.ADDED, null, true, false,
+        h.row.draft?.parts?.singleOrNull()?.categoryId, field = false, pairByHand = false, box = null, gone = false,
     )
 
     private fun look(d: ProfileData, key: String, r: ReviewRow, rows: List<ReviewRow>): RowView {

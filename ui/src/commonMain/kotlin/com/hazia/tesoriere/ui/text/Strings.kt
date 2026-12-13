@@ -198,6 +198,17 @@ interface Strings {
     val addMissingRow: String
     val setAsideIncomplete: String
     fun breakNote(payee: String, amount: String): String
+    /**
+     * The line under the added row's amount (owner, 2026-12-13, K1; mockups `statement-missing-part`, `statement-missing-over`):
+     * what is [missing] at the break, with what the amount leaves [left] to add, or, past the break, how much [more].
+     */
+    fun missingHere(missing: String, left: String? = null, more: String? = null): String
+    /** The break's line once a row is added (L1; mockups `statement-part`, `statement-over`): the money [added], with [left] to add or [more] than is missing. */
+    fun addedLeft(added: String, left: String? = null, more: String? = null): String
+    val addAnotherRow: String
+    val leftToAdd: String
+    /** The add-row form's switch beside [moneyOut] (O2). */
+    val moneyIn: String
     val differenceInFile: String
     val addedByHand: String
     /** A row added by hand's status, in two pieces (mockup `statement-missing-added`: `6 Nov · Added by hand · to record`). */

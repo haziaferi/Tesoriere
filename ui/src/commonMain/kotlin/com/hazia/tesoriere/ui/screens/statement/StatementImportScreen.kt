@@ -100,6 +100,8 @@ data class StatementActions(
     val changeAccount: () -> Unit = {},
     val dismissNote: () -> Unit = {},
     val undoBreak: (String) -> Unit = {},
+    /** Remove on a row added by hand, by its own key (SPEC R152). */
+    val removeAdded: (String) -> Unit = {},
 )
 
 /**
@@ -152,7 +154,9 @@ fun StatementScreens(
         nameAccount = m::nameAccount,
         changeAccount = m::changeAccount,
         dismissNote = m::dismissNote,
-        undoBreak = { key -> v.checks.breaks.firstOrNull { it.key == key }?.let { m.undoBreak(it.at) } },
+        // Change on a File incomplete takes back only it; the rows added there stay (mockup `statement-rest-aside`)
+        undoBreak = { key -> v.checks.breaks.firstOrNull { it.key == key }?.let { m.undoAside(it.at) } },
+        removeAdded = m::removeAdded,
     )
     val panel: (@Composable () -> Unit)? = step?.let { s ->
         { StatementStepPanel(s, v, m, d, today, phone, lang, back, openWaiting, waiting) }
@@ -200,7 +204,8 @@ fun StatementImportScreen(
         v.needCategory > 0 -> s.rowsNeedCategory(v.needCategory)
         v.leftUnticked > 0 -> s.rowsNeedReason(v.leftUnticked)
         // a difference inside the file keeps Record off until it is accounted for (SPEC R150)
-        firstBreak != null -> s.breakNote(firstBreak.at.description, MoneyText.format(kotlin.math.abs(firstBreak.missing), lang))
+        // naming what is still missing, once rows are added (owner, 2026-12-13; mockup `statement-part`)
+        firstBreak != null -> s.breakNote(firstBreak.at.description, MoneyText.format(kotlin.math.abs(firstBreak.left), lang))
         else -> null
     }
     val label = if (v.count == 0 && v.moneySetAside == 0L) s.nothingToRecord
@@ -215,9 +220,9 @@ fun StatementImportScreen(
             items(v.rows, key = { it.key }) { r ->
                 val br = v.checks.breaks.firstOrNull { it.key == r.key }
                 Column {
-                    // a row added by hand stands just above the row where the balances break, as its day sorts it (SPEC R152)
-                    br?.added?.let {
-                        AddedRowItem(it, v, lang, { on.step(StatementStepKind.ADDED_CATEGORY, r.key) }, { on.undoBreak(r.key) })
+                    // the rows added by hand stand just above the row where the balances break, the newest on top (SPEC R152)
+                    br?.added?.forEach { a ->
+                        AddedRowItem(a, v, lang, { on.step(StatementStepKind.ADDED_CATEGORY, a.key) }, { on.removeAdded(a.key) })
                     }
                     BankRowItem(r, v, lang, on, trashed)
                     br?.let { b ->
@@ -269,6 +274,8 @@ private fun Summary(v: StatementView, lang: Lang, note: String?) {
         if (v.checks.difference != 0L) FigureRow(s.differenceInFile, MoneyText.format(v.checks.difference, lang))
         if (v.moneySetAside != 0L) FigureRow(s.moneySetAside, MoneyText.format(v.moneySetAside, lang))
         if (v.checks.added > 0) FigureRow(s.addedByHand, "${v.checks.added}")
+        // what is left at a break a row was added at, signed (owner, 2026-12-13; mockups `statement-part`, `statement-over`)
+        v.checks.leftToAdd?.let { FigureRow(s.leftToAdd, MoneyText.format(it, lang, signed = true)) }
         if (v.setAsideBefore > 0) FigureRow(s.setAsideBefore, "${v.setAsideBefore}")
         if (v.pairsWaiting > 0) FigureRow(s.pairsWaiting, "${v.pairsWaiting}")
         if (v.paired > 0) FigureRow(s.paired, "${v.paired}")
@@ -427,15 +434,17 @@ private fun StatementStepPanel(
         StatementStepKind.ACCOUNT -> return NewAccount(m, phone, width, close)
         StatementStepKind.MISSING, StatementStepKind.INCOMPLETE -> {
             val b = v.checks.breaks.firstOrNull { it.key == step.key }?.takeIf { it.open || it.aside != null } ?: return Gone(close)
-            return if (step.what == StatementStepKind.MISSING) MissingRow(m, d, b, choices, today, phone, lang, width, close)
+            return if (step.what == StatementStepKind.MISSING) { if (b.open) MissingRow(m, d, b, choices, today, phone, lang, width, close) else Gone(close) }
             else FileIncomplete(m, b, phone, lang, width, close)
         }
-        // the category of a row added by hand stays a live field (owner, 2026-12-13; mockup `statement-missing-added`)
+        // the category of each row added by hand stays a live field (owner, 2026-12-13; mockup `statement-missing-added`),
+        // the step named by the row's own key, or by its break's for the first outflow added there
         StatementStepKind.ADDED_CATEGORY -> {
-            val b = v.checks.breaks.firstOrNull { it.key == step.key } ?: return Gone(close)
-            val a = b.added?.takeIf { it.row.amount < 0 } ?: return Gone(close)
+            val all = v.checks.breaks.flatMap { it.added }
+            val a = (all.firstOrNull { it.key == step.key } ?: v.checks.breaks.firstOrNull { it.key == step.key }?.added?.firstOrNull { it.row.amount < 0 })
+                ?.takeIf { it.row.amount < 0 } ?: return Gone(close)
             return CategoryPicker(choices, a.categoryId, rowLine(s, a, lang), phone, lang,
-                onPick = { m.fileAdded(b.at, it); close() }, onNew = null, onClose = close, width = width)
+                onPick = { m.fileAdded(a.key, it); close() }, onNew = null, onClose = close, width = width)
         }
         else -> {}
     }

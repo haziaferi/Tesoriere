@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import com.hazia.tesoriere.Fixture
 import com.hazia.tesoriere.TestClock
 import com.hazia.tesoriere.cents
@@ -313,8 +314,8 @@ Data;Descrizione;Importo;Saldo
     @Test
     fun `Remove on the added row takes it out and brings the break back, and its category stays a live field`() {
         val m = statement(withTim(Lang.EN), november, "estratto-novembre.csv", ::nAdded)
-        m.fileAdded(atm(m), "health")
-        assertEquals("health", m.view()!!.checks.breaks.single().added!!.categoryId)
+        m.fileAdded(m.view()!!.checks.breaks.single().added.single().key, "health")
+        assertEquals("health", m.view()!!.checks.breaks.single().added.single().categoryId)
         pcTest {
             show { November(Lang.EN, false, ::nAdded) }
             assertTrue(onAllNodesWithTag("added-category").fetchSemanticsNodes().isNotEmpty())
@@ -706,5 +707,214 @@ Data;Descrizione;Importo;Saldo
             show { November(Lang.EN, false, { mm -> nAside(mm); mm.close() }) }
             assertTrue(onAllNodes(hasText("Your change here will be lost: €10.00 set aside as file incomplete.")).fetchSemanticsNodes().isNotEmpty())
         }
+    }
+
+    // --- several rows at one break (owner, 2026-12-13: K1, L1, M1, N1, O2) ---
+
+    private fun nov6() = LocalDate(2026, 11, 6)
+
+    /** One row of -6.00 added at the -10.00 break. */
+    private fun nPart(m: StatementModel) {
+        nFiled(m)
+        m.addMissing(atm(m), nov6(), -cents("6.00"), "Parcheggio Duomo", "transport")
+    }
+
+    private fun nCovered(m: StatementModel) {
+        nPart(m)
+        m.addMissing(atm(m), nov6(), -cents("4.00"), "Edicola Duomo", "household")
+    }
+
+    private fun nRest(m: StatementModel) {
+        nPart(m)
+        m.setAsideBreak(atm(m), "Export cut short")
+    }
+
+    /** One row of -50.00: past the -10.00 break by 40.00. */
+    private fun nOver(m: StatementModel) {
+        nFiled(m)
+        m.addMissing(atm(m), nov6(), -cents("50.00"), "Ottica Brera", "health")
+    }
+
+    private fun nMixed(m: StatementModel) {
+        nOver(m)
+        m.addMissing(atm(m), nov6(), cents("40.00"), "Rimborso cena", null)
+    }
+
+    private fun nov(prepare: (StatementModel) -> Unit) = statement(withTim(Lang.EN), november, "estratto-novembre.csv", prepare)
+
+    private fun missingStep(m: StatementModel) = Screen.StatementStep(StatementStepKind.MISSING, m.k("ATM"))
+
+    // SPEC:R16 SPEC:R152
+    @Test
+    fun `the add-row form has the switch set to money out and the amount prefilled with the whole break, as missing-row draws it`() =
+        checkScreen(FrameKind(null), texts = { lang ->
+            listOf(t(lang, "Money out", "In uscita"), t(lang, "Money in", "In entrata"), t(lang, "−€10.00", "−€10,00"),
+                t(lang, "€10.00 missing here", "€10,00 mancanti qui"))
+        }) { phone, lang -> November(lang, phone, screen = ::missingStep) }
+
+    // SPEC:R16 SPEC:R152
+    @Test
+    fun `the amount typed over says what is missing and what it leaves, or past the break that the money in comes next, as statement-missing-part draws it`() = pcTest {
+        show { November(Lang.EN, false, screen = ::missingStep) }
+        onNodeWithTag("missing-amount").performClick()
+        onNodeWithTag("missing-amount").performTextReplacement("6.00")
+        waitForIdle()
+        assertTrue(onAllNodes(hasText("€10.00 missing here · €4.00 left to add")).fetchSemanticsNodes().isNotEmpty())
+        onNodeWithTag("missing-amount").performTextReplacement("50.00")
+        waitForIdle()
+        assertTrue(onAllNodes(hasText("€10.00 missing here · €40.00 more: add the money in next")).fetchSemanticsNodes().isNotEmpty())
+        // O2: money in picked first, at a break of money out, leaves more to add
+        onNodeWithTag("missing-in").performClick()
+        onNodeWithTag("missing-amount").performClick()
+        onNodeWithTag("missing-amount").performTextReplacement("40.00")
+        waitForIdle()
+        assertTrue(onAllNodes(hasText("€10.00 missing here · €50.00 left to add")).fetchSemanticsNodes().isNotEmpty(), "as statement-missing-in-first draws it")
+        assertTrue(onAllNodes(hasText("Money in, to Savings, not income")).fetchSemanticsNodes().isNotEmpty(), "money in asks no category")
+        assertTrue(onAllNodesWithTag("missing-category").fetchSemanticsNodes().isEmpty())
+    }
+
+    // SPEC:R16 SPEC:R150 SPEC:R152
+    @Test
+    fun `one row of 6_00 at the 10_00 break leaves 4_00 to add, Add another row beside File incomplete, Record off, as statement-part draws it`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            if (lang == Lang.EN) listOf("The balances break here", "€6.00 added by hand · €4.00 left to add", "Add another row", "Set aside as file incomplete",
+                "The balances break at ATM MILANO by €4.00: add the missing row or set it aside first.", "Record 5 rows: €64.20 out, €60.00 in")
+            else listOf("Qui i saldi non tornano", "€6,00 aggiunti a mano · €4,00 da aggiungere", "Aggiungi un’altra riga",
+                "Ad ATM MILANO i saldi non tornano per €4,00: aggiungi la riga mancante o escludila prima.")
+        }) { phone, lang -> November(lang, phone, ::nPart) }
+        val v = nov(::nPart).view()!!
+        assertFalse(v.canRecord)
+        val b = v.checks.breaks.single()
+        assertEquals(-cents("4.00"), b.left)
+        assertEquals(1, b.added.size)
+        pcTest {
+            show { November(Lang.EN, false, ::nPart) }
+            for (s in listOf("Left to add", "−€4.00", "Difference in the file", "€10.00")) assertTrue(onAllNodes(hasText(s)).fetchSemanticsNodes().isNotEmpty(), s)
+        }
+    }
+
+    // SPEC:R16 SPEC:R152
+    @Test
+    fun `Add another row opens the form prefilled with what is left, as statement-missing-next draws it`() =
+        checkScreen(FrameKind(null), texts = { lang ->
+            listOf(t(lang, "−€4.00", "−€4,00"), t(lang, "€4.00 missing here", "€4,00 mancanti qui"))
+        }) { phone, lang -> November(lang, phone, ::nPart, ::missingStep) }
+
+    // SPEC:R16 SPEC:R150 SPEC:R152
+    @Test
+    fun `6_00 and 4_00 added cover the break, the box goes and Record names six rows, as statement-covered draws it`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            listOf(t(lang, "Record 6 rows: €68.20 out, €60.00 in", "Registra 6 righe: €68,20 escono, €60,00 entrano"), "Edicola Duomo", "Parcheggio Duomo")
+        }) { phone, lang -> November(lang, phone, ::nCovered) }
+        val v = nov(::nCovered).view()!!
+        assertTrue(v.canRecord)
+        assertEquals(2, v.checks.added)
+        assertEquals(0L, v.checks.difference)
+        assertEquals(listOf("Edicola Duomo", "Parcheggio Duomo"), v.checks.breaks.single().added.map { it.row.description }, "the newest added on top")
+    }
+
+    // SPEC:R16 SPEC:R150 SPEC:R154
+    @Test
+    fun `File incomplete after a row sets aside only the 4_00 left, as statement-rest-aside-note draws it`() =
+        checkScreen(FrameKind(null), texts = { lang ->
+            if (lang == Lang.EN) listOf("€4.00 missing at ATM MILANO, 6 Nov", "The €4.00 is kept with this statement as missing from the file. It moves no money.", "Set aside €4.00")
+            else listOf("€4,00 mancanti ad ATM MILANO, 6 nov", "Escludi €4,00")
+        }) { phone, lang -> November(lang, phone, ::nPart) { m -> Screen.StatementStep(StatementStepKind.INCOMPLETE, m.k("ATM")) } }
+
+    // SPEC:R16 SPEC:R150 SPEC:R154
+    @Test
+    fun `a row and the rest set aside as file incomplete turn Record on, as statement-rest-aside draws it`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            if (lang == Lang.EN) listOf("€4.00 missing here, set aside as file incomplete: export cut short", "Record 5 rows: €64.20 out, €60.00 in, €4.00 set aside")
+            else listOf("Registra 5 righe: €64,20 escono, €60,00 entrano, €4,00 esclusi")
+        }) { phone, lang -> November(lang, phone, ::nRest) }
+        val m = nov(::nRest)
+        assertTrue(m.view()!!.canRecord)
+        assertEquals(cents("4.00"), m.incompleteTyped)
+        // Change takes back only the file incomplete; the row stays
+        m.undoAside(atm(m))
+        val v = m.view()!!
+        assertEquals(1, v.checks.added)
+        assertEquals(-cents("4.00"), v.checks.breaks.single().left)
+        assertEquals(0L, m.incompleteTyped)
+    }
+
+    // SPEC:R16 SPEC:R150 SPEC:R152
+    @Test
+    fun `a row of 50_00 at the 10_00 break says 40_00 more and asks for the money that came in, Record off, as statement-over draws it`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            if (lang == Lang.EN) listOf("€50.00 added by hand · €40.00 more than is missing: add the money that came in", "Add another row",
+                "The balances break at ATM MILANO by €40.00: add the missing row or set it aside first.")
+            else listOf("€50,00 aggiunti a mano · €40,00 in più di quanto manca: aggiungi il denaro entrato")
+        }) { phone, lang -> November(lang, phone, ::nOver) }
+        val v = nov(::nOver).view()!!
+        assertFalse(v.canRecord)
+        assertEquals(cents("40.00"), v.checks.breaks.single().left)
+        pcTest {
+            show { November(Lang.EN, false, ::nOver) }
+            for (s in listOf("Left to add", "+€40.00")) assertTrue(onAllNodes(hasText(s)).fetchSemanticsNodes().isNotEmpty(), s)
+        }
+    }
+
+    // SPEC:R16 SPEC:R152
+    @Test
+    fun `past the break, Add another row opens the money in prefilled with the excess, as statement-missing-in-next draws it`() {
+        checkScreen(FrameKind(null), texts = { lang ->
+            listOf(t(lang, "+€40.00", "+€40,00"), t(lang, "€40.00 missing here", "€40,00 mancanti qui"), t(lang, "Money in, to Savings, not income", "Entrata nei Risparmi, non reddito"))
+        }) { phone, lang -> November(lang, phone, ::nOver, ::missingStep) }
+        pcTest {
+            show { November(Lang.EN, false, ::nOver, ::missingStep) }
+            assertTrue(onAllNodesWithTag("missing-category").fetchSemanticsNodes().isEmpty(), "money in asks no category")
+        }
+    }
+
+    // SPEC:R16 SPEC:R150 SPEC:R152
+    @Test
+    fun `50_00 out and 40_00 in cover the break and Record names both, as statement-mixed-covered draws it`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            listOf(t(lang, "Record 6 rows: €108.20 out, €100.00 in", "Registra 6 righe: €108,20 escono, €100,00 entrano"))
+        }) { phone, lang -> November(lang, phone, ::nMixed) }
+        val v = nov(::nMixed).view()!!
+        assertTrue(v.canRecord)
+        assertEquals(2, v.checks.added)
+        // in either order
+        val m = nov { mm -> nFiled(mm); mm.addMissing(atm(mm), nov6(), cents("40.00"), "Rimborso cena", null) }
+        assertEquals(-cents("50.00"), m.view()!!.checks.breaks.single().left)
+        m.addMissing(atm(m), nov6(), -cents("50.00"), "Ottica Brera", "health")
+        assertTrue(m.view()!!.canRecord)
+    }
+
+    // SPEC:R16 SPEC:R152
+    @Test
+    fun `Remove takes out one row only, and with it a file incomplete set aside for the rest`() {
+        val m = nov(::nRest)
+        val b = m.view()!!.checks.breaks.single()
+        m.removeAdded(b.added.single().key)
+        val v = m.view()!!
+        assertTrue(v.checks.breaks.single().open)
+        assertEquals(-cents("10.00"), v.checks.breaks.single().left)
+        assertEquals(0L, m.incompleteTyped, "the file incomplete was for the rest, which is the rest no more")
+        val two = nov(::nCovered)
+        val first = two.view()!!.checks.breaks.single().added.first { it.row.description == "Parcheggio Duomo" }
+        two.removeAdded(first.key)
+        assertEquals(listOf("Edicola Duomo"), two.view()!!.checks.breaks.single().added.map { it.row.description })
+        assertEquals(-cents("6.00"), two.view()!!.checks.breaks.single().left)
+        pcTest {
+            show { November(Lang.EN, false, ::nCovered) }
+            onAllNodesWithTag("added-remove")[0].performClick()
+            waitForIdle()
+            assertEquals(1, onAllNodesWithTag("added-row").fetchSemanticsNodes().size, "one row is left")
+            assertTrue(onAllNodes(hasText("Add another row")).fetchSemanticsNodes().isNotEmpty())
+        }
+    }
+
+    // SPEC:R16 SPEC:R152
+    @Test
+    fun `each added row's category is its own field`() {
+        val m = nov(::nCovered)
+        val edicola = m.view()!!.checks.breaks.single().added.first { it.row.description == "Edicola Duomo" }
+        m.fileAdded(edicola.key, "health")
+        val added = m.view()!!.checks.breaks.single().added.associate { it.row.description to it.categoryId }
+        assertEquals(mapOf("Edicola Duomo" to "health", "Parcheggio Duomo" to "transport"), added)
     }
 }

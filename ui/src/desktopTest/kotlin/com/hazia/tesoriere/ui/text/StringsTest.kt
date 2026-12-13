@@ -346,6 +346,30 @@ class StringsTest {
         assertEquals("Le modifiche andranno perse: 1 riga aggiunta a mano, 1 riga esclusa con una nota.", It.closeStatementBody(1, notes = 1))
     }
 
+    // SPEC:R07 SPEC:R16 SPEC:R152
+    @Test
+    fun `strings of several rows at one break read as their mockups`() {
+        // K1: the line under the amount, while part is left, once covered, and past the break
+        both(En.missingHere(m(1000, Lang.EN), left = m(400, Lang.EN)), It.missingHere(m(1000, Lang.IT), left = m(400, Lang.IT)))
+        both(En.missingHere(m(400, Lang.EN)), It.missingHere(m(400, Lang.IT)))
+        both(En.missingHere(m(1000, Lang.EN), more = m(4000, Lang.EN)), It.missingHere(m(1000, Lang.IT), more = m(4000, Lang.IT)))
+        both(En.missingHere(m(1000, Lang.EN), left = m(5000, Lang.EN)), It.missingHere(m(1000, Lang.IT), left = m(5000, Lang.IT)))
+        // L1: the box once a row is added; M1, its button; the summary's figure; O2, the switch
+        both(En.addedLeft(m(600, Lang.EN), left = m(400, Lang.EN)), It.addedLeft(m(600, Lang.IT), left = m(400, Lang.IT)))
+        both(En.addedLeft(m(5000, Lang.EN), more = m(4000, Lang.EN)), It.addedLeft(m(5000, Lang.IT), more = m(4000, Lang.IT)))
+        both(En.addAnotherRow, It.addAnotherRow)
+        both(En.leftToAdd, It.leftToAdd)
+        both(En.moneyOut, It.moneyOut)
+        both(En.moneyIn, It.moneyIn)
+        // the approved patterns with what is left
+        both(En.breakNote("ATM MILANO", m(400, Lang.EN)), It.breakNote("ATM MILANO", m(400, Lang.IT)))
+        both(En.breakNote("ATM MILANO", m(4000, Lang.EN)), It.breakNote("ATM MILANO", m(4000, Lang.IT)))
+        both(En.missingAside(m(400, Lang.EN), "Export cut short"), It.missingAside(m(400, Lang.IT), "Esportazione troncata"))
+        both(En.missingAt(m(400, Lang.EN), "ATM MILANO", "6 Nov"), It.missingAt(m(400, Lang.IT), "ATM MILANO", "6 nov"))
+        both(En.incompleteExplain(m(400, Lang.EN)), It.incompleteExplain(m(400, Lang.IT)))
+        both(En.setAsideAmount(m(400, Lang.EN)), It.setAsideAmount(m(400, Lang.IT)))
+    }
+
     // SPEC:R07
     @Test
     fun `Italian is chosen for an Italian device and an override wins`() {
