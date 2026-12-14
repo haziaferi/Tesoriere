@@ -342,8 +342,8 @@ class StringsTest {
         // joined into one list, as R33's (statement-close-joined)
         both(En.closeStatementBody(1, notes = 1), It.closeStatementBody(1, notes = 1))
         // in Italian a bank account comes last, so its "conto bancario aggiunto: <nome>" ends the sentence (statement-close-joined-account)
-        both(En.closeStatementBody(1, account = "Household account", incomplete = m(1000, Lang.EN)),
-            It.closeStatementBody(1, account = "Conto di casa", incomplete = m(1000, Lang.IT)))
+        both(En.closeStatementBody(1, account = "Household account", incomplete = m(400, Lang.EN)),
+            It.closeStatementBody(1, account = "Conto di casa", incomplete = m(400, Lang.IT)))
         // statement-close-notes' second note, its strip and Record
         both(En.otherNote("Shared dinner"), It.otherNote("Cena condivisa"))
         both(En.statementStrip(4, 0, 1, 0, 2, null, 0), It.statementStrip(4, 0, 1, 0, 2, null, 0))
