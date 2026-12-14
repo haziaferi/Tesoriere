@@ -341,10 +341,8 @@ class StringsTest {
         both(En.closeStatementBody(0, incomplete = m(1000, Lang.EN)), It.closeStatementBody(0, incomplete = m(1000, Lang.IT)))
         // joined into one list, as R33's (statement-close-joined)
         both(En.closeStatementBody(1, notes = 1), It.closeStatementBody(1, notes = 1))
-        // in Italian a bank account comes last, so its "conto bancario aggiunto: <nome>" ends the sentence
-        assertEquals("Your changes here will be lost: 1 row added by hand, Household account added as a bank account, €10.00 set aside as file incomplete.",
-            En.closeStatementBody(1, account = "Household account", incomplete = m(1000, Lang.EN)))
-        assertEquals("Le modifiche andranno perse: 1 riga aggiunta a mano, €10,00 esclusi come file incompleto, conto bancario aggiunto: Conto di casa.",
+        // in Italian a bank account comes last, so its "conto bancario aggiunto: <nome>" ends the sentence (statement-close-joined-account)
+        both(En.closeStatementBody(1, account = "Household account", incomplete = m(1000, Lang.EN)),
             It.closeStatementBody(1, account = "Conto di casa", incomplete = m(1000, Lang.IT)))
     }
 

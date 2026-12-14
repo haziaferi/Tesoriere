@@ -2111,6 +2111,14 @@ def statement_close_joined():
                                                       "Le modifiche andranno perse: 1 riga aggiunta a mano, 1 riga esclusa con una nota."))
 
 
+def statement_close_joined_account():
+    """I1: the joined list with a new bank account, over statement-file-incomplete: in English the account comes second
+    to last, in Italian last, so its "conto bancario aggiunto: <nome>" ends the sentence."""
+    return close_warning(statement_file_incomplete,
+                         t("Your changes here will be lost: 1 row added by hand, Household account added as a bank account, €10.00 set aside as file incomplete.",
+                           "Le modifiche andranno perse: 1 riga aggiunta a mano, €10,00 esclusi come file incompleto, conto bancario aggiunto: Conto di casa."))
+
+
 D_REC = lambda: record(4, 151.00, 40.00, 500.00, purpose="import/confirm-aside")
 N_REC = lambda: record(4, 58.20, 60.00, on=False, purpose="import/confirm-break")
 N_BESIDE = lambda rows_fn: (lambda p: statement_beside(rows_fn(), N_REC(), N_LINE())(p))
@@ -2355,6 +2363,7 @@ SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "statement-close-note": statement_close_note, "statement-close-account": statement_close_account,  # I1
            "statement-close-incomplete": statement_close_incomplete, "statement-close-notes": statement_close_notes,
            "statement-close-joined": statement_close_joined,  # I1's approved warnings
+           "statement-close-joined-account": statement_close_joined_account,
            # several rows at one break (owner, 2026-12-13): the first row typed over to -€6.00 (K1); what is left (L1, M1);
            # the next form prefilled with it; covered by two rows, or by one row and File incomplete for the rest
            "statement-missing-part": beside(lambda: add_row_form(-6.00, PARCHEGGIO[0], PARCHEGGIO[2], K_LEFT(10.00, 4.00)), B_OPEN),
