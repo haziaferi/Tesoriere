@@ -119,13 +119,6 @@ object En : Strings {
     override val statusMoneyIn = "Money in, to Savings, not income"
     override val statusRecordedAlready = "Recorded already: tick only to record it again"
     override fun statementLine(file: String, range: String, rows: Int) = "$file · $range · ${n(rows, "row", "rows")}"
-    override fun recordRows(n: Int, out: String?, inn: String?) =
-        "Record ${n(n, "row", "rows")}: " + listOfNotNull(out?.let { "$it out" }, inn?.let { "$it in" }).joinToString(", ")
-    override fun statementStrip(ticked: Int, pairs: Int, recorded: Int) = listOfNotNull(
-        "$ticked ticked".takeIf { ticked > 0 },
-        "${n(pairs, "pair", "pairs")} waiting for you".takeIf { pairs > 0 },
-        "$recorded recorded already".takeIf { recorded > 0 },
-    ).joinToString(" · ")
     override fun pairsWithReceipt(store: String, day: String, total: String) = "Pairs with the $store receipt of $day, $total"
     override fun difference(amount: String) = "Difference $amount"
     override fun suggestionLine(categories: List<String>) = "${categories.joinToString(", ")} · pairing records it now, as one payment"
@@ -149,6 +142,101 @@ object En : Strings {
         "Receipts from $from to $to whose total is within $within come first; any receipt can be picked."
     override fun pairWith(store: String, day: String) = "Pair with $store, $day"
     override fun toPairWith(text: String, day: String) = "To pair with $text, $day"
+    override val suggestedLoggedPayment = "Suggested payment, logged by you"
+    override fun loggedSuggestionLine(categories: List<String>) = "${categories.joinToString(", ")} · pairing makes them one payment"
+    override val loggedByYou = "Logged by you"
+    override val receiptsSection = "Receipts"
+    override val nearDayFirst = "Those near this row’s day come first; any of them can be picked."
+    override val statusLeftUnticked = "Left unticked"
+    override val statusSetAside = "Set aside"
+    override val statusSetAsideBefore = "Set aside before: tick to record it"
+    override val whyLeftOut = "Why is it left out?"
+    override val setAsideExplain = "A row set aside moves no money. Its reason is kept, and the row comes back set aside on a later statement."
+    override val reasonOwnAccounts = "Between my own accounts"
+    override val reasonOwnAccountsSub = "To or from another account of yours"
+    override val reasonNotMine = "Not mine"
+    override val reasonNotMineSub = "Someone else’s, on a shared account"
+    override val reasonCounted = "Already counted"
+    override val reasonCountedSub = "You recorded it another way"
+    override val reasonOther = "Other"
+    override val reasonOtherSub = "Anything else, with a note"
+    override val note = "Note"
+    override val noBalance = "This file gives no balance, so its rows are not checked against one."
+    override val balancesBreakHere = "The balances break here"
+    override fun breakLine(file: String, rows: String, wentOut: String?, cameIn: String?) =
+        "After this row the file says $file; its rows make $rows." + (wentOut?.let { " $it went out that the file does not list." } ?: "") +
+            (cameIn?.let { " $it came in that the file does not list." } ?: "")
+    override val addMissingRow = "Add the missing row"
+    override val setAsideIncomplete = "Set aside as file incomplete"
+    override fun breakNote(payee: String, amount: String) = "The balances break at $payee by $amount: add the missing row or set it aside first."
+    override fun missingHere(missing: String, left: String?, more: String?, moreOut: String?) = "$missing missing here" +
+        (left?.let { " · $it left to add" } ?: "") + (more?.let { " · $it more: add the money in next" } ?: "") +
+        (moreOut?.let { " · $it more: add the money out next" } ?: "")
+    override fun addedLeft(added: String, left: String?, more: String?, moreOut: String?) = "$added added by hand" +
+        (left?.let { " · $it left to add" } ?: "") + (more?.let { " · $it more than is missing: add the money that came in" } ?: "") +
+        (moreOut?.let { " · $it more than is missing: add the money that went out" } ?: "")
+    override val addAnotherRow = "Add another row"
+    override val leftToAdd = "Left to add"
+    override val moneyIn = "Money in"
+    override val differenceInFile = "Difference in the file"
+    override val addedByHand = "Added by hand"
+    override val statusAddedByHand = "Added by hand"
+    override val toRecordLower = "to record"
+    override fun missingAside(amount: String, note: String) = "$amount missing here, set aside as file incomplete: $note"
+    override fun whereBreaks(payee: String, day: String) = "Where the balances break, at $payee, $day"
+    override val day = "Day"
+    override val fileUnderTitle = "File under"
+    override val addedNote = "Marked as added by hand. When its bank row comes in a later statement, it is offered as its pair."
+    override val addThisRow = "Add this row"
+    override val fileIncomplete = "File incomplete"
+    override fun missingAt(amount: String, payee: String, day: String) = "$amount missing at $payee, $day"
+    override fun incompleteExplain(amount: String) = "The $amount is kept with this statement as missing from the file. It moves no money."
+    override val whichAccount = "Which bank account is this?"
+    override val whichAccountExplain = "The file gives balances but no account number. Files with the same columns will be matched to your answer."
+    override fun lastStatement(day: String, amount: String) = "Last statement to $day, $amount"
+    override val newBankAccount = "New bank account"
+    override val newAccountExplain = "Shown only in Tesoriere. Its closing balance is kept to check the next statement."
+    override val useThisName = "Use this name"
+    override val bankAccount = "Bank account:"
+    override fun betweenNote(account: String, day: String, kept: String, start: String, less: String?, more: String?) =
+        "The last statement of $account ended on $day at $kept; this one starts from $start" +
+            (more?.let { ", $it more. Money that came in between the two statements may explain it." }
+                ?: ((less?.let { ", $it less" } ?: "") + ". Payments you logged by hand may explain it."))
+    override val dismiss = "Dismiss"
+    override val moveIntoGoalSection = "Or move it into a goal, to spend later"
+    override fun goalHeld(amount: String) = "$amount held"
+    override val countsInNoSpending = "counts in no spending now"
+    override fun intoGoal(goal: String) = "Into $goal, to spend later"
+    override val movedIntoGoals = "Of it, moved into goals"
+    override val closeThisStatement = "Close this statement?"
+    override fun closeStatementBody(added: Int, notes: Int, account: String?, incomplete: String?): String {
+        val pieces = listOfNotNull(
+            "${n(added, "row", "rows")} added by hand".takeIf { added > 0 },
+            "${n(notes, "row", "rows")} set aside with a note".takeIf { notes > 0 },
+            account?.let { "$it added as a bank account" },
+            incomplete?.let { "$it set aside as file incomplete" },
+        )
+        val one = added + notes + (if (account != null) 1 else 0) + (if (incomplete != null) 1 else 0) == 1
+        return "${if (one) "Your change here will be lost" else "Your changes here will be lost"}: ${pieces.joinToString(", ")}."
+    }
+    override fun otherNote(note: String) = "Other: $note"
+    override val remove = "Remove"
+    override val moneySetAside = "Set aside"
+    override val setAsideBefore = "Set aside before"
+    override fun setAsideAmount(amount: String) = "Set aside $amount"
+    override fun rowsNeedReason(n: Int) =
+        "${n(n, "row", "rows")} left unticked ${if (n == 1) "needs" else "need"} a reason before this can be recorded."
+    override fun recordRows(n: Int, out: String?, inn: String?, aside: String?) =
+        "Record ${n(n, "row", "rows")}: " + listOfNotNull(out?.let { "$it out" }, inn?.let { "$it in" }, aside?.let { "$it set aside" }).joinToString(", ")
+    override fun statementStrip(ticked: Int, pairs: Int, recorded: Int, unticked: Int, aside: Int, asideMoney: String?, asideBefore: Int) = listOfNotNull(
+        "$ticked ticked".takeIf { ticked > 0 },
+        "${n(pairs, "pair", "pairs")} waiting for you".takeIf { pairs > 0 },
+        "$unticked left unticked".takeIf { unticked > 0 },
+        "$aside set aside".takeIf { aside > 0 },
+        asideMoney?.let { "$it set aside" },
+        "$asideBefore set aside before".takeIf { asideBefore > 0 },
+        "$recorded recorded already".takeIf { recorded > 0 },
+    ).joinToString(" · ")
 
     override val newPayment = "New payment"
     override val payment = "Payment"

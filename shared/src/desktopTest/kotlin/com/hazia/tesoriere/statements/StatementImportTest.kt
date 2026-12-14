@@ -72,7 +72,7 @@ class StatementImportTest {
         map { if (it.row.description == desc) it.copy(payoffAccountId = accountId) else it }
 
     private fun List<ReviewRow>.tick(desc: String, include: Boolean) =
-        map { if (it.row.description == desc) it.copy(include = include) else it }
+        map { if (it.row.description == desc) it.copy(include = include, setAside = if (include) null else LEFT) else it }
 
     /** The March statement filed as the plan's review figures: Groceries, a split pharmacy bill, a card payoff. */
     private fun marchFiled(d: ProfileData) = StatementImport.review(d, march(), clock.today)
@@ -236,7 +236,7 @@ class StatementImportTest {
     @Test fun `R108 a row filed under one category from a Goal teaches its payee too`() {
         val d = world()
         val review = StatementImport.review(d, march(), clock.today)
-            .map { if (it.row.amount < 0) it.copy(include = false) else it }
+            .map { if (it.row.amount < 0) it.copy(include = false, setAside = LEFT) else it }
             .tick("POS MERCATO VERDE 0412", true)
             .file("POS MERCATO VERDE 0412", "groc" to "12.40", source = PaymentSource.Goal("cash"))
         val after = StatementImport.confirm(d, review, clock, ids::next)
@@ -633,7 +633,7 @@ class StatementImportTest {
         val d = world()
         val review = StatementImport.review(d, march(), clock.today)
         assertFalse(StatementImport.canConfirm(d, review))
-        val unticked = review.map { if (it.row.amount < 0) it.copy(include = false) else it }
+        val unticked = review.map { if (it.row.amount < 0) it.copy(include = false, setAside = LEFT) else it }
         assertTrue(StatementImport.canConfirm(d, unticked))
         assertFalse(StatementImport.canConfirm(d, marchFiled(d).payoff("POS MERCATO VERDE 0412", "nowhere").map {
             if (it.row.description == "POS MERCATO VERDE 0412") it.copy(draft = null) else it
@@ -724,7 +724,7 @@ class StatementImportTest {
     @Test fun `R22 a -12_40 bank row charged to a card raises it to 312_40, counts in Groceries and leaves Savings`() {
         val d = world()
         val review = StatementImport.review(d, march(), clock.today)
-            .map { it.copy(include = false) }
+            .map { it.copy(include = false, setAside = LEFT) }
             .tick("POS MERCATO VERDE 0412", true)
             .file("POS MERCATO VERDE 0412", "groc" to "12.40", source = PaymentSource.Account("orbita"))
         val after = StatementImport.confirm(d, review, clock, ids::next)
@@ -882,7 +882,7 @@ class StatementImportTest {
         fun ticked(rows: List<ReviewRow>) = rows.map { it.copy(include = true, draft = StatementImport.draft(it.row, listOf(Part("groc", cents("4.50"))))) }
         val r1 = ticked(StatementImport.review(d, listOf(coffee(null), coffee(null)), clock.today))
         val r2 = StatementImport.review(d, listOf(coffee(null), coffee(null)), clock.today)
-        val a = StatementImport.confirm(d, ticked(r2).mapIndexed { i, r -> if (i == 0) r else r.copy(include = false) }, clock, ids::next)
+        val a = StatementImport.confirm(d, ticked(r2).mapIndexed { i, r -> if (i == 0) r else r.copy(include = false, setAside = LEFT) }, clock, ids::next)
         assertEquals(1, StatementImport.confirmSummary(a, r1).count)
         val b = StatementImport.confirm(a, r1, clock, ids::next)
         assertEquals(2, b.payments.size)

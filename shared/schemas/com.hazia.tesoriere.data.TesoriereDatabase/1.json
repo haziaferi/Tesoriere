@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "4a1bca041915337cc9161bf35456488c",
+    "identityHash": "ef67d4c5255d7384acfbfdb5903601d9",
     "entities": [
       {
         "tableName": "profiles",
@@ -453,7 +453,7 @@
       },
       {
         "tableName": "transactions",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `profileId` TEXT NOT NULL, `date` TEXT NOT NULL, `loggedAt` INTEGER NOT NULL, `payee` TEXT, `amount` INTEGER NOT NULL, `key` TEXT NOT NULL, `targetLabel` TEXT NOT NULL, `isIncome` INTEGER NOT NULL, `hoursWorked` REAL, `rate` INTEGER, `categoryId` TEXT, `accountPayoff` INTEGER NOT NULL, `groupId` TEXT, `share` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `profileId` TEXT NOT NULL, `date` TEXT NOT NULL, `loggedAt` INTEGER NOT NULL, `payee` TEXT, `amount` INTEGER NOT NULL, `key` TEXT NOT NULL, `targetLabel` TEXT NOT NULL, `isIncome` INTEGER NOT NULL, `hoursWorked` REAL, `rate` INTEGER, `categoryId` TEXT, `accountPayoff` INTEGER NOT NULL, `groupId` TEXT, `share` INTEGER NOT NULL, `addedFrom` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -539,6 +539,11 @@
             "columnName": "share",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "addedFrom",
+            "columnName": "addedFrom",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -779,7 +784,7 @@
       },
       {
         "tableName": "import_state",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`profileId` TEXT NOT NULL, `importedKeys` TEXT NOT NULL, `payeeRules` TEXT NOT NULL, `importReminderEnabled` INTEGER NOT NULL, `importReminderDay` INTEGER NOT NULL, `lastImportDate` TEXT, PRIMARY KEY(`profileId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`profileId` TEXT NOT NULL, `importedKeys` TEXT NOT NULL, `payeeRules` TEXT NOT NULL, `importReminderEnabled` INTEGER NOT NULL, `importReminderDay` INTEGER NOT NULL, `lastImportDate` TEXT, `setAside` TEXT NOT NULL, `accounts` TEXT NOT NULL, PRIMARY KEY(`profileId`))",
         "fields": [
           {
             "fieldPath": "profileId",
@@ -815,6 +820,18 @@
             "fieldPath": "lastImportDate",
             "columnName": "lastImportDate",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "setAside",
+            "columnName": "setAside",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accounts",
+            "columnName": "accounts",
+            "affinity": "TEXT",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -879,7 +896,7 @@
       },
       {
         "tableName": "payments",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `profileId` TEXT NOT NULL, `date` TEXT NOT NULL, `loggedAt` INTEGER NOT NULL, `total` INTEGER NOT NULL, `source` TEXT NOT NULL, `payee` TEXT, `parts` TEXT NOT NULL, `receiptId` TEXT, `receiptLines` TEXT NOT NULL, `bankKeys` TEXT, `fromSavings` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `profileId` TEXT NOT NULL, `date` TEXT NOT NULL, `loggedAt` INTEGER NOT NULL, `total` INTEGER NOT NULL, `source` TEXT NOT NULL, `payee` TEXT, `parts` TEXT NOT NULL, `receiptId` TEXT, `receiptLines` TEXT NOT NULL, `bankKeys` TEXT, `fromSavings` INTEGER NOT NULL, `byHand` INTEGER NOT NULL, `addedFrom` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -949,6 +966,17 @@
             "columnName": "fromSavings",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "byHand",
+            "columnName": "byHand",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "addedFrom",
+            "columnName": "addedFrom",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -1278,7 +1306,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4a1bca041915337cc9161bf35456488c')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ef67d4c5255d7384acfbfdb5903601d9')"
     ]
   }
 }

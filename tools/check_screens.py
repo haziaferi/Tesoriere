@@ -8,7 +8,8 @@ the phone's; and R14's not-stock score per screen, reported and never a gate. No
     python tools/check_screens.py RENDERS_DIR
     python tools/check_screens.py --selftest
 
-Per probe: look-alikes (borrowed_axes.look_alikes) and text contrast (text_contrast_fails), in every theme; targets
+Per probe: look-alikes (borrowed_axes.look_alikes) and text contrast (text_contrast_fails, on text in view only: none
+clipped away by an overflow ancestor or outside the viewport), in every theme; targets
 under 40 dp and the not-stock score, light theme only. Over each platform's probes (phone with phone, Windows with
 Windows, light theme only, as sizes do not change with the theme): size outliers (size_outliers). Prints one line per
 finding and one not-stock line per screen, then "look-alikes N, size outliers N, contrast fails N, targets under 40 dp
@@ -76,8 +77,14 @@ FIXTURES = {
              '<div data-ctx="c"><button data-purpose="tag/add" style="height:44px">Tag</button></div>',
     "clean": '<div data-ctx="bar"><button data-purpose="tag/add">Tag</button></div>'
              '<p>Fabric scissors</p>',
+    # pale text in a dark box that clips at 100 px: a line wholly below it is out of view and not measured
+    "clipped": '<div style="height:100px;overflow:hidden;background:#111;color:#eee">'
+               '<p style="margin:0;height:100px">In view</p><p style="margin:0">Scrolled away</p></div>',
+    # a dim line half in view is measured against the dark box behind its visible half, and fails there
+    "partly": '<div style="height:110px;overflow:hidden;background:#111;color:#eee">'
+              '<p style="margin:0;height:100px">In view</p><p style="margin:0;line-height:20px;color:#555">Half shown</p></div>',
 }
-EXPECTED = {"alike": (1, 0, 0, 0), "sizes": (0, 1, 0, 0), "clean": (0, 0, 0, 0)}
+EXPECTED = {"alike": (1, 0, 0, 0), "sizes": (0, 1, 0, 0), "clean": (0, 0, 0, 0), "clipped": (0, 0, 0, 0), "partly": (0, 0, 1, 0)}
 
 
 def selftest():

@@ -166,10 +166,10 @@ class StringsTest {
     @Test
     fun `strings of the statement's states, Pair by hand and the waiting receipt's review read as the fourth set of mockups`() {
         // a figure at zero left out (mockup `statement-paired`), and every count at zero but one (mockup `statement-nothing`)
-        both(En.recordRows(2, m(5100, Lang.EN), null), It.recordRows(2, m(5100, Lang.IT), null))
-        both(En.statementStrip(2, 0, 1), It.statementStrip(2, 0, 1))
+        both(En.recordRows(3, m(8920, Lang.EN), null), It.recordRows(3, m(8920, Lang.IT), null))
+        both(En.statementStrip(3, 0, 1), It.statementStrip(3, 0, 1))
         both(En.statementStrip(0, 0, 6), It.statementStrip(0, 0, 6))
-        both(En.statementStrip(3, 1, 1), It.statementStrip(3, 1, 1))
+        both(En.statementStrip(4, 1, 1), It.statementStrip(4, 1, 1))
         both(En.rowsNeedCategory(1), It.rowsNeedCategory(1))
         both(En.categoryDeletedSince(listOf("Household"), m(535, Lang.EN)), It.categoryDeletedSince(listOf("Casa"), m(535, Lang.IT)))
         both(En.pairByHandNote("6", "9 December", m(50, Lang.EN)), It.pairByHandNote("6", "9 dicembre", m(50, Lang.IT)))
@@ -292,6 +292,89 @@ class StringsTest {
         assertTrue(functions.size > 30, "found ${functions.size} functions")
         val untested = functions - tested
         assertTrue(untested.isEmpty(), "no line of StringsTest checks: $untested")
+    }
+
+    // SPEC:R07 SPEC:R16 SPEC:R153 SPEC:R154
+    @Test
+    fun `strings of the statement checks read as the fifth set of mockups`() {
+        both(En.loggedSuggestionLine(listOf("Eating out")), It.loggedSuggestionLine(listOf("Ristoranti")))
+        both(En.rowsNeedReason(1), It.rowsNeedReason(1))
+        both(En.setAsideAmount(m(50000, Lang.EN)), It.setAsideAmount(m(50000, Lang.IT)))
+        both(En.recordRows(4, m(15100, Lang.EN), m(4000, Lang.EN), m(50000, Lang.EN)), It.recordRows(4, m(15100, Lang.IT), m(4000, Lang.IT), m(50000, Lang.IT)))
+        both(En.recordRows(4, m(15100, Lang.EN), m(4000, Lang.EN), null), It.recordRows(4, m(15100, Lang.IT), m(4000, Lang.IT), null))
+        both(En.statementStrip(4, 0, 1, 0, 1, null, 0), It.statementStrip(4, 0, 1, 0, 1, null, 0))
+        both(En.statementStrip(4, 0, 1, 1, 0, null, 0), It.statementStrip(4, 0, 1, 1, 0, null, 0))
+        both(En.statementStrip(0, 0, 3, 0, 0, null, 1), It.statementStrip(0, 0, 3, 0, 0, null, 1))
+        both(En.statementStrip(4, 0, 1, 0, 0, m(1000, Lang.EN), 0), It.statementStrip(4, 0, 1, 0, 0, m(1000, Lang.IT), 0))
+        both(En.breakLine(m(93180, Lang.EN), m(94180, Lang.EN), m(1000, Lang.EN)), It.breakLine(m(93180, Lang.IT), m(94180, Lang.IT), m(1000, Lang.IT)))
+        both(En.breakNote("ATM MILANO", m(1000, Lang.EN)), It.breakNote("ATM MILANO", m(1000, Lang.IT)))
+        both(En.missingAside(m(1000, Lang.EN), "Export cut short"), It.missingAside(m(1000, Lang.IT), "Esportazione troncata"))
+        both(En.whereBreaks("ATM MILANO", "6 Nov"), It.whereBreaks("ATM MILANO", "6 nov"))
+        both(En.missingAt(m(1000, Lang.EN), "ATM MILANO", "6 Nov"), It.missingAt(m(1000, Lang.IT), "ATM MILANO", "6 nov"))
+        both(En.incompleteExplain(m(1000, Lang.EN)), It.incompleteExplain(m(1000, Lang.IT)))
+        both(En.goalHeld(m(40000, Lang.EN)), It.goalHeld(m(40000, Lang.IT)))
+        both(En.intoGoal("Cash"), It.intoGoal("Contanti"))
+        both(En.closeStatementBody(1), It.closeStatementBody(1))
+        both(En.lastStatement("30 Nov", m(240000, Lang.EN)), It.lastStatement("30 nov", m(240000, Lang.IT)))
+        both(En.betweenNote("Current account", "30 Nov", m(240000, Lang.EN), m(239000, Lang.EN), m(1000, Lang.EN)),
+            It.betweenNote("Conto corrente", "30 nov", m(240000, Lang.IT), m(239000, Lang.IT), m(1000, Lang.IT)))
+    }
+
+    // SPEC:R07 SPEC:R16 SPEC:R150 SPEC:R154
+    @Test
+    fun `strings of the owner's answers to the statement checks' open decisions read as their mockups`() {
+        // D: money in missing at a break; G1: a statement that starts higher
+        both(En.breakLine(m(95180, Lang.EN), m(94180, Lang.EN), null, m(1000, Lang.EN)), It.breakLine(m(95180, Lang.IT), m(94180, Lang.IT), null, m(1000, Lang.IT)))
+        both(En.betweenNote("Current account", "30 Nov", m(240000, Lang.EN), m(241000, Lang.EN), null, m(1000, Lang.EN)),
+            It.betweenNote("Conto corrente", "30 nov", m(240000, Lang.IT), m(241000, Lang.IT), null, m(1000, Lang.IT)))
+        // F1: the count forms for 2
+        both(En.statementStrip(3, 0, 1, 2, 2, null, 2), It.statementStrip(3, 0, 1, 2, 2, null, 2))
+        both(En.rowsNeedReason(2), It.rowsNeedReason(2))
+        both(En.closeStatementBody(2), It.closeStatementBody(2))
+        both(En.recordRows(3, m(2600, Lang.EN), null, m(22500, Lang.EN)), It.recordRows(3, m(2600, Lang.IT), null, m(22500, Lang.IT)))
+        // H1: Other with its note as typed
+        both(En.otherNote("Loan to my brother"), It.otherNote("Prestito a mio fratello"))
+        // I1: what Close would lose, as statement-close-note, -account, -notes and -incomplete draw it
+        both(En.closeStatementBody(0, notes = 1), It.closeStatementBody(0, notes = 1))
+        both(En.closeStatementBody(0, account = "Household account"), It.closeStatementBody(0, account = "Conto di casa"))
+        both(En.closeStatementBody(0, notes = 2), It.closeStatementBody(0, notes = 2))
+        both(En.closeStatementBody(0, incomplete = m(1000, Lang.EN)), It.closeStatementBody(0, incomplete = m(1000, Lang.IT)))
+        // joined into one list, as R33's (statement-close-joined)
+        both(En.closeStatementBody(1, notes = 1), It.closeStatementBody(1, notes = 1))
+        // in Italian a bank account comes last, so its "conto bancario aggiunto: <nome>" ends the sentence (statement-close-joined-account)
+        both(En.closeStatementBody(1, account = "Household account", incomplete = m(400, Lang.EN)),
+            It.closeStatementBody(1, account = "Conto di casa", incomplete = m(400, Lang.IT)))
+        // statement-close-notes' second note, its strip and Record
+        both(En.otherNote("Shared dinner"), It.otherNote("Cena condivisa"))
+        both(En.statementStrip(4, 0, 1, 0, 2, null, 0), It.statementStrip(4, 0, 1, 0, 2, null, 0))
+        both(En.recordRows(4, m(15100, Lang.EN), m(4000, Lang.EN), m(52500, Lang.EN)), It.recordRows(4, m(15100, Lang.IT), m(4000, Lang.IT), m(52500, Lang.IT)))
+    }
+
+    // SPEC:R07 SPEC:R16 SPEC:R152
+    @Test
+    fun `strings of several rows at one break read as their mockups`() {
+        // K1: the line under the amount, while part is left, once covered, and past the break
+        both(En.missingHere(m(1000, Lang.EN), left = m(400, Lang.EN)), It.missingHere(m(1000, Lang.IT), left = m(400, Lang.IT)))
+        both(En.missingHere(m(400, Lang.EN)), It.missingHere(m(400, Lang.IT)))
+        both(En.missingHere(m(1000, Lang.EN), more = m(4000, Lang.EN)), It.missingHere(m(1000, Lang.IT), more = m(4000, Lang.IT)))
+        both(En.missingHere(m(1000, Lang.EN), left = m(5000, Lang.EN)), It.missingHere(m(1000, Lang.IT), left = m(5000, Lang.IT)))
+        // L1: the box once a row is added; M1, its button; the summary's figure; O2, the switch
+        both(En.addedLeft(m(600, Lang.EN), left = m(400, Lang.EN)), It.addedLeft(m(600, Lang.IT), left = m(400, Lang.IT)))
+        both(En.addedLeft(m(5000, Lang.EN), more = m(4000, Lang.EN)), It.addedLeft(m(5000, Lang.IT), more = m(4000, Lang.IT)))
+        // past a break of money in, the money out comes next
+        both(En.missingHere(m(1000, Lang.EN), moreOut = m(4000, Lang.EN)), It.missingHere(m(1000, Lang.IT), moreOut = m(4000, Lang.IT)))
+        both(En.addedLeft(m(5000, Lang.EN), moreOut = m(4000, Lang.EN)), It.addedLeft(m(5000, Lang.IT), moreOut = m(4000, Lang.IT)))
+        both(En.addAnotherRow, It.addAnotherRow)
+        both(En.leftToAdd, It.leftToAdd)
+        both(En.moneyOut, It.moneyOut)
+        both(En.moneyIn, It.moneyIn)
+        // the approved patterns with what is left
+        both(En.breakNote("ATM MILANO", m(400, Lang.EN)), It.breakNote("ATM MILANO", m(400, Lang.IT)))
+        both(En.breakNote("ATM MILANO", m(4000, Lang.EN)), It.breakNote("ATM MILANO", m(4000, Lang.IT)))
+        both(En.missingAside(m(400, Lang.EN), "Export cut short"), It.missingAside(m(400, Lang.IT), "Esportazione troncata"))
+        both(En.missingAt(m(400, Lang.EN), "ATM MILANO", "6 Nov"), It.missingAt(m(400, Lang.IT), "ATM MILANO", "6 nov"))
+        both(En.incompleteExplain(m(400, Lang.EN)), It.incompleteExplain(m(400, Lang.IT)))
+        both(En.setAsideAmount(m(400, Lang.EN)), It.setAsideAmount(m(400, Lang.IT)))
     }
 
     // SPEC:R07

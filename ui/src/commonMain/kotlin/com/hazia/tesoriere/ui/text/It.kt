@@ -139,13 +139,6 @@ object It : Strings {
     override val statusMoneyIn = "Entrata nei Risparmi, non reddito"
     override val statusRecordedAlready = "Già registrato: spunta solo per registrarlo di nuovo"
     override fun statementLine(file: String, range: String, rows: Int) = "$file · $range · ${n(rows, "riga", "righe")}"
-    override fun recordRows(n: Int, out: String?, inn: String?) =
-        "Registra ${n(n, "riga", "righe")}: " + listOfNotNull(out?.let { "$it escono" }, inn?.let { "$it entrano" }).joinToString(", ")
-    override fun statementStrip(ticked: Int, pairs: Int, recorded: Int) = listOfNotNull(
-        n(ticked, "spuntata", "spuntate").takeIf { ticked > 0 },
-        "${n(pairs, "abbinamento", "abbinamenti")} in attesa".takeIf { pairs > 0 },
-        n(recorded, "già registrata", "già registrate").takeIf { recorded > 0 },
-    ).joinToString(" · ")
     override val statusPaired = "Abbinato: registrato come un solo pagamento"
     override val statusRecurring = "Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo"
     override val paired = "Abbinate"
@@ -172,6 +165,103 @@ object It : Strings {
     override fun difference(amount: String) = "Differenza $amount"
     override fun suggestionLine(categories: List<String>) =
         "${categories.joinToString(", ")} · abbinare lo registra subito, come un solo pagamento"
+    override val suggestedLoggedPayment = "Pagamento suggerito, inserito da te"
+    override fun loggedSuggestionLine(categories: List<String>) = "${categories.joinToString(", ")} · abbinarli ne fa un solo pagamento"
+    override val loggedByYou = "Inseriti da te"
+    override val receiptsSection = "Scontrini"
+    override val nearDayFirst = "Prima quelli vicini al giorno della riga; se ne può scegliere uno qualsiasi."
+    override val statusLeftUnticked = "Non spuntata"
+    override val statusSetAside = "Esclusa"
+    override val statusSetAsideBefore = "Esclusa in precedenza: spunta per registrarla"
+    override val whyLeftOut = "Perché resta fuori?"
+    override val setAsideExplain = "Una riga esclusa non sposta denaro. Il motivo viene conservato, e la riga torna esclusa in un estratto successivo."
+    override val reasonOwnAccounts = "Tra i miei conti"
+    override val reasonOwnAccountsSub = "Da o verso un altro tuo conto"
+    override val reasonNotMine = "Non è mia"
+    override val reasonNotMineSub = "Di un’altra persona, su un conto condiviso"
+    override val reasonCounted = "Già contata"
+    override val reasonCountedSub = "L’hai registrata in un altro modo"
+    override val reasonOther = "Altro"
+    override val reasonOtherSub = "Qualsiasi altra cosa, con una nota"
+    override val note = "Nota"
+    override val noBalance = "Questo file non dà saldi, quindi le righe non vengono controllate."
+    override val balancesBreakHere = "Qui i saldi non tornano"
+    override fun breakLine(file: String, rows: String, wentOut: String?, cameIn: String?) =
+        "Dopo questa riga il file dice $file; le sue righe fanno $rows." + (wentOut?.let { " Sono usciti $it che il file non elenca." } ?: "") +
+            (cameIn?.let { " Sono entrati $it che il file non elenca." } ?: "")
+    override val addMissingRow = "Aggiungi la riga mancante"
+    override val setAsideIncomplete = "Escludi come file incompleto"
+    override fun breakNote(payee: String, amount: String) =
+        "${a(payee).replaceFirstChar { it.uppercaseChar() }} i saldi non tornano per $amount: aggiungi la riga mancante o escludila prima."
+    override fun missingHere(missing: String, left: String?, more: String?, moreOut: String?) = "$missing mancanti qui" +
+        (left?.let { " · $it da aggiungere" } ?: "") + (more?.let { " · $it in più: aggiungi poi l’entrata" } ?: "") +
+        (moreOut?.let { " · $it in più: aggiungi poi l’uscita" } ?: "")
+    override fun addedLeft(added: String, left: String?, more: String?, moreOut: String?) = "$added aggiunti a mano" +
+        (left?.let { " · $it da aggiungere" } ?: "") + (more?.let { " · $it in più di quanto manca: aggiungi il denaro entrato" } ?: "") +
+        (moreOut?.let { " · $it in più di quanto manca: aggiungi il denaro uscito" } ?: "")
+    override val addAnotherRow = "Aggiungi un’altra riga"
+    override val leftToAdd = "Da aggiungere"
+    override val moneyIn = "In entrata"
+    override val differenceInFile = "Differenza nel file"
+    override val addedByHand = "Aggiunte a mano"
+    override val statusAddedByHand = "Aggiunta a mano"
+    override val toRecordLower = "da registrare"
+    override fun missingAside(amount: String, note: String) = "$amount mancanti qui, esclusi come file incompleto: $note"
+    override fun whereBreaks(payee: String, day: String) = "Dove i saldi non tornano, ${a(payee)}, $day"
+    override val day = "Giorno"
+    override val fileUnderTitle = "Archivia in"
+    override val addedNote = "Segnata come aggiunta a mano. Quando la sua riga bancaria arriva in un estratto successivo, viene proposta come abbinamento."
+    override val addThisRow = "Aggiungi questa riga"
+    override val fileIncomplete = "File incompleto"
+    override fun missingAt(amount: String, payee: String, day: String) = "$amount mancanti ${a(payee)}, $day"
+    override fun incompleteExplain(amount: String) = "I $amount restano con questo estratto come mancanti dal file. Non spostano denaro."
+    override val whichAccount = "Di quale conto bancario è?"
+    override val whichAccountExplain = "Il file dà i saldi ma nessun numero di conto. I file con le stesse colonne verranno abbinati alla tua risposta."
+    override fun lastStatement(day: String, amount: String) = "Ultimo estratto al $day, $amount"
+    override val newBankAccount = "Nuovo conto bancario"
+    override val newAccountExplain = "Si vede solo in Tesoriere. Il saldo finale viene conservato per controllare il prossimo estratto."
+    override val useThisName = "Usa questo nome"
+    override val bankAccount = "Conto bancario:"
+    override fun betweenNote(account: String, day: String, kept: String, start: String, less: String?, more: String?) =
+        "L’ultimo estratto di $account finiva il $day a $kept; questo parte da $start" +
+            (more?.let { ", $it in più. Il denaro entrato tra i due estratti può spiegarlo." }
+                ?: ((less?.let { ", $it in meno" } ?: "") + ". I pagamenti inseriti a mano possono spiegarlo."))
+    override val dismiss = "Ignora"
+    override val moveIntoGoalSection = "Oppure spostalo in un obiettivo, da spendere poi"
+    override fun goalHeld(amount: String) = "$amount messi da parte"
+    override val countsInNoSpending = "non contano nella spesa ora"
+    override fun intoGoal(goal: String) = "In $goal, da spendere poi"
+    override val movedIntoGoals = "Di cui spostati negli obiettivi"
+    override val closeThisStatement = "Chiudere questo estratto?"
+    override fun closeStatementBody(added: Int, notes: Int, account: String?, incomplete: String?): String {
+        // "conto bancario aggiunto: <nome>" agrees with a name of either gender, and comes last so its colon ends the list
+        val pieces = listOfNotNull(
+            "${n(added, "riga aggiunta", "righe aggiunte")} a mano".takeIf { added > 0 },
+            "${n(notes, "riga esclusa", "righe escluse")} con una nota".takeIf { notes > 0 },
+            incomplete?.let { "$it esclusi come file incompleto" },
+            account?.let { "conto bancario aggiunto: $it" },
+        )
+        val one = added + notes + (if (account != null) 1 else 0) + (if (incomplete != null) 1 else 0) == 1
+        return "${if (one) "La modifica andrà persa" else "Le modifiche andranno perse"}: ${pieces.joinToString(", ")}."
+    }
+    override fun otherNote(note: String) = "Altro: $note"
+    override val remove = "Rimuovi"
+    override val moneySetAside = "Escluse"
+    override val setAsideBefore = "Escluse in precedenza"
+    override fun setAsideAmount(amount: String) = "Escludi $amount"
+    override fun rowsNeedReason(n: Int) =
+        "${n(n, "riga non spuntata", "righe non spuntate")} ${if (n == 1) "ha" else "hanno"} bisogno di un motivo prima di registrare."
+    override fun recordRows(n: Int, out: String?, inn: String?, aside: String?) =
+        "Registra ${n(n, "riga", "righe")}: " + listOfNotNull(out?.let { "$it escono" }, inn?.let { "$it entrano" }, aside?.let { "$it esclusi" }).joinToString(", ")
+    override fun statementStrip(ticked: Int, pairs: Int, recorded: Int, unticked: Int, aside: Int, asideMoney: String?, asideBefore: Int) = listOfNotNull(
+        n(ticked, "spuntata", "spuntate").takeIf { ticked > 0 },
+        "${n(pairs, "abbinamento", "abbinamenti")} in attesa".takeIf { pairs > 0 },
+        n(unticked, "non spuntata", "non spuntate").takeIf { unticked > 0 },
+        n(aside, "esclusa", "escluse").takeIf { aside > 0 },
+        asideMoney?.let { "$it esclusi" },
+        n(asideBefore, "esclusa in precedenza", "escluse in precedenza").takeIf { asideBefore > 0 },
+        n(recorded, "già registrata", "già registrate").takeIf { recorded > 0 },
+    ).joinToString(" · ")
 
     override val newPayment = "Nuovo pagamento"
     override val payment = "Pagamento"

@@ -13,7 +13,8 @@ and local stylesheets are unchanged since its last render is skipped, so a stopp
 Markup the probe reads: data-purpose="<family>/<action>" on what the user acts on, data-row on list rows,
 data-ctx on regions (a bar, a dialog), class "list" on the scrolling list, role="button" (or checkbox, tab,
 switch, link) on anything tapped that is not a native control, and data-drawn on every drawn shape that carries the
-look (not the page itself).
+look (not the page itself). Each element also gets "clip", the viewport cut by every ancestor whose overflow is not
+visible, and, with text of its own, "tbox", the box of that text, so the contrast check measures only text in view.
 
 One browser stays open for the whole run (~/.claude/tools/headless_browser.py).
 """
@@ -30,6 +31,11 @@ PHONE, WINDOWS, WIDE = (412, 915), (1280, 800), (1920, 1080)
 
 PROBE = r"""(()=>{const out=[],rows=[...document.querySelectorAll('[data-row]')];
 const roles=['button','checkbox','tab','switch','link','menuitem','option'];
+const clip=el=>{let c=[0,0,innerWidth,innerHeight];for(let a=el.parentElement;a;a=a.parentElement){const s=getComputedStyle(a);
+ if(s.overflowX!=='visible'||s.overflowY!=='visible'){const q=a.getBoundingClientRect();c=[Math.max(c[0],q.left),Math.max(c[1],q.top),Math.min(c[2],q.right),Math.min(c[3],q.bottom)]}}return c};
+const tbox=el=>{let b=null;const rg=document.createRange();for(const n of el.childNodes){if(n.nodeType!==3||!n.textContent.trim())continue;
+ rg.selectNodeContents(n);const q=rg.getBoundingClientRect();if(q.width<=0||q.height<=0)continue;
+ b=b?[Math.min(b[0],q.left),Math.min(b[1],q.top),Math.max(b[2],q.right),Math.max(b[3],q.bottom)]:[q.left,q.top,q.right,q.bottom]}return b};
 for(const el of [document.body,...document.body.querySelectorAll('*')]){const r=el.getBoundingClientRect();if(r.width<1||r.height<1)continue;
  const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none')continue;
  const tag=el.tagName.toLowerCase(),cls=typeof el.className==='string'?el.className:'';
@@ -43,7 +49,7 @@ for(const el of [document.body,...document.body.querySelectorAll('*')]){const r=
   fs:parseFloat(cs.fontSize),fw:cs.fontWeight,lh:parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.2,
   color:cs.color,bg:cs.backgroundColor,bc:cs.borderTopColor,bw:parseFloat(cs.borderTopWidth),bs:cs.borderTopStyle,
   radius:cs.borderTopLeftRadius,row:row?rows.indexOf(row):-1,inList:!!el.closest('.list'),
-  ctx:cx?cx.dataset.ctx:'',words:undefined})}
+  ctx:cx?cx.dataset.ctx:'',words:undefined,clip:clip(el),tbox:own?tbox(el):null})}
 return {viewport:[innerWidth,innerHeight],elements:out}})()"""
 
 
@@ -67,6 +73,7 @@ def stylesheets(src, folder):
 def fingerprint(page):
     src = page.read_text(encoding="utf-8")
     h = hashlib.sha256(src.encode("utf-8"))
+    h.update(PROBE.encode("utf-8"))  # a changed probe renders every page again
     for css in sorted(stylesheets(src, page.parent)):
         h.update(css.read_bytes())
     return src, h.hexdigest()

@@ -118,6 +118,18 @@ data class Payment(
      * (SPEC R54). Kept so undoing, editing or removing it restores both exactly; 0 otherwise.
      */
     val fromSavings: Money = 0,
+    /**
+     * Logged by hand, not from a bank row nor a receipt (SPEC R152, R153): set on a row the file
+     * lacks, added in the import review, and on a payment logged by hand once paired with its bank
+     * row, so Unpair gives it back as it was logged (SPEC R128); false otherwise.
+     */
+    val byHand: Boolean = false,
+    /**
+     * On a row the file lacks, added where a statement's balances break (SPEC R152): the earliest
+     * day its bank row can be dated, the day of the row before the break, so that row, arriving
+     * later, is suggested as its pair from that day on (SPEC R153); null otherwise.
+     */
+    val addedFrom: LocalDate? = null,
 )
 
 /**

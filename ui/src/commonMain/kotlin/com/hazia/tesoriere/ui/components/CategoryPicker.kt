@@ -1,5 +1,6 @@
 package com.hazia.tesoriere.ui.components
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -31,6 +32,8 @@ fun CategoryPicker(
     width: Dp = 420.dp,
     title: CharSequence? = null,
     note: String? = null,
+    /** More choices after the categories, as the Goals a statement row can be moved into (SPEC R107; mockup `pick-target`). */
+    extra: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val s = LocalStrings.current
     PickerFrame(title ?: s.category, line, phone, onClose, width = width) {
@@ -39,5 +42,6 @@ fun CategoryPicker(
         choices.forEach { c ->
             PickRow(c.name, s.spentThisMonth(MoneyText.format(c.spent, lang), MoneyText.format(c.plan, lang)), c.id == current) { onPick(c.id) }
         }
+        extra?.invoke(this)
     }
 }

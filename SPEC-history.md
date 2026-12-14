@@ -461,3 +461,10 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-07 · R44 · changed · phase 2 install conditions (R156, R144, R130, R146); phase 2b defined · owner
 - 2026-12-10 · R16 · changed · Screen header: a name too long for one line is cut in the middle with …, so the header keeps its height · owner
 - 2026-12-11 · R141 · changed · a field that may hold nothing and cannot be read keeps its stored text on the next write unless the user set it · owner
+- 2026-12-12 · R16 · changed · Statement import: closing with typed work (a row added, a note, a bank account's name) warns first with R33's dialog · owner
+- 2026-12-13 · R150 · changed · rows of one day listed out of the order their balances follow break nothing when some order of that day chains them · owner
+- 2026-12-13 · R152 · changed · several rows at one break, each of either direction with an editable amount prefilled with what is left; File incomplete for the rest · owner
+- 2026-12-14 · R150 · changed · when no order of a day's rows chains every balance, the break shown is the one that lets the rest chain, else the day is checked as listed · owner
+- 2026-12-14 · R150 · changed · the order of one day's rows is searched for up to 12 rows of one day · owner
+- 2026-12-14 · R150 · changed · no row limit on a day's order; it ends where the next row starts, or at the last day's closing balance, when one does · owner
+- 2026-12-14 · R150 · changed · a day ends where the next day can start when it could start at several; with no closing line, the newest row's balance breaks a tie · owner

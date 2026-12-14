@@ -36,13 +36,16 @@ import com.hazia.tesoriere.ui.theme.TesoriereType
  * An amount typed with the number keyboard (SPEC R16 Typing an amount, R20): while it has the focus
  * it shows what is typed over an accent underline; otherwise the amount as money, read with
  * [StatementImport.amount], or what was typed when it is no amount. [large] is Add payment's
- * headline figure at its fixed size; otherwise a part's amount in a field.
+ * headline figure at its fixed size; otherwise a part's amount in a field. [sign], when not 0,
+ * shows the amount signed that way, as a row added at a break shows its direction (mockup `statement-missing-part`).
  */
 @Composable
-fun AmountEntry(text: String, lang: Lang, onText: (String) -> Unit, modifier: Modifier = Modifier, large: Boolean = false) {
+fun AmountEntry(text: String, lang: Lang, onText: (String) -> Unit, modifier: Modifier = Modifier, large: Boolean = false, sign: Int = 0) {
     val p = LocalPalette.current
     var focused by remember { mutableStateOf(false) }
-    val shown = if (focused) text else StatementImport.amount(text)?.let { MoneyText.format(it, lang) } ?: text
+    val shown = if (focused) text else StatementImport.amount(text)?.let {
+        if (sign == 0 || it == 0L) MoneyText.format(it, lang) else MoneyText.format(if (sign < 0) -kotlin.math.abs(it) else kotlin.math.abs(it), lang, signed = true)
+    } ?: text
     val style = (if (large) TesoriereType.figure else TesoriereType.body.copy(fontWeight = TesoriereType.strong.fontWeight))
         .copy(color = p.ink, textAlign = if (large) TextAlign.Start else TextAlign.End)
     val field: @Composable () -> Unit = {

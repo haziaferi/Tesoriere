@@ -82,8 +82,12 @@ import kotlin.math.abs
 /** One parsed statement row. [amount] is signed: negative is money out. */
 data class BankRow(val date: LocalDate, val amount: Money, val description: String, val fitid: String?)
 
-/** What the review thinks of a row (SPEC R107). PAIR: suggested as a receipt payment's pair (SPEC R37, R118). */
-enum class RowStatus { READY, INCOMING, DUPLICATE, RECURRING, PAIR }
+/**
+ * What the review thinks of a row (SPEC R107). PAIR: suggested as a receipt payment's pair, or a
+ * payment logged by hand's (SPEC R37, R118, R153); SET_ASIDE: set aside by an earlier review (SPEC R154).
+ */
+enum class RowStatus { READY, INCOMING, DUPLICATE, RECURRING, PAIR, SET_ASIDE }
+// PAIR on money in: the Savings row of money in added by hand at a break names it (SPEC R152, R153); [ReviewRow.pairPaymentId] holds that row's id
 
 /**
  * A row in the review: what the app thinks, and what the user starts with. A ticked outflow is
@@ -127,13 +131,36 @@ data class ReviewRow(
      * the keys since, restored from the Trash say, stands for one of them and records no row.
      */
     val unheldAtReview: Int = 0,
+    /**
+     * Why the row is left unticked (SPEC R154): the reason the user gave, or, on a `SET_ASIDE` row,
+     * the one an earlier review kept, which ticking it releases. Null while none is given.
+     */
+    val setAside: SetAside? = null,
+    /**
+     * A row the file lacks, added by hand at the break [addedAt] (SPEC R152), or, set aside as File
+     * incomplete, the difference itself (SPEC R154): it holds no bank keys, and its payment is marked
+     * as added by hand. Null for the file's own rows.
+     */
+    val addedAt: BreakId? = null,
+    /**
+     * On a row added by hand, the earliest day its bank row can be dated: the day of the row before
+     * the break (SPEC R152). Its record keeps it, so that bank row is suggested as its pair (SPEC R153).
+     */
+    val addedFrom: LocalDate? = null,
+    /**
+     * The Goal a ticked outflow is moved into, as cash drawn to spend later from it (SPEC R107, R54):
+     * its amount leaves Savings for the Goal as money put into a Goal does (SPEC R50), counting in no
+     * spent, with its keys kept. Null for a row filed or paid off as any other.
+     */
+    val intoGoalId: String? = null,
 )
 
 /**
- * What the review's Confirm names (SPEC R107): how many ticked rows it records, and the money out
- * and the money in apart, each a positive figure. How it reads is the design pass's (SPEC R16).
+ * What the review's Confirm names (SPEC R107): how many ticked rows it records, and the money out,
+ * the money in and the money set aside (SPEC R154) apart, each a positive figure. How it reads is
+ * the design pass's (SPEC R16).
  */
-data class ConfirmSummary(val count: Int, val moneyOut: Money, val moneyIn: Money)
+data class ConfirmSummary(val count: Int, val moneyOut: Money, val moneyIn: Money, val moneySetAside: Money = 0, val movedIntoGoals: Money = 0)
 
 object StatementImport {
 
@@ -312,30 +339,125 @@ object StatementImport {
     }
 
     /** CSV (SPEC R103, R105): no id, columns by header keyword, `;` where `,` is the decimal separator. */
-    fun parseCsv(text: String): List<BankRow> {
-        val lines = csvRecords(text)
-        if (lines.isEmpty()) return emptyList()
-        val delim = if (lines[0].count { it == ';' } > lines[0].count { it == ',' }) ';' else ','
-        val header = splitCsvLine(lines[0], delim).map { it.lowercase() }
+    fun parseCsv(text: String): List<BankRow> = csvStatement(text).rows
+
+    // a balance column's header words (SPEC R150), and the lines of an opening and a closing balance around the table
+    private val BALANCE_KEYS = listOf("saldo", "balance", "running balance", "kontostand", "solde")
+    private val OPENING_KEYS = listOf("saldo iniziale", "opening balance", "saldo di apertura", "anfangssaldo", "solde initial")
+    private val CLOSING_KEYS = listOf("saldo finale", "closing balance", "saldo contabile finale", "endsaldo", "solde final")
+    private val IBAN_LABEL = Regex("""\bIBAN\b[^A-Za-z0-9]*""", RegexOption.IGNORE_CASE)
+    private val IBAN_START = Regex("""^[A-Z]{2}\d{2}[A-Z0-9]*$""")
+
+    /**
+     * The IBAN a line names after its `IBAN` label (SPEC R151), spaces left out, or null. It is read
+     * in its own groups only: written whole, or in groups of up to four characters with single
+     * spaces between, so a word after it (a currency, "Intestato a") is never taken in. Of the
+     * readings, the longest that passes the IBAN check (ISO 13616, mod 97) is taken; with none that
+     * passes, the groups up to the first word of letters alone.
+     */
+    internal fun iban(line: String): String? {
+        val m = IBAN_LABEL.find(line) ?: return null
+        // the IBAN ends where a character other than a letter, a digit or a space does: a field's delimiter, say
+        val rest = line.substring(m.range.last + 1).takeWhile { it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' || it == ' ' }
+        val tokens = rest.trim().split(Regex(" +")).map { it.uppercase() }
+        val first = tokens.firstOrNull()?.takeIf { IBAN_START.matches(it) } ?: return null
+        if (first.length > 4) return first.takeIf { it.length in 15..34 }
+        val groups = mutableListOf(first)
+        for (t in tokens.drop(1)) {
+            if (t.length > 4 || !t.all { it in 'A'..'Z' || it in '0'..'9' } || groups.sumOf { it.length } + t.length > 34) break
+            groups += t
+        }
+        val readings = (groups.size downTo 1).map { groups.take(it).joinToString("") }.filter { it.length in 15..34 }
+        return readings.firstOrNull(::ibanChecks)
+            ?: groups.filterIndexed { i, _ -> i == 0 || groups.subList(1, i + 1).none { g -> g.all { it in 'A'..'Z' } } }
+                .joinToString("").takeIf { it.length in 15..34 }
+    }
+
+    /** The IBAN check (ISO 13616): its first four characters moved to the end, letters as 10 to 35, leave 1 when divided by 97. */
+    private fun ibanChecks(s: String): Boolean {
+        var rest = 0
+        for (c in s.substring(4) + s.substring(0, 4)) {
+            val v = if (c.isDigit()) c - '0' else c - 'A' + 10
+            rest = if (v >= 10) (rest * 100 + v) % 97 else (rest * 10 + v) % 97
+        }
+        return rest == 1
+    }
+
+    /** The columns of one header line, or null when it names no day and no amount (SPEC R105). */
+    private class Columns(val date: Int, val desc: Int, val debit: Int, val credit: Int, val amount: Int, val balance: Int)
+
+    private fun columns(line: String, delim: Char): Columns? {
+        val header = splitCsvLine(line, delim).map { it.lowercase() }
         val iDate = find(header, DATE_KEYS, emptySet())
         val iDesc = find(header, DESC_KEYS, setOf(iDate))
         // split columns first, so "Debit Amount" and "Credit Amount" are never taken as the signed amount
         val iDeb = find(header, DEBIT_KEYS, setOf(iDate, iDesc))
         val iCred = find(header, CREDIT_KEYS, setOf(iDate, iDesc, iDeb))
         val iAmt = find(header, AMOUNT_KEYS, setOf(iDate, iDesc, iDeb, iCred))
-        if (iDate < 0 || (iAmt < 0 && iDeb < 0 && iCred < 0)) return emptyList()
-        return lines.drop(1).mapNotNull { line ->
-            val c = splitCsvLine(line, delim)
-            val d = date(c.getOrNull(iDate)) ?: return@mapNotNull null
-            var amt = if (iAmt >= 0) amount(c.getOrNull(iAmt)) else null
-            if (amt == null && iDeb >= 0) amount(c.getOrNull(iDeb))?.takeIf { it != 0L }?.let { amt = -abs(it) }
-            if (amt == null && iCred >= 0) amount(c.getOrNull(iCred))?.takeIf { it != 0L }?.let { amt = abs(it) }
-            val a = amt ?: return@mapNotNull null
-            if (a == 0L) return@mapNotNull null
-            val desc = (if (iDesc >= 0) c.getOrNull(iDesc) else null)?.replace(Regex("\\s*\r?\n\\s*"), " ")
-            BankRow(d, a, desc?.ifEmpty { null } ?: StoredLabels.STATEMENT_ENTRY, null)
-        }
+        if (iDate < 0 || (iAmt < 0 && iDeb < 0 && iCred < 0)) return null
+        val iBal = find(header, BALANCE_KEYS, setOf(iDate, iDesc, iDeb, iCred, iAmt))
+        return Columns(iDate, iDesc, iDeb, iCred, iAmt, iBal)
     }
+
+    /** The amount a balance line gives: its last field that reads as one (SPEC R104). */
+    private fun lineAmount(fields: List<String>): Money? = fields.asReversed().firstNotNullOfOrNull { amount(it.takeIf { f -> f.isNotBlank() }) }
+
+    private fun startsWithAny(fields: List<String>, keys: List<String>): Boolean =
+        fields.firstOrNull { it.isNotBlank() }?.lowercase()?.let { f -> keys.any { f.startsWith(it) } } == true
+
+    /**
+     * A CSV statement (SPEC R103, R105, R150, R151): its header is the first line that names a day
+     * and an amount, so lines above it, an IBAN or an opening balance, are read for what they give;
+     * a balance column gives each row's balance, and an opening and a closing balance line, above
+     * or below the table, give the file's.
+     */
+    fun csvStatement(text: String): Statement {
+        val lines = csvRecords(text)
+        if (lines.isEmpty()) return Statement(emptyList())
+        fun delimOf(l: String) = if (l.count { it == ';' } > l.count { it == ',' }) ';' else ','
+        val at = lines.indices.firstOrNull { columns(lines[it], delimOf(lines[it])) != null } ?: return Statement(emptyList())
+        val delim = delimOf(lines[at])
+        val col = columns(lines[at], delim)!!
+        val rows = ArrayList<BankRow>()
+        val column = ArrayList<Money?>()
+        var opening: Money? = null
+        var closing: Money? = null
+        var account: String? = null
+        for ((i, line) in lines.withIndex()) {
+            if (i == at) continue
+            val c = splitCsvLine(line, delim)
+            if (account == null && i < at) account = iban(line)
+            if (startsWithAny(c, OPENING_KEYS)) { opening = lineAmount(c.drop(1)); continue }
+            if (startsWithAny(c, CLOSING_KEYS)) { closing = lineAmount(c.drop(1)); continue }
+            if (i < at) continue
+            val d = date(c.getOrNull(col.date)) ?: continue
+            var amt = if (col.amount >= 0) amount(c.getOrNull(col.amount)) else null
+            if (amt == null && col.debit >= 0) amount(c.getOrNull(col.debit))?.takeIf { it != 0L }?.let { amt = -abs(it) }
+            if (amt == null && col.credit >= 0) amount(c.getOrNull(col.credit))?.takeIf { it != 0L }?.let { amt = abs(it) }
+            val a = amt ?: continue
+            if (a == 0L) continue
+            val desc = (if (col.desc >= 0) c.getOrNull(col.desc) else null)?.replace(Regex("\\s*\r?\n\\s*"), " ")
+            rows += BankRow(d, a, desc?.ifEmpty { null } ?: StoredLabels.STATEMENT_ENTRY, null)
+            column += if (col.balance >= 0) amount(c.getOrNull(col.balance)) else null
+        }
+        val balances = StatementBalances(opening, closing, null, column.takeIf { col.balance >= 0 })
+        return Statement(rows, balances.takeIf { it.opening != null || it.closing != null || it.column != null }, account, lines[at].trim())
+    }
+
+    /** An OFX statement (SPEC R103, R150, R151): its rows, its `ACCTID`, and its `LEDGERBAL` with the day `DTASOF` gives. */
+    fun ofxStatement(text: String): Statement {
+        fun tag(b: String, t: String) = Regex("<$t>([^<\r\n]*)", RegexOption.IGNORE_CASE).find(b)?.groupValues?.get(1)?.trim()?.ifEmpty { null }
+        val ledger = Regex("<LEDGERBAL>[\\s\\S]*?(</LEDGERBAL>|(?=<AVAILBAL>)|$)", RegexOption.IGNORE_CASE).find(text)?.value
+        val closing = ledger?.let { amount(tag(it, "BALAMT")) }
+        val day = ledger?.let { tag(it, "DTASOF") }?.take(8)?.takeIf { it.length == 8 }?.let {
+            runCatching { LocalDate(it.substring(0, 4).toInt(), it.substring(4, 6).toInt(), it.substring(6, 8).toInt()) }.getOrNull()
+        }
+        return Statement(parseOfx(text), closing?.let { StatementBalances(closing = it, closingDay = day) }, tag(text, "ACCTID"))
+    }
+
+    /** A statement of either format, OFX when the text holds `<OFX>` (SPEC R103). */
+    fun statement(text: String): Statement =
+        if (Regex("<OFX>", RegexOption.IGNORE_CASE).containsMatchIn(text)) ofxStatement(text) else csvStatement(text)
 
     /** Spaces, tabs, non-breaking and other Unicode spaces, in runs. */
     private val SPACING = Regex("[\\s\\u00A0\\u2007\\u202F]+")
@@ -580,15 +702,20 @@ object StatementImport {
             Recurring.dueDatesBetween(e, from, to).any { due -> -r.amount == e.amount || held(due) } ||
                 rows.map { it.date }.filter { it >= from && it <= to }.distinct().any { held(it) }
         }
-        // money out not recorded yet may be a receipt payment's pair (SPEC R118)
-        val pairs = Pairing.suggest(d, rows, rows.indices.filterTo(HashSet()) { i -> rows[i].amount < 0 && i !in recorded })
-        return rows.mapIndexed { i, r ->
+        val aside = setAsideRows(d, rowKeys, recorded)
+        // money out not recorded yet nor set aside may be a receipt payment's pair (SPEC R118, R153)
+        val pairs = Pairing.suggest(d, rows, rows.indices.filterTo(HashSet()) { i -> rows[i].amount < 0 && i !in recorded && i !in aside }) +
+            // money in not recorded yet may be the bank row of money in added by hand at a break (SPEC R152, R153)
+            Pairing.suggestAddedIn(d, rows, rows.indices.filterTo(HashSet()) { i -> rows[i].amount > 0 && i !in recorded && i !in aside })
+        val built = rows.mapIndexed { i, r ->
             val keys = rowKeys[i]
             val payee = normalisePayee(r.description)
             val pw = words(payee)
             val status = when {
                 i in recorded -> RowStatus.DUPLICATE
-                r.amount > 0 -> RowStatus.INCOMING
+                // set aside by an earlier review: counted as recorded, and arriving set aside (SPEC R26, R154)
+                i in aside -> RowStatus.SET_ASIDE
+                r.amount > 0 -> if (i in pairs) RowStatus.PAIR else RowStatus.INCOMING
                 i in pairs -> RowStatus.PAIR
                 named(r, pw) -> RowStatus.RECURRING
                 // a bank seldom writes the expense's name: its amount within 3 days of a due date finds it too
@@ -607,8 +734,57 @@ object StatementImport {
                 include = status == RowStatus.READY || status == RowStatus.INCOMING,
                 draft = rule?.let { draft(r, listOf(Part(it, -r.amount))) },
                 payoffAccountId = null, pairPaymentId = pairs[i], heldAtReview = heldBy(keys), unheldAtReview = unheld(keys),
+                setAside = aside[i]?.let { SetAside(it.reason, it.note) },
             )
-        }.sortedByDescending { it.row.date }
+        }
+        return reviewOrder(rows).map { built[it] }
+    }
+
+    /**
+     * The order [review] gives the rows of a statement, as their places in [rows]: the newest day
+     * first, one day's rows as the file lists them. A break's row ([BreakId.index]) is found in the
+     * review through it.
+     */
+    fun reviewOrder(rows: List<BankRow>): List<Int> = rows.indices.sortedByDescending { rows[it].date }
+
+    /**
+     * The rows of a statement an earlier review set aside (SPEC R154, R26), indices into [rowKeys] to
+     * what was kept: each kept row taken once, by [sameRow], in the statement's order, among the rows
+     * not recorded already, so of two equal rows with one set aside the other arrives as new.
+     */
+    private fun setAsideRows(d: ProfileData, rowKeys: List<BankKeys>, recorded: Set<Int>): Map<Int, KeptSetAside> {
+        val open = d.importState.setAside.filter { it.keys != null }.toMutableList()
+        val out = HashMap<Int, KeptSetAside>()
+        for (i in rowKeys.indices) {
+            if (i in recorded) continue
+            val e = open.firstOrNull { sameRow(it.keys!!, rowKeys[i]) } ?: continue
+            open.remove(e)
+            out[i] = e
+        }
+        return out
+    }
+
+    /** Whether row [r], left unticked, is set aside and so needs a reason (SPEC R107, R154): a row to record or of money in, a suggestion turned down, or one set aside before. */
+    private fun asideable(r: ReviewRow): Boolean = !r.include && r.pairPaymentId == null &&
+        r.status in setOf(RowStatus.READY, RowStatus.INCOMING, RowStatus.PAIR, RowStatus.SET_ASIDE)
+
+    /**
+     * How many rows of [rows] are left unticked with no reason, or with Other and no note, which
+     * keeps Confirm off (SPEC R107, R154). A recurring expense's row, one recorded already and a
+     * suggested pair need none.
+     */
+    fun rowsNeedingReason(rows: List<ReviewRow>): Int = rows.count { asideable(it) && it.setAside?.complete != true }
+
+    /**
+     * Whether a `SET_ASIDE` row left unticked carries a reason, or a note, other than the one an
+     * earlier review kept for it (SPEC R154): Confirm keeps the new one, so a review that changes only
+     * that has something to record.
+     */
+    fun reasonsChanged(d: ProfileData, rows: List<ReviewRow>): Boolean = rows.any { rr ->
+        val a = rr.setAside
+        rr.status == RowStatus.SET_ASIDE && !rr.include && a != null && a.complete &&
+            d.importState.setAside.firstOrNull { e -> e.keys?.let { sameRow(it, rr.keys) } == true }
+                ?.let { it.reason != a.reason || (it.note ?: "") != (a.note?.trim() ?: "") } == true
     }
 
     /** The payment a filed outflow records: the draft with the bank row's own day and amount. */
@@ -621,7 +797,30 @@ object StatementImport {
      * payment whose parts add up, sent into no Goal (SPEC R21). A Goal short of a row is no reason
      * to refuse: Savings pays the rest, after the warning of [rowNotices] (SPEC R54).
      */
-    fun canConfirm(d: ProfileData, rows: List<ReviewRow>): Boolean = walk(d, rows).first
+    fun canConfirm(d: ProfileData, rows: List<ReviewRow>, breaks: List<BalanceBreak> = emptyList()): Boolean =
+        rowsNeedingReason(rows) == 0 && Balances.accounted(breaks, rows) && walk(d, rows).first
+
+    /**
+     * A row the file lacks (SPEC R152), at the break [at]: ticked, filed as any row, with no bank
+     * keys of its own (an empty pair stands for none), and no reason needed while ticked. [from] is
+     * the break's earliest day ([BalanceBreak.from]), kept with its record. Money in goes to
+     * Savings, or into a Goal, as any row of money in filed nowhere: never as a refund (SPEC R107).
+     */
+    fun addedRow(at: BreakId, day: LocalDate, amount: Money, payee: String, from: LocalDate): ReviewRow {
+        val row = BankRow(day, amount, payee, null)
+        return ReviewRow(row, BankKeys(null, ""), payee, if (amount > 0) RowStatus.INCOMING else RowStatus.READY, true, null, null, null,
+            addedAt = at, addedFrom = minOf(from, day))
+    }
+
+    /**
+     * What is left at [br] set aside as File incomplete, with [note] (SPEC R150, R152, R154): a row of
+     * the money still missing once the rows added there by hand among [rows] are counted, of either
+     * sign, unticked; a File incomplete among them is not counted, as this one takes its place.
+     */
+    fun fileIncomplete(br: BalanceBreak, note: String, rows: List<ReviewRow> = emptyList()): ReviewRow {
+        val left = Balances.left(br, rows.filter { it.include })
+        return addedRow(br.id, br.row.date, left, StoredLabels.STATEMENT_ENTRY, br.from).copy(include = false, setAside = SetAside(SetAsideReason.FILE_INCOMPLETE, note))
+    }
 
     /**
      * The warning code of each row, in the order given, or null: the payment editor's warning
@@ -635,7 +834,7 @@ object StatementImport {
     /** Checks the rows by recording them on a copy, as [confirm] does, with a fixed clock and throwaway ids; the copy is dropped. */
     private fun walk(d: ProfileData, rows: List<ReviewRow>): Pair<Boolean, List<PaymentNotice?>> {
         var n = 0
-        val run = run(d, rows, SIMULATION_CLOCK) { "check-${++n}" }
+        val run = run(d, rows, SIMULATION_CLOCK, { "check-${++n}" })
         return run.ok to run.notices
     }
 
@@ -662,7 +861,7 @@ object StatementImport {
      * [rowNotices] only the verdict and the notices, so the three never disagree. A row that
      * cannot be recorded is skipped and the run marked not ok.
      */
-    private fun run(d: ProfileData, rows: List<ReviewRow>, clock: Clock, ids: () -> String): Run {
+    private fun run(d: ProfileData, rows: List<ReviewRow>, clock: Clock, ids: () -> String, account: String? = null): Run {
         var next = d
         var ok = true
         val notices = MutableList<PaymentNotice?>(rows.size) { null }
@@ -682,9 +881,24 @@ object StatementImport {
             fun pay(dr: PaymentDraft): ProfileData {
                 val id = ids()
                 val written = Payments.record(next, dr, clock, id)
-                return written.copy(payments = written.payments.map { if (it.id == id) it.copy(bankKeys = rr.keys) else it })
+                // a row added by hand holds no bank keys and is marked so (SPEC R152)
+                val added = rr.addedAt != null
+                return written.copy(payments = written.payments.map {
+                    if (it.id != id) it else if (added) it.copy(bankKeys = null, byHand = true, addedFrom = rr.addedFrom ?: r.date) else it.copy(bankKeys = rr.keys)
+                })
             }
             val written: ProfileData? = when {
+                // money in is never moved into a Goal as cash (SPEC R107)
+                r.amount > 0 && rr.intoGoalId != null -> null
+                // money in added by hand goes to Savings, or on into its Goal, never as a refund under a category; its
+                // Savings row keeps the break's earliest day, so its bank row is suggested as its pair (SPEC R107, R152, R153)
+                r.amount > 0 && rr.addedAt != null -> {
+                    val txId = ids()
+                    val saved = Writes.savingsQuickAdd(next, amt, r.description, false, clock, txId, r.date)
+                    val marked = saved.copy(transactions = saved.transactions.map { if (it.id == txId) it.copy(addedFrom = rr.addedFrom ?: r.date) else it })
+                    val goal = rr.incomingGoalId?.takeIf { id -> marked.goals.any { it.id == id } }
+                    if (goal == null) marked else Writes.goalQuickAdd(marked, goal, amt, r.description, clock, ids(), r.date)
+                }
                 // a refund: a payment of minus the row's amount, with its keys; it teaches no rule (SPEC R21, R107, R108)
                 r.amount > 0 && draft != null ->
                     if (rr.incomingGoalId != null || payoff != null || !Payments.canSave(next, draft)) null else {
@@ -699,6 +913,9 @@ object StatementImport {
                     if (goal == null) saved else Writes.goalQuickAdd(saved, goal, amt, r.description, clock, ids(), r.date)
                 }
                 rr.incomingGoalId != null -> null
+                // an outflow moved into a Goal that exists: Savings to the Goal, in no spent (SPEC R107, R50, R54)
+                rr.intoGoalId != null -> if (draft != null || payoff != null || next.goals.none { it.id == rr.intoGoalId }) null
+                    else Writes.goalQuickAdd(next, rr.intoGoalId, amt, r.description, clock, ids(), r.date)
                 payoff != null && draft == null -> {
                     val acct = next.accounts.firstOrNull { it.id == payoff }
                     // R89's default: a linked Account's sweep already took the money from Savings
@@ -725,11 +942,38 @@ object StatementImport {
             }
             if (written == null) { ok = false; continue }
             next = written
-            // every recorded row kept once, so twins are counted (SPEC R26)
-            keys.addAll(withRow(emptyList(), rr.keys))
+            // every recorded row kept once, so twins are counted (SPEC R26); a row added by hand has none (SPEC R152)
+            if (rr.addedAt == null) keys.addAll(withRow(emptyList(), rr.keys))
         }
-        val state = next.copy(importState = next.importState.copy(importedKeys = keys, payeeRules = rules, lastImportDate = clock.today()))
+        val aside = keptSetAside(d.importState.setAside, rows, since, account)
+        val state = next.copy(importState = next.importState.copy(importedKeys = keys, payeeRules = rules, lastImportDate = clock.today(), setAside = aside))
         return Run(ok, notices, state)
+    }
+
+    /**
+     * The set-asides kept after Confirm (SPEC R154): [kept] less those of the `SET_ASIDE` rows ticked,
+     * whose reason is released as they are recorded, with a reason changed in the review kept in its
+     * place, and with each row newly left unticked with a reason added; a File incomplete difference
+     * is kept with the statement's bank [account]. A row recorded since the review was built
+     * ([since]) is left out.
+     */
+    private fun keptSetAside(kept: List<KeptSetAside>, rows: List<ReviewRow>, since: Set<Int>, account: String?): List<KeptSetAside> {
+        val out = kept.toMutableList()
+        for ((i, rr) in rows.withIndex()) {
+            if (rr.status != RowStatus.SET_ASIDE || i in since) continue
+            val at = out.indexOfFirst { e -> e.keys?.let { sameRow(it, rr.keys) } == true }
+            if (at < 0) continue
+            val a = rr.setAside
+            if (rr.include || a == null) out.removeAt(at) else out[at] = out[at].copy(reason = a.reason, note = a.note?.trim())
+        }
+        for ((i, rr) in rows.withIndex()) {
+            if (rr.status == RowStatus.SET_ASIDE || i in since || !asideable(rr)) continue
+            val a = rr.setAside ?: continue
+            // a File incomplete difference has no keys: its day and amount are kept (SPEC R154)
+            out += if (rr.addedAt != null) KeptSetAside(null, a.reason, a.note?.trim()?.ifEmpty { null }, account = account, day = rr.row.date, amount = rr.row.amount)
+            else KeptSetAside(keys = rr.keys, reason = a.reason, note = a.note?.trim()?.ifEmpty { null })
+        }
+        return out
     }
 
     /**
@@ -786,7 +1030,7 @@ object StatementImport {
             // names it: it took the row the user ticked, which Confirm would otherwise record a second
             // time (SPEC R118, R119); any other payment, a twin recorded by another review's Confirm
             // say, takes an unticked row first, as recordedSince does, the ticked one left to record
-            val tickedFirst = p.receiptId != null
+            val tickedFirst = p.receiptId != null || p.byHand
             val open = same.filter { it !in taken }.sortedBy { if (rows[it].include == tickedFirst) 0 else 1 }
             val pick = open.firstOrNull { rows[it].pairPaymentId == p.id } ?: open.firstOrNull { rows[it].keys == held } ?: open.firstOrNull() ?: continue
             taken += pick
@@ -822,10 +1066,14 @@ object StatementImport {
     fun confirmSummary(d: ProfileData, rows: List<ReviewRow>): ConfirmSummary {
         val since = recordedSince(d, rows)
         val ticked = rows.filterIndexed { i, it -> it.include && it.pairPaymentId == null && i !in since }
+        // set aside in this review: a row set aside before and left so counts nowhere this time (SPEC R154)
+        val aside = rows.filterIndexed { i, it -> i !in since && it.status != RowStatus.SET_ASIDE && asideable(it) && it.setAside != null }
         return ConfirmSummary(
             count = ticked.size,
             moneyOut = ticked.filter { it.row.amount < 0 }.sumOf { -it.row.amount },
             moneyIn = ticked.filter { it.row.amount > 0 }.sumOf { it.row.amount },
+            moneySetAside = aside.sumOf { abs(it.row.amount) },
+            movedIntoGoals = ticked.filter { it.row.amount < 0 && it.intoGoalId != null }.sumOf { -it.row.amount },
         )
     }
 
@@ -838,9 +1086,17 @@ object StatementImport {
      * recorded oldest first, one day's in the review's order (SPEC R107). While [canConfirm] is
      * off, [d] comes back unchanged, as it does should a row then fail to record: all or nothing.
      */
-    fun confirm(d: ProfileData, rows: List<ReviewRow>, clock: Clock, ids: () -> String): ProfileData {
-        if (!canConfirm(d, rows)) return d
-        val run = run(d, rows, clock, ids)
-        return if (run.ok) run.state else d
+    fun confirm(d: ProfileData, rows: List<ReviewRow>, clock: Clock, ids: () -> String): ProfileData = confirm(d, rows, clock, ids, emptyList(), null, null)
+
+    /** [confirm] of a statement that gives balances: on only once its [breaks] are accounted for, keeping its closing balance for [account] (SPEC R150, R151). */
+    fun confirm(
+        d: ProfileData, rows: List<ReviewRow>, clock: Clock, ids: () -> String,
+        breaks: List<BalanceBreak>, statement: Statement?, account: String?,
+    ): ProfileData {
+        if (!canConfirm(d, rows, breaks)) return d
+        val run = run(d, rows, clock, ids, account)
+        if (!run.ok) return d
+        // the statement's closing balance kept for its account, when it is the latest (SPEC R150, R151)
+        return if (statement != null) Balances.keep(run.state, statement, account) else run.state
     }
 }

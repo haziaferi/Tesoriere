@@ -82,10 +82,13 @@ class StatementImportScreenTest {
 
     private fun t(lang: Lang, en: String, it: String) = if (lang == Lang.EN) en else it
 
-    /** The mockups' Profile with an Esselunga receipt of 38.60 waiting for its row, and the rent's row recorded already. */
+    /**
+     * The mockups' Profile with an Esselunga receipt of 38.60 waiting for its row, and the rent's row recorded already;
+     * the fourth set's mockups draw no payment logged by hand, which R153 would suggest as a row's pair (Farmacia's 12.00 of 6 December).
+     */
     private fun profile(lang: Lang, store: String = "Esselunga"): ProfileData = MockupData.profile.withNames(lang).let { d ->
         d.copy(
-            payments = d.payments + MockupData.pay("esse-r", LocalDate(2026, 12, 9), "38.60", store, Part("groceries", cents("38.60")), receipt = "r-9"),
+            payments = d.payments.filter { it.receiptId != null || it.bankKeys != null } + MockupData.pay("esse-r", LocalDate(2026, 12, 9), "38.60", store, Part("groceries", cents("38.60")), receipt = "r-9"),
             importState = d.importState.copy(importedKeys = listOf("syn:2026-12-01|-650.00|affitto dicembre")),
             receiptSettings = ReceiptSettings(d.profileId, "folder-1"),
         )
@@ -117,8 +120,9 @@ class StatementImportScreenTest {
         }
 
     @Composable
-    private fun Import(lang: Lang, phone: Boolean, screen: (StatementModel) -> Screen = { Screen.StatementImport }, filed: Boolean = true, text: String = csv, name: String = "movimenti-dicembre.csv", store: String = "Esselunga") {
-        val d = remember(lang) { profile(lang, store) }
+    private fun Import(lang: Lang, phone: Boolean, screen: (StatementModel) -> Screen = { Screen.StatementImport }, filed: Boolean = true, text: String = csv, name: String = "movimenti-dicembre.csv", store: String = "Esselunga",
+                       data: ((Lang) -> ProfileData)? = null) {
+        val d = remember(lang) { data?.invoke(lang) ?: profile(lang, store) }
         val m = remember(lang, filed, text) { statement(d, lang, text, name, filed) }
         StatementScreens(m, d, emptyMap(), screen(m), today, phone, lang, go = {}, back = {}, nav = PlaceNav.NONE,
             behind = { PcFrame("x", null, {}, Place.THIS_MONTH, {}, {}) {} }, pickAnother = {}, openWaiting = { _, _ -> }, waiting = listOf(farmacia(lang)))
@@ -138,6 +142,35 @@ class StatementImportScreenTest {
                 "10 dic · Abbinamento: archivia la differenza per registrarlo", "Si abbina allo scontrino Esselunga del 9 dic, €38,60", "Differenza −€0,40",
                 "Archivia in…", "Registra 3 righe: €51,00 escono, €40,00 entrano", "Chiudi")
         }) { phone, lang -> Import(lang, phone) }
+
+    /**
+     * The mockups' Profile as it is, its payments logged by hand left in (no filter): the path a real Profile takes,
+     * where Farmacia Centrale's 12.00 of 6 December, logged by hand under Health, meets the 9 Dec row (SPEC R153).
+     */
+    private fun unfiltered(lang: Lang): ProfileData = MockupData.profile.withNames(lang).let { d ->
+        d.copy(
+            payments = d.payments + MockupData.pay("esse-r", LocalDate(2026, 12, 9), "38.60", "Esselunga", Part("groceries", cents("38.60")), receipt = "r-9"),
+            importState = d.importState.copy(importedKeys = listOf("syn:2026-12-01|-650.00|affitto dicembre")),
+            receiptSettings = ReceiptSettings(d.profileId, "folder-1"),
+        )
+    }
+
+    // SPEC:R16 SPEC:R153
+    @Test
+    fun `with the payments logged by hand left in, Farmacia's 12_00 of 6 December is suggested as the 9 Dec row's pair`() {
+        val m = statement(unfiltered(Lang.EN), Lang.EN, filed = false)
+        val r = m.view()!!.rows.single { it.row.description == "FARMACIA CENTRALE" }
+        assertEquals(com.hazia.tesoriere.ui.state.RowLook.PAIR_SUGGESTED, r.look)
+        assertEquals("farm", r.box!!.paymentId)
+        assertTrue(r.box!!.logged, "logged by hand, not a receipt's payment")
+        assertTrue(r.box!!.canPair)
+        // ATM's 41.00 meets no row of 39.00
+        assertNull(m.view()!!.rows.single { it.row.description == "ATM MILANO" }.box)
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            if (lang == Lang.EN) listOf("9 Dec · Pair suggested", "Suggested payment, logged by you", "Farmacia Centrale, 6 Dec", "Health · pairing makes them one payment")
+            else listOf("9 dic · Abbinamento suggerito", "Pagamento suggerito, inserito da te", "Farmacia Centrale, 6 dic", "Salute · abbinarli ne fa un solo pagamento")
+        }) { phone, lang -> Import(lang, phone, filed = false, data = ::unfiltered) }
+    }
 
     // SPEC:R16 SPEC:R107
     @Test

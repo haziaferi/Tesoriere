@@ -95,7 +95,7 @@ class OpenReviewTest {
             val d = world()
             // review A ticks only the second coffee
             val rvA = review(d, a, b).mapIndexed { i, it ->
-                it.copy(include = i == 1, draft = StatementImport.draft(it.row, listOf(Part("food", cents("4.50")))))
+                it.copy(include = i == 1, setAside = LEFT.takeIf { i != 1 }, draft = StatementImport.draft(it.row, listOf(Part("food", cents("4.50")))))
             }
             // review B, open at the same time, records the first
             val viaB = StatementImport.confirm(d, ticked(review(d, a)), clock, Ids("X")::next)
@@ -114,7 +114,7 @@ class OpenReviewTest {
             val d = recordReceipt(world(), "R")
             // the first row unticked, the second ticked and paired by hand; Confirm given the review as built
             val rv = review(d, a, b).mapIndexed { i, it ->
-                it.copy(pairPaymentId = null, include = i == 1, draft = StatementImport.draft(it.row, listOf(Part("food", cents("4.50")))))
+                it.copy(pairPaymentId = null, include = i == 1, setAside = LEFT.takeIf { i != 1 }, draft = StatementImport.draft(it.row, listOf(Part("food", cents("4.50")))))
             }
             val paired = Pairing.pairBankWithPayment(d, "R", rv[1], null, clock, "tx", rv).data
             assertEquals(0, StatementImport.confirmSummary(paired, rv).count, "fitid=$fitid")

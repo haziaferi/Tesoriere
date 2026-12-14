@@ -317,7 +317,7 @@ fun SciFinNewCategory(ask: SciFinAsk, phone: Boolean, lang: Lang, onAdd: (String
 
 /** A field typed into, as the payee's: the surface with an ink underline, 48 dp high. */
 @Composable
-private fun TextEntry(value: String, onValue: (String) -> Unit, password: Boolean, tag: String, onDone: () -> Unit = {}) {
+internal fun TextEntry(value: String, onValue: (String) -> Unit, password: Boolean, tag: String, onDone: () -> Unit = {}) {
     val p = LocalPalette.current
     BasicTextField(
         value, onValue,

@@ -198,9 +198,14 @@ class AppModel(
     }
 
     /** Records the ticked [rows] of an import review (SPEC R107) through [StatementImport.confirm]; [recorded] runs once they are stored. */
-    internal fun recordStatement(rows: List<ReviewRow>, finished: () -> Unit = {}, recorded: () -> Unit): Job {
+    internal fun recordStatement(
+        rows: List<ReviewRow>, finished: () -> Unit = {},
+        breaks: List<com.hazia.tesoriere.statements.BalanceBreak> = emptyList(),
+        statement: com.hazia.tesoriere.statements.Statement? = null, account: String? = null,
+        recorded: () -> Unit,
+    ): Job {
         var changed = false
-        return writeThen({ repo, id -> repo.update(id) { d -> StatementImport.confirm(d, rows, clock, ids).also { changed = it !== d } } }, {
+        return writeThen({ repo, id -> repo.update(id) { d -> StatementImport.confirm(d, rows, clock, ids, breaks, statement, account).also { changed = it !== d } } }, {
             if (changed) recorded()
         }, finished)
     }

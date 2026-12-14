@@ -32,7 +32,13 @@ class StatementModelTest {
 
     /** Every row but those starting with [keep] unticked. */
     private fun StatementModel.only(vararg keep: String) =
-        view()!!.rows.filter { r -> r.ticked && keep.none { r.row.description.startsWith(it) } }.forEach { tick(it.key, false) }
+        view()!!.rows.filter { r -> r.ticked && keep.none { r.row.description.startsWith(it) } }.forEach { leave(it.key) }
+
+    /** The row left unticked, set aside with a reason, as every row left unticked needs (SPEC R154). */
+    private fun StatementModel.leave(key: String) {
+        tick(key, false)
+        setAside(key, com.hazia.tesoriere.statements.SetAsideReason.ALREADY_COUNTED, null)
+    }
 
     // SPEC:R37 SPEC:R119
     @Test
@@ -111,7 +117,7 @@ class StatementModelTest {
         assertEquals(4, repo.load("p-1")!!.payments.size)
     }
 
-    // SPEC:R107 SPEC:R118
+    // SPEC:R107 SPEC:R118 SPEC:R154
     @Test
     fun `Not this leaves the row to record alone`() = withModel(listOf(recorded(coop, "pay-coop"))) { model, repo ->
         val m = model.read()
@@ -120,7 +126,7 @@ class StatementModelTest {
         val c = m.row("COOP")
         assertEquals(RowLook.TO_RECORD, c.look)
         assertNull(c.box)
-        assertEquals(false, c.tick, "turned down, the row starts unticked, as it arrived")
+        assertEquals(true, c.tick, "turned down, the row is ticked, so none is left unticked without a reason (SPEC R154)")
         assertTrue(c.pairByHand)
         m.only()
         m.tick(k, true)
@@ -144,7 +150,7 @@ class StatementModelTest {
         m.file(m.key("ESSELUNGA"), "groceries")
         m.file(m.key("FARMACIA"), "health")
         assertEquals(1, m.view()!!.needCategory)
-        m.tick(m.key("ATM"), false)
+        m.leave(m.key("ATM"))
         assertEquals(0, m.view()!!.needCategory)
         assertTrue(m.view()!!.canRecord)
         assertEquals(cents("98.90"), m.view()!!.moneyOut)
@@ -291,6 +297,7 @@ class StatementModelTest {
             val e = m.row("ESSELUNGA")
             assertEquals(RowLook.TO_RECORD, e.look)
             assertTrue(e.gone)
+            assertTrue(e.ticked, "its pair gone, the row is ticked, asking its category (SPEC R154)")
             assertNull(e.box)
         }
 
@@ -317,7 +324,7 @@ class StatementModelTest {
         assertEquals(StatementStep.REVIEW, m.step)
         val v = m.view()!!
         kotlin.test.assertSame(v, m.view(), "the same state gives the same view, not a new walk")
-        m.tick(v.rows.first().key, false)
+        m.leave(v.rows.first().key)
         assertTrue(v !== m.view(), "a tick gives a new view")
     }
 
@@ -413,7 +420,7 @@ class StatementModelTest {
 
             // the Farmacia receipt recorded while the import is open: its row is suggested once the review follows
             m.file(m.key("FARMACIA"), "health")
-            m.tick(m.key("ATM"), false)
+            m.leave(m.key("ATM"))
             m.file(m.key("ESSELUNGA"), "groceries")
             repo.updateWithApp("p-1") { app, d -> app to com.hazia.tesoriere.receipts.Receipts.confirm(app, d, com.hazia.tesoriere.receipts.Receipts.open(d, farmacia), com.hazia.tesoriere.TestClock(StatementFixture.today), "pay-farm") }
             model.reload()
@@ -482,7 +489,7 @@ class StatementModelTest {
                 m.askPair(m.key("COOP"))
                 assertTrue(m.writing)
                 assertEquals(CloseOutcome.BUSY, m.close())
-                m.tick(m.key("ATM"), false)
+                m.leave(m.key("ATM"))
                 assertTrue(m.row("ATM").ticked, "no change while writing")
                 assertFalse(m.done)
                 held.countDown()

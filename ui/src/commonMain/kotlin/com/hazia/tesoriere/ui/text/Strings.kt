@@ -133,10 +133,17 @@ interface Strings {
     val statusRecordedAlready: String
     /** The import's line: the statement file's name (a statement names no bank, SPEC R103), its days and its rows. */
     fun statementLine(file: String, range: String, rows: Int): String
-    /** Record naming the rows, the money out and the money in; a figure at zero, null, is left out (mockups `statement-import`, `statement-paired`). */
-    fun recordRows(n: Int, out: String?, inn: String?): String
-    /** The strip's counts; a count at zero is left out, and all at zero leave it empty (mockups `statement-paired`, `statement-nothing`). */
-    fun statementStrip(ticked: Int, pairs: Int, recorded: Int): String
+    /**
+     * Record naming the rows, the money out, the money in and the money set aside; a figure at zero, null, is
+     * left out (mockups `statement-import`, `statement-paired`, `statement-set-aside-note`).
+     */
+    fun recordRows(n: Int, out: String?, inn: String?, aside: String? = null): String
+    /**
+     * The strip's counts: ticked, pairs waiting, rows left unticked, set aside, the money set aside, set aside
+     * before, recorded already; a count at zero is left out, and all at zero leave it empty (mockups
+     * `statement-paired`, `statement-nothing`, the fifth set's `statement-set-aside*`).
+     */
+    fun statementStrip(ticked: Int, pairs: Int, recorded: Int, unticked: Int = 0, aside: Int = 0, asideMoney: String? = null, asideBefore: Int = 0): String
     fun pairsWithReceipt(store: String, day: String, total: String): String
     fun difference(amount: String): String
     fun suggestionLine(categories: List<String>): String
@@ -161,6 +168,102 @@ interface Strings {
     fun pairWith(store: String, day: String): String
     /** The line of a waiting receipt's review opened from Pair by hand: the bank row's text and day. */
     fun toPairWith(text: String, day: String): String
+    // the fifth set's statement checks (Task 17c; mockups `statement-pair-logged`, `pair-by-hand-logged`, SPEC R153)
+    val suggestedLoggedPayment: String
+    /** A payment logged by hand suggested as the row's pair: its categories, then that pairing makes them one payment. */
+    fun loggedSuggestionLine(categories: List<String>): String
+    val loggedByYou: String
+    val receiptsSection: String
+    val nearDayFirst: String
+    // a row left unticked, set aside with a reason (SPEC R154; mockups `statement-set-aside*`)
+    val statusLeftUnticked: String
+    val statusSetAside: String
+    val statusSetAsideBefore: String
+    val whyLeftOut: String
+    val setAsideExplain: String
+    val reasonOwnAccounts: String
+    val reasonOwnAccountsSub: String
+    val reasonNotMine: String
+    val reasonNotMineSub: String
+    val reasonCounted: String
+    val reasonCountedSub: String
+    val reasonOther: String
+    val reasonOtherSub: String
+    val note: String
+    // the statement's balances and bank account (SPEC R150, R151, R152; the fifth set of mockups)
+    val noBalance: String
+    val balancesBreakHere: String
+    /** The break's line: the file's figure and the rows'; [wentOut], when money is missing out, says so, and [cameIn] when money in is (mockup `statement-break-in`). */
+    fun breakLine(file: String, rows: String, wentOut: String?, cameIn: String? = null): String
+    val addMissingRow: String
+    val setAsideIncomplete: String
+    fun breakNote(payee: String, amount: String): String
+    /**
+     * The line under the added row's amount (K1; mockups `statement-missing-part`, `statement-missing-over`):
+     * what is [missing] at the break, with what the amount leaves [left] to add, or, past the break, how much [more] money
+     * in, or [moreOut] money out (`statement-missing-over-out`), comes next.
+     */
+    fun missingHere(missing: String, left: String? = null, more: String? = null, moreOut: String? = null): String
+    /**
+     * The break's line once a row is added (L1; mockups `statement-part`, `statement-over`, `statement-over-out`): the
+     * money [added], with [left] to add, or [more] than is missing, money in to come, or [moreOut], money out to come.
+     */
+    fun addedLeft(added: String, left: String? = null, more: String? = null, moreOut: String? = null): String
+    val addAnotherRow: String
+    val leftToAdd: String
+    /** The add-row form's switch beside [moneyOut] (O2). */
+    val moneyIn: String
+    val differenceInFile: String
+    val addedByHand: String
+    /** A row added by hand's status, in two pieces (mockup `statement-missing-added`: `6 Nov · Added by hand · to record`). */
+    val statusAddedByHand: String
+    val toRecordLower: String
+    /** The money set aside at a break as File incomplete, its note shown as typed, as Other's (mockups `statement-file-incomplete`, `statement-rest-aside`). */
+    fun missingAside(amount: String, note: String): String
+    fun whereBreaks(payee: String, day: String): String
+    val day: String
+    val fileUnderTitle: String
+    val addedNote: String
+    val addThisRow: String
+    val fileIncomplete: String
+    fun missingAt(amount: String, payee: String, day: String): String
+    fun incompleteExplain(amount: String): String
+    val whichAccount: String
+    val whichAccountExplain: String
+    fun lastStatement(day: String, amount: String): String
+    val newBankAccount: String
+    val newAccountExplain: String
+    val useThisName: String
+    val bankAccount: String
+    /**
+     * The note from the previous statement; [less] the difference when this one starts lower, [more] when it starts
+     * higher, which money that came in may explain (mockup `statement-between-higher`).
+     */
+    fun betweenNote(account: String, day: String, kept: String, start: String, less: String?, more: String? = null): String
+    val dismiss: String
+    // a statement row moved into a Goal (SPEC R107; mockups `pick-target`, `statement-goal`)
+    val moveIntoGoalSection: String
+    fun goalHeld(amount: String): String
+    val countsInNoSpending: String
+    fun intoGoal(goal: String): String
+    val movedIntoGoals: String
+    // Close with typed work (SPEC R16, R33; mockups `statement-close-typed`, `statement-close-note`, `statement-close-account`)
+    val closeThisStatement: String
+    /**
+     * What Close would lose, as one list: the rows [added] by hand, the rows set aside with a typed note ([notes]), the
+     * new bank [account] named here, and the money set aside as file incomplete ([incomplete]).
+     */
+    fun closeStatementBody(added: Int, notes: Int = 0, account: String? = null, incomplete: String? = null): String
+    /** A row set aside as Other names its note as typed (mockup `statement-set-aside-other`). */
+    fun otherNote(note: String): String
+    /** A row added by hand is taken out again (mockup `statement-missing-added`). */
+    val remove: String
+    /** The summary's money set aside, and its count of rows set aside before. */
+    val moneySetAside: String
+    val setAsideBefore: String
+    fun setAsideAmount(amount: String): String
+    /** The note that keeps Record off: how many rows left unticked need a reason; many rows are the builder's count form. */
+    fun rowsNeedReason(n: Int): String
 
     // a payment, the split editor, the ledger
     val newPayment: String

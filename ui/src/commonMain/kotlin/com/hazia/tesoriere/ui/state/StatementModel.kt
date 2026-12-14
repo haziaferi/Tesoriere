@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.hazia.tesoriere.engine.minusDays
+import com.hazia.tesoriere.engine.plusDays
 import com.hazia.tesoriere.model.Money
 import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.pairing.PAIR_DAYS_AFTER
@@ -13,9 +14,17 @@ import com.hazia.tesoriere.payments.Part
 import com.hazia.tesoriere.payments.PaymentNotice
 import com.hazia.tesoriere.receipts.ReceiptFile
 import com.hazia.tesoriere.receipts.Receipts
+import com.hazia.tesoriere.statements.BalanceBreak
+import com.hazia.tesoriere.statements.Balances
 import com.hazia.tesoriere.statements.BankRow
+import com.hazia.tesoriere.statements.BreakId
+import com.hazia.tesoriere.statements.KeptAccount
+import com.hazia.tesoriere.statements.SinceLast
+import com.hazia.tesoriere.statements.Statement
 import com.hazia.tesoriere.statements.ReviewRow
 import com.hazia.tesoriere.statements.RowStatus
+import com.hazia.tesoriere.statements.SetAside
+import com.hazia.tesoriere.statements.SetAsideReason
 import com.hazia.tesoriere.statements.StatementImport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -31,7 +40,13 @@ enum class StatementStep { READING, NO_ROWS, REVIEW }
  * a pair suggested, or one whose difference is to be filed first; paired, recorded as one payment;
  * to record; money in; recorded already; a recurring expense paid already.
  */
-enum class RowLook { PAIR_SUGGESTED, PAIR_DIFFERENCE, PAIRED, TO_RECORD, MONEY_IN, RECORDED_ALREADY, RECURRING }
+enum class RowLook {
+    PAIR_SUGGESTED, PAIR_DIFFERENCE, PAIRED, TO_RECORD, MONEY_IN, RECORDED_ALREADY, RECURRING,
+    /** Left unticked with no reason yet, set aside with one, and set aside by an earlier review (SPEC R154). */
+    LEFT_UNTICKED, SET_ASIDE, SET_ASIDE_BEFORE,
+    /** A row the file lacks, added by hand where its balances break (SPEC R152). */
+    ADDED,
+}
 
 /**
  * The receipt's payment a row pairs with, as its box shows it (SPEC R37, R39, R118, R119): its
@@ -52,6 +67,8 @@ data class PairBox(
     val replacementCategoryId: String?,
     val canPair: Boolean,
     val hand: Boolean,
+    /** The payment was logged by hand, not from a receipt (SPEC R153): the box names a payment, not a receipt. */
+    val logged: Boolean = false,
 )
 
 /**
@@ -72,6 +89,11 @@ data class RowView(
     val pairByHand: Boolean,
     val box: PairBox?,
     val gone: Boolean,
+    /** A row left unticked shows the reason's field in place of File under (SPEC R154), with [reason] given, if any. */
+    val reasonField: Boolean = false,
+    val reason: SetAside? = null,
+    /** The Goal an outflow is moved into, shown in place of its category (SPEC R107). */
+    val intoGoalId: String? = null,
 )
 
 /**
@@ -96,10 +118,67 @@ data class StatementView(
     val writing: Boolean,
     /** Category names by id. */
     val names: Map<String, String>,
+    /** The money set aside in this review, the rows left unticked with no reason, those set aside, and those set aside before (SPEC R154). */
+    val moneySetAside: Money = 0,
+    val leftUnticked: Int = 0,
+    val setAside: Int = 0,
+    val setAsideBefore: Int = 0,
+    /** The checks of the statement's balances (SPEC R150, R151, R152). */
+    val checks: Checks = Checks(),
+    /** Of the money out, what moves into Goals (SPEC R107), and the Goals' names by id. */
+    val movedIntoGoals: Money = 0,
+    val goals: Map<String, String> = emptyMap(),
 )
 
-/** A receipt Pair by hand offers (SPEC R40): a receipt payment recorded ([waiting] false) or a receipt still waiting, and whether it meets the row as R37 says. */
-data class HandChoice(val id: String, val store: String, val day: LocalDate, val total: Money, val waiting: Boolean, val inRange: Boolean)
+/**
+ * Where a file's balances break (SPEC R150) after [at], the row under [rowKey]: the file's figure, the
+ * rows' one, and what accounts for it, the rows added by hand (SPEC R152), the newest on top, and the
+ * money set aside as File incomplete with its note (SPEC R154); [open] while they do not cover it. A
+ * row added there is dated from [from], the row before's day, to the break row's own (gap scan 19).
+ * [left] is what is left to add, signed as a row would be; [addedSum] the rows added, signed; and
+ * [asideAmount] the money set aside, signed. [id] is the break itself, its row's place in the file;
+ * [key], its steps' key, is the row's key, or, for the closing line's break on a row that breaks
+ * too, a key of its own.
+ */
+data class BreakView(
+    val key: String, val rowKey: String, val id: BreakId, val at: BankRow, val fileBalance: Money, val rowsBalance: Money, val missing: Money,
+    val open: Boolean, val added: List<RowView>, val aside: String?, val from: LocalDate = at.date,
+    val left: Money = missing, val addedSum: Money = 0, val asideAmount: Money = 0,
+)
+
+/**
+ * The statement checks as shown (SPEC R150, R151): whether the file gives no balance, its breaks,
+ * the money in breaks not accounted for, the rows added by hand, the question of which bank
+ * account it is with the accounts named before, the account it is of, and the note from its
+ * previous statement, null once dismissed or when the two agree.
+ */
+data class Checks(
+    val noBalance: Boolean = false,
+    val breaks: List<BreakView> = emptyList(),
+    val difference: Money = 0,
+    val added: Int = 0,
+    val askAccount: Boolean = false,
+    val accounts: List<KeptAccount> = emptyList(),
+    val account: String? = null,
+    val sinceLast: SinceLast? = null,
+    /** The money in breaks set aside as File incomplete, which the strip names as money (mockup `statement-file-incomplete`). */
+    val asideMoney: Money = 0,
+    /**
+     * What is left to add at the open breaks a row was added at, signed, which the PC's summary names (mockup
+     * `statement-part`): their sum while they all lean one way; null with none, or when they lean apart.
+     */
+    val leftToAdd: Money? = null,
+)
+
+/**
+ * What Pair by hand offers (SPEC R40, R153): a receipt payment recorded ([waiting] false), a receipt
+ * still waiting, or a payment logged by hand ([logged], filed under [categoryId]); and whether it
+ * meets the row as R37 says, or, logged by hand, is dated near the row's day.
+ */
+data class HandChoice(
+    val id: String, val store: String, val day: LocalDate, val total: Money, val waiting: Boolean, val inRange: Boolean,
+    val logged: Boolean = false, val categoryId: String? = null,
+)
 
 /** A Goal short of what Pair would take, asked first (SPEC R54, mockup `goal-short`), for the row under [key]. */
 data class PairGoalAsk(val key: String, val short: GoalShort)
@@ -143,6 +222,8 @@ class StatementModel(
         val replacement: String? = null,
         val hand: String? = null,
         val rejected: Boolean = false,
+        /** Ticked or unticked by hand, as a row whose pair is gone keeps it. */
+        val ticked: Boolean? = null,
     )
 
     private var held by mutableStateOf<Map<String, Held>>(emptyMap())
@@ -170,6 +251,96 @@ class StatementModel(
 
     /** The statement's rows as parsed, and the day the review was built on: a rebuild reviews them again. */
     private var parsed: List<BankRow> = emptyList()
+
+    /** The statement as read, where its balances break, and the rows added by hand or set aside there (SPEC R150, R152, R154). */
+    private var statement: Statement = Statement(emptyList())
+    var breaks: List<BalanceBreak> = emptyList()
+        private set
+
+    /** The statement's closing balance and day (SPEC R150), worked out once off the main thread by [read]. */
+    private var closing: Pair<Money, LocalDate>? = null
+
+    /** What [read] works out off the calling thread. */
+    private class Read(val statement: Statement, val rows: List<ReviewRow>, val breaks: List<BalanceBreak>, val closing: Pair<Money, LocalDate>?)
+
+    /** A row added by hand at a break, or a File incomplete set aside there, under its own [key] (SPEC R152, R154). */
+    private data class Hand(val key: String, val row: ReviewRow)
+
+    private var added by mutableStateOf<List<Hand>>(emptyList())
+    private var handCount = 0
+
+    /** The rows added by hand and set aside at breaks, as Record takes them. */
+    private val addedRows: List<ReviewRow> get() = added.map { it.row }
+
+    /** The bank account the user named for a file that names none (SPEC R151), and whether the note from the previous statement was dismissed (SPEC R150). */
+    private var namedAccount by mutableStateOf<String?>(null)
+    private var noteDismissed by mutableStateOf(false)
+
+    /** The account the statement is of: the one it names, the one kept with its header line, or the one named here (SPEC R151). */
+    private fun accountOf(d: ProfileData): String? = namedAccount ?: Balances.account(d, statement)
+
+    /** Change, by the account's name: the question of which bank account it is asked again (SPEC R151). */
+    private var changing by mutableStateOf(false)
+
+    fun changeAccount() { if (!writing && !done) changing = true }
+
+    /** Names the statement's bank account (SPEC R151): one named before, or a new name. */
+    fun nameAccount(name: String) {
+        if (writing || done || name.isBlank()) return
+        namedAccount = name.trim()
+        changing = false
+        noteDismissed = false
+    }
+
+    /** Dismisses the note from the previous statement (SPEC R150); Record was on all along. */
+    fun dismissNote() { noteDismissed = true }
+
+    /**
+     * Adds a row the file lacks at the break [at] (SPEC R152), beside any added there before:
+     * ticked, of either sign and any amount, past the break too; an outflow filed
+     * under [categoryId]; money in goes to Savings as any row of money in, under no category
+     * (gap scan 19), so [categoryId] is then not asked.
+     */
+    fun addMissing(at: BreakId, day: LocalDate, amount: Money, payee: String, categoryId: String?) {
+        if (writing || done || payee.isBlank() || amount == 0L) return
+        if (amount < 0 && categoryId == null) return
+        val from = breaks.firstOrNull { it.id == at }?.from ?: return
+        val r = StatementImport.addedRow(at, day, amount, payee.trim(), from)
+        val filed = if (amount < 0 && categoryId != null) r.copy(draft = StatementImport.draft(r.row, listOf(Part(categoryId, -amount)))) else r
+        added = added + Hand("added:${++handCount}", filed)
+    }
+
+    /** Sets what is left of the difference at the break [at] aside as File incomplete with [note], in place of one set aside before (SPEC R150, R152, R154). */
+    fun setAsideBreak(at: BreakId, note: String) {
+        if (writing || done || note.isBlank()) return
+        val br = breaks.firstOrNull { it.id == at } ?: return
+        val rest = added.filter { it.row.addedAt != at || it.row.include }
+        val aside = StatementImport.fileIncomplete(br, note.trim(), rest.map { it.row })
+        if (aside.row.amount == 0L) return
+        added = rest + Hand("added:${++handCount}", aside)
+    }
+
+    /** Takes back the File incomplete at the break [at], to choose again (mockups `statement-file-incomplete`, `statement-rest-aside`'s Remove); the rows added there stay. */
+    fun undoAside(at: BreakId) { if (!writing && !done) added = added.filter { it.row.addedAt != at || it.row.include } }
+
+    /**
+     * Remove on the row added by hand under [key] (mockup `statement-missing-added`): it alone goes, and with it a File
+     * incomplete set aside at its break, which was for the rest it left; the break comes back with what is left.
+     */
+    fun removeAdded(key: String) {
+        if (writing || done) return
+        val at = added.firstOrNull { it.key == key }?.row?.addedAt ?: return
+        added = added.filter { it.key != key && (it.row.addedAt != at || it.row.include) }
+    }
+
+    /** The outflow added by hand under [key] filed under [categoryId] instead (SPEC R152; its category stays a live field). */
+    fun fileAdded(key: String, categoryId: String) {
+        if (writing || done) return
+        added = added.map { h ->
+            val r = h.row
+            if (h.key == key && r.include && r.row.amount < 0) h.copy(row = r.copy(draft = StatementImport.draft(r.row, listOf(Part(categoryId, -r.row.amount))))) else h
+        }
+    }
     private var today: LocalDate = LocalDate(1970, 1, 1)
 
     /** The Profile data the review was built from, or null when it is to be built again (PR E review, M2). */
@@ -186,15 +357,23 @@ class StatementModel(
         if (done) return
         val d = data() ?: return
         val day = model.state.value.today
-        val (rowsRead, built) = withContext(Dispatchers.Default) {
-            if (file.tooLarge) return@withContext emptyList<BankRow>() to emptyList()
+        val read = withContext(Dispatchers.Default) {
+            val none = Read(Statement(emptyList()), emptyList(), emptyList(), null)
+            if (file.tooLarge) return@withContext none
             val text = decodeText(file.bytes)
-            val p = if (OFX.containsMatchIn(text)) StatementImport.parseOfx(text) else StatementImport.parseCsv(text)
-            // past the cap the statement is refused as too large, before any review is built (Task 17 review, M2)
-            if (p.isEmpty() || p.size > MAX_ROWS) emptyList<BankRow>() to emptyList() else p to StatementImport.review(d, p, day)
+            val st = StatementImport.statement(text)
+            val p = st.rows
+            // past the cap the statement is refused as too large, before any review is built (Task 17 review, M2);
+            // the closing balance is worked out here once, as the breaks are, so no check walks the file again on the main thread
+            if (p.isEmpty() || p.size > MAX_ROWS) none else Read(st, StatementImport.review(d, p, day), Balances.breaks(st), Balances.closing(st))
         }
         if (mine != generation || done) return
-        parsed = rowsRead
+        val rowsRead = read.statement
+        val built = read.rows
+        statement = rowsRead
+        breaks = read.breaks
+        closing = read.closing
+        parsed = rowsRead.rows
         today = day
         keys = keysOf(built)
         rows = built
@@ -268,17 +447,36 @@ class StatementModel(
         held = held + (key to change(held[key] ?: Held()))
     }
 
-    fun tick(key: String, on: Boolean) = change(key) { it.copy(include = on) }
+    fun tick(key: String, on: Boolean) {
+        change(key) { it.copy(include = on) }
+        hold(key) { it.copy(ticked = on) }
+    }
 
     /** The row filed under [categoryId], one part from Savings (SPEC R107; PR E files every outflow so). */
-    fun file(key: String, categoryId: String) = change(key) { r -> r.copy(draft = StatementImport.draft(r.row, listOf(Part(categoryId, -r.row.amount)))) }
+    fun file(key: String, categoryId: String) = change(key) { r -> r.copy(draft = StatementImport.draft(r.row, listOf(Part(categoryId, -r.row.amount))), intoGoalId = null) }
 
-    /** Not this: the row names no pair from now on, to record alone (SPEC R118). */
+    /** The outflow under [key] moved into the Goal [goalId], as cash to spend later from it, in place of a category (SPEC R107, R54). */
+    fun moveIntoGoal(key: String, goalId: String) = change(key) { r -> if (r.row.amount < 0) r.copy(draft = null, intoGoalId = goalId) else r }
+
+    /**
+     * Not this: the row names no pair from now on, to record alone (SPEC R118), and is ticked, as a
+     * row to record arrives, so no row is left unticked without a reason (SPEC R154; owner, 2026-12-12).
+     */
     fun notThis(key: String) {
         if (writing || done) return
-        change(key) { it.copy(pairPaymentId = null) }
+        change(key) { it.copy(pairPaymentId = null, include = true) }
         hold(key) { Held(rejected = true) }
     }
+
+    /** The row under [key], left unticked, set aside with [reason] and [note] (SPEC R154). */
+    fun setAside(key: String, reason: SetAsideReason, note: String?) {
+        if (writing || done || index(key) < 0) return
+        change(key) { it.copy(setAside = SetAside(reason, note)) }
+        typedNotes = if (reason == SetAsideReason.OTHER && !note.isNullOrBlank()) typedNotes + key else typedNotes - key
+    }
+
+    /** The rows set aside here as Other with a note typed, typed work Close would lose (SPEC R16, R154). */
+    private var typedNotes by mutableStateOf<Set<String>>(emptySet())
 
     fun fileDifference(key: String, categoryId: String) = hold(key) { it.copy(differenceCategory = categoryId) }
 
@@ -288,9 +486,13 @@ class StatementModel(
     /** The receipt payment the row would pair with: picked by hand, else the one suggested. */
     private fun pairOf(key: String, r: ReviewRow): String? = held[key]?.hand ?: r.pairPaymentId
 
-    /** Whether [r] is paired: the payment it names holds its keys (SPEC R119). */
+    /**
+     * Whether [r] is paired: the payment it names holds its keys (SPEC R119), or, money in, the
+     * Savings row added by hand it names waits for its bank row no more (SPEC R152, R153).
+     */
     private fun paired(d: ProfileData, r: ReviewRow): Boolean = r.pairPaymentId?.let { pid ->
-        d.payments.any { it.id == pid && it.bankKeys?.let { k -> StatementImport.sameRow(k, r.keys) } == true }
+        d.payments.any { it.id == pid && it.bankKeys?.let { k -> StatementImport.sameRow(k, r.keys) } == true } ||
+            (r.row.amount > 0 && d.transactions.any { it.id == pid && it.addedFrom == null })
     } == true
 
     /** The pairing's arguments for the row under [key]: payment, difference category and the category in place of one gone. */
@@ -326,6 +528,39 @@ class StatementModel(
 
     fun stay() {
         goalAsk = null
+        asking = false
+        exitTo = null
+    }
+
+    /** Where the import goes once closed: a place or Settings the rail was asked for, or null for back where it was opened (as the receipt review's). */
+    var exitTo by mutableStateOf<Screen?>(null)
+        private set
+
+    /** R33's question on Close, while the review holds typed work (SPEC R16; mockup `statement-close-typed`). */
+    var asking by mutableStateOf(false)
+        private set
+
+    /** The rows added by hand, typed work that Close would lose (SPEC R16, R152). */
+    val addedByHand: Int get() = added.count { it.row.include }
+
+    /** The rows still set aside here as Other with the note typed for them (SPEC R16, R154). */
+    val notesTyped: Int get() = typedNotes.count { k ->
+        rows.getOrNull(index(k))?.let { r -> val a = r.setAside; !r.include && a?.reason == SetAsideReason.OTHER && !a.note.isNullOrBlank() } == true
+    }
+
+    /** The bank account named here, when it is a new name and not one named before (SPEC R16, R151). */
+    val accountTyped: String? get() = namedAccount?.takeIf { n -> data()?.importState?.accounts?.none { it.name == n } != false }
+
+    /** The money set aside here as file incomplete, with its note (SPEC R16, R154). */
+    val incompleteTyped: Money get() = addedRows.filter { !it.include && it.setAside != null }.sumOf { kotlin.math.abs(it.row.amount) }
+
+    /** Whether the review holds typed work that Close would lose (SPEC R16). */
+    private val typedWork: Boolean get() = addedByHand > 0 || notesTyped > 0 || accountTyped != null || incompleteTyped != 0L
+
+    /** Close and lose the changes (SPEC R16, R33). */
+    fun discardAndClose() {
+        if (writing) return
+        end()
     }
 
     /**
@@ -380,7 +615,16 @@ class StatementModel(
         val waits = waiting.filter { !Receipts.recorded(d, it.receiptId) }.map {
             HandChoice("f:${it.receiptId}", it.store, it.date, it.totalPaid, true, Pairing.match(it.date, it.totalPaid, row) != null)
         }
-        return (recorded + waits).sortedWith(compareByDescending<HandChoice> { it.inRange }.thenByDescending { it.day })
+        // payments logged by hand, at any amount (SPEC R40, R153), less those standing for a row the import keeps, as
+        // suggestions leave them out, and unbounded by day as the receipts are: those dated near the row's day first, then
+        // the newest; a row added at a break is near from the break's earliest day (SPEC R152)
+        val logged = Pairing.loggedPayments(d).map { d.payments[it] }.map {
+            val near = (it.addedFrom ?: it.date)..it.date.plusDays(PAIR_DAYS_AFTER)
+            HandChoice("p:${it.id}", it.payee ?: "", it.date, it.total, false, row.date in near, logged = true,
+                categoryId = it.parts.firstOrNull { p -> !p.difference }?.categoryId)
+        }
+        val order = compareByDescending<HandChoice> { it.inRange }.thenByDescending { it.day }
+        return logged.sortedWith(order) + (recorded + waits).sortedWith(order)
     }
 
     /** The receipt picked on Pair by hand's page among [choices]; the first offered until one is tapped. */
@@ -440,8 +684,9 @@ class StatementModel(
         val v = looks[i]
         when {
             v.look == RowLook.PAIRED -> r
-            v.gone -> r.copy(pairPaymentId = null)
-            held[keys[i]]?.hand != null -> r.copy(include = false)
+            v.gone -> r.copy(pairPaymentId = null, include = v.ticked == true)
+            // left out until it pairs, naming the receipt picked, so it records nothing and needs no reason (SPEC R154)
+            held[keys[i]]?.hand != null -> r.copy(include = false, pairPaymentId = r.pairPaymentId ?: held[keys[i]]?.hand)
             else -> r
         }
     }
@@ -454,15 +699,26 @@ class StatementModel(
         refresh(d)
         val v = view(d) ?: return
         if (!v.canRecord) return
-        val eff = effective(v.rows)
+        val eff = effective(v.rows) + addedRows
         val mine = ++generation
         writing = true
-        settle(model.recordStatement(eff, finished(mine)) { if (mine == generation) end() }, mine)
+        settle(model.recordStatement(eff, finished(mine), breaks, statement, accountOf(d)) { if (mine == generation) end() }, mine)
     }
 
-    /** Close (SPEC R16): nothing is recorded before Record, so nothing is asked; BUSY while a write runs. */
-    fun close(): CloseOutcome {
+    /**
+     * Close (SPEC R16): nothing is recorded before Record; with typed work, a row added by hand, a
+     * note, a new bank account's name or the money set aside as file incomplete, R33's question is
+     * asked first, else nothing; BUSY while a write runs.
+     * [to] is where the user was going, a place or Settings from the rail, kept in [exitTo] so
+     * Close and lose the changes goes there; null for back where the import was opened.
+     */
+    fun close(to: Screen? = null): CloseOutcome {
         if (writing) return CloseOutcome.BUSY
+        exitTo = to
+        if (typedWork) {
+            asking = true
+            return CloseOutcome.ASK
+        }
         end()
         return CloseOutcome.CLOSED
     }
@@ -472,6 +728,7 @@ class StatementModel(
         generation++
         writing = false
         goalAsk = null
+        asking = false
         done = true
     }
 
@@ -479,7 +736,7 @@ class StatementModel(
     fun view(): StatementView? = data()?.let { d -> refresh(d); view(d) }
 
     /** The view last worked out and what it was worked out from (Task 17 review, M2). */
-    private class Memo(val d: ProfileData, val rows: List<ReviewRow>, val held: Map<String, Held>, val writing: Boolean, val view: StatementView)
+    private class Memo(val d: ProfileData, val rows: List<ReviewRow>, val held: Map<String, Held>, val writing: Boolean, val checks: Any, val view: StatementView)
 
     @Volatile
     private var memo: Memo? = null
@@ -495,44 +752,107 @@ class StatementModel(
         val rs = rebuilt(d)
         val h = held
         val w = writing
-        memo?.let { m -> if (m.d === d && m.rows === rs && m.held === h && m.writing == w) return m.view }
-        return work(d, rs).also { memo = Memo(d, rs, h, w, it) }
+        val c = listOf(added, namedAccount, noteDismissed, changing)
+        memo?.let { m -> if (m.d === d && m.rows === rs && m.held === h && m.writing == w && m.checks == c) return m.view }
+        return work(d, rs).also { memo = Memo(d, rs, h, w, c, it) }
     }
 
     private fun work(d: ProfileData, rows: List<ReviewRow>): StatementView {
         val names = d.categories.associate { it.id to it.name }
         val looks = rows.mapIndexed { i, r -> look(d, keys[i], r, rows) }
-        val eff = effective(looks, rows)
+        // the rows added by hand where the file breaks, and the differences set aside there, record with the file's (SPEC R152, R154)
+        val eff = effective(looks, rows) + addedRows
         val sum = StatementImport.confirmSummary(d, eff)
         val live = names.keys
+        val checks = checks(d, rows, eff)
         // the ticked outflows to record with no category that exists: the note that keeps Record off counts them (SPEC R16, R107)
         val need = eff.indices.count { i ->
             val r = eff[i]
-            looks[i].look != RowLook.PAIRED && r.include && r.pairPaymentId == null && r.row.amount < 0 && r.payoffAccountId == null &&
-                (r.draft?.parts?.any { it.categoryId !in live } ?: true)
+            looks.getOrNull(i)?.look != RowLook.PAIRED && r.include && r.pairPaymentId == null && r.row.amount < 0 && r.payoffAccountId == null &&
+                r.intoGoalId == null && (r.draft?.parts?.any { it.categoryId !in live } ?: true)
         }
-        val can = sum.count > 0 && need == 0 && !writing && StatementImport.canConfirm(d, eff)
+        // a review that only sets rows aside, or only gives a row set aside before a new reason, still keeps them (SPEC R154)
+        val can = (sum.count > 0 || sum.moneySetAside > 0 || StatementImport.reasonsChanged(d, eff)) && need == 0 && !writing &&
+            StatementImport.canConfirm(d, eff, breaks)
         return StatementView(
             name, rows.minOf { it.row.date }, rows.maxOf { it.row.date }, looks, sum.count, sum.moneyOut, sum.moneyIn,
             looks.count { it.box != null }, looks.count { it.look == RowLook.PAIRED },
             looks.count { it.look == RowLook.RECORDED_ALREADY && !it.ticked }, need, can, writing, names,
+            moneySetAside = sum.moneySetAside, leftUnticked = StatementImport.rowsNeedingReason(eff),
+            setAside = looks.count { it.look == RowLook.SET_ASIDE }, setAsideBefore = looks.count { it.look == RowLook.SET_ASIDE_BEFORE },
+            checks = checks,
+            movedIntoGoals = sum.movedIntoGoals,
+            goals = d.goals.associate { it.id to it.name },
         )
     }
+
+    /** The checks of the statement's balances over the review [rows] and what Record records, [eff] (SPEC R150, R151, R152). */
+    private fun checks(d: ProfileData, rows: List<ReviewRow>, eff: List<ReviewRow>): Checks {
+        // a break's row found in the review by its place in the file, so two equal rows are two rows
+        val reviewIndex = IntArray(parsed.size).also { at -> StatementImport.reviewOrder(parsed).forEachIndexed { j, i -> at[i] = j } }
+        val taken = HashSet<String>()
+        val views = breaks.map { br ->
+            val rowKey = keys.getOrNull(reviewIndex.getOrElse(br.index) { -1 }) ?: ""
+            // the row's own break takes the row's key; the closing line's on the same row one of its own
+            val key = if (taken.add(rowKey)) rowKey else "break:${br.index}:closing"
+            val mine = added.filter { it.row.addedAt == br.id }
+            // the newest day on top, and of one day the newest added (mockup `statement-covered`)
+            val shown = mine.filter { it.row.include }.reversed().sortedByDescending { it.row.row.date }
+            val aside = mine.firstOrNull { !it.row.include }?.row
+            BreakView(key, rowKey, br.id, br.row, br.fileBalance, br.rowsBalance, br.missing, !Balances.accounted(listOf(br), eff),
+                shown.map { addedView(it) }, aside?.setAside?.note, br.from,
+                left = Balances.left(br, eff), addedSum = shown.sumOf { it.row.row.amount }, asideAmount = aside?.row?.amount ?: 0)
+        }
+        // signed sums of breaks leaning apart would cancel out (−4.00 and +4.00 read +0.00): then no figure at all
+        val partly = views.filter { it.open && it.added.isNotEmpty() }
+        val oneWay = partly.all { it.left < 0 } || partly.all { it.left > 0 }
+        val account = accountOf(d)
+        return Checks(
+            noBalance = !Balances.gives(statement),
+            breaks = views,
+            difference = views.filter { it.open }.sumOf { kotlin.math.abs(it.missing) },
+            added = added.count { it.row.include },
+            askAccount = changing || (Balances.asks(d, statement) && namedAccount == null),
+            accounts = d.importState.accounts,
+            account = account,
+            sinceLast = if (noteDismissed) null else Balances.sinceLast(d, statement, account, closing),
+            asideMoney = incompleteTyped,
+            leftToAdd = partly.takeIf { it.isNotEmpty() && oneWay }?.sumOf { it.left },
+        )
+    }
+
+    /** A row added by hand as shown (SPEC R152), under its own key: ticked, filed, marked as added by hand. */
+    private fun addedView(h: Hand) = RowView(
+        h.key, h.row.row, RowLook.ADDED, null, true, false,
+        h.row.draft?.parts?.singleOrNull()?.categoryId, field = false, pairByHand = false, box = null, gone = false,
+    )
 
     private fun look(d: ProfileData, key: String, r: ReviewRow, rows: List<ReviewRow>): RowView {
         val out = r.row.amount < 0
         val category = r.draft?.parts?.singleOrNull()?.categoryId
-        fun plain(look: RowLook, gone: Boolean = false) = RowView(
-            key, r.row, look, r.include, r.include, r.status == RowStatus.DUPLICATE, category,
-            field = out && (look == RowLook.TO_RECORD || r.include), pairByHand = look == RowLook.TO_RECORD, box = null, gone = gone,
-        )
+        fun plain(look: RowLook, gone: Boolean = false, inc: Boolean = r.include): RowView {
+            // a row to record or of money in left unticked is set aside, and asks its reason in place of a category (SPEC R154)
+            val aside = !inc && r.status in ASIDEABLE
+            val shown = when {
+                !aside -> look
+                r.status == RowStatus.SET_ASIDE -> RowLook.SET_ASIDE_BEFORE
+                r.setAside?.complete == true -> RowLook.SET_ASIDE
+                else -> RowLook.LEFT_UNTICKED
+            }
+            return RowView(
+                key, r.row, shown, inc, inc, r.status == RowStatus.DUPLICATE, category,
+                field = out && !aside && (look == RowLook.TO_RECORD || inc), pairByHand = shown == RowLook.TO_RECORD, box = null, gone = gone,
+                reasonField = aside, reason = r.setAside, intoGoalId = r.intoGoalId,
+            )
+        }
         if (r.status == RowStatus.DUPLICATE) return plain(RowLook.RECORDED_ALREADY)
-        if (!out) return plain(RowLook.MONEY_IN)
+        if (!out) return moneyIn(d, key, r, rows, ::plain)
         if (paired(d, r)) return RowView(key, r.row, RowLook.PAIRED, null, false, false, null, false, false, null, false)
         val (pid, diff, repl) = pairing(d, key, r) ?: return plain(if (r.status == RowStatus.RECURRING) RowLook.RECURRING else RowLook.TO_RECORD)
         val problem = Pairing.bankPairProblem(d, pid, r, diff, rows, repl)
         val p = d.payments.firstOrNull { it.id == pid }
-        if (p == null || problem !in OPEN) return plain(RowLook.TO_RECORD, gone = true)
+        // a pair gone is a row to record, ticked as one arrives unless unticked by hand (SPEC R154)
+        if (p == null || problem !in OPEN) return plain(RowLook.TO_RECORD, gone = true, inc = held[key]?.ticked ?: true)
         val live = d.categories.mapTo(HashSet()) { it.id }
         val own = p.parts.filter { !it.difference }
         val missing = own.filter { it.categoryId !in live }
@@ -540,9 +860,25 @@ class StatementModel(
         val box = PairBox(
             pid, p.payee ?: "", p.date, p.total, own.map { it.categoryId }.distinct(), difference, diff,
             missing.mapNotNull { it.categoryId }.distinct(), missing.sumOf { it.amount }, repl,
-            canPair = problem == null && !writing, hand = held[key]?.hand != null,
+            canPair = problem == null && !writing, hand = held[key]?.hand != null, logged = p.receiptId == null,
         )
         return RowView(key, r.row, if (difference != 0L) RowLook.PAIR_DIFFERENCE else RowLook.PAIR_SUGGESTED, null, false, false, null, false, false, box, false)
+    }
+
+    /**
+     * A row of money in (SPEC R107): money in to record, or, named as the bank row of money in
+     * added by hand at a break (SPEC R152, R153), paired, or under the box of a payment logged by
+     * you, with Not this and Pair; one whose Savings row is gone is money in to record, ticked.
+     */
+    private fun moneyIn(d: ProfileData, key: String, r: ReviewRow, rows: List<ReviewRow>, plain: (RowLook, Boolean, Boolean) -> RowView): RowView {
+        val pid = r.pairPaymentId ?: return plain(RowLook.MONEY_IN, false, r.include)
+        if (paired(d, r)) return RowView(key, r.row, RowLook.PAIRED, null, false, false, null, false, false, null, false)
+        val t = Pairing.addedIn(d, pid)
+        val problem = t?.let { Pairing.bankPairProblem(d, pid, r, null, rows) }
+        if (t == null || problem != null) return plain(RowLook.MONEY_IN, true, held[key]?.ticked ?: true)
+        val box = PairBox(pid, t.payee ?: "", t.date, -t.amount, emptyList(), 0L, null, emptyList(), 0L, null,
+            canPair = !writing, hand = false, logged = true)
+        return RowView(key, r.row, RowLook.PAIR_SUGGESTED, null, false, false, null, false, false, box, false)
     }
 
     companion object {
@@ -550,6 +886,9 @@ class StatementModel(
         const val MAX_ROWS = 2_000
 
         private val OFX = Regex("<OFX>", RegexOption.IGNORE_CASE)
+
+        /** The statuses whose row, left unticked, is set aside (SPEC R154): a pair only once turned down or gone. */
+        private val ASIDEABLE = setOf(RowStatus.READY, RowStatus.INCOMING, RowStatus.PAIR, RowStatus.SET_ASIDE)
 
         /** The pairing problems a box shows and waits on: none, a category gone to give, a difference to file (SPEC R39, R119). */
         private val OPEN = setOf(null, PairProblem.CATEGORY_MISSING, PairProblem.DIFFERENCE_UNFILED)
