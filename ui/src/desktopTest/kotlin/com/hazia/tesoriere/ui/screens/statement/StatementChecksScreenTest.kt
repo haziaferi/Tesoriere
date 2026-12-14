@@ -398,9 +398,9 @@ Data;Descrizione;Importo;Saldo
     fun `the 10_00 set aside as file incomplete turns Record on and names it, as statement-file-incomplete draws it`() {
         checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
             // the note shown as typed, as Other's
-            if (lang == Lang.EN) listOf("€10.00 missing here, set aside as file incomplete: Export cut short", "Change",
+            if (lang == Lang.EN) listOf("€10.00 missing here, set aside as file incomplete: Export cut short", "Remove",
                 "Record 4 rows: €58.20 out, €60.00 in, €10.00 set aside")
-            else listOf("€10,00 mancanti qui, esclusi come file incompleto: Export cut short", "Cambia",
+            else listOf("€10,00 mancanti qui, esclusi come file incompleto: Export cut short", "Rimuovi",
                 "Registra 4 righe: €58,20 escono, €60,00 entrano, €10,00 esclusi")
         }) { phone, lang -> November(lang, phone, ::nAside) }
         assertTrue(statement(withTim(Lang.EN), november, "estratto-novembre.csv", ::nAside).view()!!.canRecord)
@@ -776,7 +776,7 @@ Data;Descrizione;Importo;Saldo
 
     // SPEC:R16 SPEC:R33 SPEC:R151 SPEC:R152 SPEC:R154
     @Test
-    fun `Close with a row added, a new bank account and the rest set aside joins all three, the account last in Italian`() {
+    fun `Close with a row added, a new bank account and the rest set aside joins all three, the account last in Italian, as statement-close-joined-account draws it`() {
         val m = statement(withTim(Lang.EN), novemberNoAccount, "estratto-novembre.csv", restAsideHousehold(Lang.EN))
         assertEquals(1, m.addedByHand)
         assertEquals("Household account", m.accountTyped)
@@ -787,6 +787,13 @@ Data;Descrizione;Importo;Saldo
                 "Le modifiche andranno perse: 1 riga aggiunta a mano, €4,00 esclusi come file incompleto, conto bancario aggiunto: Conto di casa."),
                 t(lang, "Household account", "Conto di casa"), t(lang, "Record 5 rows: €64.20 out, €60.00 in, €4.00 set aside", "Registra 5 righe: €64,20 escono, €60,00 entrano, €4,00 esclusi"))
         }) { phone, lang -> Import(lang, phone, novemberNoAccount, "estratto-novembre.csv", prepare = { mm -> restAsideHousehold(lang)(mm); mm.close() }, data = ::withTim) }
+        // under it, Remove on the added row and on the File incomplete note, Change only on the bank account's line
+        pcTest {
+            show { Import(Lang.EN, false, novemberNoAccount, "estratto-novembre.csv", prepare = restAsideHousehold(Lang.EN), data = ::withTim) }
+            for ((tag, label) in listOf("added-remove" to "Remove", "break-remove" to "Remove", "account-change" to "Change")) {
+                assertEquals(1, onAllNodes(androidx.compose.ui.test.hasTestTag(tag) and hasText(label)).fetchSemanticsNodes().size, tag)
+            }
+        }
     }
 
     /** The missing -10.00 added at ATM MILANO, and TIM S.P.A., a plain row with no recurring expense behind it, set aside as Other. */
@@ -798,7 +805,7 @@ Data;Descrizione;Importo;Saldo
 
     // SPEC:R16 SPEC:R33 SPEC:R152 SPEC:R154
     @Test
-    fun `Close with a row added and a note typed on a plain row joins both into one list`() {
+    fun `Close with a row added and a note typed on a plain row joins both into one list, as statement-close-joined draws it`() {
         val m = statement(profile(Lang.EN), november, "estratto-novembre.csv", addedTimOther(Lang.EN))
         assertEquals(1, m.addedByHand)
         assertEquals(1, m.notesTyped)

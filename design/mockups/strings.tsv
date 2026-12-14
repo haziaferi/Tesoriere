@@ -1928,7 +1928,7 @@ phone-statement-close-incomplete	Pair by hand	Abbina a mano
 phone-statement-close-incomplete	Transport	Trasporti
 phone-statement-close-incomplete	▾	▾
 phone-statement-close-incomplete	€10.00 missing here, set aside as file incomplete: Export cut short	€10,00 mancanti qui, esclusi come file incompleto: Esportazione troncata
-phone-statement-close-incomplete	Change	Cambia
+phone-statement-close-incomplete	Remove	Rimuovi
 phone-statement-close-incomplete	FARMACIA CENTRALE	FARMACIA CENTRALE
 phone-statement-close-incomplete	−€42.30	−€42,30
 phone-statement-close-incomplete	4 Nov · To record	4 nov · Da registrare
@@ -1951,20 +1951,29 @@ phone-statement-close-joined-account	12:30	12:30
 phone-statement-close-joined-account	Close	Chiudi
 phone-statement-close-joined-account	Bank statement	Estratto conto
 phone-statement-close-joined-account	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+phone-statement-close-joined-account	Bank account:	Conto bancario:
+phone-statement-close-joined-account	Household account	Conto di casa
+phone-statement-close-joined-account	Change	Cambia
 phone-statement-close-joined-account	TIM S.P.A.	TIM S.P.A.
 phone-statement-close-joined-account	−€29.90	−€29,90
 phone-statement-close-joined-account	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
 phone-statement-close-joined-account	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
 phone-statement-close-joined-account	+€60.00	+€60,00
 phone-statement-close-joined-account	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+phone-statement-close-joined-account	Parcheggio Duomo	Parcheggio Duomo
+phone-statement-close-joined-account	−€6.00	−€6,00
+phone-statement-close-joined-account	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+phone-statement-close-joined-account	Remove	Rimuovi
+phone-statement-close-joined-account	Transport	Trasporti
+phone-statement-close-joined-account	▾	▾
 phone-statement-close-joined-account	ATM MILANO	ATM MILANO
 phone-statement-close-joined-account	−€3.50	−€3,50
 phone-statement-close-joined-account	6 Nov · To record	6 nov · Da registrare
 phone-statement-close-joined-account	Pair by hand	Abbina a mano
 phone-statement-close-joined-account	Transport	Trasporti
 phone-statement-close-joined-account	▾	▾
-phone-statement-close-joined-account	€10.00 missing here, set aside as file incomplete: Export cut short	€10,00 mancanti qui, esclusi come file incompleto: Esportazione troncata
-phone-statement-close-joined-account	Change	Cambia
+phone-statement-close-joined-account	€4.00 missing here, set aside as file incomplete: Export cut short	€4,00 mancanti qui, esclusi come file incompleto: Esportazione troncata
+phone-statement-close-joined-account	Remove	Rimuovi
 phone-statement-close-joined-account	FARMACIA CENTRALE	FARMACIA CENTRALE
 phone-statement-close-joined-account	−€42.30	−€42,30
 phone-statement-close-joined-account	4 Nov · To record	4 nov · Da registrare
@@ -1977,50 +1986,50 @@ phone-statement-close-joined-account	3 Nov · To record	3 nov · Da registrare
 phone-statement-close-joined-account	Pair by hand	Abbina a mano
 phone-statement-close-joined-account	Groceries	Spesa
 phone-statement-close-joined-account	▾	▾
-phone-statement-close-joined-account	4 ticked · €10.00 set aside · 1 recorded already	4 spuntate · €10,00 esclusi · 1 già registrata
-phone-statement-close-joined-account	Record 4 rows: €58.20 out, €60.00 in, €10.00 set aside	Registra 4 righe: €58,20 escono, €60,00 entrano, €10,00 esclusi
+phone-statement-close-joined-account	5 ticked · €4.00 set aside · 1 recorded already	5 spuntate · €4,00 esclusi · 1 già registrata
+phone-statement-close-joined-account	Record 5 rows: €64.20 out, €60.00 in, €4.00 set aside	Registra 5 righe: €64,20 escono, €60,00 entrano, €4,00 esclusi
 phone-statement-close-joined-account	Close this statement?	Chiudere questo estratto?
-phone-statement-close-joined-account	Your changes here will be lost: 1 row added by hand, Household account added as a bank account, €10.00 set aside as file incomplete.	Le modifiche andranno perse: 1 riga aggiunta a mano, €10,00 esclusi come file incompleto, conto bancario aggiunto: Conto di casa.
+phone-statement-close-joined-account	Your changes here will be lost: 1 row added by hand, Household account added as a bank account, €4.00 set aside as file incomplete.	Le modifiche andranno perse: 1 riga aggiunta a mano, €4,00 esclusi come file incompleto, conto bancario aggiunto: Conto di casa.
 phone-statement-close-joined-account	Stay in the review	Resta nella revisione
 phone-statement-close-joined-account	Close and lose the changes	Chiudi e perdi le modifiche
 phone-statement-close-joined	12:30	12:30
 phone-statement-close-joined	Close	Chiudi
 phone-statement-close-joined	Bank statement	Estratto conto
-phone-statement-close-joined	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
-phone-statement-close-joined	BAR CENTRALE	BAR CENTRALE
-phone-statement-close-joined	−€1.20	−€1,20
-phone-statement-close-joined	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
-phone-statement-close-joined	GIROCONTO	GIROCONTO
-phone-statement-close-joined	−€500.00	−€500,00
-phone-statement-close-joined	11 Dec · Set aside	11 dic · Esclusa
+phone-statement-close-joined	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+phone-statement-close-joined	TIM S.P.A.	TIM S.P.A.
+phone-statement-close-joined	−€29.90	−€29,90
+phone-statement-close-joined	27 Nov · Set aside	27 nov · Esclusa
 phone-statement-close-joined	Other: Loan to my brother	Altro: Prestito a mio fratello
 phone-statement-close-joined	▾	▾
-phone-statement-close-joined	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
-phone-statement-close-joined	−€100.00	−€100,00
-phone-statement-close-joined	10 Dec · To record	10 dic · Da registrare
-phone-statement-close-joined	Pair by hand	Abbina a mano
-phone-statement-close-joined	Into Cash, to spend later	In Contanti, da spendere poi
-phone-statement-close-joined	▾	▾
 phone-statement-close-joined	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
-phone-statement-close-joined	+€40.00	+€40,00
-phone-statement-close-joined	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
-phone-statement-close-joined	FARMACIA CENTRALE	FARMACIA CENTRALE
-phone-statement-close-joined	−€12.00	−€12,00
-phone-statement-close-joined	8 Dec · To record	8 dic · Da registrare
-phone-statement-close-joined	Pair by hand	Abbina a mano
-phone-statement-close-joined	Health	Salute
+phone-statement-close-joined	+€60.00	+€60,00
+phone-statement-close-joined	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+phone-statement-close-joined	Parcheggio Duomo	Parcheggio Duomo
+phone-statement-close-joined	−€10.00	−€10,00
+phone-statement-close-joined	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+phone-statement-close-joined	Remove	Rimuovi
+phone-statement-close-joined	Transport	Trasporti
 phone-statement-close-joined	▾	▾
 phone-statement-close-joined	ATM MILANO	ATM MILANO
-phone-statement-close-joined	−€39.00	−€39,00
-phone-statement-close-joined	7 Dec · To record	7 dic · Da registrare
+phone-statement-close-joined	−€3.50	−€3,50
+phone-statement-close-joined	6 Nov · To record	6 nov · Da registrare
 phone-statement-close-joined	Pair by hand	Abbina a mano
 phone-statement-close-joined	Transport	Trasporti
 phone-statement-close-joined	▾	▾
-phone-statement-close-joined	AFFITTO DICEMBRE	AFFITTO DICEMBRE
-phone-statement-close-joined	−€650.00	−€650,00
-phone-statement-close-joined	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
-phone-statement-close-joined	4 ticked · 1 set aside · 1 recorded already	4 spuntate · 1 esclusa · 1 già registrata
-phone-statement-close-joined	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
+phone-statement-close-joined	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-close-joined	−€42.30	−€42,30
+phone-statement-close-joined	4 Nov · To record	4 nov · Da registrare
+phone-statement-close-joined	Pair by hand	Abbina a mano
+phone-statement-close-joined	Health	Salute
+phone-statement-close-joined	▾	▾
+phone-statement-close-joined	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+phone-statement-close-joined	−€12.40	−€12,40
+phone-statement-close-joined	3 Nov · To record	3 nov · Da registrare
+phone-statement-close-joined	Pair by hand	Abbina a mano
+phone-statement-close-joined	Groceries	Spesa
+phone-statement-close-joined	▾	▾
+phone-statement-close-joined	5 ticked · 1 set aside	5 spuntate · 1 esclusa
+phone-statement-close-joined	Record 5 rows: €68.20 out, €60.00 in, €29.90 set aside	Registra 5 righe: €68,20 escono, €60,00 entrano, €29,90 esclusi
 phone-statement-close-joined	Close this statement?	Chiudere questo estratto?
 phone-statement-close-joined	Your changes here will be lost: 1 row added by hand, 1 row set aside with a note.	Le modifiche andranno perse: 1 riga aggiunta a mano, 1 riga esclusa con una nota.
 phone-statement-close-joined	Stay in the review	Resta nella revisione
@@ -2221,7 +2230,7 @@ phone-statement-file-incomplete	Pair by hand	Abbina a mano
 phone-statement-file-incomplete	Transport	Trasporti
 phone-statement-file-incomplete	▾	▾
 phone-statement-file-incomplete	€10.00 missing here, set aside as file incomplete: Export cut short	€10,00 mancanti qui, esclusi come file incompleto: Esportazione troncata
-phone-statement-file-incomplete	Change	Cambia
+phone-statement-file-incomplete	Remove	Rimuovi
 phone-statement-file-incomplete	FARMACIA CENTRALE	FARMACIA CENTRALE
 phone-statement-file-incomplete	−€42.30	−€42,30
 phone-statement-file-incomplete	4 Nov · To record	4 nov · Da registrare
@@ -3104,7 +3113,7 @@ phone-statement-rest-aside	Pair by hand	Abbina a mano
 phone-statement-rest-aside	Transport	Trasporti
 phone-statement-rest-aside	▾	▾
 phone-statement-rest-aside	€4.00 missing here, set aside as file incomplete: Export cut short	€4,00 mancanti qui, esclusi come file incompleto: Esportazione troncata
-phone-statement-rest-aside	Change	Cambia
+phone-statement-rest-aside	Remove	Rimuovi
 phone-statement-rest-aside	FARMACIA CENTRALE	FARMACIA CENTRALE
 phone-statement-rest-aside	−€42.30	−€42,30
 phone-statement-rest-aside	4 Nov · To record	4 nov · Da registrare
@@ -6897,7 +6906,7 @@ windows-statement-close-incomplete	Pair by hand	Abbina a mano
 windows-statement-close-incomplete	Transport	Trasporti
 windows-statement-close-incomplete	▾	▾
 windows-statement-close-incomplete	€10.00 missing here, set aside as file incomplete: Export cut short	€10,00 mancanti qui, esclusi come file incompleto: Esportazione troncata
-windows-statement-close-incomplete	Change	Cambia
+windows-statement-close-incomplete	Remove	Rimuovi
 windows-statement-close-incomplete	FARMACIA CENTRALE	FARMACIA CENTRALE
 windows-statement-close-incomplete	−€42.30	−€42,30
 windows-statement-close-incomplete	4 Nov · To record	4 nov · Da registrare
@@ -6934,21 +6943,30 @@ windows-statement-close-joined-account	Settings	Impostazioni
 windows-statement-close-joined-account	Bank statement	Estratto conto
 windows-statement-close-joined-account	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
 windows-statement-close-joined-account	Close	Chiudi
-windows-statement-close-joined-account	Record 4 rows: €58.20 out, €60.00 in, €10.00 set aside	Registra 4 righe: €58,20 escono, €60,00 entrano, €10,00 esclusi
+windows-statement-close-joined-account	Record 5 rows: €64.20 out, €60.00 in, €4.00 set aside	Registra 5 righe: €64,20 escono, €60,00 entrano, €4,00 esclusi
+windows-statement-close-joined-account	Bank account:	Conto bancario:
+windows-statement-close-joined-account	Household account	Conto di casa
+windows-statement-close-joined-account	Change	Cambia
 windows-statement-close-joined-account	TIM S.P.A.	TIM S.P.A.
 windows-statement-close-joined-account	−€29.90	−€29,90
 windows-statement-close-joined-account	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
 windows-statement-close-joined-account	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
 windows-statement-close-joined-account	+€60.00	+€60,00
 windows-statement-close-joined-account	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-close-joined-account	Parcheggio Duomo	Parcheggio Duomo
+windows-statement-close-joined-account	−€6.00	−€6,00
+windows-statement-close-joined-account	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+windows-statement-close-joined-account	Remove	Rimuovi
+windows-statement-close-joined-account	Transport	Trasporti
+windows-statement-close-joined-account	▾	▾
 windows-statement-close-joined-account	ATM MILANO	ATM MILANO
 windows-statement-close-joined-account	−€3.50	−€3,50
 windows-statement-close-joined-account	6 Nov · To record	6 nov · Da registrare
 windows-statement-close-joined-account	Pair by hand	Abbina a mano
 windows-statement-close-joined-account	Transport	Trasporti
 windows-statement-close-joined-account	▾	▾
-windows-statement-close-joined-account	€10.00 missing here, set aside as file incomplete: Export cut short	€10,00 mancanti qui, esclusi come file incompleto: Esportazione troncata
-windows-statement-close-joined-account	Change	Cambia
+windows-statement-close-joined-account	€4.00 missing here, set aside as file incomplete: Export cut short	€4,00 mancanti qui, esclusi come file incompleto: Esportazione troncata
+windows-statement-close-joined-account	Remove	Rimuovi
 windows-statement-close-joined-account	FARMACIA CENTRALE	FARMACIA CENTRALE
 windows-statement-close-joined-account	−€42.30	−€42,30
 windows-statement-close-joined-account	4 Nov · To record	4 nov · Da registrare
@@ -6963,17 +6981,19 @@ windows-statement-close-joined-account	Groceries	Spesa
 windows-statement-close-joined-account	▾	▾
 windows-statement-close-joined-account	This statement	Questo estratto
 windows-statement-close-joined-account	To record, ticked	Da registrare, spuntate
-windows-statement-close-joined-account	4	4
+windows-statement-close-joined-account	5	5
 windows-statement-close-joined-account	Money out	In uscita
-windows-statement-close-joined-account	€58.20	€58,20
+windows-statement-close-joined-account	€64.20	€64,20
 windows-statement-close-joined-account	Money in, to Savings	In entrata, nei Risparmi
 windows-statement-close-joined-account	€60.00	€60,00
+windows-statement-close-joined-account	Added by hand	Aggiunte a mano
+windows-statement-close-joined-account	1	1
 windows-statement-close-joined-account	Set aside	Escluse
-windows-statement-close-joined-account	€10.00	€10,00
+windows-statement-close-joined-account	€4.00	€4,00
 windows-statement-close-joined-account	Recorded already	Già registrate
 windows-statement-close-joined-account	1	1
 windows-statement-close-joined-account	Close this statement?	Chiudere questo estratto?
-windows-statement-close-joined-account	Your changes here will be lost: 1 row added by hand, Household account added as a bank account, €10.00 set aside as file incomplete.	Le modifiche andranno perse: 1 riga aggiunta a mano, €10,00 esclusi come file incompleto, conto bancario aggiunto: Conto di casa.
+windows-statement-close-joined-account	Your changes here will be lost: 1 row added by hand, Household account added as a bank account, €4.00 set aside as file incomplete.	Le modifiche andranno perse: 1 riga aggiunta a mano, €4,00 esclusi come file incompleto, conto bancario aggiunto: Conto di casa.
 windows-statement-close-joined-account	Stay in the review	Resta nella revisione
 windows-statement-close-joined-account	Close and lose the changes	Chiudi e perdi le modifiche
 windows-statement-close-joined	T	T
@@ -6983,53 +7003,51 @@ windows-statement-close-joined	Plan	Piano
 windows-statement-close-joined	Reports	Resoconti
 windows-statement-close-joined	Settings	Impostazioni
 windows-statement-close-joined	Bank statement	Estratto conto
-windows-statement-close-joined	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+windows-statement-close-joined	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
 windows-statement-close-joined	Close	Chiudi
-windows-statement-close-joined	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
-windows-statement-close-joined	BAR CENTRALE	BAR CENTRALE
-windows-statement-close-joined	−€1.20	−€1,20
-windows-statement-close-joined	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
-windows-statement-close-joined	GIROCONTO	GIROCONTO
-windows-statement-close-joined	−€500.00	−€500,00
-windows-statement-close-joined	11 Dec · Set aside	11 dic · Esclusa
+windows-statement-close-joined	Record 5 rows: €68.20 out, €60.00 in, €29.90 set aside	Registra 5 righe: €68,20 escono, €60,00 entrano, €29,90 esclusi
+windows-statement-close-joined	TIM S.P.A.	TIM S.P.A.
+windows-statement-close-joined	−€29.90	−€29,90
+windows-statement-close-joined	27 Nov · Set aside	27 nov · Esclusa
 windows-statement-close-joined	Other: Loan to my brother	Altro: Prestito a mio fratello
 windows-statement-close-joined	▾	▾
-windows-statement-close-joined	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
-windows-statement-close-joined	−€100.00	−€100,00
-windows-statement-close-joined	10 Dec · To record	10 dic · Da registrare
-windows-statement-close-joined	Pair by hand	Abbina a mano
-windows-statement-close-joined	Into Cash, to spend later	In Contanti, da spendere poi
-windows-statement-close-joined	▾	▾
 windows-statement-close-joined	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
-windows-statement-close-joined	+€40.00	+€40,00
-windows-statement-close-joined	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
-windows-statement-close-joined	FARMACIA CENTRALE	FARMACIA CENTRALE
-windows-statement-close-joined	−€12.00	−€12,00
-windows-statement-close-joined	8 Dec · To record	8 dic · Da registrare
-windows-statement-close-joined	Pair by hand	Abbina a mano
-windows-statement-close-joined	Health	Salute
+windows-statement-close-joined	+€60.00	+€60,00
+windows-statement-close-joined	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-close-joined	Parcheggio Duomo	Parcheggio Duomo
+windows-statement-close-joined	−€10.00	−€10,00
+windows-statement-close-joined	6 Nov · Added by hand · to record	6 nov · Aggiunta a mano · da registrare
+windows-statement-close-joined	Remove	Rimuovi
+windows-statement-close-joined	Transport	Trasporti
 windows-statement-close-joined	▾	▾
 windows-statement-close-joined	ATM MILANO	ATM MILANO
-windows-statement-close-joined	−€39.00	−€39,00
-windows-statement-close-joined	7 Dec · To record	7 dic · Da registrare
+windows-statement-close-joined	−€3.50	−€3,50
+windows-statement-close-joined	6 Nov · To record	6 nov · Da registrare
 windows-statement-close-joined	Pair by hand	Abbina a mano
 windows-statement-close-joined	Transport	Trasporti
 windows-statement-close-joined	▾	▾
-windows-statement-close-joined	AFFITTO DICEMBRE	AFFITTO DICEMBRE
-windows-statement-close-joined	−€650.00	−€650,00
-windows-statement-close-joined	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-statement-close-joined	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-close-joined	−€42.30	−€42,30
+windows-statement-close-joined	4 Nov · To record	4 nov · Da registrare
+windows-statement-close-joined	Pair by hand	Abbina a mano
+windows-statement-close-joined	Health	Salute
+windows-statement-close-joined	▾	▾
+windows-statement-close-joined	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-close-joined	−€12.40	−€12,40
+windows-statement-close-joined	3 Nov · To record	3 nov · Da registrare
+windows-statement-close-joined	Pair by hand	Abbina a mano
+windows-statement-close-joined	Groceries	Spesa
+windows-statement-close-joined	▾	▾
 windows-statement-close-joined	This statement	Questo estratto
 windows-statement-close-joined	To record, ticked	Da registrare, spuntate
-windows-statement-close-joined	4	4
+windows-statement-close-joined	5	5
 windows-statement-close-joined	Money out	In uscita
-windows-statement-close-joined	€151.00	€151,00
+windows-statement-close-joined	€68.20	€68,20
 windows-statement-close-joined	Money in, to Savings	In entrata, nei Risparmi
-windows-statement-close-joined	€40.00	€40,00
+windows-statement-close-joined	€60.00	€60,00
 windows-statement-close-joined	Set aside	Escluse
-windows-statement-close-joined	€500.00	€500,00
-windows-statement-close-joined	Paired	Abbinate
-windows-statement-close-joined	1	1
-windows-statement-close-joined	Recorded already	Già registrate
+windows-statement-close-joined	€29.90	€29,90
+windows-statement-close-joined	Added by hand	Aggiunte a mano
 windows-statement-close-joined	1	1
 windows-statement-close-joined	Close this statement?	Chiudere questo estratto?
 windows-statement-close-joined	Your changes here will be lost: 1 row added by hand, 1 row set aside with a note.	Le modifiche andranno perse: 1 riga aggiunta a mano, 1 riga esclusa con una nota.
@@ -7337,7 +7355,7 @@ windows-statement-file-incomplete	Pair by hand	Abbina a mano
 windows-statement-file-incomplete	Transport	Trasporti
 windows-statement-file-incomplete	▾	▾
 windows-statement-file-incomplete	€10.00 missing here, set aside as file incomplete: Export cut short	€10,00 mancanti qui, esclusi come file incompleto: Esportazione troncata
-windows-statement-file-incomplete	Change	Cambia
+windows-statement-file-incomplete	Remove	Rimuovi
 windows-statement-file-incomplete	FARMACIA CENTRALE	FARMACIA CENTRALE
 windows-statement-file-incomplete	−€42.30	−€42,30
 windows-statement-file-incomplete	4 Nov · To record	4 nov · Da registrare
@@ -8986,7 +9004,7 @@ windows-statement-rest-aside	Pair by hand	Abbina a mano
 windows-statement-rest-aside	Transport	Trasporti
 windows-statement-rest-aside	▾	▾
 windows-statement-rest-aside	€4.00 missing here, set aside as file incomplete: Export cut short	€4,00 mancanti qui, esclusi come file incompleto: Esportazione troncata
-windows-statement-rest-aside	Change	Cambia
+windows-statement-rest-aside	Remove	Rimuovi
 windows-statement-rest-aside	FARMACIA CENTRALE	FARMACIA CENTRALE
 windows-statement-rest-aside	−€42.30	−€42,30
 windows-statement-rest-aside	4 Nov · To record	4 nov · Da registrare

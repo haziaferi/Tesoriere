@@ -320,7 +320,7 @@ class StatementModel(
         added = rest + Hand("added:${++handCount}", aside)
     }
 
-    /** Takes back the File incomplete at the break [at], to choose again (mockups `statement-file-incomplete`, `statement-rest-aside`'s Change); the rows added there stay. */
+    /** Takes back the File incomplete at the break [at], to choose again (mockups `statement-file-incomplete`, `statement-rest-aside`'s Remove); the rows added there stay. */
     fun undoAside(at: BreakId) { if (!writing && !done) added = added.filter { it.row.addedAt != at || it.row.include } }
 
     /**

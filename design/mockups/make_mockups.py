@@ -228,8 +228,8 @@ def bank(on, date, payee, amt, status, extra="", pair_hand=False, kind="", filed
               f'data-purpose="row/tick"><i></i></span>')
     ph = (f'<button class="quiet" data-purpose="pair/hand">{t("Pair by hand", "Abbina a mano")}</button>'
           if pair_hand else "")
-    if remove:
-        ph = f'<button class="quiet" data-purpose="row/remove">{t("Remove", "Rimuovi")}</button>'
+    if remove:  # one family with File incomplete's Remove: each takes back what was added on its own line
+        ph = f'<button class="quiet" data-purpose="remove/row">{t("Remove", "Rimuovi")}</button>'
     # the field opens the category picker, so it shares the picker's family (one family is told apart by its labels)
     fl = (f'<button class="field" style="margin-top:8px" data-purpose="pick/row-category"><span>{filed or t("File under…", "Archivia in…")}</span>'
           f'<span class="caret">▾</span></button>') if filed is not None else ""
@@ -1900,9 +1900,10 @@ def pair_by_hand_logged():
     return task(t("Pair by hand", "Abbina a mano"), t("FARMACIA CENTRALE · 8 Dec · −€12.00", "FARMACIA CENTRALE · 8 dic · −€12,00"), body, act)
 
 
-def n_rows(state="break"):
+def n_rows(state="break", tim=None):
     """The November statement, newest first. [state]: "break" (the box under ATM MILANO), "added" (the missing row
-    added by hand, R152) or "aside" (the difference set aside as File incomplete, R154)."""
+    added by hand, R152) or "aside" (the difference set aside as File incomplete, R154). [tim]: when given, TIM S.P.A.
+    set aside with that reason, a plain row with no recurring expense behind it (R154)."""
     box = ""
     if state == "break":
         box = (f'<div class="diff" data-ctx="diff"><div class="strong">{t("The balances break here", "Qui i saldi non tornano")}</div>'
@@ -1912,9 +1913,10 @@ def n_rows(state="break"):
     elif state == "aside":
         box = (f'<div class="note-l" data-ctx="note" style="margin-left:48px"><div class="small">'
                f'{t("€10.00 missing here, set aside as file incomplete: Export cut short", "€10,00 mancanti qui, esclusi come file incompleto: Esportazione troncata")}</div>'
-               f'<div class="acts"><button class="quiet" data-purpose="break/undo">{t("Change", "Cambia")}</button></div></div>')
-    rows = [bank(False, t("27 Nov", "27 nov"), "TIM S.P.A.", -29.90, t("Recurring expense, paid already: tick only to record it again", "Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo")),
-            bank(True, t("18 Nov", "18 nov"), "BONIFICO DA M. ROSSI", 60.00, t("Money in, to Savings, not income", "Entrata nei Risparmi, non reddito"))]
+               f'<div class="acts"><button class="quiet" data-purpose="remove/aside">{t("Remove", "Rimuovi")}</button></div></div>')
+    tim_row = (bank(False, t("27 Nov", "27 nov"), "TIM S.P.A.", -29.90, ASIDE(), reason=tim) if tim else
+               bank(False, t("27 Nov", "27 nov"), "TIM S.P.A.", -29.90, t("Recurring expense, paid already: tick only to record it again", "Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo")))
+    rows = [tim_row, bank(True, t("18 Nov", "18 nov"), "BONIFICO DA M. ROSSI", 60.00, t("Money in, to Savings, not income", "Entrata nei Risparmi, non reddito"))]
     if state == "added":
         # its category a live field, and Remove, which takes it out and brings the break back (owner, 2026-12-13)
         rows.append(bank(True, t("6 Nov", "6 nov"), "Parcheggio Duomo", -10.00, t("Added by hand · to record", "Aggiunta a mano · da registrare"),
@@ -2112,17 +2114,23 @@ def statement_close_notes():
 
 
 def statement_close_joined():
-    """I1: what Close would lose joined into one list, as R33's, over statement-set-aside-other."""
-    return close_warning(statement_set_aside_other, t("Your changes here will be lost: 1 row added by hand, 1 row set aside with a note.",
-                                                      "Le modifiche andranno perse: 1 riga aggiunta a mano, 1 riga esclusa con una nota."))
+    """I1: what Close would lose joined into one list, as R33's, over the November statement with its missing row added
+    by hand and TIM S.P.A. set aside as Other with a note."""
+    rows = n_rows("added", tim=t("Other: Loan to my brother", "Altro: Prestito a mio fratello"))
+    return close_warning(lambda: statement_screen(rows, t("5 ticked · 1 set aside", "5 spuntate · 1 esclusa"),
+                                                  record(5, 68.20, 60.00, 29.90, purpose="import/confirm-aside"),
+                                                  [(S_TICKED(), "5"), (S_OUT(), eur(68.20)), (S_IN(), eur(60.00)), (S_ASIDE(), eur(29.90)),
+                                                   (t("Added by hand", "Aggiunte a mano"), "1")], line=N_LINE()),
+                         t("Your changes here will be lost: 1 row added by hand, 1 row set aside with a note.",
+                           "Le modifiche andranno perse: 1 riga aggiunta a mano, 1 riga esclusa con una nota."))
 
 
 def statement_close_joined_account():
-    """I1: the joined list with a new bank account, over statement-file-incomplete: in English the account comes second
-    to last, in Italian last, so its "conto bancario aggiunto: <nome>" ends the sentence."""
-    return close_warning(statement_file_incomplete,
-                         t("Your changes here will be lost: 1 row added by hand, Household account added as a bank account, €10.00 set aside as file incomplete.",
-                           "Le modifiche andranno perse: 1 riga aggiunta a mano, €10,00 esclusi come file incompleto, conto bancario aggiunto: Conto di casa."))
+    """I1: the joined list with a new bank account, over statement-rest-aside with its bank account line: in English the
+    account comes second to last, in Italian last, so its "conto bancario aggiunto: <nome>" ends the sentence."""
+    return close_warning(lambda: statement_rest_aside(acct_line(t("Household account", "Conto di casa"))),
+                         t("Your changes here will be lost: 1 row added by hand, Household account added as a bank account, €4.00 set aside as file incomplete.",
+                           "Le modifiche andranno perse: 1 riga aggiunta a mano, €4,00 esclusi come file incompleto, conto bancario aggiunto: Conto di casa."))
 
 
 D_REC = lambda: record(4, 151.00, 40.00, 500.00, purpose="import/confirm-aside")
@@ -2243,12 +2251,13 @@ def rest_aside_form():
     return task(t("File incomplete", "File incompleto"), t("€4.00 missing at ATM MILANO, 6 Nov", "€4,00 mancanti ad ATM MILANO, 6 nov"), body, act, close="close/aside")
 
 
-def statement_rest_aside():
-    """-€6.00 added and the €4.00 left set aside as File incomplete: the break is covered, Record on."""
+def statement_rest_aside(above=""):
+    """-€6.00 added and the €4.00 left set aside as File incomplete: the break is covered, Record on. [above]: a line
+    above the rows, the bank account's."""
     after = (f'<div class="note-l" data-ctx="note" style="margin-left:48px"><div class="small">'
              f'{t("€4.00 missing here, set aside as file incomplete: Export cut short", "€4,00 mancanti qui, esclusi come file incompleto: Esportazione troncata")}</div>'
-             f'<div class="acts"><button class="quiet" data-purpose="break/undo">{t("Change", "Cambia")}</button></div></div>')
-    return statement_screen(n3_rows([PARCHEGGIO], after=after), t("5 ticked · €4.00 set aside · 1 recorded already", "5 spuntate · €4,00 esclusi · 1 già registrata"),
+             f'<div class="acts"><button class="quiet" data-purpose="remove/aside">{t("Remove", "Rimuovi")}</button></div></div>')
+    return statement_screen(above + n3_rows([PARCHEGGIO], after=after), t("5 ticked · €4.00 set aside · 1 recorded already", "5 spuntate · €4,00 esclusi · 1 già registrata"),
                             record(5, 64.20, 60.00, 4.00, purpose="import/confirm-aside"),
                             [(S_TICKED(), "5"), (S_OUT(), eur(64.20)), (S_IN(), eur(60.00)), (t("Added by hand", "Aggiunte a mano"), "1"), (S_ASIDE(), eur(4.00)), (S_DONE(), "1")],
                             line=N_LINE())

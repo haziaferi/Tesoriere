@@ -109,7 +109,7 @@ internal fun ChecksHead(c: Checks, lang: Lang, enabled: Boolean, onPick: (String
  * `statement-file-incomplete`, `statement-part`, `statement-over`, `statement-rest-aside`): while open,
  * the box saying where the balances break, with Add the missing row and Set aside as file incomplete;
  * once a row is added, what was added and what is left (L1), with Add another row (M1); once what is
- * left is set aside, the note of it with Change.
+ * left is set aside, the note of it with Remove, which takes the setting aside back.
  */
 @Composable
 internal fun BreakBox(b: BreakView, lang: Lang, enabled: Boolean, onAdd: () -> Unit, onAside: () -> Unit, onUndo: () -> Unit) {
@@ -118,7 +118,7 @@ internal fun BreakBox(b: BreakView, lang: Lang, enabled: Boolean, onAdd: () -> U
     if (b.aside != null) {
         Column(Modifier.padding(start = 48.dp, end = 16.dp, bottom = 12.dp).edged(p.edge).testTag("break-aside")) {
             Txt(s.missingAside(MoneyText.format(abs(b.asideAmount), lang), b.aside), TesoriereType.small, modifier = Modifier.padding(start = 12.dp, top = 8.dp, end = 8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { QuietButton(s.change, enabled, Modifier.testTag("break-undo"), onUndo) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { QuietButton(s.remove, enabled, Modifier.testTag("break-remove"), onUndo) }
         }
         return
     }
