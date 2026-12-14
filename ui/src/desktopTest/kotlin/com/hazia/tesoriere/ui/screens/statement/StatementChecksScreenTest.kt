@@ -249,7 +249,7 @@ Data;Descrizione;Importo;Saldo
             LocalDate(2026, 1, 27), LocalDate(2026, 12, 27), name = "TIM", categoryId = "household"))
     }
 
-    private fun atm(m: StatementModel) = m.breaks.single().row
+    private fun atm(m: StatementModel) = m.breaks.first { it.row.description == "ATM MILANO" }.row
 
     private fun nAdded(m: StatementModel) {
         nFiled(m)
@@ -926,6 +926,27 @@ Data;Descrizione;Importo;Saldo
             waitForIdle()
             assertEquals(1, onAllNodesWithTag("added-row").fetchSemanticsNodes().size, "one row is left")
             assertTrue(onAllNodes(hasText("Add another row")).fetchSemanticsNodes().isNotEmpty())
+        }
+    }
+
+    /** `estratto-novembre.csv` breaking a second time, at TIM S.P.A., by another 10.00 out. */
+    private val novemberTwice = november.replace("27/11/2026;TIM S.P.A.;-29,90;961,90", "27/11/2026;TIM S.P.A.;-29,90;951,90")
+
+    private fun tim(m: StatementModel) = m.breaks.first { it.row.description.startsWith("TIM") }.row
+
+    // SPEC:R16 SPEC:R152
+    @Test
+    fun `the PC's Left to add sums the breaks only while they all lean one way, and is left out when they lean apart`() {
+        fun twice(prepare: (StatementModel) -> Unit) = statement(withTim(Lang.EN), novemberTwice, "estratto-novembre.csv", prepare)
+        val apart = twice { m -> nPart(m); m.addMissing(tim(m), LocalDate(2026, 11, 27), -cents("14.00"), "Edicola Duomo", "household") }
+        assertEquals(listOf(-cents("4.00"), cents("4.00")), apart.view()!!.checks.breaks.map { it.left })
+        assertEquals(null, apart.view()!!.checks.leftToAdd, "−4.00 and +4.00 lean apart")
+        val sameWay = twice { m -> nPart(m); m.addMissing(tim(m), LocalDate(2026, 11, 27), -cents("6.00"), "Edicola Duomo", "household") }
+        assertEquals(-cents("8.00"), sameWay.view()!!.checks.leftToAdd)
+        pcTest {
+            show { Import(Lang.EN, false, novemberTwice, "estratto-novembre.csv", { Screen.StatementImport },
+                { m -> nPart(m); m.addMissing(tim(m), LocalDate(2026, 11, 27), -cents("14.00"), "Edicola Duomo", "household") }, ::withTim) }
+            assertTrue(onAllNodes(hasText("Left to add")).fetchSemanticsNodes().isEmpty())
         }
     }
 

@@ -160,7 +160,10 @@ data class Checks(
     val sinceLast: SinceLast? = null,
     /** The money in breaks set aside as File incomplete, which the strip names as money (mockup `statement-file-incomplete`). */
     val asideMoney: Money = 0,
-    /** What is left to add at the open breaks a row was added at, signed, which the PC's summary names (mockup `statement-part`); null with none. */
+    /**
+     * What is left to add at the open breaks a row was added at, signed, which the PC's summary names (mockup
+     * `statement-part`): their sum while they all lean one way; null with none, or when they lean apart.
+     */
     val leftToAdd: Money? = null,
 )
 
@@ -785,7 +788,9 @@ class StatementModel(
                 shown.map { addedView(it) }, aside?.setAside?.note, br.from,
                 left = Balances.left(br, eff), addedSum = shown.sumOf { it.row.row.amount }, asideAmount = aside?.row?.amount ?: 0)
         }
+        // signed sums of breaks leaning apart would cancel out (−4.00 and +4.00 read +0.00): then no figure at all
         val partly = views.filter { it.open && it.added.isNotEmpty() }
+        val oneWay = partly.all { it.left < 0 } || partly.all { it.left > 0 }
         val account = accountOf(d)
         return Checks(
             noBalance = !Balances.gives(statement),
@@ -797,7 +802,7 @@ class StatementModel(
             account = account,
             sinceLast = if (noteDismissed) null else Balances.sinceLast(d, statement, account),
             asideMoney = incompleteTyped,
-            leftToAdd = partly.takeIf { it.isNotEmpty() }?.sumOf { it.left },
+            leftToAdd = partly.takeIf { it.isNotEmpty() && oneWay }?.sumOf { it.left },
         )
     }
 
