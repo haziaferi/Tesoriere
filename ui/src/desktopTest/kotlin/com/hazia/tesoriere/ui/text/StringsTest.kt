@@ -334,16 +334,13 @@ class StringsTest {
         both(En.recordRows(3, m(2600, Lang.EN), null, m(22500, Lang.EN)), It.recordRows(3, m(2600, Lang.IT), null, m(22500, Lang.IT)))
         // H1: Other with its note as typed
         both(En.otherNote("Loan to my brother"), It.otherNote("Prestito a mio fratello"))
-        // I1: what Close would lose, drawn and as approved but not drawn
+        // I1: what Close would lose, as statement-close-note, -account, -notes and -incomplete draw it
         both(En.closeStatementBody(0, notes = 1), It.closeStatementBody(0, notes = 1))
         both(En.closeStatementBody(0, account = "Household account"), It.closeStatementBody(0, account = "Conto di casa"))
-        assertEquals("Your changes here will be lost: 2 rows set aside with a note." to "Le modifiche andranno perse: 2 righe escluse con una nota.",
-            En.closeStatementBody(0, notes = 2) to It.closeStatementBody(0, notes = 2))
-        assertEquals("Your change here will be lost: €10.00 set aside as file incomplete." to "La modifica andrà persa: €10,00 esclusi come file incompleto.",
-            En.closeStatementBody(0, incomplete = m(1000, Lang.EN)) to It.closeStatementBody(0, incomplete = m(1000, Lang.IT)))
-        // joined into one list, as R33's
-        assertEquals("Your changes here will be lost: 1 row added by hand, 1 row set aside with a note.", En.closeStatementBody(1, notes = 1))
-        assertEquals("Le modifiche andranno perse: 1 riga aggiunta a mano, 1 riga esclusa con una nota.", It.closeStatementBody(1, notes = 1))
+        both(En.closeStatementBody(0, notes = 2), It.closeStatementBody(0, notes = 2))
+        both(En.closeStatementBody(0, incomplete = m(1000, Lang.EN)), It.closeStatementBody(0, incomplete = m(1000, Lang.IT)))
+        // joined into one list, as R33's (statement-close-joined)
+        both(En.closeStatementBody(1, notes = 1), It.closeStatementBody(1, notes = 1))
         // in Italian a bank account comes last, so its "conto bancario aggiunto: <nome>" ends the sentence
         assertEquals("Your changes here will be lost: 1 row added by hand, Household account added as a bank account, €10.00 set aside as file incomplete.",
             En.closeStatementBody(1, account = "Household account", incomplete = m(1000, Lang.EN)))

@@ -1911,6 +1911,84 @@ phone-statement-close-account	Close this statement?	Chiudere questo estratto?
 phone-statement-close-account	Your change here will be lost: Household account added as a bank account.	La modifica andrà persa: conto bancario aggiunto: Conto di casa.
 phone-statement-close-account	Stay in the review	Resta nella revisione
 phone-statement-close-account	Close and lose the changes	Chiudi e perdi le modifiche
+phone-statement-close-incomplete	12:30	12:30
+phone-statement-close-incomplete	Close	Chiudi
+phone-statement-close-incomplete	Bank statement	Estratto conto
+phone-statement-close-incomplete	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+phone-statement-close-incomplete	TIM S.P.A.	TIM S.P.A.
+phone-statement-close-incomplete	−€29.90	−€29,90
+phone-statement-close-incomplete	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+phone-statement-close-incomplete	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-close-incomplete	+€60.00	+€60,00
+phone-statement-close-incomplete	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+phone-statement-close-incomplete	ATM MILANO	ATM MILANO
+phone-statement-close-incomplete	−€3.50	−€3,50
+phone-statement-close-incomplete	6 Nov · To record	6 nov · Da registrare
+phone-statement-close-incomplete	Pair by hand	Abbina a mano
+phone-statement-close-incomplete	Transport	Trasporti
+phone-statement-close-incomplete	▾	▾
+phone-statement-close-incomplete	€10.00 missing here, set aside as file incomplete: Export cut short	€10,00 mancanti qui, esclusi come file incompleto: Esportazione troncata
+phone-statement-close-incomplete	Change	Cambia
+phone-statement-close-incomplete	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-close-incomplete	−€42.30	−€42,30
+phone-statement-close-incomplete	4 Nov · To record	4 nov · Da registrare
+phone-statement-close-incomplete	Pair by hand	Abbina a mano
+phone-statement-close-incomplete	Health	Salute
+phone-statement-close-incomplete	▾	▾
+phone-statement-close-incomplete	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+phone-statement-close-incomplete	−€12.40	−€12,40
+phone-statement-close-incomplete	3 Nov · To record	3 nov · Da registrare
+phone-statement-close-incomplete	Pair by hand	Abbina a mano
+phone-statement-close-incomplete	Groceries	Spesa
+phone-statement-close-incomplete	▾	▾
+phone-statement-close-incomplete	4 ticked · €10.00 set aside · 1 recorded already	4 spuntate · €10,00 esclusi · 1 già registrata
+phone-statement-close-incomplete	Record 4 rows: €58.20 out, €60.00 in, €10.00 set aside	Registra 4 righe: €58,20 escono, €60,00 entrano, €10,00 esclusi
+phone-statement-close-incomplete	Close this statement?	Chiudere questo estratto?
+phone-statement-close-incomplete	Your change here will be lost: €10.00 set aside as file incomplete.	La modifica andrà persa: €10,00 esclusi come file incompleto.
+phone-statement-close-incomplete	Stay in the review	Resta nella revisione
+phone-statement-close-incomplete	Close and lose the changes	Chiudi e perdi le modifiche
+phone-statement-close-joined	12:30	12:30
+phone-statement-close-joined	Close	Chiudi
+phone-statement-close-joined	Bank statement	Estratto conto
+phone-statement-close-joined	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+phone-statement-close-joined	BAR CENTRALE	BAR CENTRALE
+phone-statement-close-joined	−€1.20	−€1,20
+phone-statement-close-joined	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
+phone-statement-close-joined	GIROCONTO	GIROCONTO
+phone-statement-close-joined	−€500.00	−€500,00
+phone-statement-close-joined	11 Dec · Set aside	11 dic · Esclusa
+phone-statement-close-joined	Other: Loan to my brother	Altro: Prestito a mio fratello
+phone-statement-close-joined	▾	▾
+phone-statement-close-joined	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+phone-statement-close-joined	−€100.00	−€100,00
+phone-statement-close-joined	10 Dec · To record	10 dic · Da registrare
+phone-statement-close-joined	Pair by hand	Abbina a mano
+phone-statement-close-joined	Into Cash, to spend later	In Contanti, da spendere poi
+phone-statement-close-joined	▾	▾
+phone-statement-close-joined	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-close-joined	+€40.00	+€40,00
+phone-statement-close-joined	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+phone-statement-close-joined	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-close-joined	−€12.00	−€12,00
+phone-statement-close-joined	8 Dec · To record	8 dic · Da registrare
+phone-statement-close-joined	Pair by hand	Abbina a mano
+phone-statement-close-joined	Health	Salute
+phone-statement-close-joined	▾	▾
+phone-statement-close-joined	ATM MILANO	ATM MILANO
+phone-statement-close-joined	−€39.00	−€39,00
+phone-statement-close-joined	7 Dec · To record	7 dic · Da registrare
+phone-statement-close-joined	Pair by hand	Abbina a mano
+phone-statement-close-joined	Transport	Trasporti
+phone-statement-close-joined	▾	▾
+phone-statement-close-joined	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+phone-statement-close-joined	−€650.00	−€650,00
+phone-statement-close-joined	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+phone-statement-close-joined	4 ticked · 1 set aside · 1 recorded already	4 spuntate · 1 esclusa · 1 già registrata
+phone-statement-close-joined	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
+phone-statement-close-joined	Close this statement?	Chiudere questo estratto?
+phone-statement-close-joined	Your changes here will be lost: 1 row added by hand, 1 row set aside with a note.	Le modifiche andranno perse: 1 riga aggiunta a mano, 1 riga esclusa con una nota.
+phone-statement-close-joined	Stay in the review	Resta nella revisione
+phone-statement-close-joined	Close and lose the changes	Chiudi e perdi le modifiche
 phone-statement-close-note	12:30	12:30
 phone-statement-close-note	Close	Chiudi
 phone-statement-close-note	Bank statement	Estratto conto
@@ -1953,6 +2031,48 @@ phone-statement-close-note	Close this statement?	Chiudere questo estratto?
 phone-statement-close-note	Your change here will be lost: 1 row set aside with a note.	La modifica andrà persa: 1 riga esclusa con una nota.
 phone-statement-close-note	Stay in the review	Resta nella revisione
 phone-statement-close-note	Close and lose the changes	Chiudi e perdi le modifiche
+phone-statement-close-notes	12:30	12:30
+phone-statement-close-notes	Close	Chiudi
+phone-statement-close-notes	Bank statement	Estratto conto
+phone-statement-close-notes	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+phone-statement-close-notes	BAR CENTRALE	BAR CENTRALE
+phone-statement-close-notes	−€1.20	−€1,20
+phone-statement-close-notes	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
+phone-statement-close-notes	GIROCONTO	GIROCONTO
+phone-statement-close-notes	−€500.00	−€500,00
+phone-statement-close-notes	11 Dec · Set aside	11 dic · Esclusa
+phone-statement-close-notes	Other: Loan to my brother	Altro: Prestito a mio fratello
+phone-statement-close-notes	▾	▾
+phone-statement-close-notes	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+phone-statement-close-notes	−€100.00	−€100,00
+phone-statement-close-notes	10 Dec · To record	10 dic · Da registrare
+phone-statement-close-notes	Pair by hand	Abbina a mano
+phone-statement-close-notes	Into Cash, to spend later	In Contanti, da spendere poi
+phone-statement-close-notes	▾	▾
+phone-statement-close-notes	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+phone-statement-close-notes	+€40.00	+€40,00
+phone-statement-close-notes	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+phone-statement-close-notes	FARMACIA CENTRALE	FARMACIA CENTRALE
+phone-statement-close-notes	−€12.00	−€12,00
+phone-statement-close-notes	8 Dec · To record	8 dic · Da registrare
+phone-statement-close-notes	Pair by hand	Abbina a mano
+phone-statement-close-notes	Health	Salute
+phone-statement-close-notes	▾	▾
+phone-statement-close-notes	ATM MILANO	ATM MILANO
+phone-statement-close-notes	−€39.00	−€39,00
+phone-statement-close-notes	7 Dec · To record	7 dic · Da registrare
+phone-statement-close-notes	Pair by hand	Abbina a mano
+phone-statement-close-notes	Transport	Trasporti
+phone-statement-close-notes	▾	▾
+phone-statement-close-notes	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+phone-statement-close-notes	−€650.00	−€650,00
+phone-statement-close-notes	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+phone-statement-close-notes	4 ticked · 1 set aside · 1 recorded already	4 spuntate · 1 esclusa · 1 già registrata
+phone-statement-close-notes	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
+phone-statement-close-notes	Close this statement?	Chiudere questo estratto?
+phone-statement-close-notes	Your changes here will be lost: 2 rows set aside with a note.	Le modifiche andranno perse: 2 righe escluse con una nota.
+phone-statement-close-notes	Stay in the review	Resta nella revisione
+phone-statement-close-notes	Close and lose the changes	Chiudi e perdi le modifiche
 phone-statement-close-typed	12:30	12:30
 phone-statement-close-typed	Close	Chiudi
 phone-statement-close-typed	Bank statement	Estratto conto
@@ -6713,6 +6833,116 @@ windows-statement-close-account	Close this statement?	Chiudere questo estratto?
 windows-statement-close-account	Your change here will be lost: Household account added as a bank account.	La modifica andrà persa: conto bancario aggiunto: Conto di casa.
 windows-statement-close-account	Stay in the review	Resta nella revisione
 windows-statement-close-account	Close and lose the changes	Chiudi e perdi le modifiche
+windows-statement-close-incomplete	T	T
+windows-statement-close-incomplete	This month	Questo mese
+windows-statement-close-incomplete	Ledger	Registro
+windows-statement-close-incomplete	Plan	Piano
+windows-statement-close-incomplete	Reports	Resoconti
+windows-statement-close-incomplete	Settings	Impostazioni
+windows-statement-close-incomplete	Bank statement	Estratto conto
+windows-statement-close-incomplete	estratto-novembre.csv · 3–27 November · 5 rows	estratto-novembre.csv · 3–27 novembre · 5 righe
+windows-statement-close-incomplete	Close	Chiudi
+windows-statement-close-incomplete	Record 4 rows: €58.20 out, €60.00 in, €10.00 set aside	Registra 4 righe: €58,20 escono, €60,00 entrano, €10,00 esclusi
+windows-statement-close-incomplete	TIM S.P.A.	TIM S.P.A.
+windows-statement-close-incomplete	−€29.90	−€29,90
+windows-statement-close-incomplete	27 Nov · Recurring expense, paid already: tick only to record it again	27 nov · Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo
+windows-statement-close-incomplete	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-close-incomplete	+€60.00	+€60,00
+windows-statement-close-incomplete	18 Nov · Money in, to Savings, not income	18 nov · Entrata nei Risparmi, non reddito
+windows-statement-close-incomplete	ATM MILANO	ATM MILANO
+windows-statement-close-incomplete	−€3.50	−€3,50
+windows-statement-close-incomplete	6 Nov · To record	6 nov · Da registrare
+windows-statement-close-incomplete	Pair by hand	Abbina a mano
+windows-statement-close-incomplete	Transport	Trasporti
+windows-statement-close-incomplete	▾	▾
+windows-statement-close-incomplete	€10.00 missing here, set aside as file incomplete: Export cut short	€10,00 mancanti qui, esclusi come file incompleto: Esportazione troncata
+windows-statement-close-incomplete	Change	Cambia
+windows-statement-close-incomplete	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-close-incomplete	−€42.30	−€42,30
+windows-statement-close-incomplete	4 Nov · To record	4 nov · Da registrare
+windows-statement-close-incomplete	Pair by hand	Abbina a mano
+windows-statement-close-incomplete	Health	Salute
+windows-statement-close-incomplete	▾	▾
+windows-statement-close-incomplete	COOP VIA ROMA 0412	COOP VIA ROMA 0412
+windows-statement-close-incomplete	−€12.40	−€12,40
+windows-statement-close-incomplete	3 Nov · To record	3 nov · Da registrare
+windows-statement-close-incomplete	Pair by hand	Abbina a mano
+windows-statement-close-incomplete	Groceries	Spesa
+windows-statement-close-incomplete	▾	▾
+windows-statement-close-incomplete	This statement	Questo estratto
+windows-statement-close-incomplete	To record, ticked	Da registrare, spuntate
+windows-statement-close-incomplete	4	4
+windows-statement-close-incomplete	Money out	In uscita
+windows-statement-close-incomplete	€58.20	€58,20
+windows-statement-close-incomplete	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-close-incomplete	€60.00	€60,00
+windows-statement-close-incomplete	Set aside	Escluse
+windows-statement-close-incomplete	€10.00	€10,00
+windows-statement-close-incomplete	Recorded already	Già registrate
+windows-statement-close-incomplete	1	1
+windows-statement-close-incomplete	Close this statement?	Chiudere questo estratto?
+windows-statement-close-incomplete	Your change here will be lost: €10.00 set aside as file incomplete.	La modifica andrà persa: €10,00 esclusi come file incompleto.
+windows-statement-close-incomplete	Stay in the review	Resta nella revisione
+windows-statement-close-incomplete	Close and lose the changes	Chiudi e perdi le modifiche
+windows-statement-close-joined	T	T
+windows-statement-close-joined	This month	Questo mese
+windows-statement-close-joined	Ledger	Registro
+windows-statement-close-joined	Plan	Piano
+windows-statement-close-joined	Reports	Resoconti
+windows-statement-close-joined	Settings	Impostazioni
+windows-statement-close-joined	Bank statement	Estratto conto
+windows-statement-close-joined	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+windows-statement-close-joined	Close	Chiudi
+windows-statement-close-joined	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
+windows-statement-close-joined	BAR CENTRALE	BAR CENTRALE
+windows-statement-close-joined	−€1.20	−€1,20
+windows-statement-close-joined	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
+windows-statement-close-joined	GIROCONTO	GIROCONTO
+windows-statement-close-joined	−€500.00	−€500,00
+windows-statement-close-joined	11 Dec · Set aside	11 dic · Esclusa
+windows-statement-close-joined	Other: Loan to my brother	Altro: Prestito a mio fratello
+windows-statement-close-joined	▾	▾
+windows-statement-close-joined	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+windows-statement-close-joined	−€100.00	−€100,00
+windows-statement-close-joined	10 Dec · To record	10 dic · Da registrare
+windows-statement-close-joined	Pair by hand	Abbina a mano
+windows-statement-close-joined	Into Cash, to spend later	In Contanti, da spendere poi
+windows-statement-close-joined	▾	▾
+windows-statement-close-joined	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-close-joined	+€40.00	+€40,00
+windows-statement-close-joined	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+windows-statement-close-joined	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-close-joined	−€12.00	−€12,00
+windows-statement-close-joined	8 Dec · To record	8 dic · Da registrare
+windows-statement-close-joined	Pair by hand	Abbina a mano
+windows-statement-close-joined	Health	Salute
+windows-statement-close-joined	▾	▾
+windows-statement-close-joined	ATM MILANO	ATM MILANO
+windows-statement-close-joined	−€39.00	−€39,00
+windows-statement-close-joined	7 Dec · To record	7 dic · Da registrare
+windows-statement-close-joined	Pair by hand	Abbina a mano
+windows-statement-close-joined	Transport	Trasporti
+windows-statement-close-joined	▾	▾
+windows-statement-close-joined	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+windows-statement-close-joined	−€650.00	−€650,00
+windows-statement-close-joined	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-statement-close-joined	This statement	Questo estratto
+windows-statement-close-joined	To record, ticked	Da registrare, spuntate
+windows-statement-close-joined	4	4
+windows-statement-close-joined	Money out	In uscita
+windows-statement-close-joined	€151.00	€151,00
+windows-statement-close-joined	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-close-joined	€40.00	€40,00
+windows-statement-close-joined	Set aside	Escluse
+windows-statement-close-joined	€500.00	€500,00
+windows-statement-close-joined	Paired	Abbinate
+windows-statement-close-joined	1	1
+windows-statement-close-joined	Recorded already	Già registrate
+windows-statement-close-joined	1	1
+windows-statement-close-joined	Close this statement?	Chiudere questo estratto?
+windows-statement-close-joined	Your changes here will be lost: 1 row added by hand, 1 row set aside with a note.	Le modifiche andranno perse: 1 riga aggiunta a mano, 1 riga esclusa con una nota.
+windows-statement-close-joined	Stay in the review	Resta nella revisione
+windows-statement-close-joined	Close and lose the changes	Chiudi e perdi le modifiche
 windows-statement-close-note	T	T
 windows-statement-close-note	This month	Questo mese
 windows-statement-close-note	Ledger	Registro
@@ -6772,6 +7002,65 @@ windows-statement-close-note	Close this statement?	Chiudere questo estratto?
 windows-statement-close-note	Your change here will be lost: 1 row set aside with a note.	La modifica andrà persa: 1 riga esclusa con una nota.
 windows-statement-close-note	Stay in the review	Resta nella revisione
 windows-statement-close-note	Close and lose the changes	Chiudi e perdi le modifiche
+windows-statement-close-notes	T	T
+windows-statement-close-notes	This month	Questo mese
+windows-statement-close-notes	Ledger	Registro
+windows-statement-close-notes	Plan	Piano
+windows-statement-close-notes	Reports	Resoconti
+windows-statement-close-notes	Settings	Impostazioni
+windows-statement-close-notes	Bank statement	Estratto conto
+windows-statement-close-notes	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+windows-statement-close-notes	Close	Chiudi
+windows-statement-close-notes	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
+windows-statement-close-notes	BAR CENTRALE	BAR CENTRALE
+windows-statement-close-notes	−€1.20	−€1,20
+windows-statement-close-notes	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
+windows-statement-close-notes	GIROCONTO	GIROCONTO
+windows-statement-close-notes	−€500.00	−€500,00
+windows-statement-close-notes	11 Dec · Set aside	11 dic · Esclusa
+windows-statement-close-notes	Other: Loan to my brother	Altro: Prestito a mio fratello
+windows-statement-close-notes	▾	▾
+windows-statement-close-notes	PRELIEVO BANCOMAT	PRELIEVO BANCOMAT
+windows-statement-close-notes	−€100.00	−€100,00
+windows-statement-close-notes	10 Dec · To record	10 dic · Da registrare
+windows-statement-close-notes	Pair by hand	Abbina a mano
+windows-statement-close-notes	Into Cash, to spend later	In Contanti, da spendere poi
+windows-statement-close-notes	▾	▾
+windows-statement-close-notes	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
+windows-statement-close-notes	+€40.00	+€40,00
+windows-statement-close-notes	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+windows-statement-close-notes	FARMACIA CENTRALE	FARMACIA CENTRALE
+windows-statement-close-notes	−€12.00	−€12,00
+windows-statement-close-notes	8 Dec · To record	8 dic · Da registrare
+windows-statement-close-notes	Pair by hand	Abbina a mano
+windows-statement-close-notes	Health	Salute
+windows-statement-close-notes	▾	▾
+windows-statement-close-notes	ATM MILANO	ATM MILANO
+windows-statement-close-notes	−€39.00	−€39,00
+windows-statement-close-notes	7 Dec · To record	7 dic · Da registrare
+windows-statement-close-notes	Pair by hand	Abbina a mano
+windows-statement-close-notes	Transport	Trasporti
+windows-statement-close-notes	▾	▾
+windows-statement-close-notes	AFFITTO DICEMBRE	AFFITTO DICEMBRE
+windows-statement-close-notes	−€650.00	−€650,00
+windows-statement-close-notes	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
+windows-statement-close-notes	This statement	Questo estratto
+windows-statement-close-notes	To record, ticked	Da registrare, spuntate
+windows-statement-close-notes	4	4
+windows-statement-close-notes	Money out	In uscita
+windows-statement-close-notes	€151.00	€151,00
+windows-statement-close-notes	Money in, to Savings	In entrata, nei Risparmi
+windows-statement-close-notes	€40.00	€40,00
+windows-statement-close-notes	Set aside	Escluse
+windows-statement-close-notes	€500.00	€500,00
+windows-statement-close-notes	Paired	Abbinate
+windows-statement-close-notes	1	1
+windows-statement-close-notes	Recorded already	Già registrate
+windows-statement-close-notes	1	1
+windows-statement-close-notes	Close this statement?	Chiudere questo estratto?
+windows-statement-close-notes	Your changes here will be lost: 2 rows set aside with a note.	Le modifiche andranno perse: 2 righe escluse con una nota.
+windows-statement-close-notes	Stay in the review	Resta nella revisione
+windows-statement-close-notes	Close and lose the changes	Chiudi e perdi le modifiche
 windows-statement-close-typed	T	T
 windows-statement-close-typed	This month	Questo mese
 windows-statement-close-typed	Ledger	Registro

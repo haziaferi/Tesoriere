@@ -2093,6 +2093,24 @@ def statement_close_account():
                          t("Your change here will be lost: Household account added as a bank account.", "La modifica andrà persa: conto bancario aggiunto: Conto di casa."))
 
 
+def statement_close_incomplete():
+    """I1: closing with the difference set aside as file incomplete warns first, naming the money."""
+    return close_warning(statement_file_incomplete, t("Your change here will be lost: €10.00 set aside as file incomplete.",
+                                                      "La modifica andrà persa: €10,00 esclusi come file incompleto."))
+
+
+def statement_close_notes():
+    """I1: the close warning's count form for 2 rows set aside with a note, over statement-set-aside-other."""
+    return close_warning(statement_set_aside_other, t("Your changes here will be lost: 2 rows set aside with a note.",
+                                                      "Le modifiche andranno perse: 2 righe escluse con una nota."))
+
+
+def statement_close_joined():
+    """I1: what Close would lose joined into one list, as R33's, over statement-set-aside-other."""
+    return close_warning(statement_set_aside_other, t("Your changes here will be lost: 1 row added by hand, 1 row set aside with a note.",
+                                                      "Le modifiche andranno perse: 1 riga aggiunta a mano, 1 riga esclusa con una nota."))
+
+
 D_REC = lambda: record(4, 151.00, 40.00, 500.00, purpose="import/confirm-aside")
 N_REC = lambda: record(4, 58.20, 60.00, on=False, purpose="import/confirm-break")
 N_BESIDE = lambda rows_fn: (lambda p: statement_beside(rows_fn(), N_REC(), N_LINE())(p))
@@ -2335,6 +2353,8 @@ SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "statement-between-higher": statement_between_higher,  # G1
            "statement-set-aside-other": statement_set_aside_other,  # H1
            "statement-close-note": statement_close_note, "statement-close-account": statement_close_account,  # I1
+           "statement-close-incomplete": statement_close_incomplete, "statement-close-notes": statement_close_notes,
+           "statement-close-joined": statement_close_joined,  # I1's approved warnings
            # several rows at one break (owner, 2026-12-13): the first row typed over to -€6.00 (K1); what is left (L1, M1);
            # the next form prefilled with it; covered by two rows, or by one row and File incomplete for the rest
            "statement-missing-part": beside(lambda: add_row_form(-6.00, PARCHEGGIO[0], PARCHEGGIO[2], K_LEFT(10.00, 4.00)), B_OPEN),
