@@ -72,9 +72,10 @@ object Balances {
 
     /**
      * The most rows of one day whose order is searched (SPEC R150). The search keeps the states it
-     * has ruled out: a set of rows left, a balance and whether the one break is used, so at most
-     * 2^n · n · 2 for n rows. At 12 that is under a hundred thousand, milliseconds on a phone each
-     * time a file is read; at 16 it passes two million. A day of more rows is walked greedily.
+     * has ruled out: a set of rows left, a balance and whether the one break is used. The balance is
+     * a row's or, with no opening balance, one of n starts, so at most 2^n · 2n · 2 for n rows. At 12
+     * that is about 196,000, milliseconds on a phone each time a file is read; at 16 it passes four
+     * million. A day of more rows is walked greedily.
      */
     const val DAY_SEARCH_CAP = 12
 

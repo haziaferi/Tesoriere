@@ -345,6 +345,25 @@ class BalanceCheckTest {
         assertEquals((1..80).map { "RIGA $it" }, breaks.map { it.row.description })
     }
 
+    // SPEC:R150
+    @Test
+    fun `a day of 12 rows with no full chain and no opening balance is searched both ways, in little time`() {
+        // booked: OTTICA -50 to 50, STORNO +50 to 100, MERCATO -20 to 80, an unlisted -10.00 to 70, then nine single euros out;
+        // listed MERCATO first, and the file's first day, so no balance stands before it
+        val day = listOf("05/03/2026;MERCATO VERDE;-20,00;80,00", "05/03/2026;OTTICA BRERA;-50,00;50,00", "05/03/2026;STORNO OTTICA BRERA;50,00;100,00") +
+            (1..9).map { "05/03/2026;PARCHIMETRO $it;-1,00;${70 - it},00" }
+        val s = sameDay(day)
+        assertEquals(Balances.DAY_SEARCH_CAP, s.rows.size)
+        val start = kotlin.time.TimeSource.Monotonic.markNow()
+        val b = Balances.breaks(s)
+        val took = start.elapsedNow()
+        assertTrue(took < kotlin.time.Duration.parse("2s"), "took $took")
+        // only the search finds this: the greedy walk takes no break with no balance before the day, and as listed it breaks twice
+        val one = b.single()
+        assertEquals("PARCHIMETRO 1", one.row.description)
+        assertEquals(-cents("10.00"), one.missing)
+    }
+
     private fun april(sum: String, from: Int = 1): Statement {
         val rest = cents(sum) - cents("300.00")
         val body = buildString {
