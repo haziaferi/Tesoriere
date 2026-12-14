@@ -251,10 +251,13 @@ object Balances {
      * balance kept; null when the account is unknown, nothing is kept for it, the statement gives no
      * closing balance, it ends before that day, or the two agree.
      */
-    fun sinceLast(d: ProfileData, s: Statement, account: String?): SinceLast? {
+    fun sinceLast(d: ProfileData, s: Statement, account: String?): SinceLast? = sinceLast(d, s, account, closing(s))
+
+    /** [sinceLast] from the statement's [closing] balance and day, worked out once when it was read, so the file is not walked again. */
+    fun sinceLast(d: ProfileData, s: Statement, account: String?, closing: Pair<Money, LocalDate>?): SinceLast? {
         val name = account ?: return null
         val kept = d.importState.accounts.firstOrNull { it.name == name } ?: return null
-        val (closing, day) = closing(s) ?: return null
+        val (closing, day) = closing ?: return null
         if (day < kept.day) return null
         val start = closing - s.rows.filter { it.date > kept.day }.sumOf { it.amount }
         return SinceLast(name, kept.day, kept.closing, start).takeIf { it.difference != 0L }

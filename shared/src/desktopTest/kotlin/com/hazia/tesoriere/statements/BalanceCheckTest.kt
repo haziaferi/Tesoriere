@@ -379,6 +379,18 @@ class BalanceCheckTest {
         assertEquals(-cents("10.00"), Balances.sinceLast(d, april("264.70", from = 0), iban)!!.difference)
     }
 
+    // SPEC:R150
+    @Test
+    fun `the check from the previous statement takes the closing balance worked out when the file was read, not walking again`() {
+        val d = kept(world())
+        val s = april("264.70")
+        val closing = Balances.closing(s)!!
+        assertEquals(Balances.sinceLast(d, s, iban), Balances.sinceLast(d, s, iban, closing))
+        // the closing given is the one used: 10.00 more than the walk's, and the two statements agree
+        assertNull(Balances.sinceLast(d, s, iban, closing.first + cents("10.00") to closing.second))
+        assertNull(Balances.sinceLast(d, s, iban, null))
+    }
+
     // SPEC:R150 SPEC:R151
     @Test
     fun `an OFX with LEDGERBAL checks only from the previous statement, Confirm keeps 1200_00, and an older statement keeps nothing`() {

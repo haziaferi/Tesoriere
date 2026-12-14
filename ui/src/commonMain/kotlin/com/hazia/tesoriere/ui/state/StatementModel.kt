@@ -257,6 +257,12 @@ class StatementModel(
     var breaks: List<BalanceBreak> = emptyList()
         private set
 
+    /** The statement's closing balance and day (SPEC R150), worked out once off the main thread by [read]. */
+    private var closing: Pair<Money, LocalDate>? = null
+
+    /** What [read] works out off the calling thread. */
+    private class Read(val statement: Statement, val rows: List<ReviewRow>, val breaks: List<BalanceBreak>, val closing: Pair<Money, LocalDate>?)
+
     /** A row added by hand at a break, or a File incomplete set aside there, under its own [key] (SPEC R152, R154). */
     private data class Hand(val key: String, val row: ReviewRow)
 
@@ -351,18 +357,22 @@ class StatementModel(
         if (done) return
         val d = data() ?: return
         val day = model.state.value.today
-        val (rowsRead, built, walked) = withContext(Dispatchers.Default) {
-            val none = Triple(Statement(emptyList()), emptyList<ReviewRow>(), emptyList<BalanceBreak>())
+        val read = withContext(Dispatchers.Default) {
+            val none = Read(Statement(emptyList()), emptyList(), emptyList(), null)
             if (file.tooLarge) return@withContext none
             val text = decodeText(file.bytes)
             val st = StatementImport.statement(text)
             val p = st.rows
-            // past the cap the statement is refused as too large, before any review is built (Task 17 review, M2)
-            if (p.isEmpty() || p.size > MAX_ROWS) none else Triple(st, StatementImport.review(d, p, day), Balances.breaks(st))
+            // past the cap the statement is refused as too large, before any review is built (Task 17 review, M2);
+            // the closing balance is worked out here once, as the breaks are, so no check walks the file again on the main thread
+            if (p.isEmpty() || p.size > MAX_ROWS) none else Read(st, StatementImport.review(d, p, day), Balances.breaks(st), Balances.closing(st))
         }
         if (mine != generation || done) return
+        val rowsRead = read.statement
+        val built = read.rows
         statement = rowsRead
-        breaks = walked
+        breaks = read.breaks
+        closing = read.closing
         parsed = rowsRead.rows
         today = day
         keys = keysOf(built)
@@ -805,7 +815,7 @@ class StatementModel(
             askAccount = changing || (Balances.asks(d, statement) && namedAccount == null),
             accounts = d.importState.accounts,
             account = account,
-            sinceLast = if (noteDismissed) null else Balances.sinceLast(d, statement, account),
+            sinceLast = if (noteDismissed) null else Balances.sinceLast(d, statement, account, closing),
             asideMoney = incompleteTyped,
             leftToAdd = partly.takeIf { it.isNotEmpty() && oneWay }?.sumOf { it.left },
         )
