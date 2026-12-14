@@ -418,7 +418,7 @@ class BalanceCheckTest {
         assertFalse(Balances.asks(d, plain))
     }
 
-    // --- several rows at one break (SPEC R152; owner, 2026-12-13) ---
+    // --- several rows at one break (SPEC R152) ---
 
     // SPEC:R150 SPEC:R152 SPEC:R154
     @Test

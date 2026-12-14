@@ -199,7 +199,7 @@ interface Strings {
     val setAsideIncomplete: String
     fun breakNote(payee: String, amount: String): String
     /**
-     * The line under the added row's amount (owner, 2026-12-13, K1; mockups `statement-missing-part`, `statement-missing-over`):
+     * The line under the added row's amount (K1; mockups `statement-missing-part`, `statement-missing-over`):
      * what is [missing] at the break, with what the amount leaves [left] to add, or, past the break, how much [more] money
      * in, or [moreOut] money out (`statement-missing-over-out`), comes next.
      */

@@ -664,7 +664,7 @@ Data;Descrizione;Importo;Saldo
         }
     }
 
-    // --- the owner's answers to the open decisions (2026-12-13) ---
+    // --- the owner's answers to the open decisions ---
 
     // SPEC:R16 SPEC:R150 SPEC:R152
     @Test
@@ -824,7 +824,7 @@ Data;Descrizione;Importo;Saldo
             listOf(t(lang, "Your changes here will be lost: 2 rows added by hand.", "Le modifiche andranno perse: 2 righe aggiunte a mano."))
         }) { phone, lang -> Import(lang, phone, pluralsText, prepare = { m -> plurals(m); m.close() }, data = ::withBefore) }
 
-    // --- several rows at one break (owner, 2026-12-13: K1, L1, M1, N1, O2) ---
+    // --- several rows at one break (K1, L1, M1, N1, O2) ---
 
     private fun nov6() = LocalDate(2026, 11, 6)
 

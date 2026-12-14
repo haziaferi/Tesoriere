@@ -144,18 +144,18 @@ internal fun BreakBox(b: BreakView, lang: Lang, enabled: Boolean, onAdd: () -> U
 }
 
 /**
- * Whether what is [left] lies past the break of [missing] money out, as money in still to come (owner, 2026-12-13, N1):
+ * Whether what is [left] lies past the break of [missing] money out, as money in still to come (N1):
  * the approved lines name it as "more" and ask for the money in; [pastBreakOut] is the other way.
  */
 internal fun pastBreak(missing: Money, left: Money): Boolean = missing < 0 && left > 0
 
-/** Whether what is [left] lies past the break of [missing] money in, as money out still to come (owner, 2026-12-13). */
+/** Whether what is [left] lies past the break of [missing] money in, as money out still to come. */
 internal fun pastBreakOut(missing: Money, left: Money): Boolean = missing > 0 && left < 0
 
 /**
  * A row added by hand (SPEC R152; mockup `statement-missing-added`): ticked, its day and that it was added by hand,
  * with Remove where a bank row has Pair by hand, which takes it out and brings the break back; an outflow's category
- * stays a live field (owner, 2026-12-13).
+ * stays a live field.
  */
 @Composable
 internal fun AddedRowItem(r: RowView, v: StatementView, lang: Lang, onCategory: () -> Unit, onRemove: () -> Unit) {
@@ -187,7 +187,7 @@ internal fun AddedRowItem(r: RowView, v: StatementView, lang: Lang, onCategory: 
  * amount leaves (K1), any amount allowed (N1); the day, long, the break's own to start with, picked from the row
  * before's day to the break's (gap scan 19); the payee, picked as Add payment's is; the category; and Add this row,
  * off until an amount, a payee and a category are given. Money in goes to Savings as an `INCOMING` row does, which
- * offers no field: no category is asked for it, and the line says where it goes (owner, 2026-12-13).
+ * offers no field: no category is asked for it, and the line says where it goes.
  */
 @Composable
 internal fun MissingRow(
@@ -207,7 +207,7 @@ internal fun MissingRow(
     when (sub) {
         "day" -> return DatePicker(day, today, line, phone, lang, onPick = { day = it; sub = null }, onClose = { sub = null }, width = width, range = b.from..b.at.date)
         "category" -> return CategoryPicker(choices, category, line, phone, lang, onPick = { category = it; sub = null }, onNew = null, onClose = { sub = null }, width = width)
-        // Add payment's payee picker: the text typed, then the payees used before (owner, 2026-12-13)
+        // Add payment's payee picker: the text typed, then the payees used before
         "payee" -> return PayeePicker(
             payee,
             { typed ->
@@ -246,7 +246,7 @@ internal fun MissingRow(
 }
 
 /**
- * K1's line under the amount (owner, 2026-12-13): what is [left] missing here, and what [amount] leaves: nothing, the
+ * K1's line under the amount: what is [left] missing here, and what [amount] leaves: nothing, the
  * rest to add, or, past the break, the money in or out to add next; null [amount], none typed, names what is missing.
  */
 internal fun missingHereLine(s: Strings, left: Money, amount: Money?, lang: Lang): String {

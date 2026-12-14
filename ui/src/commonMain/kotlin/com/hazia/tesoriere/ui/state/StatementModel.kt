@@ -135,7 +135,7 @@ data class StatementView(
  * set aside as File incomplete with its note (SPEC R154); [open] while they do not cover it. A row
  * added there is dated from [from], the row before's day, to the break row's own (gap scan 19).
  * [left] is what is left to add, signed as a row would be; [addedSum] the rows added, signed; and
- * [asideAmount] the money set aside, signed (owner, 2026-12-13).
+ * [asideAmount] the money set aside, signed.
  */
 data class BreakView(
     val key: String, val at: BankRow, val fileBalance: Money, val rowsBalance: Money, val missing: Money,
@@ -288,7 +288,7 @@ class StatementModel(
 
     /**
      * Adds a row the file lacks where it breaks after [at] (SPEC R152), beside any added there before:
-     * ticked, of either sign and any amount, past the break too (owner, 2026-12-13); an outflow filed
+     * ticked, of either sign and any amount, past the break too; an outflow filed
      * under [categoryId]; money in goes to Savings as any row of money in, under no category
      * (gap scan 19), so [categoryId] is then not asked.
      */
@@ -541,7 +541,7 @@ class StatementModel(
     /** The money set aside here as file incomplete, with its note (SPEC R16, R154). */
     val incompleteTyped: Money get() = addedRows.filter { !it.include && it.setAside != null }.sumOf { kotlin.math.abs(it.row.amount) }
 
-    /** Whether the review holds typed work that Close would lose (SPEC R16; owner, 2026-12-12). */
+    /** Whether the review holds typed work that Close would lose (SPEC R16). */
     private val typedWork: Boolean get() = addedByHand > 0 || notesTyped > 0 || accountTyped != null || incompleteTyped != 0L
 
     /** Close and lose the changes (SPEC R16, R33). */
@@ -695,7 +695,7 @@ class StatementModel(
     /**
      * Close (SPEC R16): nothing is recorded before Record; with typed work, a row added by hand, a
      * note, a new bank account's name or the money set aside as file incomplete, R33's question is
-     * asked first (owner, 2026-12-12), else nothing; BUSY while a write runs.
+     * asked first, else nothing; BUSY while a write runs.
      * [to] is where the user was going, a place or Settings from the rail, kept in [exitTo] so
      * Close and lose the changes goes there; null for back where the import was opened.
      */

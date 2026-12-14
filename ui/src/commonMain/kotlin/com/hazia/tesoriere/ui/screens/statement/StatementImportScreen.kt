@@ -205,7 +205,7 @@ fun StatementImportScreen(
         v.needCategory > 0 -> s.rowsNeedCategory(v.needCategory)
         v.leftUnticked > 0 -> s.rowsNeedReason(v.leftUnticked)
         // a difference inside the file keeps Record off until it is accounted for (SPEC R150)
-        // naming what is still missing, once rows are added (owner, 2026-12-13; mockup `statement-part`)
+        // naming what is still missing, once rows are added (mockup `statement-part`)
         firstBreak != null -> s.breakNote(firstBreak.at.description, MoneyText.format(kotlin.math.abs(firstBreak.left), lang))
         else -> null
     }
@@ -275,7 +275,7 @@ private fun Summary(v: StatementView, lang: Lang, note: String?) {
         if (v.checks.difference != 0L) FigureRow(s.differenceInFile, MoneyText.format(v.checks.difference, lang))
         if (v.moneySetAside != 0L) FigureRow(s.moneySetAside, MoneyText.format(v.moneySetAside, lang))
         if (v.checks.added > 0) FigureRow(s.addedByHand, "${v.checks.added}")
-        // what is left at a break a row was added at, signed (owner, 2026-12-13; mockups `statement-part`, `statement-over`)
+        // what is left at a break a row was added at, signed (mockups `statement-part`, `statement-over`)
         v.checks.leftToAdd?.let { FigureRow(s.leftToAdd, MoneyText.format(it, lang, signed = true)) }
         if (v.setAsideBefore > 0) FigureRow(s.setAsideBefore, "${v.setAsideBefore}")
         if (v.pairsWaiting > 0) FigureRow(s.pairsWaiting, "${v.pairsWaiting}")
@@ -338,7 +338,7 @@ private fun BankRowItem(r: RowView, v: StatementView, lang: Lang, on: StatementA
                     Field(filed, Modifier.padding(top = 8.dp).testTag("file-under"), enabled) { on.category(r.key) }
                 }
                 if (r.reasonField) {
-                    // Other names its note as typed (owner, 2026-12-13; mockup `statement-set-aside-other`)
+                    // Other names its note as typed (mockup `statement-set-aside-other`)
                     val reason = r.reason?.let { a -> a.note?.takeIf { a.reason == SetAsideReason.OTHER && it.isNotBlank() }?.let(s::otherNote) ?: reasonName(s, a.reason) }
                     Field(reason ?: s.whyLeftOut, Modifier.padding(top = 8.dp).testTag("reason"), enabled) { on.reason(r.key) }
                 }
@@ -438,7 +438,7 @@ private fun StatementStepPanel(
             return if (step.what == StatementStepKind.MISSING) { if (b.open) MissingRow(m, d, b, choices, today, phone, lang, width, close) else Gone(close) }
             else FileIncomplete(m, b, phone, lang, width, close)
         }
-        // the category of each row added by hand stays a live field (owner, 2026-12-13; mockup `statement-missing-added`),
+        // the category of each row added by hand stays a live field (mockup `statement-missing-added`),
         // the step named by the row's own key
         StatementStepKind.ADDED_CATEGORY -> {
             val a = v.checks.breaks.flatMap { it.added }.firstOrNull { it.key == step.key }?.takeIf { it.row.amount < 0 } ?: return Gone(close)
