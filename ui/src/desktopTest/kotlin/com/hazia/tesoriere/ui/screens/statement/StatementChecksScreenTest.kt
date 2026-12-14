@@ -253,7 +253,7 @@ Data;Descrizione;Importo;Saldo
             LocalDate(2026, 1, 27), LocalDate(2026, 12, 27), name = "TIM", categoryId = "household"))
     }
 
-    private fun atm(m: StatementModel) = m.breaks.first { it.row.description == "ATM MILANO" }.row
+    private fun atm(m: StatementModel) = m.breaks.first { it.row.description == "ATM MILANO" }.id
 
     private fun nAdded(m: StatementModel) {
         nFiled(m)
@@ -793,7 +793,7 @@ Data;Descrizione;Importo;Saldo
         m.setAside(m.k("GIROCONTO RISPARMIO"), SetAsideReason.BETWEEN_OWN_ACCOUNTS, null)
         m.tick(m.k("ADDEBITO"), false)
         m.setAside(m.k("ADDEBITO"), SetAsideReason.ALREADY_COUNTED, null)
-        val at = m.breaks.single().row
+        val at = m.breaks.single().id
         m.addMissing(at, LocalDate(2026, 12, 11), -cents("10.00"), "Parcheggio Duomo", "transport")
         m.addMissing(at, LocalDate(2026, 12, 11), -cents("4.00"), "Edicola Duomo", "household")
     }
@@ -1026,7 +1026,7 @@ Data;Descrizione;Importo;Saldo
     /** `estratto-novembre.csv` breaking a second time, at TIM S.P.A., by another 10.00 out. */
     private val novemberTwice = november.replace("27/11/2026;TIM S.P.A.;-29,90;961,90", "27/11/2026;TIM S.P.A.;-29,90;951,90")
 
-    private fun tim(m: StatementModel) = m.breaks.first { it.row.description.startsWith("TIM") }.row
+    private fun tim(m: StatementModel) = m.breaks.first { it.row.description.startsWith("TIM") }.id
 
     // SPEC:R16 SPEC:R152
     @Test
@@ -1052,5 +1052,58 @@ Data;Descrizione;Importo;Saldo
         m.fileAdded(edicola.key, "health")
         val added = m.view()!!.checks.breaks.single().added.associate { it.row.description to it.categoryId }
         assertEquals(mapOf("Edicola Duomo" to "health", "Parcheggio Duomo" to "transport"), added)
+    }
+
+    // --- a break is its row's place in the file, not the row's contents ---
+
+    /** Two equal BAR CENTRALE rows of 5 November, newest first, each after an unlisted 10.00 out. */
+    private val twinsText = "Data;Descrizione;Importo;Saldo\n05/11/2026;BAR CENTRALE;-1,20;957,60\n05/11/2026;BAR CENTRALE;-1,20;968,80\n" +
+        "04/11/2026;COOP VIA ROMA 0412;-20,00;980,00\n"
+
+    /** ATM MILANO, the last row, breaks by 10.00 out, and the closing line disagrees by a further 5.00. */
+    private val lastAndClosingText = "Data;Descrizione;Importo;Saldo\n06/11/2026;ATM MILANO;-2,00;968,00\n04/11/2026;COOP VIA ROMA 0412;-20,00;980,00\nSaldo finale;;963,00\n"
+
+    private fun fileAll(m: StatementModel) { for (r in m.view()!!.rows) m.file(r.key, "groceries") }
+
+    private fun boxes(text: String, prepare: (StatementModel) -> Unit): Int {
+        var n = 0
+        pcTest {
+            show { Import(Lang.EN, false, text, "conto.csv", prepare = prepare) }
+            n = onAllNodesWithTag("break").fetchSemanticsNodes().size + onAllNodesWithTag("break-aside").fetchSemanticsNodes().size
+        }
+        return n
+    }
+
+    // SPEC:R150 SPEC:R152
+    @Test
+    fun `two equal rows each after a missing 10_00 get a box each, under their own rows, and Record waits for both`() {
+        val m = statement(profile(Lang.EN), twinsText, "conto.csv", ::fileAll)
+        val v = m.view()!!
+        assertEquals(2, v.checks.breaks.size)
+        assertEquals(2, v.checks.breaks.map { it.key }.distinct().size, "each box under its own row")
+        assertEquals(2, boxes(twinsText, ::fileAll))
+        m.addMissing(m.breaks[0].id, LocalDate(2026, 11, 5), -cents("10.00"), "Parcheggio Duomo", "transport")
+        assertEquals(listOf(false, true), m.view()!!.checks.breaks.map { it.open })
+        assertFalse(m.view()!!.canRecord)
+        m.addMissing(m.breaks[1].id, LocalDate(2026, 11, 5), -cents("10.00"), "Edicola Duomo", "household")
+        assertTrue(m.view()!!.canRecord)
+    }
+
+    // SPEC:R150 SPEC:R152 SPEC:R154
+    @Test
+    fun `the last row breaking and the closing line disagreeing draw two boxes, each coverable, and Record comes on with both`() {
+        val m = statement(profile(Lang.EN), lastAndClosingText, "conto.csv", ::fileAll)
+        assertEquals(listOf(-cents("10.00"), -cents("5.00")), m.view()!!.checks.breaks.map { it.missing })
+        assertEquals(listOf(m.k("ATM"), m.k("ATM")), m.view()!!.checks.breaks.map { it.rowKey }, "both under ATM MILANO")
+        assertEquals(2, m.view()!!.checks.breaks.map { it.key }.distinct().size, "each opens its own steps")
+        assertEquals(2, boxes(lastAndClosingText, ::fileAll))
+        m.addMissing(m.breaks[0].id, LocalDate(2026, 11, 6), -cents("10.00"), "Parcheggio Duomo", "transport")
+        assertFalse(m.view()!!.canRecord)
+        m.setAsideBreak(m.breaks[1].id, "Export cut short")
+        assertEquals(listOf(false, false), m.view()!!.checks.breaks.map { it.open })
+        assertEquals(cents("5.00"), m.view()!!.checks.asideMoney)
+        assertTrue(m.view()!!.canRecord)
+        // with the row's own break covered, the closing line's box still stands under the row
+        assertEquals(1, boxes(lastAndClosingText) { mm -> fileAll(mm); mm.addMissing(mm.breaks[0].id, LocalDate(2026, 11, 6), -cents("10.00"), "Parcheggio Duomo", "transport") })
     }
 }

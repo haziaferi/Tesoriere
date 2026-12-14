@@ -37,14 +37,27 @@ data class Statement(
 data class KeptAccount(val name: String, val header: String? = null, val closing: Money, val day: LocalDate)
 
 /**
- * Where the balances inside a file break (SPEC R150): after [row], the file says [fileBalance]
- * while its rows make [rowsBalance]; [missing] is the money the file does not list, signed as a
- * row would be (-10.00 went out unlisted). [from] is the earliest day a missing row can be dated:
- * the day of the row before [row] in time, or, with none before it, or a break of the whole file,
- * the file's first day (SPEC R152).
+ * Which break a row added by hand or a File incomplete belongs to (SPEC R150, R152, R154): the
+ * place in the file, [Statement.rows]' index, of the row it follows, and whether it is the closing
+ * line's, which can fall on the same row as the row's own. Two equal rows are two places, so the
+ * break after each is its own.
  */
-data class BalanceBreak(val row: BankRow, val fileBalance: Money, val rowsBalance: Money, val from: LocalDate = row.date) {
+data class BreakId(val index: Int, val closingLine: Boolean = false)
+
+/**
+ * Where the balances inside a file break (SPEC R150): after [row], the file's row at [index], the
+ * file says [fileBalance] while its rows make [rowsBalance]; [missing] is the money the file does
+ * not list, signed as a row would be (-10.00 went out unlisted). [from] is the earliest day a
+ * missing row can be dated: the day of the row before [row] in time, or, with none before it, or a
+ * break of the whole file, the file's first day (SPEC R152). [closingLine] marks the break of the
+ * closing line against the rows, shown at the newest row.
+ */
+data class BalanceBreak(
+    val row: BankRow, val index: Int, val fileBalance: Money, val rowsBalance: Money, val from: LocalDate = row.date,
+    val closingLine: Boolean = false,
+) {
     val missing: Money get() = fileBalance - rowsBalance
+    val id: BreakId get() = BreakId(index, closingLine)
 }
 
 /**
@@ -95,7 +108,7 @@ object Balances {
             val w = walk(rows, column, b.opening)
             val closing = b.closing
             if (closing != null && w.end != null && closing != w.end) {
-                return w.breaks + BalanceBreak(rows[order.last()], closing, w.end, rows[order.last()].date)
+                return w.breaks + BalanceBreak(rows[order.last()], order.last(), closing, w.end, rows[order.last()].date, closingLine = true)
             }
             return w.breaks
         }
@@ -103,7 +116,7 @@ object Balances {
         val closing = b.closing ?: return emptyList()
         val sum = opening + rows.sumOf { it.amount }
         // the whole file breaks: the missing row may be dated any day the file covers
-        return if (sum != closing) listOf(BalanceBreak(rows[order.last()], closing, sum, rows[order.first()].date)) else emptyList()
+        return if (sum != closing) listOf(BalanceBreak(rows[order.last()], order.last(), closing, sum, rows[order.first()].date, closingLine = true)) else emptyList()
     }
 
     /** A balance column walked: the rows in the order walked, the breaks on the way and the balance it ends at. */
@@ -130,7 +143,7 @@ object Balances {
                 val expected = prev?.let { it + rows[i].amount }
                 // the missing row lies after the row before this one, or anywhere up to this one when none is before it
                 val from = dayPath.getOrNull(j - 1)?.let { rows[it].date } ?: before ?: rows[i].date
-                if (bal != null && expected != null && bal != expected) out += BalanceBreak(rows[i], bal, expected, from)
+                if (bal != null && expected != null && bal != expected) out += BalanceBreak(rows[i], i, bal, expected, from)
                 prev = bal ?: expected
             }
             path += dayPath
@@ -259,7 +272,7 @@ object Balances {
      * so -4.00 is money out still missing and +40.00 money in, the rows having gone past the break.
      */
     fun left(br: BalanceBreak, rows: List<ReviewRow>): Money =
-        br.missing - rows.filter { it.addedAt == br.row && (it.include || it.setAside?.complete == true) }.sumOf { it.row.amount }
+        br.missing - rows.filter { it.addedAt == br.id && (it.include || it.setAside?.complete == true) }.sumOf { it.row.amount }
 
     /**
      * The import memory with the statement's closing balance kept for [account] (SPEC R150, R151):

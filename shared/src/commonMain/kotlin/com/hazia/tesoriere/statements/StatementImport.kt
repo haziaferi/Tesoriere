@@ -137,11 +137,11 @@ data class ReviewRow(
      */
     val setAside: SetAside? = null,
     /**
-     * A row the file lacks, added by hand where its balances break after the file's row [addedAt]
-     * (SPEC R152), or, set aside as File incomplete, the difference itself (SPEC R154): it holds no
-     * bank keys, and its payment is marked as added by hand. Null for the file's own rows.
+     * A row the file lacks, added by hand at the break [addedAt] (SPEC R152), or, set aside as File
+     * incomplete, the difference itself (SPEC R154): it holds no bank keys, and its payment is marked
+     * as added by hand. Null for the file's own rows.
      */
-    val addedAt: BankRow? = null,
+    val addedAt: BreakId? = null,
     /**
      * On a row added by hand, the earliest day its bank row can be dated: the day of the row before
      * the break (SPEC R152). Its record keeps it, so that bank row is suggested as its pair (SPEC R153).
@@ -707,7 +707,7 @@ object StatementImport {
         val pairs = Pairing.suggest(d, rows, rows.indices.filterTo(HashSet()) { i -> rows[i].amount < 0 && i !in recorded && i !in aside }) +
             // money in not recorded yet may be the bank row of money in added by hand at a break (SPEC R152, R153)
             Pairing.suggestAddedIn(d, rows, rows.indices.filterTo(HashSet()) { i -> rows[i].amount > 0 && i !in recorded && i !in aside })
-        return rows.mapIndexed { i, r ->
+        val built = rows.mapIndexed { i, r ->
             val keys = rowKeys[i]
             val payee = normalisePayee(r.description)
             val pw = words(payee)
@@ -736,8 +736,16 @@ object StatementImport {
                 payoffAccountId = null, pairPaymentId = pairs[i], heldAtReview = heldBy(keys), unheldAtReview = unheld(keys),
                 setAside = aside[i]?.let { SetAside(it.reason, it.note) },
             )
-        }.sortedByDescending { it.row.date }
+        }
+        return reviewOrder(rows).map { built[it] }
     }
+
+    /**
+     * The order [review] gives the rows of a statement, as their places in [rows]: the newest day
+     * first, one day's rows as the file lists them. A break's row ([BreakId.index]) is found in the
+     * review through it.
+     */
+    fun reviewOrder(rows: List<BankRow>): List<Int> = rows.indices.sortedByDescending { rows[it].date }
 
     /**
      * The rows of a statement an earlier review set aside (SPEC R154, R26), indices into [rowKeys] to
@@ -793,12 +801,12 @@ object StatementImport {
         rowsNeedingReason(rows) == 0 && Balances.accounted(breaks, rows) && walk(d, rows).first
 
     /**
-     * A row the file lacks (SPEC R152), at the break after [at]: ticked, filed as any row, with no
-     * bank keys of its own (an empty pair stands for none), and no reason needed while ticked. [from]
-     * is the break's earliest day ([BalanceBreak.from]), kept with its record. Money in goes to
+     * A row the file lacks (SPEC R152), at the break [at]: ticked, filed as any row, with no bank
+     * keys of its own (an empty pair stands for none), and no reason needed while ticked. [from] is
+     * the break's earliest day ([BalanceBreak.from]), kept with its record. Money in goes to
      * Savings, or into a Goal, as any row of money in filed nowhere: never as a refund (SPEC R107).
      */
-    fun addedRow(at: BankRow, day: LocalDate, amount: Money, payee: String, from: LocalDate = at.date): ReviewRow {
+    fun addedRow(at: BreakId, day: LocalDate, amount: Money, payee: String, from: LocalDate): ReviewRow {
         val row = BankRow(day, amount, payee, null)
         return ReviewRow(row, BankKeys(null, ""), payee, if (amount > 0) RowStatus.INCOMING else RowStatus.READY, true, null, null, null,
             addedAt = at, addedFrom = minOf(from, day))
@@ -811,7 +819,7 @@ object StatementImport {
      */
     fun fileIncomplete(br: BalanceBreak, note: String, rows: List<ReviewRow> = emptyList()): ReviewRow {
         val left = Balances.left(br, rows.filter { it.include })
-        return addedRow(br.row, br.row.date, left, StoredLabels.STATEMENT_ENTRY, br.from).copy(include = false, setAside = SetAside(SetAsideReason.FILE_INCOMPLETE, note))
+        return addedRow(br.id, br.row.date, left, StoredLabels.STATEMENT_ENTRY, br.from).copy(include = false, setAside = SetAside(SetAsideReason.FILE_INCOMPLETE, note))
     }
 
     /**

@@ -156,7 +156,7 @@ fun StatementScreens(
         changeAccount = m::changeAccount,
         dismissNote = m::dismissNote,
         // Change on a File incomplete takes back only it; the rows added there stay (mockup `statement-rest-aside`)
-        undoAside = { key -> v.checks.breaks.firstOrNull { it.key == key }?.let { m.undoAside(it.at) } },
+        undoAside = { key -> v.checks.breaks.firstOrNull { it.key == key }?.let { m.undoAside(it.id) } },
         removeAdded = m::removeAdded,
     )
     val panel: (@Composable () -> Unit)? = step?.let { s ->
@@ -219,15 +219,16 @@ fun StatementImportScreen(
                 ChecksHead(v.checks, lang, !v.writing, on.nameAccount, { on.step(StatementStepKind.ACCOUNT, "") }, on.changeAccount, on.dismissNote)
             }
             items(v.rows, key = { it.key }) { r ->
-                val br = v.checks.breaks.firstOrNull { it.key == r.key }
+                // a row can carry two breaks, its own and the closing line's, each with its box (SPEC R150)
+                val brs = v.checks.breaks.filter { it.rowKey == r.key }
                 Column {
                     // the rows added by hand stand just above the row where the balances break, the newest on top (SPEC R152)
-                    br?.added?.forEach { a ->
+                    for (b in brs) b.added.forEach { a ->
                         AddedRowItem(a, v, lang, { on.step(StatementStepKind.ADDED_CATEGORY, a.key) }, { on.removeAdded(a.key) })
                     }
                     BankRowItem(r, v, lang, on, trashed)
-                    br?.let { b ->
-                        BreakBox(b, lang, !v.writing, { on.step(StatementStepKind.MISSING, r.key) }, { on.step(StatementStepKind.INCOMPLETE, r.key) }, { on.undoAside(r.key) })
+                    for (b in brs) {
+                        BreakBox(b, lang, !v.writing, { on.step(StatementStepKind.MISSING, b.key) }, { on.step(StatementStepKind.INCOMPLETE, b.key) }, { on.undoAside(b.key) })
                     }
                 }
             }

@@ -222,7 +222,7 @@ internal fun MissingRow(
     val ok = amount != null && payee.isNotBlank() && (inflow || category != null)
     PickerFrame(s.addMissingRow, line, phone, close, {
         PrimaryAction(s.addThisRow, ok, Modifier.testTag("missing-save")) {
-            if (amount != null) m.addMissing(b.at, day, amount, payee, category.takeIf { !inflow })
+            if (amount != null) m.addMissing(b.id, day, amount, payee, category.takeIf { !inflow })
             close()
         }
     }, width) {
@@ -273,7 +273,7 @@ internal fun FileIncomplete(m: StatementModel, b: BreakView, phone: Boolean, lan
     val amount = MoneyText.format(abs(b.left + b.asideAmount), lang)
     val line = Named.of { n -> s.missingAt(amount, n(b.at.description), DateText.dayShort(b.at.date, lang)) }
     PickerFrame(s.fileIncomplete, line, phone, close, {
-        PrimaryAction(s.setAsideAmount(amount), note.isNotBlank(), Modifier.testTag("incomplete-save")) { m.setAsideBreak(b.at, note); close() }
+        PrimaryAction(s.setAsideAmount(amount), note.isNotBlank(), Modifier.testTag("incomplete-save")) { m.setAsideBreak(b.id, note); close() }
     }, width) {
         NoteRow(s.incompleteExplain(amount))
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
