@@ -485,8 +485,10 @@ class BalanceCheckTest {
         assertTrue(p.byHand)
         assertNull(p.bankKeys)
         assertEquals(march(4), p.addedFrom)
+        assertEquals(cents("50.00"), p.total)
         val t = after.transactions.single { it.addedFrom != null }
         assertEquals(cents("40.00"), t.amount)
+        assertEquals("savings", t.key, "money in to Savings")
         assertEquals(march(4), t.addedFrom)
         assertEquals(3, after.importState.importedKeys.size, "the rows added by hand keep no keys")
     }

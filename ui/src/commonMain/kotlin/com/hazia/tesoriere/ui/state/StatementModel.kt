@@ -311,9 +311,6 @@ class StatementModel(
         added = rest + Hand("added:${++handCount}", aside)
     }
 
-    /** Takes back everything that accounts for the break after [at]: the rows added there and a File incomplete. */
-    fun undoBreak(at: BankRow) { if (!writing && !done) added = added.filter { it.row.addedAt != at } }
-
     /** Takes back the File incomplete after [at], to choose again (mockups `statement-file-incomplete`, `statement-rest-aside`'s Change); the rows added there stay. */
     fun undoAside(at: BankRow) { if (!writing && !done) added = added.filter { it.row.addedAt != at || it.row.include } }
 

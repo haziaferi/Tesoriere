@@ -99,7 +99,8 @@ data class StatementActions(
     val nameAccount: (String) -> Unit = {},
     val changeAccount: () -> Unit = {},
     val dismissNote: () -> Unit = {},
-    val undoBreak: (String) -> Unit = {},
+    /** Change on a File incomplete, by its break's row key: takes back only it (SPEC R154). */
+    val undoAside: (String) -> Unit = {},
     /** Remove on a row added by hand, by its own key (SPEC R152). */
     val removeAdded: (String) -> Unit = {},
 )
@@ -155,7 +156,7 @@ fun StatementScreens(
         changeAccount = m::changeAccount,
         dismissNote = m::dismissNote,
         // Change on a File incomplete takes back only it; the rows added there stay (mockup `statement-rest-aside`)
-        undoBreak = { key -> v.checks.breaks.firstOrNull { it.key == key }?.let { m.undoAside(it.at) } },
+        undoAside = { key -> v.checks.breaks.firstOrNull { it.key == key }?.let { m.undoAside(it.at) } },
         removeAdded = m::removeAdded,
     )
     val panel: (@Composable () -> Unit)? = step?.let { s ->
@@ -226,7 +227,7 @@ fun StatementImportScreen(
                     }
                     BankRowItem(r, v, lang, on, trashed)
                     br?.let { b ->
-                        BreakBox(b, lang, !v.writing, { on.step(StatementStepKind.MISSING, r.key) }, { on.step(StatementStepKind.INCOMPLETE, r.key) }, { on.undoBreak(r.key) })
+                        BreakBox(b, lang, !v.writing, { on.step(StatementStepKind.MISSING, r.key) }, { on.step(StatementStepKind.INCOMPLETE, r.key) }, { on.undoAside(r.key) })
                     }
                 }
             }
@@ -438,11 +439,9 @@ private fun StatementStepPanel(
             else FileIncomplete(m, b, phone, lang, width, close)
         }
         // the category of each row added by hand stays a live field (owner, 2026-12-13; mockup `statement-missing-added`),
-        // the step named by the row's own key, or by its break's for the first outflow added there
+        // the step named by the row's own key
         StatementStepKind.ADDED_CATEGORY -> {
-            val all = v.checks.breaks.flatMap { it.added }
-            val a = (all.firstOrNull { it.key == step.key } ?: v.checks.breaks.firstOrNull { it.key == step.key }?.added?.firstOrNull { it.row.amount < 0 })
-                ?.takeIf { it.row.amount < 0 } ?: return Gone(close)
+            val a = v.checks.breaks.flatMap { it.added }.firstOrNull { it.key == step.key }?.takeIf { it.row.amount < 0 } ?: return Gone(close)
             return CategoryPicker(choices, a.categoryId, rowLine(s, a, lang), phone, lang,
                 onPick = { m.fileAdded(a.key, it); close() }, onNew = null, onClose = close, width = width)
         }

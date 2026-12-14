@@ -1,7 +1,10 @@
 package com.hazia.tesoriere.ui.screens.statement
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -20,6 +23,7 @@ import com.hazia.tesoriere.ui.checkScreen
 import com.hazia.tesoriere.ui.frame.PcFrame
 import com.hazia.tesoriere.ui.frame.Place
 import com.hazia.tesoriere.ui.pcTest
+import com.hazia.tesoriere.ui.phoneTest
 import com.hazia.tesoriere.ui.screens.MockupData
 import com.hazia.tesoriere.ui.screens.PlaceNav
 import com.hazia.tesoriere.ui.screens.entry.withNames
@@ -324,8 +328,9 @@ Data;Descrizione;Importo;Saldo
             assertTrue(onAllNodesWithTag("added-row").fetchSemanticsNodes().isEmpty(), "the added row is gone")
             assertTrue(onAllNodesWithTag("break").fetchSemanticsNodes().isNotEmpty(), "the break is back")
         }
-        m.undoBreak(atm(m))
+        m.removeAdded(m.view()!!.checks.breaks.single().added.single().key)
         val v = m.view()!!
+        assertTrue(v.checks.breaks.single().added.isEmpty())
         assertTrue(v.checks.breaks.single().open, "the break is back")
         assertEquals(cents("10.00"), v.checks.difference)
         assertFalse(v.canRecord)
@@ -334,10 +339,33 @@ Data;Descrizione;Importo;Saldo
 
     // SPEC:R16 SPEC:R152
     @Test
-    fun `the added row's category opens the category picker on its own line`() =
+    fun `the added row's category opens the category picker on its own line, under the row's own key`() {
         checkScreen(FrameKind(null), texts = { lang ->
             if (lang == Lang.EN) listOf("Parcheggio Duomo · 6 Nov · −€10.00", "Transport") else listOf("Parcheggio Duomo · 6 nov · −€10,00", "Trasporti")
-        }) { phone, lang -> November(lang, phone, ::nAdded, screen = { m -> Screen.StatementStep(StatementStepKind.ADDED_CATEGORY, m.k("ATM")) }) }
+        }) { phone, lang ->
+            November(lang, phone, ::nAdded, screen = { m -> Screen.StatementStep(StatementStepKind.ADDED_CATEGORY, m.view()!!.checks.breaks.single().added.single().key) })
+        }
+        // tapped on the import, the field opens the step under the added row's own key, and a pick files that row
+        val d = withTim(Lang.EN)
+        val m = statement(d, november, "estratto-novembre.csv", ::nAdded)
+        var opened: Screen? = null
+        phoneTest {
+            show {
+                var screen by remember { mutableStateOf<Screen>(Screen.StatementImport) }
+                StatementScreens(m, d, emptyMap(), screen, today, true, Lang.EN, go = { screen = it; opened = it }, back = { screen = Screen.StatementImport },
+                    nav = PlaceNav.NONE, behind = {}, pickAnother = {}, openWaiting = { _, _ -> })
+            }
+            onNodeWithTag("added-category").performClick()
+            waitForIdle()
+            assertTrue(onAllNodes(hasText("Parcheggio Duomo · 6 Nov · −€10.00")).fetchSemanticsNodes().isNotEmpty())
+            onAllNodes(hasText("Health"))[0].performClick()
+            waitForIdle()
+        }
+        val key = m.view()!!.checks.breaks.single().added.single().key
+        assertTrue(key.startsWith("added:"))
+        assertEquals(Screen.StatementStep(StatementStepKind.ADDED_CATEGORY, key), opened)
+        assertEquals("health", m.view()!!.checks.breaks.single().added.single().categoryId)
+    }
 
     // SPEC:R16 SPEC:R152
     @Test
@@ -658,6 +686,10 @@ Data;Descrizione;Importo;Saldo
                 "€50,00 aggiunti a mano · €40,00 in più di quanto manca: aggiungi il denaro uscito"))
         }) { phone, lang -> Import(lang, phone, novemberIn, "estratto-novembre.csv", { Screen.StatementImport }, ::nOverIn, ::withTim) }
         pcTest {
+            show { Import(Lang.EN, false, novemberIn, "estratto-novembre.csv", { Screen.StatementImport }, ::nOverIn, ::withTim) }
+            for (s in listOf("Left to add", "−€40.00")) assertTrue(onAllNodes(hasText(s)).fetchSemanticsNodes().isNotEmpty(), s)
+        }
+        pcTest {
             show { Import(Lang.EN, false, novemberIn, "estratto-novembre.csv", { mm -> Screen.StatementStep(StatementStepKind.MISSING, mm.k("ATM")) }, ::nFiled, ::withTim) }
             onNodeWithTag("missing-amount").performClick()
             onNodeWithTag("missing-amount").performTextReplacement("50.00")
@@ -729,6 +761,67 @@ Data;Descrizione;Importo;Saldo
             assertTrue(onAllNodes(hasText("Your change here will be lost: €10.00 set aside as file incomplete.")).fetchSemanticsNodes().isNotEmpty())
         }
     }
+
+    /**
+     * `conto-dicembre.csv` as statement-plurals draws it: the balances break at GIROCONTO of 11 December by 14.00,
+     * and the two GIROCONTO of 3 and 5 December were set aside before.
+     */
+    private val pluralsText = """Data;Descrizione;Importo;Saldo
+11/12/2026;GIROCONTO;-500,00;919,00
+11/12/2026;BONIFICO A L. BIANCHI;-80,00;1.433,00
+10/12/2026;GIROCONTO RISPARMIO;-200,00;1.513,00
+09/12/2026;ADDEBITO SDD;-25,00;1.713,00
+08/12/2026;FARMACIA CENTRALE;-12,00;1.738,00
+05/12/2026;GIROCONTO;-300,00;1.750,00
+03/12/2026;GIROCONTO;-300,00;2.050,00
+01/12/2026;AFFITTO DICEMBRE;-650,00;2.350,00
+"""
+
+    private fun withBefore(lang: Lang): ProfileData = profile(lang).let { d ->
+        d.copy(importState = d.importState.copy(setAside = listOf("05", "03").map {
+            KeptSetAside(BankKeys(null, "syn:2026-12-$it|-300.00|giroconto"), SetAsideReason.BETWEEN_OWN_ACCOUNTS)
+        }))
+    }
+
+    /** Every count at 2: two rows added by hand, two left unticked, two set aside here, two set aside before. */
+    private fun plurals(m: StatementModel) {
+        m.file(m.k("FARMACIA"), "health")
+        m.tick(m.k("GIROCONTO"), false)
+        m.tick(m.k("BONIFICO A L"), false)
+        m.tick(m.k("GIROCONTO RISPARMIO"), false)
+        m.setAside(m.k("GIROCONTO RISPARMIO"), SetAsideReason.BETWEEN_OWN_ACCOUNTS, null)
+        m.tick(m.k("ADDEBITO"), false)
+        m.setAside(m.k("ADDEBITO"), SetAsideReason.ALREADY_COUNTED, null)
+        val at = m.breaks.single().row
+        m.addMissing(at, LocalDate(2026, 12, 11), -cents("10.00"), "Parcheggio Duomo", "transport")
+        m.addMissing(at, LocalDate(2026, 12, 11), -cents("4.00"), "Edicola Duomo", "household")
+    }
+
+    // SPEC:R16 SPEC:R152 SPEC:R154
+    @Test
+    fun `every count at 2 takes its plural form in the note, Record, the strip and the summary, as statement-plurals draws it`() {
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            listOf(t(lang, "2 rows left unticked need a reason before this can be recorded.", "2 righe non spuntate hanno bisogno di un motivo prima di registrare."),
+                t(lang, "Record 3 rows: €26.00 out, €225.00 set aside", "Registra 3 righe: €26,00 escono, €225,00 esclusi"), "Parcheggio Duomo", "Edicola Duomo")
+        }) { phone, lang -> Import(lang, phone, pluralsText, prepare = ::plurals, data = ::withBefore) }
+        for (lang in Lang.entries) phoneTest {
+            show(lang = lang) { Import(lang, true, pluralsText, prepare = ::plurals, data = ::withBefore) }
+            val strip = t(lang, "3 ticked · 2 left unticked · 2 set aside · 2 set aside before · 1 recorded already",
+                "3 spuntate · 2 non spuntate · 2 escluse · 2 escluse in precedenza · 1 già registrata")
+            assertTrue(onAllNodes(hasText(strip)).fetchSemanticsNodes().isNotEmpty(), strip)
+        }
+        pcTest {
+            show { Import(Lang.EN, false, pluralsText, prepare = ::plurals, data = ::withBefore) }
+            for (s in listOf("Added by hand", "Set aside before", "€225.00")) assertTrue(onAllNodes(hasText(s)).fetchSemanticsNodes().isNotEmpty(), s)
+        }
+    }
+
+    // SPEC:R16 SPEC:R33 SPEC:R152
+    @Test
+    fun `Close with two rows added by hand names them in the plural, as statement-plurals-close draws it`() =
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            listOf(t(lang, "Your changes here will be lost: 2 rows added by hand.", "Le modifiche andranno perse: 2 righe aggiunte a mano."))
+        }) { phone, lang -> Import(lang, phone, pluralsText, prepare = { m -> plurals(m); m.close() }, data = ::withBefore) }
 
     // --- several rows at one break (owner, 2026-12-13: K1, L1, M1, N1, O2) ---
 
