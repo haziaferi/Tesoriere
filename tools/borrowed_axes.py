@@ -703,17 +703,33 @@ def _over(top, under):
 TEXT_FLOOR = (7.0, 4.5)  # Tesoriere, owner 2026-12-01: WCAG AAA (normal, large); Chatelaine's source used (4.5, 3.0)
 
 
+def text_in_view(probe, e):
+    """The part of e's text a reader can see, (x0, y0, x1, y1), or None when none of it is: its text box inside the
+    clip of its overflow ancestors and the viewport, as render_screens records them. A probe without them falls back
+    to the element's box inside the viewport and the list (on_screen)."""
+    if e.get("clip") is None:
+        return on_screen(probe, e)
+    x0, y0, x1, y1 = e.get("tbox") or (e["x"], e["y"], e["x"] + e["w"], e["y"] + e["h"])
+    c = e["clip"]
+    x0, y0, x1, y1 = max(x0, c[0]), max(y0, c[1]), min(x1, c[2]), min(y1, c[3])
+    return (x0, y0, x1, y1) if x1 - x0 >= 1 and y1 - y0 >= 1 else None
+
+
 def text_contrast_fails(probe, skip=lambda e: False, floor=(4.5, 3.0)):
     """Rendered text contrast: every visible text's colour (alpha composited) against its effective background
-    meets 4.5:1, or 3:1 for large text (24 px, or 18.66 px at weight >= 700). The background is the filled elements
-    that contain the text and come before it in document order (its ancestors, as the probe has no tree) and the
-    text's own element, composited from the outermost in. Returns [(text, ratio, need)] for the failures."""
+    meets 4.5:1, or 3:1 for large text (24 px, or 18.66 px at weight >= 700). Only the part of the text in view is
+    measured (text_in_view): text scrolled out of its list or clipped by any overflow ancestor is not, and text
+    partly in view is, against what lies behind that part. The background is the filled elements that contain it and
+    come before it in document order (its ancestors, as the probe has no tree) and the text's own element, composited
+    from the outermost in. Returns [(text, ratio, need)] for the failures."""
     els = probe["elements"]
     fails = []
     for i, e in enumerate(els):
-        if not e["text"] or skip(e) or not on_screen(probe, e) or rgba(e["color"])[3] < 0.05:
+        if not e["text"] or skip(e) or rgba(e["color"])[3] < 0.05:
             continue  # a fully transparent glyph is hidden on purpose (an unticked box's check)
-        b = (e["x"], e["y"], e["x"] + e["w"], e["y"] + e["h"])
+        b = text_in_view(probe, e)
+        if b is None:
+            continue
         bg = (255.0, 255.0, 255.0, 1.0)
         for a in els[:i + 1]:
             if filled(a) and a["x"] <= b[0] + 0.5 and a["y"] <= b[1] + 0.5 and a["x"] + a["w"] >= b[2] - 0.5 \
@@ -883,6 +899,13 @@ def selftest():
     check("contrast 7:1 #5a5a5a fails", len(text_contrast_fails(P([page, _el(control=False, text="a", color="rgb(90, 90, 90)")]),
                                                                 floor=TEXT_FLOOR)), 1)
     check("contrast 4.5:1 #5a5a5a passes", len(text_contrast_fails(P([page, _el(control=False, text="a", color="rgb(90, 90, 90)")]))), 0)
+    # light text in a dark box that clips at y 100: wholly below it is not measured, partly in view is, against the box
+    box = _el(tag="div", control=False, w=400, h=100, bg="rgb(17, 17, 17)", clip=[0, 0, 412, 860])
+    pale = dict(control=False, text="a", color="rgb(238, 238, 238)", clip=[0, 0, 400, 100])
+    check("contrast: clipped out is not measured", len(text_contrast_fails(P([page, box, _el(y=110, tbox=[0, 115, 30, 135], **pale)]))), 0)
+    check("contrast: partly in view is measured on its box", len(text_contrast_fails(P([page, box, _el(y=90, tbox=[0, 95, 30, 115], **pale)]))), 0)
+    dim = dict(pale, color="rgb(85, 85, 85)")
+    check("contrast: partly in view fails on its box", len(text_contrast_fails(P([page, box, _el(y=90, tbox=[0, 95, 30, 115], **dim)]))), 1)
     # dE2000: Sharma, Wu & Dalal (2005) test pair 1 is 2.0425
     check("dE2000 Sharma pair 1", delta_e_2000((50, 2.6772, -79.7751), (50, 0, -82.7485)), 2.0425)
     # look-alikes: 'about' and a word chip with the same fill in one line -> one chrome pair; a fill 10+ apart -> none
