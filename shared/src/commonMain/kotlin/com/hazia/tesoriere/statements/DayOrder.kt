@@ -25,24 +25,36 @@ internal object DayOrder {
      * owner chose it: a full chain from [start] ending at [end]; one break ending at [end]; a full
      * chain with any end; one break with any end; null when none of these exists, and the day is
      * checked as listed. With no [start] the day may start from any balance, its first row breaking
-     * nothing; with no [end] the first and third choices are skipped. At each choice the file's own
-     * order is kept when it fits, and of several orders the first in the file's order is taken.
+     * nothing; with no [end] the first and second choices are skipped. At each choice the file's own
+     * order is kept when it fits, and each balance's rows are taken in the file's order.
      */
-    fun of(amounts: List<Money>, balances: List<Money>, start: Money?, end: Money?): List<Int>? {
+    fun of(amounts: List<Money>, balances: List<Money>, start: Money?, end: Money?): List<Int>? =
+        of(amounts, balances, start, listOfNotNull(end))
+
+    /**
+     * [of] with several acceptable [ends], the balances a next day can start from, tried in their
+     * order at each choice. With [endFirst] false the ends only break a tie, as on the file's last
+     * day with no closing line: a full chain with any end then comes before one break ending at one.
+     */
+    fun of(amounts: List<Money>, balances: List<Money>, start: Money?, ends: List<Money>, endFirst: Boolean = true): List<Int>? {
         if (amounts.isEmpty()) return null
-        val g = Graph(amounts, balances, start, end)
+        val g = Graph(amounts, balances, start, ends)
         val listed = amounts.indices.toList()
-        val choices = (if (end != null) listOf(true to false, true to true) else emptyList()) + listOf(false to false, false to true)
+        val toEnds = if (g.ends.isEmpty()) emptyList() else listOf(true to false, true to true)
+        val any = listOf(false to false, false to true)
+        val choices = if (endFirst) toEnds + any else toEnds.take(1) + any.take(1) + toEnds.drop(1) + any.drop(1)
         for ((toEnd, oneBreak) in choices) {
-            val e = if (toEnd) g.end else null
-            if (g.fits(listed, oneBreak, e)) return listed
-            val found = if (oneBreak) g.oneBreak(g.start, e) else g.full(g.start, e)
-            if (found != null) return found.toList()
+            val es: List<Int?> = if (toEnd) g.ends else listOf(null)
+            for (e in es) {
+                if (g.fits(listed, oneBreak, e)) return listed
+                val found = if (oneBreak) g.oneBreak(g.start, e) else g.full(g.start, e)
+                if (found != null) return found.toList()
+            }
         }
         return null
     }
 
-    private class Graph(amounts: List<Money>, balances: List<Money>, start: Money?, end: Money?) {
+    private class Graph(amounts: List<Money>, balances: List<Money>, start: Money?, ends: List<Money>) {
         private val ids = HashMap<Money, Int>()
         private fun id(v: Money): Int = ids.getOrPut(v) { ids.size }
 
@@ -50,8 +62,10 @@ internal object DayOrder {
         val tail = IntArray(m) { id(balances[it] - amounts[it]) }
         val head = IntArray(m) { id(balances[it]) }
         val start: Int? = start?.let { id(it) }
-        val end: Int? = end?.let { id(it) }
         val n = ids.size
+
+        /** The [ends] a row reaches, as only those can end an order. */
+        val ends: List<Int> = head.toHashSet().let { reached -> ends.mapNotNull { ids[it] }.filter { it in reached }.distinct() }
 
         /** Out less in, per balance. */
         private val degree = IntArray(n).also { d -> for (k in 0 until m) { d[tail[k]]++; d[head[k]]-- } }

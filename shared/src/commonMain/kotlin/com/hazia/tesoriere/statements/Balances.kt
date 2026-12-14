@@ -85,10 +85,10 @@ object Balances {
      * with none, its own balance less its amount; after a break the walk goes on from the file's
      * figure, so one missing row is one break. Rows of one day may be listed out of booking order
      * (by value day, say): the day is walked in the order [DayOrder] finds, ending where the next
-     * row starts, or at the closing balance on the last day, when it can; else as listed. With an
-     * opening and a closing balance and no column,
-     * the opening plus the rows is the closing, a break shown at the newest row. A closing balance
-     * alone, as OFX's `LEDGERBAL`, checks nothing inside the file.
+     * day can start, or at the closing balance on the last day, when it can; else as listed. A
+     * closing line that disagrees breaks at the last row walked. With an opening and a closing
+     * balance and no column, the opening plus the rows is the closing, a break shown at the newest
+     * row. A closing balance alone, as OFX's `LEDGERBAL`, checks nothing inside the file.
      */
     fun breaks(s: Statement): List<BalanceBreak> {
         val b = s.balances ?: return emptyList()
@@ -100,7 +100,8 @@ object Balances {
             val w = walk(rows, column, b.opening, b.closing)
             val closing = b.closing
             if (closing != null && w.end != null && closing != w.end) {
-                return w.breaks + BalanceBreak(rows[order.last()], order.last(), closing, w.end, rows[order.last()].date, closingLine = true)
+                val last = w.path.last()
+                return w.breaks + BalanceBreak(rows[last], last, closing, w.end, rows[last].date, closingLine = true)
             }
             return w.breaks
         }
@@ -116,8 +117,9 @@ object Balances {
 
     /**
      * The walk [breaks] and [closing] share (SPEC R150): day by day in time, each day's rows in the
-     * order [DayOrder] finds, ending where the next day starts or, on the last day, at [closing],
-     * or as listed, from [opening] or, with none, the first row's balance.
+     * order [DayOrder] finds, ending where the next day can start or, on the last day, at [closing]
+     * or, with none, at the newest row's balance among orders as good, or as listed, from [opening]
+     * or, with none, the first row's balance.
      */
     private fun walk(rows: List<BankRow>, column: List<Money?>, opening: Money?, closing: Money?): Walk {
         val order = chronological(rows)
@@ -129,13 +131,18 @@ object Balances {
             days += order.subList(k, end + 1)
             k = end + 1
         }
+        // where each day should end, worked back from the last: the closing line, else the newest row's balance as
+        // a tie-break only, and before that where the next day can start
+        val ends = arrayOfNulls<List<Money>>(days.size)
+        ends[days.size - 1] = closing?.let { listOf(it) } ?: listOfNotNull(column.getOrNull(days.last().last()))
+        for (d in days.size - 2 downTo 0) ends[d] = startsOf(days[d + 1], rows, column, ends[d + 1]!!, d + 2 < days.size || closing != null)
         val path = ArrayList<Int>(order.size)
         val out = ArrayList<BalanceBreak>()
         var prev: Money? = opening
         for ((d, day) in days.withIndex()) {
             val before = path.lastOrNull()?.let { rows[it].date }
-            val target = if (d + 1 < days.size) startOf(days[d + 1], rows, column) else closing
-            val dayPath = (if (day.size > 1) dayOrder(day, prev, target, rows, column) else null) ?: day
+            val endFirst = d + 1 < days.size || closing != null
+            val dayPath = (if (day.size > 1) dayOrder(day, prev, ends[d]!!, endFirst, rows, column) else null) ?: day
             for ((j, i) in dayPath.withIndex()) {
                 val bal = column.getOrNull(i)
                 val expected = prev?.let { it + rows[i].amount }
@@ -150,31 +157,50 @@ object Balances {
     }
 
     /**
-     * Where [day] starts: its one row's balance less its amount; with more rows, the one balance
-     * more of them leave than reach, which any order chaining them starts from; with none such, as
-     * when the day's balances close on themselves and it could start at several, null. A day with
-     * a row of no balance is walked as listed, so it starts where its first row does.
+     * Where [day] can start, the best first, given where it should end itself, [ends], which bind it
+     * when [hard] and only break a tie when not. Its one row's balance less its amount. With more
+     * rows joined by their balances, the starts of a full chain to one of [ends]: when the balances
+     * close on themselves, each of [ends] the rows pass, any of their balances too when not [hard];
+     * else the one balance more rows leave than reach, when the one more reach than leave is among
+     * [ends] or not [hard]. With none such the day needs a break: the balances more of its rows
+     * leave than reach, then every other, in the file's order. A day with a row of no balance is
+     * walked as listed, so it starts where its first row does.
      */
-    private fun startOf(day: List<Int>, rows: List<BankRow>, column: List<Money?>): Money? {
+    private fun startsOf(day: List<Int>, rows: List<BankRow>, column: List<Money?>, ends: List<Money>, hard: Boolean): List<Money> {
         fun before(i: Int) = column.getOrNull(i)?.let { it - rows[i].amount }
-        if (day.size == 1 || day.any { column.getOrNull(it) == null }) return before(day.first())
+        if (day.size == 1 || day.any { column.getOrNull(it) == null }) return listOfNotNull(before(day.first()))
         val degree = HashMap<Money, Int>()
+        val part = HashMap<Money, Money>()
+        fun find(v: Money): Money { var a = v; while (part.getValue(a) != a) a = part.getValue(a); return a }
         for (i in day) {
-            degree.merge(before(i)!!, 1, Int::plus)
-            degree.merge(column[i]!!, -1, Int::plus)
+            val (a, b) = before(i)!! to column[i]!!
+            degree.merge(a, 1, Int::plus)
+            degree.merge(b, -1, Int::plus)
+            part.getOrPut(a) { a }; part.getOrPut(b) { b }
+            val (ra, rb) = find(a) to find(b)
+            if (ra != rb) part[ra] = rb
         }
+        val balances = day.sorted().flatMap { listOf(before(it)!!, column[it]!!) }.distinct()
+        val joined = balances.all { find(it) == find(balances[0]) }
         val uneven = degree.filterValues { it != 0 }
-        if (uneven.size != 2 || uneven.values.sorted() != listOf(-1, 1)) return null
-        return uneven.entries.first { it.value == 1 }.key
+        val good = when {
+            !joined -> emptyList()
+            uneven.isEmpty() -> ends.filter { it in degree } + (if (hard) emptyList() else balances)
+            uneven.size == 2 && uneven.values.sorted() == listOf(-1, 1) ->
+                uneven.entries.filter { it.value == 1 }.map { it.key }.takeIf { !hard || uneven.entries.first { it.value == -1 }.key in ends }.orEmpty()
+            else -> emptyList()
+        }
+        return good.ifEmpty { balances.filter { degree.getValue(it) > 0 } + balances }.distinct()
     }
 
     /**
-     * The order of one day's rows [day] from [prev] to [target], either unknown, as [DayOrder.of]
-     * finds it; null when a row has no balance to chain or no order chains all but one row.
+     * The order of one day's rows [day] from [prev] to one of [ends], either unknown, as [DayOrder.of]
+     * finds it, [endFirst] as there; null when a row has no balance to chain or no order chains all
+     * but one row.
      */
-    private fun dayOrder(day: List<Int>, prev: Money?, target: Money?, rows: List<BankRow>, column: List<Money?>): List<Int>? {
+    private fun dayOrder(day: List<Int>, prev: Money?, ends: List<Money>, endFirst: Boolean, rows: List<BankRow>, column: List<Money?>): List<Int>? {
         if (day.any { column.getOrNull(it) == null }) return null
-        return DayOrder.of(day.map { rows[it].amount }, day.map { column[it]!! }, prev, target)?.map { day[it] }
+        return DayOrder.of(day.map { rows[it].amount }, day.map { column[it]!! }, prev, ends, endFirst)?.map { day[it] }
     }
 
     /**

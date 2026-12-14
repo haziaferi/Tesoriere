@@ -346,7 +346,7 @@ class BalanceCheckTest {
 
     // SPEC:R150
     @Test
-    fun `a day of 12 rows with no full chain and no opening balance is searched both ways, in little time`() {
+    fun `a day of 12 rows with no full chain and no opening balance breaks once, where the row is missing, in little time`() {
         // booked: OTTICA -50 to 50, STORNO +50 to 100, MERCATO -20 to 80, an unlisted -10.00 to 70, then nine single euros out;
         // listed MERCATO first, and the file's first day, so no balance stands before it
         val day = listOf("05/03/2026;MERCATO VERDE;-20,00;80,00", "05/03/2026;OTTICA BRERA;-50,00;50,00", "05/03/2026;STORNO OTTICA BRERA;50,00;100,00") +
@@ -396,6 +396,61 @@ class BalanceCheckTest {
         assertEquals("BONIFICO DA M. ROSSI", b.row.description)
         assertFalse(b.closingLine)
         assertEquals(-cents("10.00"), b.missing)
+    }
+
+    // SPEC:R150 SPEC:R152
+    @Test
+    fun `a closing line that disagrees breaks at the last row of the order walked, not the last one listed`() {
+        // the day walks EDICOLA then BONIFICO, ending at 100.00; the closing line says 95.00
+        val read = sameDay(listOf(opening100) + upDown)
+        val s = read.copy(balances = read.balances!!.copy(closing = cents("95.00")))
+        val b = Balances.breaks(s).single()
+        assertTrue(b.closingLine)
+        assertEquals("BONIFICO DA M. ROSSI", b.row.description)
+        assertEquals(BreakId(1, closingLine = true), b.id)
+        assertEquals(-cents("5.00"), b.missing)
+    }
+
+    // SPEC:R150
+    @Test
+    fun `a next day of two rows that chain from one balance only sets where the day before ends`() {
+        // 6 March listed -3.00 at 82.00 above -5.00 at 85.00: it can only start from 90.00, so 5 March ends there
+        val s = sameDay(listOf(opening100) + upDown + listOf("06/03/2026;EDICOLA DUOMO;-3,00;82,00", "06/03/2026;FARMACIA CENTRALE;-5,00;85,00"))
+        val b = Balances.breaks(s).single()
+        assertEquals("BONIFICO DA M. ROSSI", b.row.description)
+        assertEquals(-cents("10.00"), b.missing)
+        assertEquals(cents("82.00") to march(6), Balances.closing(s))
+    }
+
+    // SPEC:R150
+    @Test
+    fun `with no opening balance, a day ends where a next day that closes on itself can start, and both check clean`() {
+        // 5 March: +10.00 at 100.00 listed above -10.00 at 90.00; 6 March a refund and a purchase, from 100.00 back to it
+        val s = sameDay(upDown + listOf("06/03/2026;RIMBORSO PEDAGGIO;5,00;105,00", "06/03/2026;PEDAGGIO A4;-5,00;100,00"))
+        assertTrue(Balances.breaks(s).isEmpty())
+        assertEquals(cents("100.00") to march(6), Balances.closing(s))
+    }
+
+    // SPEC:R150 SPEC:R152
+    @Test
+    fun `a day with a break ends where a next day that closes on itself can start, so the file breaks once, by -30_00`() {
+        // from 100.00, 5 March: -10.00 at 90.00, +10.00 at 60.00, -10.00 at 50.00; 6 March from 60.00 back to it
+        val s = sameDay(listOf(opening100, "05/03/2026;EDICOLA DUOMO;-10,00;90,00", "05/03/2026;BONIFICO DA M. ROSSI;10,00;60,00",
+            "05/03/2026;FARMACIA CENTRALE;-10,00;50,00", "06/03/2026;RIMBORSO PEDAGGIO;5,00;65,00", "06/03/2026;PEDAGGIO A4;-5,00;60,00"))
+        val b = Balances.breaks(s).single()
+        assertEquals("FARMACIA CENTRALE", b.row.description)
+        assertEquals(-cents("30.00"), b.missing)
+        assertEquals(cents("60.00") to march(6), Balances.closing(s))
+    }
+
+    // SPEC:R150 SPEC:R152
+    @Test
+    fun `with no opening balance, a day ends where a next day that needs a break itself can start`() {
+        // 6 March leaves 100.00 and 52.00, which no order joins: 5 March ends at 100.00 and the file breaks once, at PARCHIMETRO
+        val s = sameDay(upDown + listOf("06/03/2026;PEDAGGIO A4;-5,00;95,00", "06/03/2026;PARCHIMETRO;-2,00;50,00"))
+        val b = Balances.breaks(s).single()
+        assertEquals("PARCHIMETRO", b.row.description)
+        assertEquals(-cents("43.00"), b.missing)
     }
 
     private fun april(sum: String, from: Int = 1): Statement {

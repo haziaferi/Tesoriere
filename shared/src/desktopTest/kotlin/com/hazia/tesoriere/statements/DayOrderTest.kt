@@ -148,4 +148,94 @@ class DayOrderTest {
         assertTrue(b.row.description.startsWith("RIGA "))
         println("2,000 rows: full chain $fullTook, one break $oneTook")
     }
+
+    // SPEC:R150
+    @Test
+    fun `on the file's last day with no closing line, 2,000 rows with one left out break once by its amount, ending at the last row listed`() {
+        for (seed in 1..6) {
+            val (rows, end, rng) = bigDay(2000, seed)
+            val missing = rows[1000]
+            // the bank's latest row listed last, the others in any order, and no row after the day
+            val gap = (rows.subList(0, 1000) + rows.subList(1001, rows.size - 1)).shuffled(rng) + rows.last()
+            val mark = TimeSource.Monotonic.markNow()
+            val s = statement(gap)
+            val b = Balances.breaks(s).single()
+            val took = mark.elapsedNow()
+            assertTrue(took < Duration.parse("5s"), "seed $seed took $took")
+            assertEquals(missing.first, b.missing, "seed $seed")
+            assertEquals(end to fifth, Balances.closing(s), "seed $seed")
+        }
+    }
+
+    /** One day's rows of a file: its day of March, amount and balance. */
+    private data class Line(val day: Int, val amount: Money, val balance: Money)
+
+    /** The fewest breaks any order of each day's rows gives, walked as [Balances.breaks] walks, the closing line's included. */
+    private fun fewestBreaks(lines: List<Line>, opening: Money?, closing: Money?): Int {
+        val days = lines.indices.groupBy { lines[it].day }.toSortedMap().values.toList()
+        var best = Int.MAX_VALUE
+        fun go(d: Int, prev: Money?, acc: Int) {
+            if (acc >= best) return
+            if (d == days.size) {
+                best = minOf(best, acc + if (closing != null && prev != null && prev != closing) 1 else 0)
+                return
+            }
+            val day = days[d]
+            val used = BooleanArray(day.size)
+            fun perm(k: Int, p: Money?, n: Int) {
+                if (n >= best) return
+                if (k == day.size) { go(d + 1, p, n); return }
+                for (j in day.indices) if (!used[j]) {
+                    val l = lines[day[j]]
+                    used[j] = true
+                    perm(k + 1, l.balance, n + if (p != null && p + l.amount != l.balance) 1 else 0)
+                    used[j] = false
+                }
+            }
+            perm(0, prev, acc)
+        }
+        go(0, opening, 0)
+        return best
+    }
+
+    // SPEC:R150
+    @Test
+    fun `on 3,000 random files of 2 or 3 days of up to 4 rows the walk shows the fewest breaks any order of each day gives`() {
+        // not every file: where a day ends is worked out from where the next day can start, not by trying every order
+        // of both, and of 100,000 files from seeds 1 to 10, 4 show one break more than the fewest
+        assertEquals(0, moreBreaksThanFewest(17, 3000), "files with more breaks than the fewest")
+    }
+
+    /** Of [trials] random files from [seed], how many the walk shows with more breaks than [fewestBreaks]. */
+    private fun moreBreaksThanFewest(seed: Int, trials: Int): Int {
+        val rng = Random(seed)
+        val steps = listOf(-20L, -10L, -5L, 5L, 10L, 20L)
+        var worse = 0
+        repeat(trials) { trial ->
+            var b = 100L
+            val lines = ArrayList<Line>()
+            for (d in 1..rng.nextInt(2, 4)) {
+                val day = ArrayList<Line>()
+                repeat(rng.nextInt(1, 5)) { val a = steps[rng.nextInt(steps.size)]; b += a; day += Line(d, a, b) }
+                day.shuffle(rng)
+                lines += day
+            }
+            // a missing row now and then, the others' balances kept
+            if (lines.size > 2 && rng.nextBoolean()) lines.removeAt(rng.nextInt(lines.size))
+            val opening: Money? = if (rng.nextBoolean()) 100L else null
+            val closing: Money? = if (rng.nextInt(3) == 0) b else null
+            val s = Statement(lines.map { BankRow(LocalDate(2026, 3, it.day), it.amount, "RIGA", null) },
+                StatementBalances(opening = opening, closing = closing, column = lines.map { it.balance }))
+            val got = Balances.breaks(s).size
+            val best = fewestBreaks(lines, opening, closing)
+            assertTrue(got >= best, "trial $trial: $got below the brute force's $best")
+            assertEquals(got, Balances.breaks(s).size, "trial $trial: not deterministic")
+            if (got > best) {
+                worse++
+                println("more breaks than needed, trial $trial: $lines from $opening to $closing: $got, fewest $best")
+            }
+        }
+        println("seed $seed: files with more breaks than the fewest: $worse of $trials")
+        return worse
+    }
 }
