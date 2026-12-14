@@ -218,6 +218,7 @@ interface Strings {
     /** A row added by hand's status, in two pieces (mockup `statement-missing-added`: `6 Nov · Added by hand · to record`). */
     val statusAddedByHand: String
     val toRecordLower: String
+    /** The money set aside at a break as File incomplete, its note shown as typed, as Other's (mockups `statement-file-incomplete`, `statement-rest-aside`). */
     fun missingAside(amount: String, note: String): String
     fun whereBreaks(payee: String, day: String): String
     val day: String

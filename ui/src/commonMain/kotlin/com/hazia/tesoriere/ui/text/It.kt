@@ -206,7 +206,7 @@ object It : Strings {
     override val addedByHand = "Aggiunte a mano"
     override val statusAddedByHand = "Aggiunta a mano"
     override val toRecordLower = "da registrare"
-    override fun missingAside(amount: String, note: String) = "$amount mancanti qui, esclusi come file incompleto: ${note.replaceFirstChar { it.lowercaseChar() }}"
+    override fun missingAside(amount: String, note: String) = "$amount mancanti qui, esclusi come file incompleto: $note"
     override fun whereBreaks(payee: String, day: String) = "Dove i saldi non tornano, ${a(payee)}, $day"
     override val day = "Giorno"
     override val fileUnderTitle = "Archivia in"

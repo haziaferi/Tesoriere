@@ -397,9 +397,10 @@ Data;Descrizione;Importo;Saldo
     @Test
     fun `the 10_00 set aside as file incomplete turns Record on and names it, as statement-file-incomplete draws it`() {
         checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
-            if (lang == Lang.EN) listOf("€10.00 missing here, set aside as file incomplete: export cut short", "Change",
+            // the note shown as typed, as Other's
+            if (lang == Lang.EN) listOf("€10.00 missing here, set aside as file incomplete: Export cut short", "Change",
                 "Record 4 rows: €58.20 out, €60.00 in, €10.00 set aside")
-            else listOf("€10,00 mancanti qui, esclusi come file incompleto: export cut short", "Cambia",
+            else listOf("€10,00 mancanti qui, esclusi come file incompleto: Export cut short", "Cambia",
                 "Registra 4 righe: €58,20 escono, €60,00 entrano, €10,00 esclusi")
         }) { phone, lang -> November(lang, phone, ::nAside) }
         assertTrue(statement(withTim(Lang.EN), november, "estratto-novembre.csv", ::nAside).view()!!.canRecord)
@@ -939,7 +940,7 @@ Data;Descrizione;Importo;Saldo
     @Test
     fun `a row and the rest set aside as file incomplete turn Record on, as statement-rest-aside draws it`() {
         checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
-            if (lang == Lang.EN) listOf("€4.00 missing here, set aside as file incomplete: export cut short", "Record 5 rows: €64.20 out, €60.00 in, €4.00 set aside")
+            if (lang == Lang.EN) listOf("€4.00 missing here, set aside as file incomplete: Export cut short", "Record 5 rows: €64.20 out, €60.00 in, €4.00 set aside")
             else listOf("Registra 5 righe: €64,20 escono, €60,00 entrano, €4,00 esclusi")
         }) { phone, lang -> November(lang, phone, ::nRest) }
         val m = nov(::nRest)

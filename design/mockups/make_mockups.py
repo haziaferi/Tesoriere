@@ -1909,7 +1909,7 @@ def n_rows(state="break"):
                f'<button class="quiet" data-purpose="break/aside">{t("Set aside as file incomplete", "Escludi come file incompleto")}</button></div></div>')
     elif state == "aside":
         box = (f'<div class="note-l" data-ctx="note" style="margin-left:48px"><div class="small">'
-               f'{t("€10.00 missing here, set aside as file incomplete: export cut short", "€10,00 mancanti qui, esclusi come file incompleto: esportazione troncata")}</div>'
+               f'{t("€10.00 missing here, set aside as file incomplete: Export cut short", "€10,00 mancanti qui, esclusi come file incompleto: Esportazione troncata")}</div>'
                f'<div class="acts"><button class="quiet" data-purpose="break/undo">{t("Change", "Cambia")}</button></div></div>')
     rows = [bank(False, t("27 Nov", "27 nov"), "TIM S.P.A.", -29.90, t("Recurring expense, paid already: tick only to record it again", "Spesa ricorrente, già pagata: spunta solo per registrarla di nuovo")),
             bank(True, t("18 Nov", "18 nov"), "BONIFICO DA M. ROSSI", 60.00, t("Money in, to Savings, not income", "Entrata nei Risparmi, non reddito"))]
@@ -2214,7 +2214,7 @@ def rest_aside_form():
 def statement_rest_aside():
     """-€6.00 added and the €4.00 left set aside as File incomplete: the break is covered, Record on."""
     after = (f'<div class="note-l" data-ctx="note" style="margin-left:48px"><div class="small">'
-             f'{t("€4.00 missing here, set aside as file incomplete: export cut short", "€4,00 mancanti qui, esclusi come file incompleto: esportazione troncata")}</div>'
+             f'{t("€4.00 missing here, set aside as file incomplete: Export cut short", "€4,00 mancanti qui, esclusi come file incompleto: Esportazione troncata")}</div>'
              f'<div class="acts"><button class="quiet" data-purpose="break/undo">{t("Change", "Cambia")}</button></div></div>')
     return statement_screen(n3_rows([PARCHEGGIO], after=after), t("5 ticked · €4.00 set aside · 1 recorded already", "5 spuntate · €4,00 esclusi · 1 già registrata"),
                             record(5, 64.20, 60.00, 4.00, purpose="import/confirm-aside"),

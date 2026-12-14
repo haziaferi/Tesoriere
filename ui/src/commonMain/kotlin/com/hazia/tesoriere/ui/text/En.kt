@@ -182,7 +182,7 @@ object En : Strings {
     override val addedByHand = "Added by hand"
     override val statusAddedByHand = "Added by hand"
     override val toRecordLower = "to record"
-    override fun missingAside(amount: String, note: String) = "$amount missing here, set aside as file incomplete: ${note.replaceFirstChar { it.lowercaseChar() }}"
+    override fun missingAside(amount: String, note: String) = "$amount missing here, set aside as file incomplete: $note"
     override fun whereBreaks(payee: String, day: String) = "Where the balances break, at $payee, $day"
     override val day = "Day"
     override val fileUnderTitle = "File under"
