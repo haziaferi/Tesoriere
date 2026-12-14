@@ -1722,7 +1722,7 @@ def pair_by_hand_empty():
 # Italian, as "messi da parte" already names money held in a Goal.
 
 D_FILE = "conto-dicembre.csv"
-D_LINE = lambda: t(f"{D_FILE} · 1–12 December · 7 rows", f"{D_FILE} · 1°–12 dicembre · 7 righe")
+D_LINE = lambda n=7: t(f"{D_FILE} · 1–12 December · {n} rows", f"{D_FILE} · 1°–12 dicembre · {n} righe")
 N_FILE = "estratto-novembre.csv"
 N_LINE = lambda n=5: t(f"{N_FILE} · 3–27 November · {n} rows", f"{N_FILE} · 3–27 novembre · {n} righe")
 ASIDE = lambda: t("Set aside", "Esclusa")
@@ -1742,10 +1742,11 @@ def record(n, out=0, inn=0, aside=0, on=True, purpose="import/confirm"):
     return f'<button class="primary off" aria-disabled="true" data-purpose="{purpose}">{label}</button>'
 
 
-def d_rows(giro="aside", bar="paired", prelievo=None):
+def d_rows(giro="aside", bar="paired", prelievo=None, sdd=None):
     """The December statement, newest first. [giro]: GIROCONTO "aside" (set aside, reason given), "open" (unticked, no
     reason yet) or "other" (set aside as Other). [bar]: BAR CENTRALE "paired" or "pair" (suggested, R153).
-    [prelievo]: what the withdrawal is filed as; a move into the Cash goal by default (R107)."""
+    [prelievo]: what the withdrawal is filed as; a move into the Cash goal by default (R107). [sdd]: when given, an
+    ADDEBITO SDD of -€25.00 on 9 Dec set aside with that reason."""
     into = prelievo if prelievo is not None else t("Into Cash, to spend later", "In Contanti, da spendere poi")
     if bar == "pair":
         box = (f'<div class="sugg" data-ctx="sugg"><div class="small">{t("Suggested payment, logged by you", "Pagamento suggerito, inserito da te")}</div>'
@@ -1761,7 +1762,8 @@ def d_rows(giro="aside", bar="paired", prelievo=None):
     g = bank(False, t("11 Dec", "11 dic"), "GIROCONTO", -500.00, ASIDE() if giro != "open" else t("Left unticked", "Non spuntata"), reason=reason)
     return "".join([b, g,
         bank(True, t("10 Dec", "10 dic"), "PRELIEVO BANCOMAT", -100.00, TO_RECORD(), pair_hand=True, filed=into),
-        bank(True, t("9 Dec", "9 dic"), "BONIFICO DA M. ROSSI", 40.00, t("Money in, to Savings, not income", "Entrata nei Risparmi, non reddito")),
+        bank(True, t("9 Dec", "9 dic"), "BONIFICO DA M. ROSSI", 40.00, t("Money in, to Savings, not income", "Entrata nei Risparmi, non reddito"))]
+        + ([bank(False, t("9 Dec", "9 dic"), "ADDEBITO SDD", -25.00, ASIDE(), reason=sdd)] if sdd else []) + [
         bank(True, t("8 Dec", "8 dic"), "FARMACIA CENTRALE", -12.00, TO_RECORD(), pair_hand=True, filed=t("Health", "Salute")),
         bank(True, t("7 Dec", "7 dic"), "ATM MILANO", -39.00, TO_RECORD(), pair_hand=True, filed=t("Transport", "Trasporti")),
         bank(False, t("1 Dec", "1° dic"), "AFFITTO DICEMBRE", -650.00, DUP(), kind="dup")])
@@ -2100,9 +2102,13 @@ def statement_close_incomplete():
 
 
 def statement_close_notes():
-    """I1: the close warning's count form for 2 rows set aside with a note, over statement-set-aside-other."""
-    return close_warning(statement_set_aside_other, t("Your changes here will be lost: 2 rows set aside with a note.",
-                                                      "Le modifiche andranno perse: 2 righe escluse con una nota."))
+    """I1: the close warning's count form for 2 rows set aside with a note, over the December statement with GIROCONTO
+    and ADDEBITO SDD each set aside as Other with its note."""
+    other = (t("Other: Loan to my brother", "Altro: Prestito a mio fratello"), t("Other: Shared dinner", "Altro: Cena condivisa"))
+    return close_warning(lambda: statement_screen(d_rows(giro="other", sdd=other[1]),
+                                                  t("4 ticked · 2 set aside · 1 recorded already", "4 spuntate · 2 escluse · 1 già registrata"),
+                                                  record(4, 151.00, 40.00, 525.00, purpose="import/confirm-aside"), d_summary(aside=525.00), line=D_LINE(8)),
+                         t("Your changes here will be lost: 2 rows set aside with a note.", "Le modifiche andranno perse: 2 righe escluse con una nota."))
 
 
 def statement_close_joined():

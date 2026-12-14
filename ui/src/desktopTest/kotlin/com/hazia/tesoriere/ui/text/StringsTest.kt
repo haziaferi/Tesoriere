@@ -344,6 +344,10 @@ class StringsTest {
         // in Italian a bank account comes last, so its "conto bancario aggiunto: <nome>" ends the sentence (statement-close-joined-account)
         both(En.closeStatementBody(1, account = "Household account", incomplete = m(1000, Lang.EN)),
             It.closeStatementBody(1, account = "Conto di casa", incomplete = m(1000, Lang.IT)))
+        // statement-close-notes' second note, its strip and Record
+        both(En.otherNote("Shared dinner"), It.otherNote("Cena condivisa"))
+        both(En.statementStrip(4, 0, 1, 0, 2, null, 0), It.statementStrip(4, 0, 1, 0, 2, null, 0))
+        both(En.recordRows(4, m(15100, Lang.EN), m(4000, Lang.EN), m(52500, Lang.EN)), It.recordRows(4, m(15100, Lang.IT), m(4000, Lang.IT), m(52500, Lang.IT)))
     }
 
     // SPEC:R07 SPEC:R16 SPEC:R152

@@ -2070,7 +2070,7 @@ phone-statement-close-note	Close and lose the changes	Chiudi e perdi le modifich
 phone-statement-close-notes	12:30	12:30
 phone-statement-close-notes	Close	Chiudi
 phone-statement-close-notes	Bank statement	Estratto conto
-phone-statement-close-notes	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+phone-statement-close-notes	conto-dicembre.csv · 1–12 December · 8 rows	conto-dicembre.csv · 1°–12 dicembre · 8 righe
 phone-statement-close-notes	BAR CENTRALE	BAR CENTRALE
 phone-statement-close-notes	−€1.20	−€1,20
 phone-statement-close-notes	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
@@ -2088,6 +2088,11 @@ phone-statement-close-notes	▾	▾
 phone-statement-close-notes	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
 phone-statement-close-notes	+€40.00	+€40,00
 phone-statement-close-notes	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+phone-statement-close-notes	ADDEBITO SDD	ADDEBITO SDD
+phone-statement-close-notes	−€25.00	−€25,00
+phone-statement-close-notes	9 Dec · Set aside	9 dic · Esclusa
+phone-statement-close-notes	Other: Shared dinner	Altro: Cena condivisa
+phone-statement-close-notes	▾	▾
 phone-statement-close-notes	FARMACIA CENTRALE	FARMACIA CENTRALE
 phone-statement-close-notes	−€12.00	−€12,00
 phone-statement-close-notes	8 Dec · To record	8 dic · Da registrare
@@ -2103,8 +2108,8 @@ phone-statement-close-notes	▾	▾
 phone-statement-close-notes	AFFITTO DICEMBRE	AFFITTO DICEMBRE
 phone-statement-close-notes	−€650.00	−€650,00
 phone-statement-close-notes	1 Dec · Recorded already: tick only to record it again	1° dic · Già registrato: spunta solo per registrarlo di nuovo
-phone-statement-close-notes	4 ticked · 1 set aside · 1 recorded already	4 spuntate · 1 esclusa · 1 già registrata
-phone-statement-close-notes	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
+phone-statement-close-notes	4 ticked · 2 set aside · 1 recorded already	4 spuntate · 2 escluse · 1 già registrata
+phone-statement-close-notes	Record 4 rows: €151.00 out, €40.00 in, €525.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €525,00 esclusi
 phone-statement-close-notes	Close this statement?	Chiudere questo estratto?
 phone-statement-close-notes	Your changes here will be lost: 2 rows set aside with a note.	Le modifiche andranno perse: 2 righe escluse con una nota.
 phone-statement-close-notes	Stay in the review	Resta nella revisione
@@ -7096,9 +7101,9 @@ windows-statement-close-notes	Plan	Piano
 windows-statement-close-notes	Reports	Resoconti
 windows-statement-close-notes	Settings	Impostazioni
 windows-statement-close-notes	Bank statement	Estratto conto
-windows-statement-close-notes	conto-dicembre.csv · 1–12 December · 7 rows	conto-dicembre.csv · 1°–12 dicembre · 7 righe
+windows-statement-close-notes	conto-dicembre.csv · 1–12 December · 8 rows	conto-dicembre.csv · 1°–12 dicembre · 8 righe
 windows-statement-close-notes	Close	Chiudi
-windows-statement-close-notes	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
+windows-statement-close-notes	Record 4 rows: €151.00 out, €40.00 in, €525.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €525,00 esclusi
 windows-statement-close-notes	BAR CENTRALE	BAR CENTRALE
 windows-statement-close-notes	−€1.20	−€1,20
 windows-statement-close-notes	12 Dec · Paired: recorded as one payment	12 dic · Abbinato: registrato come un solo pagamento
@@ -7116,6 +7121,11 @@ windows-statement-close-notes	▾	▾
 windows-statement-close-notes	BONIFICO DA M. ROSSI	BONIFICO DA M. ROSSI
 windows-statement-close-notes	+€40.00	+€40,00
 windows-statement-close-notes	9 Dec · Money in, to Savings, not income	9 dic · Entrata nei Risparmi, non reddito
+windows-statement-close-notes	ADDEBITO SDD	ADDEBITO SDD
+windows-statement-close-notes	−€25.00	−€25,00
+windows-statement-close-notes	9 Dec · Set aside	9 dic · Esclusa
+windows-statement-close-notes	Other: Shared dinner	Altro: Cena condivisa
+windows-statement-close-notes	▾	▾
 windows-statement-close-notes	FARMACIA CENTRALE	FARMACIA CENTRALE
 windows-statement-close-notes	−€12.00	−€12,00
 windows-statement-close-notes	8 Dec · To record	8 dic · Da registrare
@@ -7139,7 +7149,7 @@ windows-statement-close-notes	€151.00	€151,00
 windows-statement-close-notes	Money in, to Savings	In entrata, nei Risparmi
 windows-statement-close-notes	€40.00	€40,00
 windows-statement-close-notes	Set aside	Escluse
-windows-statement-close-notes	€500.00	€500,00
+windows-statement-close-notes	€525.00	€525,00
 windows-statement-close-notes	Paired	Abbinate
 windows-statement-close-notes	1	1
 windows-statement-close-notes	Recorded already	Già registrate

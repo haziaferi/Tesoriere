@@ -763,6 +763,88 @@ Data;Descrizione;Importo;Saldo
         }
     }
 
+    /** `estratto-novembre.csv` naming no account, so the review asks which bank account it is. */
+    private val novemberNoAccount = november.replace("IBAN: IT60 X054 2811 1010 0000 0123 456\n", "")
+
+    /** -6.00 added at ATM MILANO, the 4.00 left set aside as File incomplete, and the account named Household account. */
+    private fun restAsideHousehold(lang: Lang): (StatementModel) -> Unit = { m ->
+        nFiled(m)
+        m.addMissing(atm(m), LocalDate(2026, 11, 6), -cents("6.00"), "Parcheggio Duomo", "transport")
+        m.setAsideBreak(atm(m), t(lang, "Export cut short", "Esportazione troncata"))
+        m.nameAccount(t(lang, "Household account", "Conto di casa"))
+    }
+
+    // SPEC:R16 SPEC:R33 SPEC:R151 SPEC:R152 SPEC:R154
+    @Test
+    fun `Close with a row added, a new bank account and the rest set aside joins all three, the account last in Italian`() {
+        val m = statement(withTim(Lang.EN), novemberNoAccount, "estratto-novembre.csv", restAsideHousehold(Lang.EN))
+        assertEquals(1, m.addedByHand)
+        assertEquals("Household account", m.accountTyped)
+        assertEquals(cents("4.00"), m.incompleteTyped)
+        assertEquals(com.hazia.tesoriere.ui.state.CloseOutcome.ASK, m.close())
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            listOf(t(lang, "Your changes here will be lost: 1 row added by hand, Household account added as a bank account, €4.00 set aside as file incomplete.",
+                "Le modifiche andranno perse: 1 riga aggiunta a mano, €4,00 esclusi come file incompleto, conto bancario aggiunto: Conto di casa."),
+                t(lang, "Household account", "Conto di casa"), t(lang, "Record 5 rows: €64.20 out, €60.00 in, €4.00 set aside", "Registra 5 righe: €64,20 escono, €60,00 entrano, €4,00 esclusi"))
+        }) { phone, lang -> Import(lang, phone, novemberNoAccount, "estratto-novembre.csv", prepare = { mm -> restAsideHousehold(lang)(mm); mm.close() }, data = ::withTim) }
+    }
+
+    /** The missing -10.00 added at ATM MILANO, and TIM S.P.A., a plain row with no recurring expense behind it, set aside as Other. */
+    private fun addedTimOther(lang: Lang): (StatementModel) -> Unit = { m ->
+        nAdded(m)
+        m.tick(m.k("TIM"), false)
+        m.setAside(m.k("TIM"), SetAsideReason.OTHER, t(lang, "Loan to my brother", "Prestito a mio fratello"))
+    }
+
+    // SPEC:R16 SPEC:R33 SPEC:R152 SPEC:R154
+    @Test
+    fun `Close with a row added and a note typed on a plain row joins both into one list`() {
+        val m = statement(profile(Lang.EN), november, "estratto-novembre.csv", addedTimOther(Lang.EN))
+        assertEquals(1, m.addedByHand)
+        assertEquals(1, m.notesTyped)
+        assertTrue(m.breaks.isNotEmpty() && m.view()!!.checks.added == 1)
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            listOf(t(lang, "Your changes here will be lost: 1 row added by hand, 1 row set aside with a note.",
+                "Le modifiche andranno perse: 1 riga aggiunta a mano, 1 riga esclusa con una nota."),
+                t(lang, "Other: Loan to my brother", "Altro: Prestito a mio fratello"),
+                t(lang, "Record 5 rows: €68.20 out, €60.00 in, €29.90 set aside", "Registra 5 righe: €68,20 escono, €60,00 entrano, €29,90 esclusi"))
+        }) { phone, lang -> Import(lang, phone, november, "estratto-novembre.csv", prepare = { mm -> addedTimOther(lang)(mm); mm.close() }) }
+    }
+
+    /** `conto-dicembre.csv` with ADDEBITO SDD of -25.00 on 9 December, its balances still adding up. */
+    private val decemberSdd = """Data;Descrizione;Importo;Saldo
+12/12/2026;BAR CENTRALE;-1,20;1.102,80
+11/12/2026;GIROCONTO;-500,00;1.104,00
+10/12/2026;PRELIEVO BANCOMAT;-100,00;1.604,00
+09/12/2026;BONIFICO DA M. ROSSI;40,00;1.704,00
+09/12/2026;ADDEBITO SDD;-25,00;1.664,00
+08/12/2026;FARMACIA CENTRALE;-12,00;1.689,00
+07/12/2026;ATM MILANO;-39,00;1.701,00
+01/12/2026;AFFITTO DICEMBRE;-650,00;1.740,00
+"""
+
+    /** GIROCONTO set aside as Other, Loan to my brother, and ADDEBITO SDD as Other, Shared dinner. */
+    private fun twoNotes(lang: Lang): (StatementModel) -> Unit = { m ->
+        giroOpen(m)
+        m.setAside(m.k("GIROCONTO"), SetAsideReason.OTHER, t(lang, "Loan to my brother", "Prestito a mio fratello"))
+        m.tick(m.k("ADDEBITO"), false)
+        m.setAside(m.k("ADDEBITO"), SetAsideReason.OTHER, t(lang, "Shared dinner", "Cena condivisa"))
+    }
+
+    // SPEC:R16 SPEC:R33 SPEC:R154
+    @Test
+    fun `Close with two notes typed asks first, as statement-close-notes draws it`() {
+        val m = statement(profile(Lang.EN), decemberSdd, "conto-dicembre.csv", twoNotes(Lang.EN))
+        assertEquals(2, m.notesTyped)
+        assertTrue(m.breaks.isEmpty())
+        assertEquals("Shared dinner", m.view()!!.rows.first { it.row.description == "ADDEBITO SDD" }.reason?.note)
+        checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
+            listOf(t(lang, "Your changes here will be lost: 2 rows set aside with a note.", "Le modifiche andranno perse: 2 righe escluse con una nota."),
+                t(lang, "Other: Loan to my brother", "Altro: Prestito a mio fratello"),
+                t(lang, "Record 4 rows: €151.00 out, €40.00 in, €525.00 set aside", "Registra 4 righe: €151,00 escono, €40,00 entrano, €525,00 esclusi"))
+        }) { phone, lang -> Import(lang, phone, decemberSdd, prepare = { mm -> twoNotes(lang)(mm); mm.close() }) }
+    }
+
     /**
      * `conto-dicembre.csv` as statement-plurals draws it: the balances break at GIROCONTO of 11 December by 14.00,
      * and the two GIROCONTO of 3 and 5 December were set aside before.
