@@ -344,6 +344,11 @@ class StringsTest {
         // joined into one list, as R33's
         assertEquals("Your changes here will be lost: 1 row added by hand, 1 row set aside with a note.", En.closeStatementBody(1, notes = 1))
         assertEquals("Le modifiche andranno perse: 1 riga aggiunta a mano, 1 riga esclusa con una nota.", It.closeStatementBody(1, notes = 1))
+        // in Italian a bank account comes last, so its "conto bancario aggiunto: <nome>" ends the sentence
+        assertEquals("Your changes here will be lost: 1 row added by hand, Household account added as a bank account, €10.00 set aside as file incomplete.",
+            En.closeStatementBody(1, account = "Household account", incomplete = m(1000, Lang.EN)))
+        assertEquals("Le modifiche andranno perse: 1 riga aggiunta a mano, €10,00 esclusi come file incompleto, conto bancario aggiunto: Conto di casa.",
+            It.closeStatementBody(1, account = "Conto di casa", incomplete = m(1000, Lang.IT)))
     }
 
     // SPEC:R07 SPEC:R16 SPEC:R152

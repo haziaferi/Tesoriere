@@ -1908,7 +1908,7 @@ phone-statement-close-account	1 Dec · Recorded already: tick only to record it 
 phone-statement-close-account	4 ticked · 1 set aside · 1 recorded already	4 spuntate · 1 esclusa · 1 già registrata
 phone-statement-close-account	Record 4 rows: €151.00 out, €40.00 in, €500.00 set aside	Registra 4 righe: €151,00 escono, €40,00 entrano, €500,00 esclusi
 phone-statement-close-account	Close this statement?	Chiudere questo estratto?
-phone-statement-close-account	Your change here will be lost: Household account added as a bank account.	La modifica andrà persa: Conto di casa aggiunto come conto bancario.
+phone-statement-close-account	Your change here will be lost: Household account added as a bank account.	La modifica andrà persa: conto bancario aggiunto: Conto di casa.
 phone-statement-close-account	Stay in the review	Resta nella revisione
 phone-statement-close-account	Close and lose the changes	Chiudi e perdi le modifiche
 phone-statement-close-note	12:30	12:30
@@ -6710,7 +6710,7 @@ windows-statement-close-account	1	1
 windows-statement-close-account	Recorded already	Già registrate
 windows-statement-close-account	1	1
 windows-statement-close-account	Close this statement?	Chiudere questo estratto?
-windows-statement-close-account	Your change here will be lost: Household account added as a bank account.	La modifica andrà persa: Conto di casa aggiunto come conto bancario.
+windows-statement-close-account	Your change here will be lost: Household account added as a bank account.	La modifica andrà persa: conto bancario aggiunto: Conto di casa.
 windows-statement-close-account	Stay in the review	Resta nella revisione
 windows-statement-close-account	Close and lose the changes	Chiudi e perdi le modifiche
 windows-statement-close-note	T	T

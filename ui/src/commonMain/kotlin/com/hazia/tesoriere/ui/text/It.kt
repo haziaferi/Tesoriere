@@ -234,11 +234,12 @@ object It : Strings {
     override val movedIntoGoals = "Di cui spostati negli obiettivi"
     override val closeThisStatement = "Chiudere questo estratto?"
     override fun closeStatementBody(added: Int, notes: Int, account: String?, incomplete: String?): String {
+        // "conto bancario aggiunto: <nome>" agrees with a name of either gender, and comes last so its colon ends the list
         val pieces = listOfNotNull(
             "${n(added, "riga aggiunta", "righe aggiunte")} a mano".takeIf { added > 0 },
             "${n(notes, "riga esclusa", "righe escluse")} con una nota".takeIf { notes > 0 },
-            account?.let { "$it aggiunto come conto bancario" },
             incomplete?.let { "$it esclusi come file incompleto" },
+            account?.let { "conto bancario aggiunto: $it" },
         )
         val one = added + notes + (if (account != null) 1 else 0) + (if (incomplete != null) 1 else 0) == 1
         return "${if (one) "La modifica andrà persa" else "Le modifiche andranno perse"}: ${pieces.joinToString(", ")}."

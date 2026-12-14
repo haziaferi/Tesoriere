@@ -2090,7 +2090,7 @@ def statement_close_note():
 def statement_close_account():
     """I1: closing after naming a new bank account warns first, as R33 names categories added."""
     return close_warning(lambda: statement_screen(acct_line(t("Household account", "Conto di casa")) + d_rows(), D_STRIP(), D_REC(), d_summary(), line=D_LINE()),
-                         t("Your change here will be lost: Household account added as a bank account.", "La modifica andrà persa: Conto di casa aggiunto come conto bancario."))
+                         t("Your change here will be lost: Household account added as a bank account.", "La modifica andrà persa: conto bancario aggiunto: Conto di casa."))
 
 
 D_REC = lambda: record(4, 151.00, 40.00, 500.00, purpose="import/confirm-aside")

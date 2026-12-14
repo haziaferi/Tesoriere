@@ -744,7 +744,7 @@ Data;Descrizione;Importo;Saldo
     @Test
     fun `Close after naming a new bank account asks first, as statement-close-account draws it, and an account named before asks nothing`() {
         checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->
-            listOf(t(lang, "Your change here will be lost: Household account added as a bank account.", "La modifica andrà persa: Household account aggiunto come conto bancario."))
+            listOf(t(lang, "Your change here will be lost: Household account added as a bank account.", "La modifica andrà persa: conto bancario aggiunto: Household account."))
         }) { phone, lang -> Import(lang, phone, prepare = { m -> giroAside(m); m.nameAccount("Household account"); m.close() }, data = ::withAccounts) }
         val picked = statement(withAccounts(Lang.EN), december, "conto-dicembre.csv", ::current)
         assertEquals(null, picked.accountTyped)
