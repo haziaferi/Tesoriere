@@ -464,3 +464,4 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-12 · R16 · changed · Statement import: closing with typed work (a row added, a note, a bank account's name) warns first with R33's dialog · owner
 - 2026-12-13 · R150 · changed · rows of one day listed out of the order their balances follow break nothing when some order of that day chains them · owner
 - 2026-12-13 · R152 · changed · several rows at one break, each of either direction with an editable amount prefilled with what is left; File incomplete for the rest · owner
+- 2026-12-14 · R150 · changed · when no order of a day's rows chains every balance, the break shown is the one that lets the rest chain, else the day is checked as listed · owner
