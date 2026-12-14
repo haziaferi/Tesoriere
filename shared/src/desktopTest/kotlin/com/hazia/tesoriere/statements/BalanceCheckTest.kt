@@ -283,6 +283,68 @@ class BalanceCheckTest {
         }
     }
 
+    // SPEC:R150
+    @Test
+    fun `the closing balance is the one the walk ends at, on a newest day listed out of booking order`() {
+        // the file ends on 5 March, its two rows listed against their balances
+        val endsOnFifth = listOf(coop, "05/03/2026;EDICOLA DUOMO;-3,00;972,00", "05/03/2026;FARMACIA CENTRALE;-5,00;975,00")
+        assertTrue(Balances.breaks(sameDay(endsOnFifth)).isEmpty())
+        assertEquals(cents("972.00") to march(5), Balances.closing(sameDay(endsOnFifth)))
+        // a file of one day, newest first, with no closing line
+        val oneDay = listOf("05/03/2026;FARMACIA CENTRALE;-5,00;975,00", "05/03/2026;EDICOLA DUOMO;-3,00;972,00")
+        assertTrue(Balances.breaks(sameDay(oneDay, newestFirst = true)).isEmpty())
+        assertEquals(cents("972.00") to march(5), Balances.closing(sameDay(oneDay, newestFirst = true)))
+    }
+
+    private val opening100 = "04/03/2026;COOP VIA ROMA 0412;-20,00;100,00"
+
+    /** On 5 March a purchase and its refund pass through 100.00 twice: booked A, B, C, listed C, A, B. */
+    private val refundDay = listOf(
+        "05/03/2026;MERCATO VERDE;-20,00;80,00",
+        "05/03/2026;OTTICA BRERA;-50,00;50,00",
+        "05/03/2026;STORNO OTTICA BRERA;50,00;100,00",
+    )
+
+    // SPEC:R150
+    @Test
+    fun `a day whose balance passes through one figure twice checks clean in the order that chains it`() {
+        val s = sameDay(listOf(opening100) + refundDay)
+        assertTrue(Balances.breaks(s).isEmpty())
+        assertEquals(cents("80.00") to march(5), Balances.closing(s))
+        assertTrue(Balances.breaks(sameDay(listOf(opening100) + refundDay + "06/03/2026;ATM MILANO;-2,00;78,00")).isEmpty())
+    }
+
+    // SPEC:R150 SPEC:R152
+    @Test
+    fun `one row missing on such a day breaks once, at the row after it, by the money it lacks`() {
+        // booked A -50 to 50, B +50 to 100, C -20 to 80, an unlisted -10.00 to 70, D -5.00 to 65
+        val s = sameDay(listOf(opening100) + refundDay + "05/03/2026;BAR CENTRALE;-5,00;65,00")
+        val b = Balances.breaks(s).single()
+        assertEquals("BAR CENTRALE", b.row.description)
+        assertEquals(-cents("10.00"), b.missing)
+        assertEquals(cents("65.00"), b.fileBalance)
+        assertEquals(cents("75.00"), b.rowsBalance)
+        assertEquals(march(5), b.from)
+    }
+
+    // SPEC:R150
+    @Test
+    fun `a day of more rows than the search takes is walked as before, greedily or as listed, and quickly`() {
+        // after MERCATO VERDE, single euros out down to 80.00 less the padding: the search takes 12 rows of one day
+        fun padded(n: Int) = listOf(opening100) + refundDay + (1..n).map { "05/03/2026;PARCHIMETRO $it;-1,00;${80 - it},00" }
+        assertTrue(Balances.breaks(sameDay(padded(Balances.DAY_SEARCH_CAP - 3))).isEmpty())
+        // one row more: the greedy walk takes MERCATO VERDE first and breaks at OTTICA BRERA, as it did
+        val over = Balances.breaks(sameDay(padded(Balances.DAY_SEARCH_CAP - 2))).single()
+        assertEquals("OTTICA BRERA", over.row.description)
+        assertEquals(cents("30.00"), over.missing)
+        // a long day where nothing chains is walked as listed, every row breaking, in little time
+        val long = listOf(opening100) + (1..80).map { "05/03/2026;RIGA $it;-1,00;${(it * 3) % 97 + 200},00" }
+        val start = kotlin.time.TimeSource.Monotonic.markNow()
+        val breaks = Balances.breaks(sameDay(long))
+        assertTrue(start.elapsedNow() < kotlin.time.Duration.parse("5s"), "took ${start.elapsedNow()}")
+        assertEquals((1..80).map { "RIGA $it" }, breaks.map { it.row.description })
+    }
+
     private fun april(sum: String, from: Int = 1): Statement {
         val rest = cents(sum) - cents("300.00")
         val body = buildString {

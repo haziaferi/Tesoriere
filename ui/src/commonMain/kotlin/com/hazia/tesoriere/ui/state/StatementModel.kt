@@ -348,17 +348,18 @@ class StatementModel(
         if (done) return
         val d = data() ?: return
         val day = model.state.value.today
-        val (rowsRead, built) = withContext(Dispatchers.Default) {
-            if (file.tooLarge) return@withContext Statement(emptyList()) to emptyList<ReviewRow>()
+        val (rowsRead, built, walked) = withContext(Dispatchers.Default) {
+            val none = Triple(Statement(emptyList()), emptyList<ReviewRow>(), emptyList<BalanceBreak>())
+            if (file.tooLarge) return@withContext none
             val text = decodeText(file.bytes)
             val st = StatementImport.statement(text)
             val p = st.rows
             // past the cap the statement is refused as too large, before any review is built (Task 17 review, M2)
-            if (p.isEmpty() || p.size > MAX_ROWS) Statement(emptyList()) to emptyList<ReviewRow>() else st to StatementImport.review(d, p, day)
+            if (p.isEmpty() || p.size > MAX_ROWS) none else Triple(st, StatementImport.review(d, p, day), Balances.breaks(st))
         }
         if (mine != generation || done) return
         statement = rowsRead
-        breaks = Balances.breaks(rowsRead)
+        breaks = walked
         parsed = rowsRead.rows
         today = day
         keys = keysOf(built)
