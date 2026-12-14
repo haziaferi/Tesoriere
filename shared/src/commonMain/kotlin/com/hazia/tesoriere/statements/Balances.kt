@@ -70,15 +70,6 @@ data class SinceLast(val account: String, val day: LocalDate, val kept: Money, v
 
 object Balances {
 
-    /**
-     * The most rows of one day whose order is searched (SPEC R150). The search keeps the states it
-     * has ruled out: a set of rows left, a balance and whether the one break is used. The balance is
-     * a row's or, with no opening balance, one of n starts, so at most 2^n · 2n · 2 for n rows. At 12
-     * that is about 196,000, milliseconds on a phone each time a file is read; at 16 it passes four
-     * million. A day of more rows is walked greedily.
-     */
-    const val DAY_SEARCH_CAP = 12
-
     /** Whether the statement gives any balance (SPEC R150); a file that gives none says so in one line. */
     fun gives(s: Statement): Boolean = s.balances.let { b ->
         b != null && (b.opening != null || b.closing != null || b.column?.any { it != null } == true)
@@ -93,9 +84,9 @@ object Balances {
      * is the one before it plus its amount, the first row's before it being the opening balance or,
      * with none, its own balance less its amount; after a break the walk goes on from the file's
      * figure, so one missing row is one break. Rows of one day may be listed out of booking order
-     * (by value day, say): when some order of the day's rows chains every balance, that order is
-     * walked, and when one break in some order lets the rest chain, the break is that one; else the
-     * day is walked as listed. With an opening and a closing balance and no column,
+     * (by value day, say): the day is walked in the order [DayOrder] finds, ending where the next
+     * row starts, or at the closing balance on the last day, when it can; else as listed. With an
+     * opening and a closing balance and no column,
      * the opening plus the rows is the closing, a break shown at the newest row. A closing balance
      * alone, as OFX's `LEDGERBAL`, checks nothing inside the file.
      */
@@ -106,7 +97,7 @@ object Balances {
         val order = chronological(rows)
         val column = b.column
         if (column != null && column.any { it != null }) {
-            val w = walk(rows, column, b.opening)
+            val w = walk(rows, column, b.opening, b.closing)
             val closing = b.closing
             if (closing != null && w.end != null && closing != w.end) {
                 return w.breaks + BalanceBreak(rows[order.last()], order.last(), closing, w.end, rows[order.last()].date, closingLine = true)
@@ -125,20 +116,26 @@ object Balances {
 
     /**
      * The walk [breaks] and [closing] share (SPEC R150): day by day in time, each day's rows in the
-     * order that chains them, or as listed, from [opening] or, with none, the first row's balance.
+     * order [DayOrder] finds, ending where the next day starts or, on the last day, at [closing],
+     * or as listed, from [opening] or, with none, the first row's balance.
      */
-    private fun walk(rows: List<BankRow>, column: List<Money?>, opening: Money?): Walk {
+    private fun walk(rows: List<BankRow>, column: List<Money?>, opening: Money?, closing: Money?): Walk {
         val order = chronological(rows)
-        val path = ArrayList<Int>(order.size)
-        val out = ArrayList<BalanceBreak>()
-        var prev: Money? = opening
+        val days = ArrayList<List<Int>>()
         var k = 0
         while (k < order.size) {
             var end = k
             while (end + 1 < order.size && rows[order[end + 1]].date == rows[order[k]].date) end++
-            val day = order.subList(k, end + 1)
-            val before = order.getOrNull(k - 1)?.let { rows[it].date }
-            val dayPath = (if (day.size > 1) dayOrder(day, prev, rows, column) else null) ?: day
+            days += order.subList(k, end + 1)
+            k = end + 1
+        }
+        val path = ArrayList<Int>(order.size)
+        val out = ArrayList<BalanceBreak>()
+        var prev: Money? = opening
+        for ((d, day) in days.withIndex()) {
+            val before = path.lastOrNull()?.let { rows[it].date }
+            val target = if (d + 1 < days.size) startOf(days[d + 1], rows, column) else closing
+            val dayPath = (if (day.size > 1) dayOrder(day, prev, target, rows, column) else null) ?: day
             for ((j, i) in dayPath.withIndex()) {
                 val bal = column.getOrNull(i)
                 val expected = prev?.let { it + rows[i].amount }
@@ -148,80 +145,36 @@ object Balances {
                 prev = bal ?: expected
             }
             path += dayPath
-            k = end + 1
         }
         return Walk(path, out, prev)
     }
 
     /**
-     * An order of one day's rows [day] in which each balance is the one before it plus the row's
-     * amount, from [prev] (or, with none, from any row's balance less its amount), or else one in
-     * which a single row breaks and the rest chain around it; null when a row has no balance to
-     * chain or neither order exists. Searched with backtracking up to [DAY_SEARCH_CAP] rows, so a
-     * balance passing through one figure twice is followed both ways; a longer day is picked
-     * greedily, at each step a row whose balance follows.
+     * Where [day] starts: its one row's balance less its amount; with more rows, the one balance
+     * more of them leave than reach, which any order chaining them starts from; with none such, as
+     * when the day's balances close on themselves and it could start at several, null. A day with
+     * a row of no balance is walked as listed, so it starts where its first row does.
      */
-    private fun dayOrder(day: List<Int>, prev: Money?, rows: List<BankRow>, column: List<Money?>): List<Int>? {
-        if (day.any { column.getOrNull(it) == null }) return null
-        if (day.size > DAY_SEARCH_CAP) return greedyOrder(day, prev, rows, column)
-        val starts = prev?.let { listOf(it) } ?: day.map { column[it]!! - rows[it].amount }.distinct()
-        val ruledOut = HashSet<Triple<Int, Money, Boolean>>()
-        return starts.firstNotNullOfOrNull { search(day, it, rows, column, false, ruledOut) }
-            ?: starts.firstNotNullOfOrNull { search(day, it, rows, column, true, ruledOut) }
+    private fun startOf(day: List<Int>, rows: List<BankRow>, column: List<Money?>): Money? {
+        fun before(i: Int) = column.getOrNull(i)?.let { it - rows[i].amount }
+        if (day.size == 1 || day.any { column.getOrNull(it) == null }) return before(day.first())
+        val degree = HashMap<Money, Int>()
+        for (i in day) {
+            degree.merge(before(i)!!, 1, Int::plus)
+            degree.merge(column[i]!!, -1, Int::plus)
+        }
+        val uneven = degree.filterValues { it != 0 }
+        if (uneven.size != 2 || uneven.values.sorted() != listOf(-1, 1)) return null
+        return uneven.entries.first { it.value == 1 }.key
     }
 
     /**
-     * An order of [day] from [start] in which every balance follows, or, with [oneBreak], all but
-     * one; rows that follow are tried before a break, so the break comes as late as the rows allow.
-     * [ruledOut] keeps the states (rows left, balance, break used) that lead nowhere, and rows of
-     * the same amount and balance are tried once, so no state is searched twice.
+     * The order of one day's rows [day] from [prev] to [target], either unknown, as [DayOrder.of]
+     * finds it; null when a row has no balance to chain or no order chains all but one row.
      */
-    private fun search(
-        day: List<Int>, start: Money, rows: List<BankRow>, column: List<Money?>, oneBreak: Boolean,
-        ruledOut: HashSet<Triple<Int, Money, Boolean>>,
-    ): List<Int>? {
-        val picked = IntArray(day.size)
-        fun go(left: Int, p: Money, broke: Boolean, depth: Int): Boolean {
-            if (left == 0) return true
-            val state = Triple(left, p, broke)
-            if (state in ruledOut) return false
-            for (follows in listOf(true, false)) {
-                if (!follows && broke) break
-                val tried = HashSet<Pair<Money, Money>>()
-                for (k in day.indices) {
-                    if (left and (1 shl k) == 0) continue
-                    val i = day[k]
-                    val bal = column[i]!!
-                    if ((bal == p + rows[i].amount) != follows || !tried.add(rows[i].amount to bal)) continue
-                    picked[depth] = k
-                    if (go(left xor (1 shl k), bal, broke || !follows, depth + 1)) return true
-                }
-            }
-            ruledOut += state
-            return false
-        }
-        return if (go((1 shl day.size) - 1, start, !oneBreak, 0)) picked.map { day[it] } else null
-    }
-
-    /** [dayOrder] for a day past [DAY_SEARCH_CAP] rows: at each step the first row whose balance follows. */
-    private fun greedyOrder(day: List<Int>, prev: Money?, rows: List<BankRow>, column: List<Money?>): List<Int>? {
-        fun chain(left: List<Int>, start: Money, oneBreak: Boolean): List<Int>? {
-            val rest = left.toMutableList()
-            val path = ArrayList<Int>()
-            var p = start
-            var broke = !oneBreak
-            while (rest.isNotEmpty()) {
-                val next = rest.firstOrNull { column[it] == p + rows[it].amount }
-                    ?: if (broke) return null
-                    else (rest.firstOrNull { r -> chain(rest - r, column[r]!!, false) != null } ?: return null).also { broke = true }
-                rest.remove(next)
-                path += next
-                p = column[next]!!
-            }
-            return path
-        }
-        if (prev == null) return day.map { column[it]!! - rows[it].amount }.distinct().firstNotNullOfOrNull { chain(day, it, false) }
-        return chain(day, prev, false) ?: chain(day, prev, true)
+    private fun dayOrder(day: List<Int>, prev: Money?, target: Money?, rows: List<BankRow>, column: List<Money?>): List<Int>? {
+        if (day.any { column.getOrNull(it) == null }) return null
+        return DayOrder.of(day.map { rows[it].amount }, day.map { column[it]!! }, prev, target)?.map { day[it] }
     }
 
     /**
@@ -235,7 +188,7 @@ object Balances {
         b.closing?.let { c -> (b.closingDay ?: newestDay)?.let { return c to it } }
         val column = b.column ?: return null
         if (column.all { it == null }) return null
-        val last = walk(rows, column, b.opening).path.lastOrNull { column.getOrNull(it) != null } ?: return null
+        val last = walk(rows, column, b.opening, null).path.lastOrNull { column.getOrNull(it) != null } ?: return null
         return column[last]!! to rows[last].date
     }
 

@@ -329,14 +329,13 @@ class BalanceCheckTest {
 
     // SPEC:R150
     @Test
-    fun `a day of more rows than the search takes is walked as before, greedily or as listed, and quickly`() {
-        // after MERCATO VERDE, single euros out down to 80.00 less the padding: the search takes 12 rows of one day
+    fun `a day of any length whose balance passes one figure twice checks clean, and one where nothing chains is walked as listed, quickly`() {
+        // after MERCATO VERDE, single euros out down to 80.00 less the padding: 12, 13 and 43 rows of one day
         fun padded(n: Int) = listOf(opening100) + refundDay + (1..n).map { "05/03/2026;PARCHIMETRO $it;-1,00;${80 - it},00" }
-        assertTrue(Balances.breaks(sameDay(padded(Balances.DAY_SEARCH_CAP - 3))).isEmpty())
-        // one row more: the greedy walk takes MERCATO VERDE first and breaks at OTTICA BRERA, as it did
-        val over = Balances.breaks(sameDay(padded(Balances.DAY_SEARCH_CAP - 2))).single()
-        assertEquals("OTTICA BRERA", over.row.description)
-        assertEquals(cents("30.00"), over.missing)
+        for (n in listOf(9, 10, 40)) {
+            assertTrue(Balances.breaks(sameDay(padded(n))).isEmpty(), "${n + 3} rows")
+            assertEquals(cents("${80 - n}.00") to march(5), Balances.closing(sameDay(padded(n))))
+        }
         // a long day where nothing chains is walked as listed, every row breaking, in little time
         val long = listOf(opening100) + (1..80).map { "05/03/2026;RIGA $it;-1,00;${(it * 3) % 97 + 200},00" }
         val start = kotlin.time.TimeSource.Monotonic.markNow()
@@ -353,15 +352,50 @@ class BalanceCheckTest {
         val day = listOf("05/03/2026;MERCATO VERDE;-20,00;80,00", "05/03/2026;OTTICA BRERA;-50,00;50,00", "05/03/2026;STORNO OTTICA BRERA;50,00;100,00") +
             (1..9).map { "05/03/2026;PARCHIMETRO $it;-1,00;${70 - it},00" }
         val s = sameDay(day)
-        assertEquals(Balances.DAY_SEARCH_CAP, s.rows.size)
+        assertEquals(12, s.rows.size)
         val start = kotlin.time.TimeSource.Monotonic.markNow()
         val b = Balances.breaks(s)
         val took = start.elapsedNow()
         assertTrue(took < kotlin.time.Duration.parse("2s"), "took $took")
-        // only the search finds this: the greedy walk takes no break with no balance before the day, and as listed it breaks twice
+        // as listed it breaks twice; with no balance before the day, the start comes from the rows' balances
         val one = b.single()
         assertEquals("PARCHIMETRO 1", one.row.description)
         assertEquals(-cents("10.00"), one.missing)
+    }
+
+    /** From 100.00 on 5 March, +10.00 at 100.00 listed above -10.00 at 90.00. */
+    private val upDown = listOf("05/03/2026;BONIFICO DA M. ROSSI;10,00;100,00", "05/03/2026;EDICOLA DUOMO;-10,00;90,00")
+
+    // SPEC:R150 SPEC:R152
+    @Test
+    fun `mid-file, a day whose next row starts from 90_00 breaks once inside it, at the +10_00 row, missing -10_00`() {
+        val s = sameDay(listOf(opening100) + upDown + "06/03/2026;ATM MILANO;-5,00;85,00")
+        val b = Balances.breaks(s).single()
+        assertEquals("BONIFICO DA M. ROSSI", b.row.description)
+        assertEquals(-cents("10.00"), b.missing)
+        assertEquals(cents("100.00"), b.fileBalance)
+        assertEquals(cents("110.00"), b.rowsBalance)
+        assertEquals(cents("85.00") to march(6), Balances.closing(s))
+    }
+
+    // SPEC:R150
+    @Test
+    fun `the same day with the next row starting from 100_00 is a swap and checks clean, as on the file's last day with no closing line`() {
+        assertTrue(Balances.breaks(sameDay(listOf(opening100) + upDown + "06/03/2026;ATM MILANO;-5,00;95,00")).isEmpty())
+        val last = sameDay(listOf(opening100) + upDown)
+        assertTrue(Balances.breaks(last).isEmpty())
+        assertEquals(cents("100.00") to march(5), Balances.closing(last))
+    }
+
+    // SPEC:R150 SPEC:R152
+    @Test
+    fun `on the file's last day the closing line is the target, so a closing balance of 90_00 breaks the +10_00 row, not the closing line`() {
+        val read = sameDay(listOf(opening100) + upDown)
+        val s = read.copy(balances = read.balances!!.copy(closing = cents("90.00")))
+        val b = Balances.breaks(s).single()
+        assertEquals("BONIFICO DA M. ROSSI", b.row.description)
+        assertFalse(b.closingLine)
+        assertEquals(-cents("10.00"), b.missing)
     }
 
     private fun april(sum: String, from: Int = 1): Statement {
