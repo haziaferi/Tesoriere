@@ -467,3 +467,4 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-14 · R150 · changed · when no order of a day's rows chains every balance, the break shown is the one that lets the rest chain, else the day is checked as listed · owner
 - 2026-12-14 · R150 · changed · the order of one day's rows is searched for up to 12 rows of one day · owner
 - 2026-12-14 · R150 · changed · no row limit on a day's order; it ends where the next row starts, or at the last day's closing balance, when one does · owner
+- 2026-12-14 · R150 · changed · a day ends where the next day can start when it could start at several; with no closing line, the newest row's balance breaks a tie · owner
