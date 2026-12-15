@@ -42,15 +42,14 @@ object DateText {
     fun dayShort(d: LocalDate, lang: Lang): String =
         "${d.day} ${(if (lang == Lang.EN) shortEn else shortIt)[d.month.ordinal]}"
 
-    /** A statement row's day (mockups `statement-*`): `1 Dec`, and in Italian the first of a month `1° dic` (owner, 2026-12-02). */
+    /** A statement row's day (mockups `statement-*`): `1 Dec`, and in Italian the first of a month `1° dic`. */
     fun rowDay(d: LocalDate, lang: Lang): String =
         if (lang == Lang.IT && d.day == 1) "1°" + dayShort(d, lang).removePrefix("1") else dayShort(d, lang)
 
     /**
      * A statement's days (SPEC R16 Statement import): `1–14 December`; across months
      * `28 November–14 December`; across years each end with its year; one day alone `14 December`.
-     * Italian writes the first of a month `1°`. The forms past one month are the builder's (owner's
-     * standing defaults, 2026-12-03).
+     * Italian writes the first of a month `1°`. The forms past one month are the builder's.
      */
     fun range(from: LocalDate, to: LocalDate, lang: Lang): String {
         fun day(d: LocalDate) = if (lang == Lang.IT && d.day == 1) "1°" else "${d.day}"

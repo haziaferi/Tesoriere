@@ -57,7 +57,7 @@ import kotlinx.datetime.LocalDate
 /**
  * The split editor (SPEC R16 Split editor, R23, R24, mockup `split-editor`): the payment, its parts
  * as rows of category and amount, what is left to file, and Add a part. Save names the payment's
- * amount and stays off while anything is left to file, with the note saying why (owner, 2026-12-03);
+ * amount and stays off while anything is left to file, with the note saying why;
  * a Goal short of the amount asks first (SPEC R54). On the PC the payment's date, payee and source
  * stand beside the parts, and [panel] is a picker open beside them.
  */

@@ -50,10 +50,10 @@ fun dataDir(): File = System.getProperty("tesoriere.dataDir")?.let(::File)
     ?: File(System.getenv("LOCALAPPDATA") ?: System.getProperty("user.home"), "Tesoriere")
 
 /**
- * Closing the window (PR C review, carried 2026-12-02): the window goes at once, and the process
- * ends once every save started is stored, so a payment saved just before the close is kept, or
- * after [wait] when a save never ends, so a hung store cannot keep the process (PR D review). It
- * waits on [scope] without blocking the window's thread, which the save may need to finish.
+ * Closing the window: the window goes at once, and the process ends once every save started is
+ * stored, so a payment saved just before the close is kept, or after [wait] when a save never
+ * ends, so a hung store cannot keep the process. It waits on [scope] without blocking the window's
+ * thread, which the save may need to finish.
  */
 fun closeAfterWrites(model: AppModel, scope: CoroutineScope, hide: () -> Unit, exit: () -> Unit, wait: Duration = 10.seconds) {
     hide()
@@ -109,7 +109,7 @@ fun main() {
             // the 1st shows the new month (SPEC R70), as Android does on resume, and the receipt
             // folder is scanned once they are shown (SPEC R29 On open)
             DisposableEffect(window) {
-                // a burst of focus events (a dialog closing, a click through) reads once (Task 15 review, M1)
+                // a burst of focus events (a dialog closing, a click through) reads once
                 val again = Debounced(scope, FOCUS_QUIET, model::reload)
                 val focus = object : WindowAdapter() {
                     override fun windowGainedFocus(e: WindowEvent?) = again.run()

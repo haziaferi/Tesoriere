@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 /** The kinds of file the user opens by hand: a bank statement (SPEC R26) or a Sci-Fin backup (SPEC R19). */
 enum class FileKind { STATEMENT, SCIFIN_BACKUP }
 
-/** The largest file read (PR D review): a larger one is left unread and refused. */
+/** The largest file read: a larger one is left unread and refused. */
 const val MAX_OPENED_BYTES: Long = 50L * 1024 * 1024
 
 /** A file the user picked, read whole; or, [tooLarge], over [MAX_OPENED_BYTES] and not read at all, [bytes] empty. */

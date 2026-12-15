@@ -53,10 +53,10 @@ import kotlin.time.ExperimentalTime
  * - Sci-Fin's records become Tesoriere's (SPEC R135-R139): `cat:` rows other than corrections and
  *   starting balances, goal spends and card charges become payments; Category.spent is dropped (SPEC
  *   R25) and its lastResetMonth becomes the Profile's month mark; a recurring expense waits for a
- *   category before the Profiles can be added (owner answer 2 of 2026-11-24); a card's payoffs,
+ *   category before the Profiles can be added; a card's payoffs,
  *   its fixed payment's rows and the `savings` rows beside its payments by hand, are transfers from
  *   its first logged charge on; those before it, or all with no charge, wait for a payoff category
- *   they are filed under, and a card with no charge has its charges not logged (owner, 2026-11-26);
+ *   they are filed under, and a card with no charge has its charges not logged;
  *   the kept keys of the statement
  *   import take Tesoriere's key forms, once per Sci-Fin row each stands for, and the payee rules
  *   their rule names; a catch-up summary still unread is not carried; Accounts are switched on for

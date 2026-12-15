@@ -60,16 +60,15 @@ import kotlin.math.abs
  * - canConfirm() replaces `unassigned()`: it also checks that a draft's parts add up (SPEC R23),
  *   and an outflow sent into a Goal holds it back, as Sci-Fin's `goal:` target on an outflow did.
  *   A row paid from a Goal short of it takes the rest from Savings, with the warning code of
- *   rowNotices() (SPEC R54, owner answer H of 2026-11-25, in place of answer 6 of 2026-11-24,
- *   which kept Confirm off).
+ *   rowNotices() (SPEC R54).
  *   confirmSummary() gives the count and the money out and in apart, the figures of Sci-Fin's
  *   `importSummary()` line, as figures with no sentence (SPEC R16, R107).
  * - An outflow is RECURRING also when its amount is a recurring expense's amount, or what its rows
  *   dated on that due date hold, within [RECURRING_DAYS] of one of its due dates (SPEC R107);
  *   Sci-Fin matched the expense's name only. A card's payment is left out of both matches, the
  *   name match included, which Sci-Fin applied to every expense. Neither match finds a row dated
- *   before the later of the expense's first due date and its creation day (SPEC R60, owner
- *   ruling of 2026-11-25): Sci-Fin's name match had no date.
+ *   before the later of the expense's first due date and its creation day (SPEC R60): Sci-Fin's
+ *   name match had no date.
  * - No wording: Sci-Fin's review notes are dropped (the status is the code, SPEC R16), and its
  *   target lists with their labels (`inflowTargets`, `outflowTargets`) are the design pass's.
  * - Names: ImportRow is BankRow, ImportStatus is RowStatus (with PAIR, SPEC R37, R118),

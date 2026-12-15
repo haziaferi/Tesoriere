@@ -60,7 +60,7 @@ data class Movement(
     /** Hourly paydays only. */
     val hoursWorked: Double? = null,
     val rate: Money? = null,
-    /** A recurring sweep's category at sweep time (owner answer 2 of 2026-11-24), or a card's payoff category (SPEC R109). */
+    /** A recurring sweep's category at sweep time, or a card's payoff category (SPEC R109). */
     val categoryId: String? = null,
     /** A `rec:` row of an expense linked to a card, or to a Loan with a payment charged to it: counted in no spent (SPEC R67, R93). */
     val accountPayoff: Boolean = false,

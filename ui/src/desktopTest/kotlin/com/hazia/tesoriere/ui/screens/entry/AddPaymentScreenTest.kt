@@ -83,7 +83,7 @@ class AddPaymentScreenTest {
             EntryScreens(d.withNames(lang), stack(), f, today, Place.THIS_MONTH, phone, lang, on(), {})
         }
 
-    // SPEC:R16 (owner, 2026-12-11: mockups add-payment-save-failed, split-editor-save-failed)
+    // SPEC:R16 (mockups add-payment-save-failed, split-editor-save-failed)
     @Test
     fun `a Save not stored keeps each form's frame, targets and text at every size, theme and language`() {
         val failed = { lang: Lang ->
@@ -100,7 +100,7 @@ class AddPaymentScreenTest {
         }
     }
 
-    // SPEC:R16 (owner, 2026-12-11: mockup add-payment-save-failed)
+    // SPEC:R16 (mockup add-payment-save-failed)
     @Test
     fun `on the PC the line stands at the top of the form, above Amount`() = pcTest {
         show { EntryScreens(d, stack(), flow().apply { saveFailed = true }, today, Place.THIS_MONTH, false, Lang.EN, on(), {}) }
@@ -218,7 +218,7 @@ class AddPaymentScreenTest {
         }
     }
 
-    // SPEC:R16 (PR D review, H1)
+    // SPEC:R16
     @Test
     fun `a payment being typed outlives the screen composed anew, as when Android recreates the activity`() = appOn { _, nav, _, generation ->
         onNodeWithText("Add payment").performClick()
@@ -231,7 +231,7 @@ class AddPaymentScreenTest {
         assertTrue(onAllNodes(hasText("Save payment, €23.40")).fetchSemanticsNodes().isNotEmpty(), "the amount typed is kept")
     }
 
-    // SPEC:R16 (PR D review, H1)
+    // SPEC:R16
     @Test
     fun `an entry screen with no payment started goes back to its place`() = appOn { _, nav, _, _ ->
         nav.go(Screen.AddPayment)
@@ -261,7 +261,7 @@ class AddPaymentScreenTest {
 
     private var failing = false
 
-    // SPEC:R16 SPEC:R21 (owner, 2026-12-11: mockup add-payment-save-failed)
+    // SPEC:R16 SPEC:R21 (mockup add-payment-save-failed)
     @Test
     fun `a Save that is not stored keeps the form and says so until the next Save lands`() =
         appOn(ids = { if (failing) error("disk full") else "pay-1" }) { model, nav, repo, _ ->
@@ -289,7 +289,7 @@ class AddPaymentScreenTest {
             assertTrue(onAllNodes(hasTestTag("save-failed")).fetchSemanticsNodes().isEmpty(), "a new payment starts without the line")
         }
 
-    // SPEC:R16 SPEC:R23 SPEC:R24 (PR D whole-branch review, M3)
+    // SPEC:R16 SPEC:R23 SPEC:R24
     @Test
     fun `Split from the Ledger saves the 120_00 payment as Household 70_00 and Gifts 50_00, the same payment, and goes back`() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -335,7 +335,7 @@ class AddPaymentScreenTest {
         }
     }
 
-    // SPEC:R16 Text size (PR D review, H2: the strip's text follows the device's text size)
+    // SPEC:R16 Text size (the strip's text follows the device's text size)
     @Test
     fun `at 200 percent text the strip grows upwards with its text, standing on the action's spot`() = phoneTest {
         show(fontScale = 2f) { EntryScreens(d, stack(), flow(), today, Place.THIS_MONTH, true, Lang.EN, on(), {}) }

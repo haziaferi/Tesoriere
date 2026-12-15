@@ -25,8 +25,7 @@ import java.nio.file.attribute.BasicFileAttributes
  * - Once begun it runs to its end, even when the caller is cancelled (NonCancellable). Beside the store, the notice file, its part
  *   file and the notices kept aside as unreadable go too (SPEC R144); Sci-Fin's one marker did.
  * - Nothing else is touched: the store file itself stays, emptied, and every other file beside it
- *   and every folder the user chose, exported backups and automatic copies, are kept (owner,
- *   2026-11-27).
+ *   and every folder the user chose, exported backups and automatic copies, are kept.
  * - Each file that cannot be deleted is named, with FILE_NOT_DELETED; Sci-Fin gave a count.
  * - Section references are replaced by SPEC rule numbers.
  */

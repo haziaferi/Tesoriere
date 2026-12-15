@@ -44,7 +44,7 @@ fun PairByHand(
     val choices = m.handChoices(r.key, waiting)
     val picked = m.handPicked(r.key, choices)
     val chosen = choices.firstOrNull { it.id == picked }
-    // the receipt shown picked is the one paired, and the action is off once it has acted (Task 17 review, M1)
+    // the receipt shown picked is the one paired, and the action is off once it has acted
     val action: (@Composable () -> Unit)? = chosen?.let { c ->
         { PrimaryAction(s.pairWith(c.store, DateText.dayShort(c.day, lang)), !m.writing && !m.handActed(r.key), Modifier.testTag("pair-confirm")) { onPair(c.id) } }
     }
@@ -73,7 +73,7 @@ fun PairByHand(
             return@PickerFrame
         }
         m.handRange(r.key)?.let { (from, to) ->
-            // `6` to `9 December` within one month, each with its month across two (owner's standing defaults, 2026-12-03)
+            // `6` to `9 December` within one month, each with its month across two
             val start = if (from.month == to.month && from.year == to.year) "${from.day}" else DateText.dayMonth(from, lang)
             NoteRow(s.pairByHandNote(start, DateText.dayMonth(to, lang), MoneyText.format(PAIR_TOLERANCE, lang)))
         }

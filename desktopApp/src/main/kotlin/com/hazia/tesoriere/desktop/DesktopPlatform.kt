@@ -66,7 +66,7 @@ class DesktopPlatform : Platform {
 
     override fun receiptFolder(ref: String): ReceiptFolder? = File(ref).takeIf { it.isDirectory }?.let { ListedReceiptFolder(it) }
 
-    /** The folder's path as Windows writes it, such as D:\Sync\Chatelaine (owner, 2026-12-03). */
+    /** The folder's path as Windows writes it, such as D:\Sync\Chatelaine. */
     override fun folderName(ref: String): String = File(ref).absolutePath
 
     /**
@@ -104,7 +104,7 @@ class DesktopPlatform : Platform {
 /**
  * The receipt folder at [dir], through FileReceiptFolder, but a folder that cannot be listed (no
  * longer allowed, or gone while open) throws instead of reading as empty, so This month shows the
- * folder gone, not "No receipts waiting" (SPEC R30; Task 15 review, L4).
+ * folder gone, not "No receipts waiting" (SPEC R30).
  */
 internal class ListedReceiptFolder(private val dir: File, private val list: (File) -> Array<String>? = { it.list() }) : ReceiptFolder {
     private val files = FileReceiptFolder(dir)
@@ -118,7 +118,7 @@ internal class ListedReceiptFolder(private val dir: File, private val list: (Fil
 }
 
 /**
- * [file] read whole; over [MAX_OPENED_BYTES] it is marked too large and left unread (PR D review);
+ * [file] read whole; over [MAX_OPENED_BYTES] it is marked too large and left unread;
  * null when it cannot be read.
  */
 internal fun openedFile(file: File): OpenedFile? = runCatching {

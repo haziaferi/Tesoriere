@@ -16,9 +16,9 @@ import com.hazia.tesoriere.ui.theme.LocalPalette
 
 /**
  * A header's title or line (SPEC R16 Screen header): a [Named] text whose names would take it past
- * one line at the width it has and the current text size has them cut in the middle with "…"
- * (owner, 2026-12-10), measured as it is drawn ([Named.fitted]); [modifier] lays it out (padding,
- * height), [textModifier] tags the text; the whole text stays the node's content description,
+ * one line at the width it has and the current text size has them cut in the middle with "…",
+ * measured as it is drawn ([Named.fitted]); [modifier] lays it out (padding, height),
+ * [textModifier] tags the text; the whole text stays the node's content description,
  * so a screen reader reads every name. Any other text is shown as it is.
  */
 @Composable

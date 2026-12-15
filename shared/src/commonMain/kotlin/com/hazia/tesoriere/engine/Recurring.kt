@@ -20,18 +20,18 @@ import kotlinx.datetime.number
  * deletion.
  *
  * Changed from Sci-Fin:
- * - Every recurring expense has a category (SPEC R67, owner answer 2 of 2026-11-24): `create` and
+ * - Every recurring expense has a category (SPEC R67): `create` and
  *   `edit` require one that exists ([canSave]), and every sweep, share and accepted difference
  *   written here carries the expense's `categoryId` at that moment, so it counts in that
  *   category's spent for its month (SPEC R25). A return on deletion is filed under the category
  *   of the rows it reverses, one row per category, never the expense's category of the day (SPEC
- *   R66, owner answer of 2026-11-25).
+ *   R66).
  * - A row written while the expense is linked to a card, or to a Loan with a payment charged to
  *   it, is marked `accountPayoff`: it moves Savings and counts in no spent, since what it pays
- *   counts through the parts of the payments charged (SPEC R67, R93, owner answers A and F of
- *   2026-11-25). Sci-Fin counted a card's and a Loan's payment as spending. The mark is written,
- *   not read from the link or the payments, so a later link, release, deletion or purchase logged
- *   late leaves past rows as they were; a return carries the mark of the rows it reverses. A card
+ *   counts through the parts of the payments charged (SPEC R67, R93). Sci-Fin counted a card's and
+ *   a Loan's payment as spending. The mark is written, not read from the link or the payments, so a
+ *   later link, release, deletion or purchase logged late leaves past rows as they were; a return
+ *   carries the mark of the rows it reverses. A card
  *   whose charges are not logged has its payment's rows filed under its payoff category instead,
  *   unmarked, so they count there (SPEC R109), written so in the same way.
  * - The rows' notes come from StoredLabels, not Sci-Fin's `stored()`.

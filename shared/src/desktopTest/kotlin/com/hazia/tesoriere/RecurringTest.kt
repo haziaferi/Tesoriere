@@ -21,7 +21,7 @@ import kotlin.test.assertTrue
 
 /**
  * Ported from Sci-Fin native/shared/src/desktopTest/kotlin/app/scifin/RecurringTest.kt at 2892110,
- * plus the category tests of owner answer 2 of 2026-11-24 (SPEC R67).
+ * plus the category tests of SPEC R67.
  */
 class RecurringTest {
 
@@ -350,7 +350,7 @@ class RecurringTest {
         assertEquals(LocalDate(2026, 3, 5), Recurring.createdOn(d.recurringExpenses.single().copy(createdOn = null)))
     }
 
-    // ---- every recurring expense has a category (owner answer 2 of 2026-11-24) ----------------
+    // ---- every recurring expense has a category -----------------------------------------------
 
     // SPEC:R67
     @Test fun `R67 a recurring expense cannot be saved without a category`() {

@@ -31,7 +31,7 @@ class EntryStateTest {
     fun `23,40 and 23_40 both give 2340 cents and letters give none`() {
         assertEquals(2340L, entry("23,40").amount())
         assertEquals(2340L, entry("23.40").amount())
-        // the last separator is the decimal point, the other groups thousands (PR D review, M5)
+        // the last separator is the decimal point, the other groups thousands
         assertEquals(123456L, entry("1.234,56").amount())
         assertNull(entry("23,4x").amount())
         assertNull(entry("abc").amount())

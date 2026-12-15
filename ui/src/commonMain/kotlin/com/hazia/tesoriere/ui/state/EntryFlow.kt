@@ -14,7 +14,7 @@ import kotlinx.datetime.LocalDate
 /**
  * A payment being logged by hand or split (SPEC R16 Logging a payment, Split editor): the amount
  * as typed, the payee as typed, the day, the one category when it is not split, the source, and the
- * parts once it is split. Payment only: income waits for phase 2b's Income screens (owner, 2026-12-03).
+ * parts once it is split. Payment only: income waits for phase 2b's Income screens.
  */
 data class EntryDraft(
     val amountText: String,

@@ -99,7 +99,7 @@ data class StatementActions(
     val nameAccount: (String) -> Unit = {},
     val changeAccount: () -> Unit = {},
     val dismissNote: () -> Unit = {},
-    /** Change on a File incomplete, by its break's row key: takes back only it (SPEC R154). */
+    /** Remove on a File incomplete, by its break's row key: takes back only it (SPEC R154). */
     val undoAside: (String) -> Unit = {},
     /** Remove on a row added by hand, by its own key (SPEC R152). */
     val removeAdded: (String) -> Unit = {},
@@ -129,12 +129,12 @@ fun StatementScreens(
     behind: @Composable () -> Unit,
     pickAnother: () -> Unit,
     openWaiting: (ReceiptFile, BankPairTarget) -> Unit,
-    /** The receipts waiting in the folder, as collected by the app (Task 17 review, L8). */
+    /** The receipts waiting in the folder, as collected by the app. */
     waiting: List<ReceiptFile> = emptyList(),
 ) {
     if (m.step == StatementStep.NO_ROWS) return NoRows(m.name, phone, { m.close() }, pickAnother, behind)
     // worked out once per Profile shown and import state, not on every recomposition
-    // the review follows the Profile shown: built again when it changes, and once a write is over (PR E review, M2)
+    // the review follows the Profile shown: built again when it changes, and once a write is over
     LaunchedEffect(m, d, m.writing) { m.refresh(d) }
     val view by remember(m, d) { derivedStateOf { m.view(d) } }
     val v = view ?: return
@@ -155,7 +155,7 @@ fun StatementScreens(
         nameAccount = m::nameAccount,
         changeAccount = m::changeAccount,
         dismissNote = m::dismissNote,
-        // Change on a File incomplete takes back only it; the rows added there stay (mockup `statement-rest-aside`)
+        // Remove on a File incomplete takes back only it; the rows added there stay (mockup `statement-rest-aside`)
         undoAside = { key -> v.checks.breaks.firstOrNull { it.key == key }?.let { m.undoAside(it.id) } },
         removeAdded = m::removeAdded,
     )

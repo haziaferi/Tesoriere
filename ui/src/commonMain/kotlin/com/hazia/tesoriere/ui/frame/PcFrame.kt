@@ -44,7 +44,7 @@ import com.hazia.tesoriere.ui.theme.TesoriereType
  * in the corner), and beside it the header, 96 dp, with the title and its line on the left and
  * the screen's buttons on the right, over the content. Without [places] the rail keeps its width and
  * the monogram but shows no place and no Settings: there is nowhere to go, as on first run before a
- * Profile exists (PR D gap fixes, 5a).
+ * Profile exists.
  */
 @Composable
 fun PcFrame(

@@ -11,7 +11,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class OpenedFileTest {
-    // SPEC:R19 SPEC:R134 (PR D review, H1)
+    // SPEC:R19 SPEC:R134
     @Test
     fun `a file over 50 MB is marked too large and left unread, a smaller one read whole`() {
         val dir = Files.createTempDirectory("tesoriere-open").toFile().apply { deleteOnExit() }

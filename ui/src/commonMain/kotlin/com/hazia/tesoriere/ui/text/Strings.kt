@@ -159,7 +159,7 @@ interface Strings {
     val waiting: String
     val recorded: String
     val receipt: String
-    /** The note that keeps Record off: how many ticked rows need a category; many rows are the builder's count form (owner, 2026-12-03). */
+    /** The note that keeps Record off: how many ticked rows need a category; many rows are the builder's count form. */
     fun rowsNeedCategory(n: Int): String
     /** CATEGORY_MISSING in a pair's box (SPEC R119): the categories deleted since and what their parts hold; more than one is the builder's count form. */
     fun categoryDeletedSince(names: List<String>, amount: String): String
@@ -421,7 +421,7 @@ interface Strings {
     fun dayAndYear(day: String, year: Int): String
     fun arrivesAsNew(profile: String): String
     fun cardPaidOff(card: String): String
-    /** The note naming every expense and card still without a category; a count form the mockups show for one and two (owner, 2026-12-03). */
+    /** The note naming every expense and card still without a category; a count form the mockups show for one and two. */
     fun needCategory(names: List<String>): String
     fun importProfiles(n: Int): String
     fun newerSchemaLine(schema: Int, highest: Int): String

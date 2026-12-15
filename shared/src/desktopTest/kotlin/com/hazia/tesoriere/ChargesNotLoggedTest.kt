@@ -36,7 +36,7 @@ import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 /**
- * Tesoriere's own: a card whose charges are not logged (SPEC R109, owner answer D of 2026-11-25).
+ * Tesoriere's own: a card whose charges are not logged (SPEC R109).
  * Every figure is made up.
  */
 class ChargesNotLoggedTest {

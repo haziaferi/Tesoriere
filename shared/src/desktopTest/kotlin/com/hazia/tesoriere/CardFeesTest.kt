@@ -19,8 +19,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Tesoriere's own: a card's interest and fees, read through its balance (SPEC R110, owner answer
- * E of 2026-11-25). Every figure is made up.
+ * Tesoriere's own: a card's interest and fees, read through its balance (SPEC R110). Every
+ * figure is made up.
  */
 class CardFeesTest {
     private val day = LocalDate(2026, 9, 30)

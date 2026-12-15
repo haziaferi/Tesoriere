@@ -247,7 +247,7 @@ class RepositoryTest {
         }
     }
 
-    // SPEC:R136 SPEC:R16 (PR D gap fixes, 1)
+    // SPEC:R136 SPEC:R16
     @Test fun `R136 a first-run import writes its Profiles and the look picked before them in one write, and adds nothing once a Profile exists`() {
         withRepo { repo, _ ->
             val added = repo.addSciFin(sciFin(), firstRun = true) { it.copy(lookAccent = Accent.MAUVE, lookLanguage = LanguageChoice.IT) }.single()

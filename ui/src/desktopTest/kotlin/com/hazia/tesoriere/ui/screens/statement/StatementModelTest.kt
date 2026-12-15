@@ -204,7 +204,7 @@ class StatementModelTest {
         assertEquals(a.key, b.key)
     }
 
-    // SPEC:R26 (lessons of PR D and E: a result after Close is dropped)
+    // SPEC:R26 (a result after Close is dropped)
     @Test
     fun `a statement read after Close is dropped`() = withModel { model, _ ->
         val m = StatementModel(statement(), model)
@@ -301,7 +301,7 @@ class StatementModelTest {
             assertNull(e.box)
         }
 
-    // SPEC:R40 (Task 17 review, M1: the receipt acted on is the one picked, once)
+    // SPEC:R40 (the receipt acted on is the one picked, once)
     @Test
     fun `Pair by hand acts once, on the receipt picked, and a pick that is gone does nothing`() = withModel { model, _ ->
         val m = model.read(waiting = listOf(farmacia))
@@ -315,7 +315,7 @@ class StatementModelTest {
         assertEquals("rc-farm", m.pairByHand(k, id)?.receiptId, "the page opened again acts again")
     }
 
-    // SPEC:R103 (Task 17 review, M2: a statement past the cap is refused, not frozen on)
+    // SPEC:R103 (a statement past the cap is refused, not frozen on)
     @Test
     fun `a statement of more than 2,000 rows is refused, and the view is worked out once per state`() = withModel { model, _ ->
         fun csv(n: Int) = "Date,Description,Amount\n" + (1..n).joinToString("\n") { "01/12/2026,SHOP $it,-1.00" } + "\n"
@@ -328,7 +328,7 @@ class StatementModelTest {
         assertTrue(v !== m.view(), "a tick gives a new view")
     }
 
-    // SPEC:R26 (Task 17 review, L6: twins keyed apart, and alike across reads)
+    // SPEC:R26 (twins keyed apart, and alike across reads)
     @Test
     fun `two identical rows have keys of their own, alike across two reads, and filing the second files it only`() = withModel { model, _ ->
         val text = "Date,Description,Amount\n11/12/2026,BAR CENTRALE,-4.50\n11/12/2026,BAR CENTRALE,-4.50\n"
@@ -340,7 +340,7 @@ class StatementModelTest {
         assertEquals(listOf(null, "groceries"), a.view()!!.rows.map { it.categoryId })
     }
 
-    // SPEC:R26 SPEC:R119 (Task 17 review, L6: Pair writes at once, so Close keeps it)
+    // SPEC:R26 SPEC:R119 (Pair writes at once, so Close keeps it)
     @Test
     fun `Close after a Pair keeps the pair, and the statement read again shows its row recorded already`() = withModel(listOf(recorded(coop, "pay-coop"))) { model, _ ->
         val m = model.read()
@@ -351,7 +351,7 @@ class StatementModelTest {
         assertEquals(RowLook.RECORDED_ALREADY, model.read().row("COOP").look)
     }
 
-    // SPEC:R40 SPEC:R39 (Task 17 review, L6)
+    // SPEC:R40 SPEC:R39
     @Test
     fun `a waiting receipt of another total than its row records with the difference filed`() = withModel { model, repo ->
         val m = model.read(statement("Date,Description,Amount\n10/12/2026,ESSELUNGA MI 22,-38.20\n"), waiting = listOf(esselunga))
@@ -372,7 +372,7 @@ class StatementModelTest {
         assertNotNull(p.bankKeys)
     }
 
-    // SPEC:R40 SPEC:R119 (Task 17 review, L3)
+    // SPEC:R40 SPEC:R119
     @Test
     fun `a waiting receipt's review whose pair can no longer be recorded says so and keeps Record off`() = withModel { model, _ ->
         val m = model.read(waiting = listOf(farmacia))
@@ -389,7 +389,7 @@ class StatementModelTest {
         assertEquals(CloseOutcome.CLOSED, r.close(), "Close stays available")
     }
 
-    // SPEC:R54 SPEC:R40 (Task 17 review, L4: the Goal is asked about the bank amount the pair records)
+    // SPEC:R54 SPEC:R40 (the Goal is asked about the bank amount the pair records)
     @Test
     fun `a waiting receipt from a Goal holding its total asks first when its row takes more`() = withModel(listOf({ _, d, _ ->
         d.copy(goals = listOf(com.hazia.tesoriere.Fixture.goal("xmas", "Christmas", saved = "12.00").copy(profileId = "p-1")))
@@ -405,7 +405,7 @@ class StatementModelTest {
         assertEquals(cents("0.40"), r.view()!!.goalShort?.fromSavings, "12.40 recorded from a Goal holding 12.00")
     }
 
-    // SPEC:R38 SPEC:R118 (PR E review, M2: the review follows the Profile shown, not the one at the start of the read)
+    // SPEC:R38 SPEC:R118 (the review follows the Profile shown, not the one at the start of the read)
     @Test
     fun `a receipt recorded between the start and the end of the read still gets its bank row suggested, and so does one recorded later`() =
         withModel(listOf(recorded(coop, "pay-coop"))) { model, repo ->
@@ -434,7 +434,7 @@ class StatementModelTest {
             assertEquals(2, m.view()!!.count, "Esselunga and the transfer in")
         }
 
-    // SPEC:R26 SPEC:R119 (PR E review round 2, H1: a rebuild after a pair leaves the twin to record)
+    // SPEC:R26 SPEC:R119 (a rebuild after a pair leaves the twin to record)
     @Test
     fun `of two identical coffee rows, the second paired by hand, the first stays to record and ticked, and Record gives two bank-keyed payments`() =
         withModel(listOf(recorded(com.hazia.tesoriere.Fixture.receipt("rc-bar", "Bar Centrale", LocalDate(2026, 12, 10),
@@ -457,7 +457,7 @@ class StatementModelTest {
             assertEquals(2, repo.load("p-1")!!.payments.count { it.bankKeys != null }, "two coffees, each once")
         }
 
-    // SPEC:R107 SPEC:R108 (PR E review round 2, M: a rebuild keeps the category the user filed)
+    // SPEC:R107 SPEC:R108 (a rebuild keeps the category the user filed)
     @Test
     fun `a row a payee rule pre-filled, filed again by the user, keeps the user's category after another row's Pair and at Record`() =
         withModel(listOf(recorded(coop, "pay-coop"), { _, d, _ ->
@@ -477,7 +477,7 @@ class StatementModelTest {
             assertEquals(listOf(Part("groceries", cents("12.00"))), repo.load("p-1")!!.payments.single { it.payee == "FARMACIA CENTRALE" }.parts)
         }
 
-    // SPEC:R16 (lessons of PR E: actions off while a write runs)
+    // SPEC:R16 (actions off while a write runs)
     @Test
     fun `while Pair's write runs, Close is busy and every action does nothing`() {
         val pool = java.util.concurrent.Executors.newSingleThreadExecutor()

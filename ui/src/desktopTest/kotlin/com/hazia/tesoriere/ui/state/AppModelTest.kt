@@ -100,7 +100,7 @@ class AppModelTest {
         assertFalse(again.storeError, "the next write that succeeds clears it")
     }
 
-    // SPEC:R141 SPEC:R145 (code review, L2)
+    // SPEC:R141 SPEC:R145
     @Test
     fun `storeError survives a device theme change and a reload, and only a write that succeeds clears it`() = withScope {
         val (repo, clock) = freshStore()
@@ -119,7 +119,7 @@ class AppModelTest {
         assertFalse(model.settled { it.look.accent == Accent.MAUVE }.storeError)
     }
 
-    // SPEC:R141 SPEC:R21 (code review: Save leaves the form on success only)
+    // SPEC:R141 SPEC:R21 (Save leaves the form on success only)
     @Test
     fun `a payment's saved callback runs once it is stored, and not when the write fails`() = withScope {
         val (repo, clock) = freshStore()
@@ -154,7 +154,7 @@ class AppModelTest {
         assertEquals(kotlinx.datetime.LocalDate(2027, 1, 1), model.settled { it.today.year == 2027 }.today)
     }
 
-    // SPEC:R70 SPEC:R141 (PR D gap fixes, 4)
+    // SPEC:R70 SPEC:R141
     @Test
     fun `the window's close waits for the month catch-up written at open`() = runBlocking {
         val (repo, clock) = freshStore()
@@ -182,7 +182,7 @@ class AppModelTest {
         assertEquals(listOf<StartNotice>(StartNotice.StoreBusy), ui.notices)
     }
 
-    // PR D review (M4): a write whose launch is cancelled before it starts leaves nothing to wait for
+    // a write whose launch is cancelled before it starts leaves nothing to wait for
     @Test
     fun `a write cancelled before it starts never holds the window's close`() = runBlocking {
         val (repo, clock) = freshStore()

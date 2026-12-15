@@ -82,7 +82,7 @@ class ReceiptReviewTest {
             listOf(Part("groc", cents("4.29")), Part("fruit", cents("3.15")), Part("home", cents("9.06"))),
             Receipts.parts(r),
         )
-        // a moved line is a change that warns before close (owner answer A of 2026-11-25)
+        // a moved line is a change that warns before close
         assertTrue(Receipts.hasChanges(r))
         val d1 = Receipts.confirm(Fixture.receiptApp, d0, r, clock, "pay-1")
         assertEquals(mapOf("ch-groc" to "groc", "ch-home" to "home"), d1.receiptSettings!!.categoryLinks)
