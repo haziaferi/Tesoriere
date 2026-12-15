@@ -13,6 +13,9 @@ sealed interface Screen {
     /** First run's language picker (SPEC R16 First run): on the phone a task screen, on the PC a panel beside first run. */
     data object FirstRunLanguage : Screen
     data object Settings : Screen
+
+    /** A step one of Settings' rows opens: a task screen on the phone, a panel beside Settings on the PC. [chatelaineId] is the link changed. */
+    data class SettingsStep(val what: SettingsStepKind, val chatelaineId: String = "") : Screen
     data object AddPayment : Screen
     data class Split(val paymentId: String?) : Screen
 
@@ -48,6 +51,9 @@ sealed interface Screen {
     /** New category from that picker, a name only, made in the Profile being imported (SPEC R137). */
     data class SciFinNew(val id: String, val card: Boolean) : Screen
 }
+
+/** Settings' steps (mockups `pick-theme`, `pick-language`, `category-links`), and the category a link files into (SPEC R34). */
+enum class SettingsStepKind { THEME, LANGUAGE, LINKS, LINK }
 
 /** The pickers a payment's fields open (SPEC R16 Pickers on the phone). */
 enum class Picker { CATEGORY, SOURCE, DATE, PAYEE }
@@ -85,6 +91,11 @@ class Nav(start: Screen = Screen.AtPlace(Place.THIS_MONTH)) {
         val st = _stack.value
         val top = st.last()
         _stack.value = if (top::class == s::class) st.dropLast(1) + s else st + s
+    }
+
+    /** Opens [s] from one of Settings' own rows: a step already open beside them is replaced, and one under it too. */
+    fun settingsStep(s: Screen.SettingsStep) {
+        _stack.value = _stack.value.dropLastWhile { it is Screen.SettingsStep } + s
     }
 
     /**

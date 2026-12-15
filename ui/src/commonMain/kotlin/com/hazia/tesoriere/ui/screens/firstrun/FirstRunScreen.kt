@@ -28,8 +28,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.model.LanguageChoice
 import com.hazia.tesoriere.ui.components.Monogram
-import com.hazia.tesoriere.ui.components.PickRow
-import com.hazia.tesoriere.ui.components.PickerFrame
 import com.hazia.tesoriere.ui.components.QuietButton
 import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.frame.FixedTextSize
@@ -109,20 +107,5 @@ private fun Choice(title: String, line: String, enabled: Boolean, onClick: () ->
     ) {
         Txt(title, TesoriereType.strong)
         Txt(line, TesoriereType.small, p.secondary)
-    }
-}
-
-/**
- * First run's language picker (SPEC R16 First run, mockup `first-run-language`): as the device,
- * naming the device's language, English and Italiano, the current one selected; a tap picks and
- * closes. On the phone a task screen, on the PC a panel beside first run.
- */
-@Composable
-fun FirstRunLanguagePicker(choice: LanguageChoice, deviceLang: Lang, phone: Boolean, onPick: (LanguageChoice) -> Unit, onClose: () -> Unit) {
-    val s = LocalStrings.current
-    PickerFrame(s.language, s.languagePickerLine, phone, onClose) {
-        PickRow(s.asTheDeviceIs(deviceLang), null, choice == LanguageChoice.DEVICE) { onPick(LanguageChoice.DEVICE) }
-        PickRow(s.english, null, choice == LanguageChoice.EN) { onPick(LanguageChoice.EN) }
-        PickRow(s.italiano, null, choice == LanguageChoice.IT) { onPick(LanguageChoice.IT) }
     }
 }

@@ -16,12 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.engine.ymKey
 import com.hazia.tesoriere.model.ProfileData
+import com.hazia.tesoriere.payments.Spent
+import com.hazia.tesoriere.receipts.Receipts
+import com.hazia.tesoriere.ui.components.CategoryChoice
 import com.hazia.tesoriere.ui.frame.Place
 import com.hazia.tesoriere.ui.screens.PlaceNav
 import com.hazia.tesoriere.ui.screens.entry.EntryActions
 import com.hazia.tesoriere.ui.screens.entry.EntryScreens
 import com.hazia.tesoriere.ui.screens.firstrun.FirstRunActions
-import com.hazia.tesoriere.ui.screens.firstrun.FirstRunLanguagePicker
 import com.hazia.tesoriere.ui.screens.firstrun.FirstRunScreen
 import com.hazia.tesoriere.ui.screens.ledger.LedgerActions
 import com.hazia.tesoriere.ui.screens.ledger.LedgerScreen
@@ -37,9 +39,15 @@ import com.hazia.tesoriere.ui.screens.scifin.SciFinActions
 import com.hazia.tesoriere.ui.screens.scifin.SciFinCategoryPicker
 import com.hazia.tesoriere.ui.screens.scifin.SciFinImportScreen
 import com.hazia.tesoriere.ui.screens.scifin.SciFinNewCategory
+import com.hazia.tesoriere.ui.screens.settings.CategoryLinks
 import com.hazia.tesoriere.ui.screens.settings.DataRow
+import com.hazia.tesoriere.ui.screens.settings.LanguagePicker
+import com.hazia.tesoriere.ui.screens.settings.LinkLine
+import com.hazia.tesoriere.ui.screens.settings.LinkPicker
+import com.hazia.tesoriere.ui.screens.settings.SETTINGS_PANEL
 import com.hazia.tesoriere.ui.screens.settings.SettingsActions
 import com.hazia.tesoriere.ui.screens.settings.SettingsScreen
+import com.hazia.tesoriere.ui.screens.settings.ThemePicker
 import com.hazia.tesoriere.ui.screens.settings.settingsState
 import com.hazia.tesoriere.ui.screens.statement.StatementScreens
 import com.hazia.tesoriere.ui.screens.thismonth.ReceiptsRefused
@@ -53,6 +61,7 @@ import com.hazia.tesoriere.ui.state.CloseOutcome
 import com.hazia.tesoriere.ui.state.EntryFlow
 import com.hazia.tesoriere.ui.state.Nav
 import com.hazia.tesoriere.ui.state.Screen
+import com.hazia.tesoriere.ui.state.SettingsStepKind
 import com.hazia.tesoriere.ui.state.splitStart
 import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.theme.LocalPalette
@@ -117,7 +126,7 @@ private fun FirstRun(ui: AppUi, screen: Screen, phone: Boolean, model: AppModel,
         changeLanguage = { nav.go(Screen.FirstRunLanguage) },
     )
     val picker = @Composable {
-        FirstRunLanguagePicker(choice, ui.deviceLang, phone, onPick = { model.setLanguage(it); nav.back() }, onClose = { nav.back() })
+        LanguagePicker(choice, ui.deviceLang, phone, onPick = { model.setLanguage(it); nav.back() }, onClose = { nav.back() })
     }
     val first = @Composable { FirstRunScreen(ui.lang, choice, actions, phone, enabled = open) }
     when (screen) {
@@ -205,15 +214,20 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
     // the folder named once per reference, not on every composition
     val folderRef = d.receiptSettings?.folder
     val folderShown = remember(folderRef) { folderRef?.let(model::folderName) }
-    val settings = @Composable {
+    val settingsNow = {
+        settingsState(d, ui.app, ui.choices, ui.deviceLang, ui.device) { ref -> if (ref == folderRef) folderShown ?: ref else model.folderName(ref) }
+            .copy(reading = reading)
+    }
+    val settings = @Composable { panel: (@Composable () -> Unit)? ->
+        val step = { what: SettingsStepKind -> { nav.settingsStep(Screen.SettingsStep(what)) } }
         SettingsScreen(
-            settingsState(d, ui.app, ui.choices, ui.deviceLang, ui.device) { ref -> if (ref == folderRef) folderShown ?: ref else model.folderName(ref) }
-                .copy(reading = reading), phone, ui.lang,
-            // the theme and language steps, the links on the phone and a link's change wait for their
-            // screens (Task 17b); the data rows but the import for phase 2b. The folder
-            // row opens the system's folder picker (SPEC R28)
-            SettingsActions(theme = LATER, accent = model::setAccent, language = LATER, folder = model::chooseReceiptFolder, links = LATER,
-                link = { LATER() }, data = { if (it == DataRow.SCIFIN) openSciFinFrom(model, nav) }, nav = places),
+            settingsNow(), phone, ui.lang,
+            // the data rows but the import wait for phase 2b; the folder row opens the system's folder picker (SPEC R28)
+            SettingsActions(theme = step(SettingsStepKind.THEME), accent = model::setAccent, language = step(SettingsStepKind.LANGUAGE),
+                folder = model::chooseReceiptFolder, links = step(SettingsStepKind.LINKS),
+                link = { nav.settingsStep(Screen.SettingsStep(SettingsStepKind.LINK, it)) },
+                data = { if (it == DataRow.SCIFIN) openSciFinFrom(model, nav) }, nav = places),
+            panel,
         )
     }
     val thisMonth = @Composable { panel: (@Composable () -> Unit)? ->
@@ -288,9 +302,13 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             reportsState(d, ui.today.ymKey(), ui.today, ui.trashed), ui.today, phone, ui.lang,
             ReportsActions(changeMonth = LATER, nav = places),
         )
-        Screen.Settings -> settings()
+        Screen.Settings -> settings(null)
+        is Screen.SettingsStep -> {
+            val picker = @Composable { SettingsStep(ui, d, screen, settingsNow().links, phone, model, nav) }
+            if (phone) picker() else settings(picker)
+        }
         // the import from Settings' data rows (SPEC R19): Import adds the file's Profiles and comes back to Settings
-        Screen.SciFinImport, is Screen.SciFinPick, is Screen.SciFinNew -> SciFinScreens(ui, screen, phone, model, nav, places, behind = settings, imported = {})
+        Screen.SciFinImport, is Screen.SciFinPick, is Screen.SciFinNew -> SciFinScreens(ui, screen, phone, model, nav, places, behind = { settings(null) }, imported = {})
         // no payment open, as after the process was ended: back to the place, never a payment of nothing
         Screen.AddPayment, is Screen.Split, is Screen.Pick -> if (!entry.started) LaunchedEffect(Unit) { nav.toPlace(place) } else EntryScreens(
             d, stack, entry, ui.today, place, phone, ui.lang,
@@ -318,6 +336,24 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             back = { nav.back() },
         )
         else -> Unit
+    }
+}
+
+/** The step one of Settings' rows opened (SPEC R16, R34): a pick is kept at once and goes one screen back. */
+@Composable
+private fun SettingsStep(ui: AppUi, d: ProfileData, step: Screen.SettingsStep, links: List<LinkLine>, phone: Boolean, model: AppModel, nav: Nav) {
+    val close: () -> Unit = { nav.back() }
+    when (step.what) {
+        SettingsStepKind.THEME -> ThemePicker(ui.choices.theme, phone, { model.setTheme(it); close() }, close)
+        SettingsStepKind.LANGUAGE -> LanguagePicker(ui.choices.language, ui.deviceLang, phone, { model.setLanguage(it); close() }, close, SETTINGS_PANEL)
+        SettingsStepKind.LINKS -> CategoryLinks(links, phone, { nav.go(Screen.SettingsStep(SettingsStepKind.LINK, it)) }, close)
+        SettingsStepKind.LINK -> {
+            val link = links.firstOrNull { it.chatelaineId == step.chatelaineId }
+            if (link == null) { LaunchedEffect(Unit) { close() }; return }
+            val ym = ui.today.ymKey()
+            val choices = d.categories.map { CategoryChoice(it.id, it.name, Spent.of(d, it.id, ym), it.planned) }
+            LinkPicker(link, choices, phone, ui.lang, { id -> model.update { Receipts.changeLink(it, link.chatelaineId, id) }; close() }, close)
+        }
     }
 }
 

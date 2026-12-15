@@ -348,12 +348,16 @@ interface Strings {
     val mauve: String
     val language: String
     val asTheDevice: String
+    val themePickerLine: String
+    val light: String
+    val dark: String
     val chatelaineReceipts: String
     val receiptFolder: String
     val pickUpReceipts: String
     val whenTheAppOpens: String
     val categoryLinks: String
     val categoryLinksHeader: String
+    val linksNote: String
     val yourData: String
     val backupAndCopies: String
     val appLock: String
