@@ -245,7 +245,7 @@ class StringsTest {
     @Test
     fun `strings with figures on Plan, Reports, Settings and the Ledger read as the mockups`() {
         both(En.monthlyUntil(m(10000, Lang.EN), "August"), It.monthlyUntil(m(10000, Lang.IT), "agosto"))
-        both(En.monthlyUntil(m(6000, Lang.EN), "April 2028"), It.monthlyUntil(m(6000, Lang.IT), "aprile 2028"))
+        both(En.monthlyUntil(m(6000, Lang.EN), "December 2027"), It.monthlyUntil(m(6000, Lang.IT), "dicembre 2027"))
         both(En.dueMonthly("1 January"), It.dueMonthly("1 gennaio"))
         both(En.dueYearly("3 March", m(3850, Lang.EN)), It.dueYearly("3 marzo", m(3850, Lang.IT)))
         both(En.spendingIn("December"), It.spendingIn("dicembre"))

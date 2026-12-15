@@ -428,7 +428,7 @@ def plan_parts():
                     f'<span class="num">{eur(s)} <span class="small">{t("of", "di")} {eur(g)}</span></span></div>{bar(s, g)}'
                     f'<div class="small" style="margin-top:4px">{w}</div></div>'
                     for n, s, g, w in [(t("Holiday", "Vacanze"), 400, 1200, t("€100.00 a month, until August", "€100,00 al mese, fino ad agosto")),
-                                       (t("New laptop", "Portatile nuovo"), 210, 900, t("€60.00 a month, until April 2028", "€60,00 al mese, fino ad aprile 2028"))])
+                                       (t("New laptop", "Portatile nuovo"), 210, 900, t("€60.00 a month, until December 2027", "€60,00 al mese, fino a dicembre 2027"))])
     rec = "".join(f'<div class="row tap rule-b line2" role="button" data-row data-purpose="recurring/open"><span><span class="strong">{n}</span><br>'
                   f'<span class="small">{d}</span></span><span class="num">{eur(v)}</span></div>'
                   for n, d, v in [(t("Rent", "Affitto"), t("due 1 January · monthly", "scade il 1° gennaio · mensile"), 650),
@@ -759,7 +759,7 @@ def entry_detail():
                 (t("Bank row", "Riga bancaria"), t("none, entered by hand", "nessuna, inserito a mano"))])
             + f'<div class="row" style="display:flex;gap:8px"><button class="secondary" data-purpose="entry/split">{t("Split", "Dividi")}</button>'
             f'<button class="secondary" data-purpose="entry/edit">{t("Edit", "Modifica")}</button></div>'
-            + f'<div class="row"><button class="quiet" data-purpose="trash/move">{t("Move to the Trash", "Sposta nel Cestino")}</button></div>')
+            + f'<div class="row"><button class="quiet" style="margin-left:-8px" data-purpose="trash/move">{t("Move to the Trash", "Sposta nel Cestino")}</button></div>')
     return task(t("Payment", "Pagamento"), t("Ikea San Giuliano · 11 December", "Ikea San Giuliano · 11 dicembre"), body, rail="ledger")
 
 
@@ -785,42 +785,57 @@ def ledger_search():
     return task(t("Search", "Cerca"), t("Payee, category or amount", "Beneficiario, categoria o importo"), field + rows, rail="ledger")
 
 
+TRASH_ROW = lambda: f'<div class="row rule-t" data-row><button class="quiet" style="margin-left:-8px" data-purpose="trash/move">{t("Move to the Trash", "Sposta nel Cestino")}</button></div>'
+
+
 def edit_category():
     body = (f'<div class="row"><div class="small">{t("Name", "Nome")}</div><button class="field" data-purpose="category/name"><span>{t("Groceries", "Spesa")}</span></button></div>'
             f'<div class="row"><div class="small">{t("Plan per month", "Piano al mese")}</div><button class="field" data-purpose="category/plan"><span class="num">{eur(300)}</span></button></div>')
     act = f'<button class="primary cut" data-drawn data-purpose="category/save">{t("Save Groceries", "Salva Spesa")}</button>'
+    body += TRASH_ROW()
     return task(t("Category", "Categoria"), t("Spent in December: €212.40", "Speso a dicembre: €212,40"), body, act, rail="plan")
 
 
+def edit_field(label, value, purpose, pick=False):
+    """One field of an editor; the arrow only where a tap opens a choice."""
+    caret = '<span class="caret">▾</span>' if pick else ""
+    return f'<div class="row"><div class="small">{label}</div><button class="field" data-purpose="{purpose}"><span>{value}</span>{caret}</button></div>'
+
+
+def side_by_side(a, b):
+    return f'<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">{a}{b}</div>'
+
+
 def edit_goal():
-    seg = (f'<div class="row"><div class="small">{t("Plan it by", "Pianifica per")}</div><span class="seg" role="radiogroup">'
+    seg = (f'<div class="row"><div class="small">{t("Plan it by", "Pianifica in base a")}</div><span class="seg wide" role="radiogroup">'
            f'<span class="on" role="radio" data-purpose="goal/by-date">{t("A date", "Una data")}</span>'
            f'<span role="radio" data-purpose="goal/by-amount">{t("A monthly amount", "Un importo al mese")}</span></span></div>')
-    rows = [(t("Name", "Nome"), t("Holiday", "Vacanze"), "goal/name"), (t("Target", "Obiettivo"), eur(1200), "goal/target"),
-            (t("Saved so far", "Messi da parte finora"), eur(400), "goal/saved"), (t("By", "Entro"), t("August 2027", "agosto 2027"), "goal/date")]
-    f = "".join(f'<div class="row"><div class="small">{a}</div><button class="field" data-purpose="{p}"><span>{b}</span><span class="caret">▾</span></button></div>'
-                for a, b, p in rows)
-    note = f'<div class="row small">{t("€100.00 a month, until August", "€100,00 al mese, fino ad agosto")}</div>'
+    name = edit_field(t("Name", "Nome"), t("Holiday", "Vacanze"), "goal/name")
+    target = edit_field(t("Target", "Importo da raggiungere"), eur(1200), "goal/target")
+    saved = edit_field(t("Saved so far", "Messi da parte finora"), eur(400), "goal/saved")
+    by = edit_field(t("By", "Entro"), t("August 2027", "agosto 2027"), "goal/date", pick=True)
+    note = f'<div class="row small">{t("€100.00 a month, until August 2027. If you change what is saved so far, the difference comes out of Savings or goes back to it.", "€100,00 al mese, fino ad agosto 2027. Se cambi quanto hai messo da parte finora, la differenza esce dai Risparmi o ci torna.")}</div>'
     act = f'<button class="primary cut" data-drawn data-purpose="goal/save">{t("Save Holiday", "Salva Vacanze")}</button>'
-    return task(t("Goal", "Obiettivo"), t("Money set aside out of Savings", "Soldi messi da parte dai Risparmi"), f + seg + note, act, rail="plan")
+    return task(t("Goal", "Obiettivo"), t("Money set aside out of Savings", "Soldi presi dai Risparmi e messi da parte"), name + target + saved + seg + by + note + TRASH_ROW(), act, rail="plan",
+                pc_body=name + side_by_side(target, saved) + seg + by + note + TRASH_ROW())
 
 
 def edit_recurring():
-    rows = [(t("Name", "Nome"), t("Car insurance", "Assicurazione auto"), "recurring/name"), (t("Amount", "Importo"), eur(462), "recurring/amount"),
-            (t("Every", "Ogni"), t("Year, on the same date", "Anno, alla stessa data"), "recurring/cadence"),
-            (t("Next due", "Prossima scadenza"), t("3 March 2027", "3 marzo 2027"), "recurring/due"),
-            (t("Category", "Categoria"), t("Transport", "Trasporti"), "recurring/category")]
-    f = "".join(f'<div class="row"><div class="small">{a}</div><button class="field" data-purpose="{p}"><span>{b}</span><span class="caret">▾</span></button></div>'
-                for a, b, p in rows)
+    name = edit_field(t("Name", "Nome"), t("Car insurance", "Assicurazione auto"), "recurring/name")
+    amount = edit_field(t("Amount", "Importo"), eur(462), "recurring/amount")
+    every = edit_field(t("Every", "Ogni"), t("Year, on the same date", "Anno, alla stessa data"), "recurring/cadence", pick=True)
+    due = edit_field(t("Next due", "Prossima scadenza"), t("3 March 2027", "3 marzo 2027"), "recurring/due", pick=True)
+    cat = edit_field(t("Category", "Categoria"), t("Transport", "Trasporti"), "recurring/category", pick=True)
     note = f'<div class="row small">{t("Sets aside €38.50 a month in Transport until it is due.", "Mette da parte €38,50 al mese in Trasporti fino alla scadenza.")}</div>'
     act = f'<button class="primary cut" data-drawn data-purpose="recurring/save">{t("Save Car insurance", "Salva Assicurazione auto")}</button>'
-    return task(t("Recurring expense", "Spesa ricorrente"), t("A cost known in advance", "Un costo noto in anticipo"), f + note, act, rail="plan")
+    return task(t("Recurring expense", "Spesa ricorrente"), t("A cost known in advance", "Un costo noto in anticipo"), name + amount + every + due + cat + note + TRASH_ROW(), act, rail="plan",
+                pc_body=name + side_by_side(amount, due) + every + cat + note + TRASH_ROW())
 
 
 def set_savings():
     body = (f'<div class="row"><div class="small">{t("Savings", "Risparmi")}</div>'
             f'<div class="fig" data-text-scale="fixed" style="border-bottom:2px solid var(--ink);padding-bottom:4px">{eur(4820)}</div></div>'
-            f'<div class="row small">{t("The money you have, not set aside in a goal. Changing it later logs the change in the ledger.", "I soldi che hai, non messi da parte in un obiettivo. Cambiarlo dopo registra la modifica nel registro.")}</div>')
+            f'<div class="row small">{t("The money you have, not set aside in a goal. Changing it later logs the change in the ledger.", "I soldi che hai e che non hai messo da parte in un obiettivo. Se li cambi dopo, la modifica resta scritta nel registro.")}</div>')
     act = f'<button class="primary cut" data-drawn data-purpose="savings/save">{t("Set Savings, €4,820.00", "Imposta i Risparmi, €4.820,00")}</button>'
     return task(t("Savings", "Risparmi"), t("Not set yet", "Non ancora impostati"), body, act)
 
@@ -1082,7 +1097,7 @@ def pc_reports(panel):
 def pc_plan(panel, recurring=None):
     c, g, r = plan_parts()
     new = f'<button class="primary cut" data-purpose="month/new">{t("Start January", "Inizia gennaio")}</button>'
-    return (f'{rail("plan")}<main>{pc_top(t("Plan", "Piano"), MONTH(), "" if has_action() else new)}'
+    return (f'{rail("plan")}<main>{pc_top(t("Plan", "Piano"), MONTH(), "" if panel else new)}'
             f'<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 400px">'
             f'<div class="col list" style="background:var(--surface)">{c}</div>'
             f'<div class="col list" style="background:var(--surface)">{g}{recurring or r}</div>{panel}</div></main>')
@@ -1127,7 +1142,7 @@ def pc_ledger_search():
 def pc_entry_detail():
     phone, _ = entry_detail()
     _, pc = ledger()
-    trash = f'<div class="row"><button class="quiet" data-purpose="trash/move">{t("Move to the Trash", "Sposta nel Cestino")}</button></div>'
+    trash = f'<div class="row"><button class="quiet" style="margin-left:-8px" data-purpose="trash/move">{t("Move to the Trash", "Sposta nel Cestino")}</button></div>'
     return phone, pc.replace('</div></div></main>', trash + '</div></div></main>', 1) if pc.endswith('</div></div></main>') else pc
 
 
@@ -2302,6 +2317,162 @@ def statement_over_out():
 SCROLL_TO_BREAK = {"statement-part", "statement-over", "statement-over-out"}
 
 
+# sixth set (Task 17b): what the second set left open ----------------------------------------------------------------
+
+def edit_payment():
+    """Edit on a payment: Add payment's form, filled in."""
+    title, line = t("Edit the payment", "Modifica il pagamento"), t("Trattoria Da Gino · 10 December", "Trattoria Da Gino · 10 dicembre")
+    rows = [(t("Payee", "Beneficiario"), "Trattoria Da Gino", "entry/payee"), (t("Date", "Data"), t("Thursday 10 December", "giovedì 10 dicembre"), "entry/date"),
+            (t("Category", "Categoria"), t("Eating out", "Ristoranti"), "entry/category"), (t("From", "Da"), t("Savings", "Risparmi"), "entry/source")]
+    fields = (f'<div class="row"><div class="small">{t("Amount", "Importo")}</div>'
+              f'<div class="fig" data-text-scale="fixed" style="border-bottom:2px solid var(--ink);padding-bottom:4px">{eur(42)}</div></div>'
+              + "".join(f'<div class="row"><div class="small">{a}</div><button class="field" data-purpose="{c}"><span>{b}</span><span class="caret">▾</span></button></div>' for a, b, c in rows)
+              + f'<div class="row"><button class="secondary" data-purpose="entry/split">{t("Split across categories", "Dividi tra più categorie")}</button></div>')
+    save = f'<button class="primary cut" data-purpose="entry/save">{t("Save payment, €42.00", "Salva pagamento, €42,00")}</button>'
+    phone = phone_frame(phone_head(title, line, left=CLOSE("close/entry")), fields, save,
+                        strip=f'<div class="small">{t("Eating out this month, with this payment: €58.50 of €50.00", "Ristoranti questo mese, con questo pagamento: €58,50 di €50,00")}</div>')
+    top = f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/entry">{t("Close", "Chiudi")}</button>{save}</div>'
+    pc = (f'{rail("ledger")}<main>{pc_top(title, line, top)}<div class="cols" style="grid-template-columns:minmax(0,1fr) 400px">'
+          f'<div class="col list" style="background:var(--surface)">{fields}</div>'
+          f'<div class="col" style="background:var(--surface);align-self:start"><div class="sec"><span>{t("Eating out this month", "Ristoranti questo mese")}</span></div>'
+          f'<div class="row line2"><span>{t("Spent, with this payment", "Speso, con questo pagamento")}</span>'
+          f'<span class="num">{eur(58.50)} <span class="small">{t("of", "di")} {eur(50)}</span></span></div><div class="row">{bar(58.50, 50)}</div></div></div></main>')
+    return phone, pc
+
+
+def edit_recurring_twice():
+    """A new expense, twice a month: the two days stand as two fields where Next due stands for the other cadences."""
+    name = edit_field(t("Name", "Nome"), t("Cleaning", "Pulizie"), "recurring/name")
+    amount = edit_field(t("Amount, each time", "Importo, ogni volta"), eur(20), "recurring/amount")
+    every = edit_field(t("Every", "Ogni"), t("Month, on two days you pick", "Mese, in due giorni che scegli"), "recurring/cadence", pick=True)
+    days = side_by_side(edit_field(t("First day", "Primo giorno"), t("Day 1", "Giorno 1"), "recurring/day-1", pick=True),
+                        edit_field(t("Second day", "Secondo giorno"), t("Day 15", "Giorno 15"), "recurring/day-2", pick=True))
+    cat = edit_field(t("Category", "Categoria"), t("Household", "Casa"), "recurring/category", pick=True)
+    note = f'<div class="row small">{t("€40.00 a month. Next due 15 December, then 1 January.", "€40,00 al mese. Scade il 15 dicembre, poi il 1° gennaio.")}</div>'
+    act = f'<button class="primary cut" data-drawn data-purpose="recurring/save">{t("Save Cleaning", "Salva Pulizie")}</button>'
+    return task(t("Recurring expense", "Spesa ricorrente"), t("A cost known in advance", "Un costo noto in anticipo"), name + amount + every + days + cat + note, act, rail="plan")
+
+
+def pick_due_day():
+    days = "".join(f'<span class="day taken">{d}</span>' if d == 1 else f'<span class="{"day on" if d == 15 else "day"}" role="button" data-purpose="pick/day">{d}</span>' for d in range(1, 32))
+    body = (f'<div class="row small">{t("Tap a day to pick it. Day 1 is already the first day.", "Tocca un giorno per sceglierlo. Il giorno 1 è già il primo.")}</div>'
+            f'<div class="cal">{days}</div>'
+            f'<div class="row small">{t("In a month without this day, the last day of the month counts.", "Nei mesi senza questo giorno vale l’ultimo del mese.")}</div>')
+    return task(t("Second day", "Secondo giorno"), t("Of every month, for Cleaning", "Di ogni mese, per Pulizie"), body, rail="plan")
+
+
+def trash_ask(title, body, give, give_purpose, keep, stay):
+    """A delete that leaves money to place: give it back, leave it, or do not delete."""
+    return (f'<div class="scrim" data-ctx="dialog"><div class="dialog cut" data-drawn role="dialog" aria-modal="true"><h2 class="title">{title}</h2>'
+            f'<p style="margin-top:8px">{body}</p><div class="acts"><button class="primary cut" data-drawn data-purpose="{give_purpose}">{give}</button>'
+            f'<button class="secondary" data-purpose="trash/keep">{keep}</button>'
+            f'<button class="quiet" style="align-self:flex-start;margin-left:-8px" data-purpose="trash/stay">{stay}</button></div></div></div>')
+
+
+def over(fn, caller, ask):
+    def make():
+        phone, _ = fn()
+        pc = caller(side())
+        return phone + ask(), pc + ask()
+    return make
+
+
+GOAL_TRASH = lambda: trash_ask(t("Move Holiday to the Trash?", "Spostare Vacanze nel Cestino?"),
+                               t("It holds €400.00. Return it to Savings, or it goes to the Trash with the goal and no longer counts. The Trash keeps it for 30 days.",
+                                 "Contiene €400,00. Riportali nei Risparmi, altrimenti vanno nel Cestino con l’obiettivo e non contano più. Il Cestino lo tiene per 30 giorni."),
+                               t("Move it, return €400.00", "Sposta e riporta €400,00"), "trash/return",
+                               t("Move it with its €400.00", "Sposta con i suoi €400,00"), t("Keep Holiday", "Tieni Vacanze"))
+RECURRING_TRASH = lambda: trash_ask(t("Move Car insurance to the Trash?", "Spostare Assicurazione auto nel Cestino?"),
+                                    t("€346.50 is set aside for 3 March. Returned to Savings, it counts as −€346.50 in Transport for December. Otherwise it stays counted as spent. The Trash keeps the expense for 30 days.",
+                                      "Per il 3 marzo sono stati messi da parte €346,50. Se li riporti nei Risparmi, contano come −€346,50 in Trasporti a dicembre. Altrimenti restano contati come spesi. Il Cestino tiene la spesa per 30 giorni."),
+                                    t("Move it, return €346.50", "Sposta e riporta €346,50"), "trash/return",
+                                    t("Move it, leave €346.50 as spent", "Sposta e lascia €346,50 come spesi"), t("Keep Car insurance", "Tieni Assicurazione auto"))
+
+
+def trash_category():
+    """A category that recurring expenses file under: they need another one before it goes (R123). A tap picks, the button moves."""
+    note = (f'<div class="row rule-b small">{t("Car insurance, €38.50 a month, goes into the category you pick from now on. What was already spent stays in Transport. The Trash keeps Transport for 30 days.", "Assicurazione auto, €38,50 al mese, va da ora in poi nella categoria che scegli. Quanto hai già speso resta in Trasporti. Il Cestino tiene Trasporti per 30 giorni.")}</div>')
+    opts = "".join(opt(t(en, it), f'{eur(s)} {t("of", "di")} {eur(p)} {t("in December", "a dicembre")}', on=en == "Household", purpose="trash/replace") for en, it, s, p in CATS if en != "Transport")
+    act = f'<button class="primary cut" data-drawn data-purpose="trash/confirm">{t("Move Transport to the Trash", "Sposta Trasporti nel Cestino")}</button>'
+    return task(t("Another category", "Un’altra categoria"), t("For Car insurance, before Transport goes to the Trash", "Per Assicurazione auto, prima di spostare Trasporti nel Cestino"), note + opts, act, rail="plan")
+
+
+def set_savings_failed():
+    """The write did not land: the line stands beside the button just pressed, as on Add payment."""
+    set_savings()
+    was = dict(LAST)
+    phone, _ = task(was["title"], was["line"], was["body"], was["action"], strip=f'<div class="small" data-ctx="save-failed">{SAVE_FAILED()}</div>')
+    LAST["action"] = f'<div class="small" data-ctx="save-failed" style="margin-bottom:12px">{SAVE_FAILED()}</div>' + was["action"]
+    return phone, None
+
+
+def pc_this_month_unset(panel):
+    """This month beside the form that gives Savings its first figure: the card has none yet."""
+    unset = (f'<section class="panel cut row" data-drawn data-ctx="savings" style="padding:16px"><div class="small">{t("Savings", "Risparmi")}</div>'
+             f'<div class="title">{t("Not set yet", "Non ancora impostati")}</div></section>')
+    return pc_this_month(panel).replace(savings_panel(), unset, 1)
+
+
+def change_savings():
+    body = (f'<div class="row"><div class="small">{t("Savings", "Risparmi")}</div>'
+            f'<div class="fig" data-text-scale="fixed" style="border-bottom:2px solid var(--ink);padding-bottom:4px">{eur(5000)}</div></div>'
+            f'<div class="row small">{t("The money you have, not set aside in a goal. Adds a correction of +€180.00 to the ledger.", "I soldi che hai e che non hai messo da parte in un obiettivo. Aggiunge al registro una correzione di +€180,00.")}</div>')
+    act = f'<button class="primary cut" data-drawn data-purpose="savings/save">{t("Set Savings, €5,000.00", "Imposta i Risparmi, €5.000,00")}</button>'
+    return task(t("Savings", "Risparmi"), t("Now €4,820.00", "Ora €4.820,00"), body, act)
+
+
+def this_month_change():
+    """The way to change Savings once set: one quiet button on its panel."""
+    b = f'<div style="margin-top:4px;margin-left:-8px"><button class="quiet" data-purpose="savings/change">{t("Change Savings", "Modifica i Risparmi")}</button></div></section>'
+    phone, pc = this_month()
+    return phone.replace("</section>", b, 1), pc.replace("</section>", b, 1)
+
+
+def detail_source(line_en, line_it, card, parts, value_en, value_it):
+    """A payment's detail with its bank row worded for one that came from a receipt or a statement."""
+    body = (card + f'<div class="sec"><span>{t("Parts", "Parti")}</span></div>'
+            + "".join(f'<div class="row rule-b line2"><span>{a}</span><span class="num">{eur(v)}</span></div>' for a, v in parts)
+            + "".join(f'<div class="row rule-b"><div class="small">{a}</div><div>{b}</div></div>' for a, b in [
+                (t("From", "Da"), t("Savings", "Risparmi")), (t("Bank row", "Riga bancaria"), t(value_en, value_it))])
+            + f'<div class="row" style="display:flex;gap:8px"><button class="secondary" data-purpose="entry/split">{t("Split", "Dividi")}</button>'
+            f'<button class="secondary" data-purpose="entry/edit">{t("Edit", "Modifica")}</button></div>' + TRASH_ROW())
+    return task(t("Payment", "Pagamento"), t(line_en, line_it), body, rail="ledger")
+
+
+def money_card(when, who, amount):
+    return (f'<section class="panel cut row" data-drawn data-ctx="payment" style="padding:16px"><div class="small">{when}</div>'
+            f'<div class="title">{who}</div><div class="fig" data-text-scale="fixed">{eur(amount)}</div></section>')
+
+
+detail_bank = lambda: detail_source("Esselunga · 9 December", "Esselunga · 9 dicembre",
+                                    money_card(t("Wednesday 9 December · from Savings", "mercoledì 9 dicembre · dai Risparmi"), "Esselunga", 38.20),
+                                    [(t("Groceries", "Spesa"), 38.20)], "ESSELUNGA MILANO, 10 Dec", "ESSELUNGA MILANO, 10 dic")
+detail_receipt = lambda: detail_source("Coop · Via Roma · 12 December", "Coop · Via Roma · 12 dicembre",
+                                       money_card(t("Saturday 12 December · from Savings", "sabato 12 dicembre · dai Risparmi"), "Coop · Via Roma", 48.70),
+                                       [(t("Groceries", "Spesa"), 43.35), (t("Household", "Casa"), 5.35)], "not matched yet", "non ancora abbinata")
+
+NOTICES["unreadable"] = ("A data file was damaged", "Un file dei dati era danneggiato",
+                         "Tesoriere kept the damaged file and deleted nothing, but its note of which file and when can no longer be read. If your figures are not what you expect, restore your latest backup.",
+                         "Tesoriere ha conservato il file danneggiato e non ha cancellato nulla, ma la nota che indicava quale file e in che data non si legge più. Se le cifre non sono quelle che ti aspetti, ripristina il tuo ultimo backup.",
+                         "Continue", "Continua", "notice/continue")
+
+
+def notice_unreadable():
+    """Continue, since nothing may be missing; the backup the text names is one tap away."""
+    more = f'<div style="margin:16px 0 0 -8px"><button class="quiet" data-purpose="notice/restore-instead">{t("Restore a backup", "Ripristina un backup")}</button></div>'
+    return tuple(re.sub('(data-purpose="notice/continue">[^<]*</button></div>)', lambda m: m[1] + more, s) for s in notice("unreadable"))
+
+
+def on_row(caller, en, it):
+    """[caller] with the row whose editor is open on the selected colour."""
+    def make(panel):
+        s = caller(panel)
+        i = s.index(f'<span class="strong">{t(en, it)}</span>')
+        j = s.rindex('class="row ', 0, i)
+        return s[:j] + 'class="row sel ' + s[j + len('class="row '):]
+    return make
+
+
 SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "receipt-close": lambda: receipt_review(dialog=True), "statement-import": statement_import,
            "split-editor": split_editor, "add-payment": add_payment, "first-run": first_run, "ledger": ledger, "plan": plan, "reports": reports,
@@ -2317,15 +2488,15 @@ SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "pick-language": beside(pick_language, pc_settings), "pick-theme": beside(pick_theme, pc_settings),
            "pick-month": beside(pick_month, pc_reports),
            "category-detail": pc_category_detail, "entry-detail": pc_entry_detail, "ledger-search": pc_ledger_search,
-           "edit-category": beside(edit_category, pc_plan), "edit-goal": beside(edit_goal, pc_plan),
-           "edit-recurring": beside(edit_recurring, pc_plan), "set-savings": beside(set_savings, pc_this_month),
+           "edit-category": beside(edit_category, on_row(pc_plan, "Groceries", "Spesa")), "edit-goal": beside(edit_goal, on_row(pc_plan, "Holiday", "Vacanze")),
+           "edit-recurring": beside(edit_recurring, on_row(pc_plan, "Car insurance", "Assicurazione auto")), "set-savings": beside(set_savings, pc_this_month_unset),
            "this-month-empty": this_month_empty, "folder-unreachable": folder_unreachable,
            "receipts-refused": beside(receipts_refused, pc_this_month),
            "category-links": beside(category_links, pc_settings), "receipt-close-many": close_many, "new-month": new_month,
            "ledger-labels": pc_ledger_labels,
            "this-month-quiet": this_month_quiet, "reports-early": reports_early, "plan-cadences": pc_plan_cadences,
            "pick-cadence": beside(pick_cadence, pc_plan),
-           **{f"notice-{k}": (lambda k=k: notice(k)) for k in NOTICES},
+           **{f"notice-{k}": (lambda k=k: notice(k)) for k in NOTICES if k != "unreadable"}, "notice-unreadable": notice_unreadable,
            # third set (PR D)
            "goal-short": goal_short, "first-run-chosen": first_run_chosen, "first-run-language": first_run_language,
            **{f"scifin-refused-{k}": over_first_run(lambda k=k: scifin_refusal(k), info=False) for k in REFUSALS},
@@ -2344,6 +2515,13 @@ SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "statement-paired": statement_paired, "statement-pair-refused": statement_pair_refused,
            "statement-nothing": statement_nothing, "statement-no-rows": over_this_month(statement_no_rows),
            "pair-by-hand-empty": beside(pair_by_hand_empty, pc_statement),
+           # sixth set (Task 17b)
+           "edit-payment": edit_payment, "edit-recurring-twice": beside(edit_recurring_twice, pc_plan), "pick-due-day": beside(pick_due_day, pc_plan),
+           "trash-goal": over(edit_goal, on_row(pc_plan, "Holiday", "Vacanze"), GOAL_TRASH), "trash-recurring": over(edit_recurring, on_row(pc_plan, "Car insurance", "Assicurazione auto"), RECURRING_TRASH),
+           "trash-category": beside(trash_category, on_row(pc_plan, "Transport", "Trasporti")),
+           "set-savings-save-failed": beside(set_savings_failed, pc_this_month_unset),
+           "this-month-change": this_month_change, "change-savings": beside(change_savings, pc_this_month),
+           "entry-detail-bank": detail_bank, "entry-detail-receipt": detail_receipt,
            # fifth set: a save that did not land
            "add-payment-save-failed": lambda: add_payment(failed=True), "split-editor-save-failed": lambda: split_editor(failed=True),
            # fifth set (Task 17c)

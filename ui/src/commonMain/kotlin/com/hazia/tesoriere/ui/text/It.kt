@@ -419,7 +419,7 @@ object It : Strings {
     override val notSetYet = "Non ancora impostati"
     override val setSavings = "Imposta i Risparmi"
     override fun setSavingsTo(amount: String) = "Imposta i Risparmi, $amount"
-    override val setSavingsNote = "I soldi che hai, non messi da parte in un obiettivo. Cambiarlo dopo registra la modifica nel registro."
+    override val setSavingsNote = "I soldi che hai e che non hai messo da parte in un obiettivo. Se li cambi dopo, la modifica resta scritta nel registro."
     override val noCategoriesYet = "Ancora nessuna categoria: aggiungile in Piano."
     override val spent = "Speso"
     override fun inMonth(month: String) = a(month).replaceFirstChar { it.uppercase() }
