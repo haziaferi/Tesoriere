@@ -71,8 +71,8 @@ val PHONE_MAX_WIDTH = 600.dp
 fun TesoriereApp(model: AppModel, nav: Nav) {
     val ui by model.state.collectAsState()
     val stack by nav.stack.collectAsState()
-    // any way out of the import, the back gesture or a place on the rail included, lets the file go
-    // (PR D whole-branch review, M2); a file still being read is let go once the read ends (PR D gap fixes, 2)
+    // any way out of the import, the back gesture or a place on the rail included, lets the file go;
+    // a file still being read is let go once the read ends
     val reading by model.reading.collectAsState()
     LaunchedEffect(stack, reading) { if (stack.none { it.isSciFin() } && !reading) model.sciFin.clear() }
     // any way out of the receipt review lets it go; the back gesture leaves it through its Close, asking first (SPEC R33)
@@ -103,7 +103,7 @@ fun TesoriereApp(model: AppModel, nav: Nav) {
  * opens This month; Change opens the language picker, a task screen on the phone and a panel
  * beside first run on the PC; Import opens a Sci-Fin backup and its review (SPEC R19), whose
  * password and refusals are dialogs over first run on the PC. While the first Profile is written or
- * a file read, the two ways in and Change are off (PR D reviews, M2).
+ * a file read, the two ways in and Change are off.
  */
 @Composable
 private fun FirstRun(ui: AppUi, screen: Screen, phone: Boolean, model: AppModel, nav: Nav) {
@@ -122,14 +122,14 @@ private fun FirstRun(ui: AppUi, screen: Screen, phone: Boolean, model: AppModel,
     val first = @Composable { FirstRunScreen(ui.lang, choice, actions, phone, enabled = open) }
     when (screen) {
         Screen.FirstRunLanguage -> if (phone) picker() else FirstRunScreen(ui.lang, choice, actions, phone, panel = picker, enabled = open)
-        // on first run the rail has nowhere to go: the review's rail shows the monogram only (PR D gap fixes, 5a)
+        // on first run the rail has nowhere to go: the review's rail shows the monogram only
         Screen.SciFinImport, is Screen.SciFinPick, is Screen.SciFinNew ->
             SciFinScreens(ui, screen, phone, model, nav, null, behind = first, imported = { nav.toPlace(Place.THIS_MONTH) })
         else -> first()
     }
 }
 
-/** Leaves the Sci-Fin import for the screen it was opened from, letting the file and its read go (PR D review, L9). */
+/** Leaves the Sci-Fin import for the screen it was opened from, letting the file and its read go. */
 private fun leaveSciFin(model: AppModel, nav: Nav) {
     while (nav.current.isSciFin()) {
         if (!nav.back()) break
@@ -139,9 +139,9 @@ private fun leaveSciFin(model: AppModel, nav: Nav) {
 
 /**
  * The Sci-Fin import (SPEC R19), opened over [behind]: first run, or Settings' data rows. Its
- * pickers stand beside the review on the PC; with no file open it goes back (PR D review, H1b).
- * Import adds the file's Profiles and, once they are written, runs [imported]; a store that fails
- * keeps the review (PR D review, L12). [places] is null on first run, where the rail has nowhere to go.
+ * pickers stand beside the review on the PC; with no file open it goes back. Import adds the file's
+ * Profiles and, once they are written, runs [imported]; a store that fails keeps the review. [places]
+ * is null on first run, where the rail has nowhere to go.
  */
 @Composable
 private fun SciFinScreens(
@@ -202,7 +202,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
     val reading by model.reading.collectAsState()
     val statementReading by model.statementReading.collectAsState()
     val inbox by model.receipts.waiting.collectAsState()
-    // the folder named once per reference, not on every composition (Task 15 review, L6)
+    // the folder named once per reference, not on every composition
     val folderRef = d.receiptSettings?.folder
     val folderShown = remember(folderRef) { folderRef?.let(model::folderName) }
     val settings = @Composable {
@@ -237,7 +237,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
         Screen.ReceiptReview, is Screen.ReceiptStep -> {
             val review by model.review.collectAsState()
             val r = review
-            // only whether a receipt is left: the view itself is worked out once, by the review's screens (Task 16 review, lows)
+            // only whether a receipt is left: the view itself is worked out once, by the review's screens
             if (r == null || r.done || r.current() == null) {
                 LaunchedEffect(Unit) { leaveReview(model, nav) }
                 thisMonth(null)
@@ -326,7 +326,7 @@ private fun Screen.isSciFin() = this == Screen.SciFinImport || this is Screen.Sc
 
 /**
  * Opens a Sci-Fin backup from the screen shown, and the import over it once the file is read; a
- * place picked meanwhile on the PC's rail stays shown, and the file is let go (PR D gap fixes, 3).
+ * place picked meanwhile on the PC's rail stays shown, and the file is let go.
  */
 private fun openSciFinFrom(model: AppModel, nav: Nav) {
     val from = nav.current

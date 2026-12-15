@@ -43,7 +43,7 @@ import kotlinx.serialization.json.JsonPrimitive
  * Changed from Sci-Fin:
  * - A Profile carries its payments, with their parts, difference marks, receipt id and lines, bank
  *   keys and the share Savings paid, and its receipt settings (SPEC R21, R112); the file carries
- *   the Trash items, each with its delete day, so their 30 days run on (owner, 2026-11-26).
+ *   the Trash items, each with its delete day, so their 30 days run on.
  *   Sci-Fin left the Trash out and emptied it on restore.
  * - A refusal is a code ([BackupProblem]), not a sentence (SPEC R13, R16); a file never throws,
  *   whatever it holds: nesting deeper than [Backup.MAX_DEPTH] is refused before parsing, and any

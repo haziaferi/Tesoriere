@@ -102,7 +102,7 @@ class SplitEditorScreenTest {
         assertTrue(boundsOf("panel")!!.left > boundsOf("part-category-0")!!.right, "the panel stands beside the parts")
     }
 
-    // SPEC:R16 SPEC:R23 (PR D review, M3)
+    // SPEC:R16 SPEC:R23
     @Test
     fun `parts above the total show the figure left with no note, and Save stays off`() = phoneTest {
         show { EntryScreens(d, stack(), flow("60.00"), MockupData.today, Place.LEDGER, true, Lang.EN, on, {}) }
@@ -112,7 +112,7 @@ class SplitEditorScreenTest {
         onNodeWithTag("save").assertIsNotEnabled()
     }
 
-    // SPEC:R16 SPEC:R23 (PR D review, L11)
+    // SPEC:R16 SPEC:R23
     @Test
     fun `with 20_00 left to file the split editor keeps its pinned elements, the note growing the action's spot upwards`() =
         checkScreen(FrameKind(null), dockGrows = true, texts = { lang ->

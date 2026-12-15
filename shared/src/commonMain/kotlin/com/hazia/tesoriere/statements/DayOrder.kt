@@ -7,8 +7,11 @@ import com.hazia.tesoriere.model.Money
  * balance before it, its balance less its amount, to its balance; an order in which every balance
  * follows from [of]'s start is an Eulerian trail over all the edges, found by Hierholzer's walk once
  * the degrees allow one. An order with exactly one break is a trail through one added edge x→y,
- * x ≠ y, followed by a real row; the degrees leave at most four such x, y, so the day of 2,000 rows
- * is a handful of linear walks.
+ * x ≠ y, followed by a real row; the degrees leave at most four such x, y. Each end tried costs a
+ * degree count, one walk for a full chain and at most 4 × [ROWS_AFTER_JUMP] walks for one break,
+ * each linear in the rows; the ends tried are usually one or two, but a next day that closes on
+ * itself, or that needs a break itself, offers every balance it passes, and a day with no order is
+ * tried against each of them.
  */
 internal object DayOrder {
 

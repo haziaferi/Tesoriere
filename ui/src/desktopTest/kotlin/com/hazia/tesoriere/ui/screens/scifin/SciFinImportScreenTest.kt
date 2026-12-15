@@ -150,7 +150,7 @@ class SciFinImportScreenTest {
     @Test
     fun `a long expense name in the category picker's line is cut in the middle with an ellipsis, so the header keeps its height`() {
         val f = flow("schema-10.json")
-        // a yearly expense of the file's Profile, its name longer than the phone's header line holds (owner, 2026-12-10); made up
+        // a yearly expense of the file's Profile, its name longer than the phone's header line holds; made up
         val name = "Assicurazione auto e moto, polizza annuale con furto e incendio"
         val ask = f.asks().single { !it.card }.copy(name = name, figure = 46200, cadence = Cadence.YEARLY, profileName = "Main")
         // the bare frame's header at 100 %, on phone and PC, in both languages and themes; at 200 % nothing overflows and the header may grow
@@ -170,7 +170,7 @@ class SciFinImportScreenTest {
                 checkCutLine(full, start, "dio$end", (PHONE_W - 16).dp, "phone, $lang")
                 assertTrue(onAllNodes(hasContentDescription(full)).fetchSemanticsNodes().isNotEmpty(), "$lang: the whole line read by its semantics")
             }
-            // at 200 % the name is still cut, to as few lines as its shortest cut takes: a name never grows the header (owner, 2026-12-10)
+            // at 200 % the name is still cut, to as few lines as its shortest cut takes: a name never grows the header
             phoneTest {
                 show(fontScale = 2f, lang = lang) { SciFinCategoryPicker(f, ask, true, lang, onPick = {}, onNew = {}, onClose = {}) }
                 checkCutLine(full, start.take(5), "o$end", (PHONE_W - 16).dp, "phone at 200 percent, $lang", lines = 2)
@@ -248,7 +248,7 @@ class SciFinImportScreenTest {
         }
     }
 
-    // SPEC:R16 SPEC:R137 (PR D review, M3)
+    // SPEC:R16 SPEC:R137
     @Test
     fun `the review as it opens, Import off and three names waiting, keeps its frame with the note above Import at every size`() {
         val f = flowOf(OpenedFile("three.json", SciFinImportStateTest.THREE_FILE.encodeToByteArray()))
@@ -258,7 +258,7 @@ class SciFinImportScreenTest {
         }) { phone, lang -> SciFinImportScreen(f, phone, lang, on) }
     }
 
-    // SPEC:R49 SPEC:R16 (PR D review, M5)
+    // SPEC:R49 SPEC:R16
     @Test
     fun `a Sci-Fin Profile with Savings unset reads Not set yet`() {
         val f = flowOf(OpenedFile("unset.json", SciFinImportStateTest.CARD_FILE.replace("\"savings\":100000,", "").encodeToByteArray()))
@@ -341,7 +341,7 @@ class SciFinImportScreenTest {
             assertFalse(model.sciFin.started, "the file and its read are let go after Import (L9)")
         }
 
-    // SPEC:R19 SPEC:R133 (PR D review, L10)
+    // SPEC:R19 SPEC:R133
     @Test
     fun `an encrypted backup opened from first run, a wrong password and Close write nothing`() =
         appOn({ SciFinImportStateTest.file("schema-10-encrypted.json") }) { model, nav, repo, _ ->
@@ -360,7 +360,7 @@ class SciFinImportScreenTest {
             assertFalse(model.sciFin.started, "Close lets the file go (L9)")
         }
 
-    // SPEC:R133 (PR D review, L7)
+    // SPEC:R133
     @Test
     fun `Enter on the password opens the backup`() =
         appOn({ SciFinImportStateTest.file("schema-10-encrypted.json") }) { _, _, _, _ ->
@@ -371,7 +371,7 @@ class SciFinImportScreenTest {
             waitForText("Profile “Casa Prova”, arrives as a new Profile")
         }
 
-    // SPEC:R19 (PR D review, L10)
+    // SPEC:R19
     @Test
     fun `a schema-11 file opened from first run is refused, and Close writes nothing`() =
         appOn({ SciFinImportStateTest.file("schema-11.json") }) { model, nav, repo, _ ->
@@ -384,7 +384,7 @@ class SciFinImportScreenTest {
             assertTrue(runBlocking { repo.profiles() }.isEmpty(), "nothing written")
         }
 
-    // SPEC:R16 (PR D review, H1b)
+    // SPEC:R16
     @Test
     fun `an open review outlives the screen composed anew, as when Android recreates the activity`() =
         appOn({ SciFinImportStateTest.file("schema-10.json") }) { model, nav, _, generation ->
@@ -401,7 +401,7 @@ class SciFinImportScreenTest {
             assertTrue(model.sciFin.asks().any { it.categoryId == "c-groc" }, "the category given is kept")
         }
 
-    // SPEC:R16 (PR D review, H1b)
+    // SPEC:R16
     @Test
     fun `the import with no file open goes back to first run`() = appOn({ null }) { _, nav, _, _ ->
         nav.go(Screen.SciFinImport)
@@ -410,7 +410,7 @@ class SciFinImportScreenTest {
         onNodeWithText("Start empty").assertExists()
     }
 
-    // SPEC:R16 SPEC:R19 (PR D review, M2)
+    // SPEC:R16 SPEC:R19
     @Test
     fun `while Import is written the review's Import is off`() {
         val f = flow("schema-10.json", confirmable = true)
@@ -423,7 +423,7 @@ class SciFinImportScreenTest {
         }
     }
 
-    // SPEC:R19 SPEC:R16 (PR D review, R19 entry)
+    // SPEC:R19 SPEC:R16
     @Test
     fun `Settings' Import a Sci-Fin backup adds the file's Profiles beside Main and returns to Settings`() =
         appOn({ SciFinImportStateTest.file("schema-10.json") }, withProfile = true) { model, nav, repo, _ ->
@@ -445,7 +445,7 @@ class SciFinImportScreenTest {
             assertEquals("Main", model.state.value.profile?.profile?.name, "Main stays open")
         }
 
-    // SPEC:R16 SPEC:R19 (PR D review, R19 entry)
+    // SPEC:R16 SPEC:R19
     @Test
     fun `on the PC the password from Settings is a dialog over Settings`() =
         appOn({ SciFinImportStateTest.file("schema-10-encrypted.json") }, withProfile = true, phone = false) { _, nav, _, _ ->
@@ -456,7 +456,7 @@ class SciFinImportScreenTest {
             onNodeWithText("Look and language").assertExists()
         }
 
-    // SPEC:R16 SPEC:R19 (PR D whole-branch review, M2)
+    // SPEC:R16 SPEC:R19
     @Test
     fun `while a file is read, first run's Start empty, Import and Change are off`() {
         val gate = kotlinx.coroutines.CompletableDeferred<OpenedFile?>()
@@ -479,7 +479,7 @@ class SciFinImportScreenTest {
         }
     }
 
-    // SPEC:R16 SPEC:R19 (PR D whole-branch review, M2)
+    // SPEC:R16 SPEC:R19
     @Test
     fun `while a file is read from Settings, its row is off`() {
         val gate = kotlinx.coroutines.CompletableDeferred<OpenedFile?>()
@@ -497,7 +497,7 @@ class SciFinImportScreenTest {
         }
     }
 
-    // SPEC:R16 (PR D whole-branch review, M2)
+    // SPEC:R16
     @Test
     fun `the back gesture out of the import lets the file go`() =
         appOn({ SciFinImportStateTest.file("schema-10.json") }) { model, nav, _, _ ->
@@ -508,7 +508,7 @@ class SciFinImportScreenTest {
             onNodeWithText("Start empty").assertExists()
         }
 
-    // SPEC:R16 (PR D whole-branch review, M2)
+    // SPEC:R16
     @Test
     fun `a place chosen from the review's rail lets the file go`() =
         appOn({ SciFinImportStateTest.file("schema-10.json") }, withProfile = true, phone = false) { model, nav, _, _ ->
@@ -521,7 +521,7 @@ class SciFinImportScreenTest {
             assertEquals(listOf<Screen>(Screen.AtPlace(Place.LEDGER)), nav.stack.value)
         }
 
-    // SPEC:R16 (PR D gap fixes, 2)
+    // SPEC:R16
     @Test
     fun `back during a second file's read lets that file go once it is read`() {
         val gate = kotlinx.coroutines.CompletableDeferred<OpenedFile?>()
@@ -540,7 +540,7 @@ class SciFinImportScreenTest {
         }
     }
 
-    // SPEC:R16 (PR D gap fixes, 3)
+    // SPEC:R16
     @Test
     fun `a place picked on the PC while a file is read from Settings stays shown, and the file is let go`() {
         val gate = kotlinx.coroutines.CompletableDeferred<OpenedFile?>()
@@ -559,7 +559,7 @@ class SciFinImportScreenTest {
         }
     }
 
-    // SPEC:R16 (PR D gap fixes, 5a)
+    // SPEC:R16
     @Test
     fun `on the PC with no Profile the review's rail holds the monogram only, its size unchanged`() {
         val f = flow("schema-10.json")

@@ -23,7 +23,7 @@ import kotlin.concurrent.Volatile
 
 /**
  * What Close or Later did: left the receipt, asked first because the review holds changes (SPEC
- * R33), or nothing, [BUSY], because a Record or Pair write runs (Task 16 review, M1).
+ * R33), or nothing, [BUSY], because a Record or Pair write runs.
  */
 enum class CloseOutcome { CLOSED, ASK, BUSY }
 
@@ -118,7 +118,7 @@ data class ReviewView(
     val pair: PairOffer?,
     val changes: ReviewChanges,
     val goalShort: GoalShort?,
-    /** A Record or Pair write runs: every control of the review is off (Task 16 review, M1). */
+    /** A Record or Pair write runs: every control of the review is off. */
     val writing: Boolean,
     /** The Chatelaine categories of this receipt whose note shows its two answers again (SPEC R114 Change). */
     val changing: Set<String> = emptySet(),
@@ -150,9 +150,9 @@ class ReceiptReviewModel(
     private var index by mutableStateOf(0)
 
     /**
-     * What the user did on one receipt, kept by its id so none of it carries to another (Task 16
-     * review, H): the review as edited, the bank rows turned down, the difference's category and the
-     * Chatelaine categories being answered again.
+     * What the user did on one receipt, kept by its id so none of it carries to another: the review
+     * as edited, the bank rows turned down, the difference's category and the Chatelaine categories
+     * being answered again.
      */
     private data class Held(
         val receiptId: String,
@@ -167,7 +167,7 @@ class ReceiptReviewModel(
     /** The Chatelaine categories of the receipt shown whose answer is being given again: their note shows the two answers (SPEC R114 Change). */
     val changing: Set<String> get() = data().second?.let { resolve(it)?.third?.changing }.orEmpty()
 
-    /** A write of Record or Pair runs: Record, Pair, Close, Later and every change are off meanwhile (Task 16 review, M1). */
+    /** A write of Record or Pair runs: Record, Pair, Close, Later and every change are off meanwhile. */
     var writing by mutableStateOf(false)
         private set
 
@@ -187,7 +187,7 @@ class ReceiptReviewModel(
 
     /**
      * Counts the receipts left: a write's end applies only while the count is the one it started
-     * under. Read on the thread the write ends on, so volatile (Task 16 review, lows).
+     * under. Read on the thread the write ends on, so volatile.
      */
     @Volatile
     private var generation = 0
@@ -211,7 +211,7 @@ class ReceiptReviewModel(
 
     /**
      * [change] applied to what is held for the receipt shown, [index] brought to it; nothing while a
-     * write runs (Task 16 review, M1).
+     * write runs.
      */
     private fun hold(change: (Held, ReceiptReview, ProfileData) -> Held) {
         if (writing) return
@@ -239,7 +239,7 @@ class ReceiptReviewModel(
 
     /**
      * The receipt left waiting, and the next shown (SPEC R16): asks first when the review holds
-     * changes (SPEC R33); does nothing while a write runs, which may be recording it (Task 16 review, M1).
+     * changes (SPEC R33); does nothing while a write runs, which may be recording it.
      */
     fun later(): CloseOutcome {
         if (writing) return CloseOutcome.BUSY
@@ -263,11 +263,11 @@ class ReceiptReviewModel(
     /**
      * The review closed (SPEC R33): nothing is written, and the receipt stays waiting; asks first
      * when the review holds changes. [to] is where the user was going, a place or Settings from the
-     * rail, or null for back where the review was opened. While a write runs it does nothing (Task 16 review, M1).
+     * rail, or null for back where the review was opened. While a write runs it does nothing.
      */
     fun close(to: Screen? = null): CloseOutcome {
         if (writing) return CloseOutcome.BUSY
-        // closed already and not yet left: the place picked on the rail stays where it goes (PR E review, L4)
+        // closed already and not yet left: the place picked on the rail stays where it goes
         if (done) return CloseOutcome.CLOSED
         val r = current()
         exitTo = to
@@ -373,7 +373,7 @@ class ReceiptReviewModel(
 
     /**
      * A write [start]ed with the step that ends it: the write is off for the review inside its job,
-     * before [AppModel.awaitWrites] returns (PR E review, L2), and on its completion should it never start.
+     * before [AppModel.awaitWrites] returns, and on its completion should it never start.
      */
     private fun write(start: (() -> Unit) -> kotlinx.coroutines.Job) {
         val mine = ++generation
@@ -452,7 +452,7 @@ class ReceiptReviewModel(
             pairShort = short
             BankPairView(it.text, it.day, it.amount, diff, cat, gone)
         }
-        // in pair mode the Goal is asked about the payment as the pair records it, the bank amount (Task 17 review, L4)
+        // in pair mode the Goal is asked about the payment as the pair records it, the bank amount
         val short = if (t != null) pairShort else if (Receipts.notice(d, r) == PaymentNotice.GOAL_SHORT)
             goalShort(base, PaymentDraft(r.file.date, r.file.totalPaid, r.source, r.file.store, Receipts.parts(r)), null) else null
         // opened to pair with a bank row, the review offers no other (SPEC R40)

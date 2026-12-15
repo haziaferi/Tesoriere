@@ -103,7 +103,7 @@ class StringsTest {
         both(En.addNamed("Pet food"), It.addNamed("Cibo animali"))
         both(En.dot(MoneyText.format(-40, Lang.EN, true), En.nameAndDay("Esselunga", "9 Dec")),
             It.dot(MoneyText.format(-40, Lang.IT, true), It.nameAndDay("Esselunga", "9 dic")))
-        // the builder's count forms and single changes no mockup shows (owner's standing defaults, 2026-12-03)
+        // the builder's count forms and single changes no mockup shows
         assertEquals("New in Chatelaine, with no category of this name here. Its 2 lines are in categories on this receipt; nothing is linked.", En.unlinkedMovedNote(2))
         assertEquals("A Chatelaine category with 1 line on this receipt" to "Di Chatelaine · 1 riga in questo scontrino",
             En.chatelaineCategoryWith(1) to It.chatelaineCategoryWith(1))
@@ -112,7 +112,7 @@ class StringsTest {
         assertEquals("Le modifiche andranno perse: 1 riga spostata in un’altra categoria, Cibo animali collegata a Spesa. Lo scontrino resta in attesa.",
             It.closeReceiptBody(1, null, listOf("Cibo animali" to "Spesa"), emptyList()))
         assertEquals("Si abbina alla riga bancaria COOP 0412 dell’8 dic, €9,00", It.pairsWithBankRow("COOP 0412", "8 dic", "€9,00"))
-        // more builder's drafts, kept under the owner's standing defaults (Task 16 review, M2)
+        // more builder's drafts
         assertEquals("Le sue 2 righe hanno una categoria in questo scontrino; non viene collegato nulla.", It.unlinkedMovedNote(2).substringAfter("nome. "))
         assertEquals("Your change here will be lost: Pet food linked to Groceries. The receipt stays waiting.",
             En.closeReceiptBody(0, null, listOf("Pet food" to "Groceries"), emptyList()))
@@ -136,7 +136,7 @@ class StringsTest {
         both(En.folderFiles(3), It.folderFiles(3))
         both(En.needsNewerFormat(2), It.needsNewerFormat(2))
         both(En.inCurrency("USD", "EUR"), It.inCurrency("USD", "EUR"))
-        // the builder's count form for one file, and a last receipt of another year (owner's standing defaults, 2026-12-03)
+        // the builder's count form for one file, and a last receipt of another year
         assertEquals("1 file not taken" to "1 file non preso", En.filesNotTakenCount(1) to It.filesNotTakenCount(1))
         assertEquals("From Chatelaine, last on 12 December 2025" to "Da Chatelaine, l’ultimo del 12 dicembre 2025",
             En.fromChatelaineLast(En.dayAndYear("12 December", 2025)) to It.fromChatelaineLast(It.dayAndYear("12 dicembre", 2025)))
@@ -178,7 +178,7 @@ class StringsTest {
         both(En.dot("9 Dec", En.waiting), It.dot("9 dic", It.waiting))
         both(En.dot("2 Dec", En.recorded), It.dot("2 dic", It.recorded))
         both(En.dot(En.dot("FARMACIA CENTRALE", "9 Dec"), m(-1200, Lang.EN)), It.dot(It.dot("FARMACIA CENTRALE", "9 dic"), m(-1200, Lang.IT)))
-        // the builder's count forms and pieces no mockup shows (owner's standing defaults, 2026-12-03)
+        // the builder's count forms and pieces no mockup shows
         assertEquals("Record 1 row: €40.00 in" to "Registra 1 riga: €40,00 entrano", En.recordRows(1, null, m(4000, Lang.EN)) to It.recordRows(1, null, m(4000, Lang.IT)))
         assertEquals("" to "", En.statementStrip(0, 0, 0) to It.statementStrip(0, 0, 0))
         assertEquals("3 rows need a category before this can be recorded." to "3 righe hanno bisogno di una categoria prima di registrare.",
@@ -254,7 +254,7 @@ class StringsTest {
             It.dot(It.forAYear("Assicurazione auto", m(46200, Lang.IT)), It.inProfile("Main")))
         both(En.createdInProfile("Main", m(0, Lang.EN)), It.createdInProfile("Main", m(0, Lang.IT)))
         both(En.addNamed("Insurance"), It.addNamed("Assicurazioni"))
-        // the builder's drafts of forms no mockup shows (owner, 2026-12-03): no day, three names, two Profiles, a month
+        // the builder's drafts of forms no mockup shows: no day, three names, two Profiles, a month
         assertEquals("Schema 10" to "Schema 10", En.schemaLine(10, null) to It.schemaLine(10, null))
         assertEquals("Rent, Car insurance and Orbita card need a category before this can be imported.", En.needCategory(listOf("Rent", "Car insurance", "Orbita card")))
         assertEquals("Affitto, Assicurazione auto e Orbita card hanno bisogno di una categoria prima di importare.",
@@ -275,7 +275,7 @@ class StringsTest {
         assertEquals("1 scontrino in attesa", It.receiptsWaiting(1))
         assertEquals("1 receipt waiting", En.receiptsWaiting(1))
         assertEquals("Inserito a mano, a ", It.loggedByHandInto(""))
-        // owner, 2026-12-02: the first of a month is "1°", and one more receipt is "ancora 1"
+        // the first of a month is "1°", and one more receipt is "ancora 1"
         assertEquals("scade il 1° gennaio · mensile", It.dueMonthly("1 gennaio"))
         assertEquals("Si abbina allo scontrino Coop del 1° dic, €9,00", It.pairsWithReceipt("Coop", "1 dic", "€9,00"))
         assertEquals("scade il 18 dicembre · mensile", It.dueMonthly("18 dicembre"))

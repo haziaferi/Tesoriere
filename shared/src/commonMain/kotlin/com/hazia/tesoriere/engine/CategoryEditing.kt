@@ -9,9 +9,9 @@ import com.hazia.tesoriere.model.ProfileData
  * 2892110. Changed from Sci-Fin: the draft has no spent figure, since spent is worked out per
  * month and changed by an adjustment (SPEC R25, R59). Deleting a category also removes the
  * category links to it (SPEC R42), and when a recurring expense or an Account files later rows
- * under it, it takes another existing category and moves them to it (SPEC R123, owner answer of
- * 2026-11-25); in Sci-Fin no expense had a category. Past parts and rows keep its id (SPEC R124).
- * The Trash wraps the delete (engine/Trash.kt).
+ * under it, it takes another existing category and moves them to it (SPEC R123); in Sci-Fin no
+ * expense had a category. Past parts and rows keep its id (SPEC R124). The Trash wraps the delete
+ * (engine/Trash.kt).
  */
 object CategoryEditing {
 

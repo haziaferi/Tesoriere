@@ -230,7 +230,7 @@ class PairingTest {
             row("18.00", on(21), "POS GRANVOLTA TO 0611", "FIT-B"),
             row("18.00", on(21), "BAR CENTRALE", "FIT-C"),
         )
-        // the link ranks, never hides (owner answer of 2026-11-25)
+        // the link ranks, never hides
         assertEquals(listOf(rows[0], rows[1], rows[2]), Pairing.candidates(d1, store, next, cents("18.00"), rows).map { it.first })
         assertEquals(rows[0], Pairing.candidates(d1, store, next, cents("18.00"), rows.reversed()).first().first)
         // a store with no link yet is suggested with every row that meets R37
@@ -341,8 +341,6 @@ class PairingTest {
         assertEquals(emptyList(), Pairing.paymentCandidates(d2, receipt("rc-h", "Vivaio Verde", on(11), line("seeds", "16.00", "ch-garden", "Garden"))))
         assertEquals(PairProblem.PAYMENT_NOT_PAIRABLE, Pairing.receiptPairProblem(Fixture.receiptApp, d2, "pay-b", Receipts.open(d2, receipt("rc-h", "Vivaio Verde", on(11), line("seeds", "16.00", "ch-garden", "Garden"))), null))
     }
-
-    // --- after review of Task 17 ---
 
     // SPEC:R119 SPEC:R107 SPEC:R40
     @Test fun `R119 a row paired by hand while its import review is open is not recorded again by that Confirm`() {
@@ -534,7 +532,7 @@ class PairingTest {
         assertEquals(cents("9.00"), Spent.of(after, "food", "2026-03"))
     }
 
-    // --- after review of the receipts and pairs pull request: twins ---
+    // --- twins ---
 
     /** Two 4.50 receipts from Bar Centrale on 10 March under Food, pay-a and pay-b. */
     private fun twoCoffees(): ProfileData {

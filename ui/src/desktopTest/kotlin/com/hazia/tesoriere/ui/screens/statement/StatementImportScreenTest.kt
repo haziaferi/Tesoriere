@@ -210,7 +210,7 @@ class StatementImportScreenTest {
         }
     }
 
-    /** A bank's file name longer than the phone's header line holds (SPEC R16 Screen header, owner 2026-12-10); made up. */
+    /** A bank's file name longer than the phone's header line holds (SPEC R16 Screen header); made up. */
     private val longName = "movimenti-conto-corrente-ordinario-famiglia-dal-1-al-31-dicembre-2026-esportazione.csv"
 
     // SPEC:R16 SPEC:R103
@@ -229,7 +229,7 @@ class StatementImportScreenTest {
                 checkCutLine(full, "movim", end, (PHONE_W - 16).dp, "phone, $lang")
                 assertTrue(onAllNodes(hasContentDescription(full)).fetchSemanticsNodes().isNotEmpty(), "$lang: the whole line read by its semantics")
             }
-            // at 200 % the name is still cut, to as few lines as its shortest cut takes: a name never grows the header (owner, 2026-12-10)
+            // at 200 % the name is still cut, to as few lines as its shortest cut takes: a name never grows the header
             phoneTest {
                 show(fontScale = 2f, lang = lang) { Import(lang, true, name = longName) }
                 checkCutLine(full, "movim", end, (PHONE_W - 16).dp, "phone at 200 percent, $lang", lines = 2)
@@ -335,7 +335,7 @@ class StatementImportScreenTest {
         }
     }
 
-    // SPEC:R119 SPEC:R40 (Task 17 review, L3: a pair that can no longer be recorded says so)
+    // SPEC:R119 SPEC:R40 (a pair that can no longer be recorded says so)
     @Test
     fun `a waiting receipt's review whose import was let go says the pair can no longer be recorded, Record off and Close on`() = phoneTest {
         val d = profile(Lang.EN)
@@ -380,7 +380,7 @@ class StatementImportScreenTest {
         }
     }
 
-    // SPEC:R16 SPEC:R26 SPEC:R107 (lessons of PR D and E: the import held above the Activity; back to This month after Record)
+    // SPEC:R16 SPEC:R26 SPEC:R107 (the import held above the Activity; back to This month after Record)
     @Test
     fun `Import opens the statement, a recreated screen keeps it, and Record goes back to This month`() = appOn { model, nav, generation ->
         waitForIdle()
@@ -399,7 +399,7 @@ class StatementImportScreenTest {
         model.awaitWrites()
         assertEquals(1, model.state.value.profile!!.payments.size)
         waitForIdle()
-        // the import is let go by an effect on the way back: waited for, not assumed after one idle (PR E review round 2)
+        // the import is let go by an effect on the way back: waited for, not assumed after one idle
         waitUntil(timeoutMillis = 5_000) { model.statement.value == null }
     }
 

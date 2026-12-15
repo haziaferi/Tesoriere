@@ -18,8 +18,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Tesoriere's own: undoing an Account quick-add as a whole (SPEC R111, owner answer of
- * 2026-11-25 to review finding M2). Every figure is made up.
+ * Tesoriere's own: undoing an Account quick-add as a whole (SPEC R111). Every figure is
+ * made up.
  */
 class QuickAddUndoTest {
     private val day = LocalDate(2026, 9, 14)

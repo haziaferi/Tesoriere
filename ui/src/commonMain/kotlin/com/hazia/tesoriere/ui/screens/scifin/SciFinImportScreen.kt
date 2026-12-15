@@ -97,9 +97,9 @@ fun SciFinImportScreen(
     behind: @Composable () -> Unit = {},
     panel: (@Composable () -> Unit)? = null,
     panelAction: Boolean = false,
-    /** The import's Profiles are being written: Import is off meanwhile (PR D review, M2). */
+    /** The import's Profiles are being written: Import is off meanwhile. */
     writing: Boolean = false,
-    /** False on first run, before a Profile exists: the review's rail has nowhere to go (PR D gap fixes, 5a). */
+    /** False on first run, before a Profile exists: the review's rail has nowhere to go. */
     railPlaces: Boolean = true,
 ) {
     when (val step = flow.step) {
@@ -224,7 +224,7 @@ private fun Counts(read: SciFinRead.Ok, lang: Lang) {
     val s = LocalStrings.current
     read.review.profiles.forEach { c ->
         SectionHead(s.arrivesAsNew(c.name))
-        // a Profile with its Savings unset reads as Savings does then (SPEC R49; owner, 2026-12-03)
+        // a Profile with its Savings unset reads as Savings does then (SPEC R49)
         FigureRow(s.savings, c.savings?.let { MoneyText.format(it, lang) } ?: s.notSetYet)
         FigureRow(s.goals, c.goals.toString())
         FigureRow(s.categories, c.categories.toString())

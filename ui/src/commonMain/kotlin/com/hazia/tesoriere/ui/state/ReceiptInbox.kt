@@ -31,19 +31,19 @@ import kotlinx.datetime.LocalDate
  * What the last scan of the receipt folder found (SPEC R29, R30, R116): the receipts [ready] to
  * review, each file [refused] by name with its reason, whether the folder could be [reachable] at
  * all, and [lastDate], the newest of the waiting receipts' days and of the days of the payments
- * holding a receipt id (owner's standing defaults, 2026-12-03).
+ * holding a receipt id.
  */
 data class InboxState(
     val ready: List<ReceiptFile>,
     val refused: List<Pair<String, Refusal>>,
     val reachable: Boolean,
     val lastDate: LocalDate?,
-    /** False until a scan has been made: This month then shows no count (Task 15 review, L5). */
+    /** False until a scan has been made: This month then shows no count. */
     val scanned: Boolean = true,
     /** The Profile and the folder reference this state was made for; another reads as not scanned. */
     val profileId: String? = null,
     val folder: String? = null,
-    /** [folder] as the device names it, worked out once, at the scan (Task 15 review, L6). */
+    /** [folder] as the device names it, worked out once, at the scan. */
     val folderName: String? = null,
 ) {
     companion object {
@@ -61,9 +61,9 @@ data class InboxState(
  * [waiting] back on the model's scope. The model asks for a full scan on each app open, on return
  * to the app (Android's resume, the desktop window's focus) and when the folder or the Profile
  * changes; after any other write the folder is not read again, and the receipts the write recorded
- * leave the list (Task 15 review, M1). A new scan cancels the one under way, which reads no further
- * file. A scan never writes anything, to the folder or to the store (SPEC R27, R30); a Profile
- * other than the receipt Profile scans nothing (SPEC R112).
+ * leave the list. A new scan cancels the one under way, which reads no further file. A scan never
+ * writes anything, to the folder or to the store (SPEC R27, R30); a Profile other than the receipt
+ * Profile scans nothing (SPEC R112).
  */
 class ReceiptInbox(private val model: AppModel, private val platform: Platform) {
     private val _waiting = MutableStateFlow(InboxState.NOT_SCANNED)
@@ -139,7 +139,7 @@ class ReceiptInbox(private val model: AppModel, private val platform: Platform) 
         } catch (_: Exception) {
             null
         } ?: return gone
-        // a scan cancelled reads no further file (Task 15 review, M1)
+        // a scan cancelled reads no further file
         val watched = object : ReceiptFolder {
             override fun names(): List<String> = folder.names()
             override fun read(name: String): ByteArray? = if (ctx.isActive) folder.read(name) else null

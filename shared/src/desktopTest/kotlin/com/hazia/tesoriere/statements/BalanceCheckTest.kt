@@ -453,6 +453,36 @@ class BalanceCheckTest {
         assertEquals(-cents("43.00"), b.missing)
     }
 
+    // SPEC:R150 SPEC:R152
+    @Test
+    fun `a day needing a break starts away from where it must end, so the day before ends there and the file breaks once`() {
+        // 6 March holds 100.00 to 110.00 and, apart, 90.00 to 70.00, and must end at 70.00, where 7 March starts:
+        // it starts from 100.00, not 90.00, so 5 March, closed on itself, ends at 100.00
+        val rows = listOf(
+            Triple(5, "-20.00", "80.00"), Triple(5, "-10.00", "70.00"), Triple(5, "10.00", "100.00"), Triple(5, "20.00", "90.00"),
+            Triple(6, "5.00", "110.00"), Triple(6, "-20.00", "70.00"), Triple(6, "5.00", "105.00"),
+            Triple(7, "-20.00", "70.00"), Triple(7, "20.00", "90.00"))
+        val s = Statement(rows.mapIndexed { i, (d, a, _) -> BankRow(march(d), cents(a), "PAGAMENTO $i", null) },
+            StatementBalances(opening = null, closing = cents("70.00"), column = rows.map { cents(it.third) }))
+        val b = Balances.breaks(s).single()
+        assertEquals(march(6), b.row.date)
+        assertEquals(cents("70.00") to march(7), Balances.closing(s))
+    }
+
+    // SPEC:R150 SPEC:R152
+    @Test
+    fun `a day needing a break starts on a loop apart from where it must end, so the file with no balances given breaks once`() {
+        // 6 March holds the loop 100.00 to 120.00 and back and, apart, 95.00 to 75.00, where 7 March starts: it starts
+        // on the loop at 100.00, so 5 March, closed on itself, ends there, and only the jump to 95.00 breaks
+        val rows = listOf(
+            Triple(5, "5.00", "100.00"), Triple(5, "-5.00", "95.00"), Triple(5, "20.00", "100.00"), Triple(5, "-20.00", "80.00"),
+            Triple(6, "-20.00", "100.00"), Triple(6, "20.00", "120.00"), Triple(6, "-20.00", "75.00"),
+            Triple(7, "5.00", "75.00"), Triple(7, "20.00", "95.00"), Triple(7, "-5.00", "70.00"))
+        val s = Statement(rows.mapIndexed { i, (d, a, _) -> BankRow(march(d), cents(a), "PAGAMENTO $i", null) },
+            StatementBalances(column = rows.map { cents(it.third) }))
+        assertEquals(march(6), Balances.breaks(s).single().row.date)
+    }
+
     private fun april(sum: String, from: Int = 1): Statement {
         val rest = cents(sum) - cents("300.00")
         val body = buildString {

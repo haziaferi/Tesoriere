@@ -38,7 +38,7 @@ import kotlin.test.assertTrue
  * the cases of Sci-Fin's screen and app store (the damage sheet, Start fresh, a restore answering
  * it), which are the design pass's (SPEC R13, R16). Added: the notice's figures, a second copy the
  * same day, a store that cannot be moved, the write-ahead log moved with the store, and the newer
- * and unopenable stores of SPEC R145. Added after review: a move cut short and finished at the next
+ * and unopenable stores of SPEC R145. Also added: a move cut short and finished at the next
  * start, log files with no store, several notices and an unreadable notice file, failures that are
  * not damage, a locked store, a move that would overwrite, and the apps' sources scanned for a way
  * around the guard.

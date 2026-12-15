@@ -1035,7 +1035,7 @@ Data;Descrizione;Importo;Saldo
         val m = nov(::nRest)
         assertTrue(m.view()!!.canRecord)
         assertEquals(cents("4.00"), m.incompleteTyped)
-        // Change takes back only the file incomplete; the row stays
+        // Remove takes back only the file incomplete; the row stays
         m.undoAside(atm(m))
         val v = m.view()!!
         assertEquals(1, v.checks.added)

@@ -103,7 +103,7 @@ class AppModel(
 
     /**
      * The payment open in Add payment or the split editor, held here beside the way back, above the
-     * Activity, so a rotation or a theme or language change keeps it (PR D review).
+     * Activity, so a rotation or a theme or language change keeps it.
      */
     val entry = EntryFlow()
     private val _state = MutableStateFlow(compose(null, null, LookChoices(), notices, loading = true))
@@ -128,7 +128,7 @@ class AppModel(
         return true
     }
 
-    /** The review let go: a write it started still lands, but nothing of it applies to a review (PR D review lessons). */
+    /** The review let go: a write it started still lands, but nothing of it applies to a review. */
     fun endReview() {
         _review.value?.end()
         _review.value = null
@@ -137,7 +137,7 @@ class AppModel(
     /**
      * Records [r] as a payment (SPEC R115) through the repository's updateWithApp with [Receipts.confirm].
      * Here and in the writes below, [finished] runs inside the write's job as it ends, so the write is
-     * over for its model before [awaitWrites] returns (PR E review, L2).
+     * over for its model before [awaitWrites] returns.
      */
     internal fun confirmReceipt(r: ReceiptReview, finished: () -> Unit = {}): Job =
         writeThen({ repo, id -> repo.updateWithApp(id) { app, d -> app to Receipts.confirm(app, d, r, clock, ids()) } }, null, finished)
@@ -260,7 +260,7 @@ class AppModel(
     }
 
     init {
-        // the open, with its month catch-up write, is counted among the writes the window's close waits for (PR D gap fixes, 4)
+        // the open, with its month catch-up write, is counted among the writes the window's close waits for
         track { open() }
         scope.launch { platform.deviceDark.collect { _ -> _state.update { compose(it.profile, it.app, it.choices, it.notices, it.loading, it.trashed, it.device, it.storeError) } } }
     }
@@ -311,9 +311,9 @@ class AppModel(
      * The system's folder picker, then the folder picked made the open Profile's receipt folder
      * (SPEC R28, R112) through [Receipts.chooseFolder]; nothing changes when none is picked, or while
      * another Profile holds the receipt folder. One picker at a time. Once written, the folder left
-     * is let go; when nothing was written, the one just picked is, unless it is the folder held
-     * (Task 15 review, L3). Its job, the pick, the write and the release, is given back, as [ReceiptInbox.scan]'s
-     * is; null when a picker is already open.
+     * is let go; when nothing was written, the one just picked is, unless it is the folder held.
+     * Its job, the pick, the write and the release, is given back, as [ReceiptInbox.scan]'s is; null
+     * when a picker is already open.
      */
     fun chooseReceiptFolder(): Job? {
         if (!_choosing.compareAndSet(false, true)) return null
@@ -414,7 +414,7 @@ class AppModel(
 
     /**
      * [op] written alone, as [write]; [saved], when given, runs once a Saved write is shown, and
-     * [finished] last, inside the job, however the write ended (PR E review, L2).
+     * [finished] last, inside the job, however the write ended.
      */
     private fun writeThen(op: suspend (ProfileRepository, String) -> Update, saved: (() -> Unit)?, finished: () -> Unit = {}): Job = track {
         try {
@@ -456,7 +456,7 @@ class AppModel(
         val first = _state.value.profile == null
         addProfiles(done) { r ->
             val held = _state.value.choices
-            // the Profiles and, on first run, the look picked before them are one write (PR D gap fixes, 1)
+            // the Profiles and, on first run, the look picked before them are one write
             val added = r.addSciFin(read, firstRun = first) { app -> app.copy(lookTheme = held.theme, lookAccent = held.accent, lookLanguage = held.language) }
             added.isNotEmpty()
         }
@@ -464,7 +464,7 @@ class AppModel(
 
     /**
      * The Sci-Fin backup open in the import (SPEC R19), held here beside the way back, above the
-     * Activity, as [entry] is (PR D review, H1b); its password is never kept.
+     * Activity, as [entry] is; its password is never kept.
      */
     val sciFin = SciFinFlow()
 
@@ -472,7 +472,7 @@ class AppModel(
 
     /**
      * A Sci-Fin backup is being picked or read: first run's ways in and Settings' import row are off,
-     * and no second read or Start empty begins meanwhile (PR D whole-branch review, M2).
+     * and no second read or Start empty begins meanwhile.
      */
     val reading: StateFlow<Boolean> = _reading.asStateFlow()
 
@@ -497,13 +497,13 @@ class AppModel(
 
     private val _adding = MutableStateFlow(false)
 
-    /** A write that adds Profiles (Start empty, an import) is under way: the buttons that start one are off (PR D review, M2). */
+    /** A write that adds Profiles (Start empty, an import) is under way: the buttons that start one are off. */
     val adding: StateFlow<Boolean> = _adding.asStateFlow()
 
     /** A new id from the app's source, for a record made before it is written. */
     fun newId(): String = ids()
 
-    /** [held], the choices made before any Profile existed, written into the app state (PR C review, M2). */
+    /** [held], the choices made before any Profile existed, written into the app state. */
     private suspend fun keep(r: ProfileRepository, profileId: String, held: LookChoices) {
         r.updateWithApp(profileId) { app, d -> app.copy(lookTheme = held.theme, lookAccent = held.accent, lookLanguage = held.language) to d }
     }
@@ -531,8 +531,8 @@ class AppModel(
     fun setLanguage(c: LanguageChoice) = choose { it.copy(language = c) }
 
     /**
-     * A look or language choice, for the whole device (owner, 2026-12-02): stored in the app state
-     * with the open Profile; on first run, before there is one, held here until it is created.
+     * A look or language choice, for the whole device: stored in the app state with the open
+     * Profile; on first run, before there is one, held here until it is created.
      */
     private fun choose(change: (LookChoices) -> LookChoices) {
         val now = _state.value

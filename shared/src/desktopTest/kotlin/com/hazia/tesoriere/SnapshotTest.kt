@@ -34,7 +34,7 @@ import kotlin.test.assertTrue
  * migration exists yet (SPEC R142): the guard's whole path with a version 2 built in the test, its
  * migration run in one exclusive transaction rolled back on failure, as Room runs one -- the
  * snapshot taken before the migration, a failed migration, and a snapshot that cannot be written.
- * Added after review: a half-written snapshot left from before, and a snapshot that leaves the
+ * Also added: a half-written snapshot left from before, and a snapshot that leaves the
  * store's files as they were.
  */
 class SnapshotTest {

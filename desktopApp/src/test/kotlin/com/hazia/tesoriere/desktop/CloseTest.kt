@@ -65,7 +65,7 @@ class CloseTest {
         }
     }
 
-    // PR C review (Medium, carried 2026-12-02): the process must not end in the middle of a save
+    // the process must not end in the middle of a save
     @Test
     fun `closing the window during a save keeps the payment`() = held { h ->
         var hidden = false
@@ -80,7 +80,7 @@ class CloseTest {
         assertEquals(1, h.repo.load("p-1")!!.payments.size, "the payment is stored")
     }
 
-    // PR D review (M4): a write that never ends does not keep the process for ever
+    // a write that never ends does not keep the process for ever
     @Test
     fun `closing the window during a save that hangs ends the process after the wait`() = held { h ->
         val ended = CompletableDeferred<Unit>()

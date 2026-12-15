@@ -27,16 +27,15 @@ import kotlin.math.roundToLong
  * Changed from Sci-Fin:
  * - No charge direction: a charge to a card is a payment with an Account source (SPEC R22, R54,
  *   payments/Payments.kt), so `Direction` is PAYMENT and INCREASE only. An increase on a card is
- *   its interest or fees, filed under a category, and refused with none (SPEC R89, R110, owner
- *   answer E of 2026-11-25).
+ *   its interest or fees, filed under a category, and refused with none (SPEC R89, R110).
  * - quickAdd writes its own row note when the user gave none (`Paid off`, `Increased`, Sci-Fin's
  *   stored words), where Sci-Fin took it from its entry sentence's `rowLabel`.
  * - A payment off an Account takes its money from Savings, a Goal or nowhere ([PayoffFrom]), where
  *   Sci-Fin had a Savings pair on or off; from a Goal it logs a `spend:` row, at most what the
- *   Goal holds (SPEC R51, R89, owner answer I of 2026-11-25).
- * - A card can be one whose charges are not logged (SPEC R109, owner answer D of 2026-11-25): the
- *   `savings` or `spend:` row of a payoff is then filed under its payoff category, written so
- *   with the row; changing a card to a Loan clears the switch (SPEC R94).
+ *   Goal holds (SPEC R51, R89).
+ * - A card can be one whose charges are not logged (SPEC R109): the `savings` or `spend:` row of
+ *   a payoff is then filed under its payoff category, written so with the row; changing a card to
+ *   a Loan clears the switch (SPEC R94).
  * - Every recurring expense has a category (SPEC R67): getLoan and commitFixedPayment take one and
  *   refuse a category that does not exist.
  * - Money stays in Long cents (SPEC R20). Rates are Double; each product of money and a rate is

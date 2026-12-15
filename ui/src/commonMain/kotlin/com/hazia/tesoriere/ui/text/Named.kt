@@ -4,7 +4,7 @@ package com.hazia.tesoriere.ui.text
  * A text of the app's own words holding names the user, a bank or another app gave (a payee, a
  * category, an expense, a file name, a bank row's text, a store), each name's place in [names].
  * A screen header shows it on one line, cutting only those names in the middle with "…" when the
- * whole does not fit (SPEC R16 Screen header, owner 2026-12-10); the app's own words are never cut.
+ * whole does not fit (SPEC R16 Screen header); the app's own words are never cut.
  * It reads as its [text] wherever a plain text is taken.
  */
 class Named(val text: String, val names: List<IntRange>) : CharSequence by text {

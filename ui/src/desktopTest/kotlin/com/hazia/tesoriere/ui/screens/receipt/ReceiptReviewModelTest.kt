@@ -195,7 +195,7 @@ class ReceiptReviewModelTest {
         assertEquals(emptyMap(), d.receiptSettings!!.categoryLinks, "nothing linked (SPEC R33)")
     }
 
-    // SPEC:R16 SPEC:R33 (PR E review, L4: the place picked on the rail is kept)
+    // SPEC:R16 SPEC:R33 (the place picked on the rail is kept)
     @Test
     fun `a review closed for a place from the rail keeps that place when Back closes it again before it is left`() = withModel { model, _ ->
         val r = model.open(coop())
@@ -293,7 +293,7 @@ class ReceiptReviewModelTest {
 
     private fun bankRow(total: String) = MockupData.pay("bank-1", LocalDate(2026, 12, 13), total, "MERCATO LUME", Part("groceries", cents(total)), bank = true)
 
-    // SPEC:R38 SPEC:R118 SPEC:R119 (Task 16 review, H)
+    // SPEC:R38 SPEC:R118 SPEC:R119
     @Test
     fun `a bank row turned down for one receipt is offered to the next receipt it meets`() = withModel(seed = { d -> d.copy(payments = listOf(bankRow("2.40"))) }) { model, repo ->
         val r = model.open(bread("rc-1"), bread("rc-2"))
@@ -314,7 +314,7 @@ class ReceiptReviewModelTest {
         assertEquals("rc-2", d.payments.single { it.id == "bank-1" }.receiptId)
     }
 
-    // SPEC:R39 (Task 16 review, H)
+    // SPEC:R39
     @Test
     fun `the next receipt's File under starts empty`() = withModel(seed = { d -> d.copy(payments = listOf(bankRow("2.50"))) }) { model, _ ->
         val r = model.open(bread("rc-1"), bread("rc-2"))
@@ -327,7 +327,7 @@ class ReceiptReviewModelTest {
         assertNull(r.view()!!.pair!!.differenceCategoryId)
     }
 
-    // SPEC:R33 (Task 16 review, M1)
+    // SPEC:R33
     @Test
     fun `while Record's write runs, Later, Close and every change do nothing and no question shows`() {
         val pool = java.util.concurrent.Executors.newSingleThreadExecutor()

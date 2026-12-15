@@ -187,7 +187,7 @@ object Receipts {
     internal fun recordProblem(d: ProfileData, r: ReceiptReview): ReceiptProblem? {
         if (recorded(d, r.file.receiptId)) return ReceiptProblem.ALREADY_RECORDED
         if (!r.file.currency.equals(d.settings.currency, ignoreCase = true)) return ReceiptProblem.OTHER_CURRENCY
-        // an unlinked category blocks only while a line of it is in no category (SPEC R32, owner answer B of 2026-11-25)
+        // an unlinked category blocks only while a line of it is in no category (SPEC R32)
         val unlinked = notes(d, r).filterIsInstance<ReviewNote.Unlinked>().mapTo(HashSet()) { it.chatelaineId }
         if (r.file.lines.indices.any { r.file.lines[it].categoryId in unlinked && r.lineCategories[it] == null }) return ReceiptProblem.UNLINKED
         val base = withAdded(d, r)
@@ -210,7 +210,7 @@ object Receipts {
 
     /**
      * Whether closing the review loses something the user did: a line moved, the source changed, a
-     * link made or a category added (SPEC R33, R114, owner answer A of 2026-11-25).
+     * link made or a category added (SPEC R33, R114).
      */
     fun hasChanges(r: ReceiptReview): Boolean =
         r.moved.isNotEmpty() || r.source != r.openedSource || r.newLinks.isNotEmpty() || r.addedCategories.isNotEmpty()

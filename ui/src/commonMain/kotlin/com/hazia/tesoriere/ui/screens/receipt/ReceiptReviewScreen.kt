@@ -124,7 +124,7 @@ fun ReceiptReviewScreens(
     back: () -> Unit,
     nav: PlaceNav,
 ) {
-    // worked out once per Profile shown and review state, not on every recomposition (Task 16 review, lows)
+    // worked out once per Profile shown and review state, not on every recomposition
     val view by remember(review, app, d) { derivedStateOf { review.view(app, d) } }
     val v = view ?: return
     val step = screen as? Screen.ReceiptStep
@@ -417,7 +417,7 @@ private fun BankDifference(b: BankPairView, v: ReviewView, lang: Lang, on: Recei
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
             Txt(s.bankRowToPair, TesoriereType.small, p.secondary)
             Txt(s.pairsWithBankRow(b.text, DateText.dayShort(b.day, lang), MoneyText.format(b.amount, lang)))
-            // refused or stale: the mocked line says so, Record stays off and Close stays on (Task 17 review, L3)
+            // refused or stale: the mocked line says so, Record stays off and Close stays on
             if (b.gone) Txt(s.pairGone, modifier = Modifier.padding(top = 8.dp).testTag("pair-gone"))
             else if (b.difference != 0L) Line2(
                 { Txt(s.difference(MoneyText.format(b.difference, lang, signed = true)), TesoriereType.small) },
@@ -485,7 +485,7 @@ private fun ReceiptStep(step: Screen.ReceiptStep, v: ReviewView, review: Receipt
             // the pair offered, or the bank row a review from Pair by hand pairs with (SPEC R39, R40)
             val (difference, current) = v.pair?.takeIf { it.difference != 0L }?.let { it.difference to it.differenceCategoryId }
                 ?: v.bankPair?.takeIf { it.difference != 0L }?.let { it.difference to it.differenceCategoryId } ?: return Gone(close)
-            // the line names the receipt, as the mockup's shape does: `−€0.40 · Esselunga, 9 Dec` (Task 16 review, M2)
+            // the line names the receipt, as the mockup's shape does: `−€0.40 · Esselunga, 9 Dec`
             val line = Named.of { n -> s.dot(MoneyText.format(difference, lang, signed = true), s.nameAndDay(n(r.file.store), DateText.dayShort(r.file.date, lang))) }
             CategoryPicker(choices(false), current, line, phone, lang,
                 onPick = { review.fileDifference(it); close() }, onNew = null, onClose = close, width = width, title = s.fileTheDifference)

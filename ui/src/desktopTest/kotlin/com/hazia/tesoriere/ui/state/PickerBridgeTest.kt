@@ -7,9 +7,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** The Android host's document picker, as its Activities and the platform see it (PR D review, M1). */
+/** The Android host's document picker, as its Activities and the platform see it. */
 class PickerBridgeTest {
-    // SPEC:R19 (PR D review, M1)
+    // SPEC:R19
     @Test
     fun `a file picked while the Activity was recreated reaches the one waiting for it`() = runBlocking {
         val bridge = PickerBridge<String, String>()
@@ -28,7 +28,7 @@ class PickerBridgeTest {
         assertEquals("content://backup.json", waiting.await())
     }
 
-    // SPEC:R19 (PR D review, M1)
+    // SPEC:R19
     @Test
     fun `an Activity that goes for good gives nothing, and with none there is no picker`() = runBlocking {
         val bridge = PickerBridge<String, String>()
@@ -53,7 +53,7 @@ class PickerBridgeTest {
         assertEquals("y", again.await())
     }
 
-    // SPEC:R19 (PR D re-review, Low: the system reclaims the Activity behind the picker)
+    // SPEC:R19 (the system reclaims the Activity behind the picker)
     @Test
     fun `an Activity the system reclaims behind the picker leaves the wait for the next one`() = runBlocking {
         val bridge = PickerBridge<String, String>()
@@ -67,7 +67,7 @@ class PickerBridgeTest {
         assertEquals("content://backup.json", waiting.await())
     }
 
-    // SPEC:R19 (code review, M1: no app on the device opens documents)
+    // SPEC:R19 (no app on the device opens documents)
     @Test
     fun `a launcher that throws gives null and frees the wait`() = runBlocking {
         val bridge = PickerBridge<String, String>()
@@ -83,7 +83,7 @@ class PickerBridgeTest {
         assertEquals("y", again.await())
     }
 
-    // SPEC:R19 (PR D re-review, Low: an old Activity must not end the new one's pick)
+    // SPEC:R19 (an old Activity must not end the new one's pick)
     @Test
     fun `an old Activity finishing after a new one started a pick leaves that pick open`() = runBlocking {
         val bridge = PickerBridge<String, String>()

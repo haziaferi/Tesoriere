@@ -10,10 +10,10 @@ object It : Strings {
     /** `del 9 dic`, `dell’8 dic`, `dell’11 dic`, `del 1° dic`: the article elides before 8 and 11, read with a vowel. */
     private fun del(day: String) = if (elides(day)) "dell’$day" else "del ${first(day)}"
 
-    /** `il 18 dicembre`, `l’8 marzo`, `il 1° gennaio` (owner, 2026-12-02). */
+    /** `il 18 dicembre`, `l’8 marzo`, `il 1° gennaio`. */
     private fun il(day: String) = if (elides(day)) "l’$day" else "il ${first(day)}"
 
-    /** The first of a month is written `1°` (owner, 2026-12-02). */
+    /** The first of a month is written `1°`. */
     private fun first(day: String) = if (day == "1" || day.startsWith("1 ")) "1°" + day.removePrefix("1") else day
 
     private fun elides(day: String) = day.startsWith("8") || day.startsWith("11 ") || day == "11"

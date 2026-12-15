@@ -26,7 +26,7 @@ data class CategoryLine(val id: String, val name: String, val spent: Money, val 
 sealed interface ReceiptsRow {
     data object Hidden : ReceiptsRow
 
-    /** The folder not scanned yet, or the last scan made for another Profile or folder: no count (Task 15 review, L5). */
+    /** The folder not scanned yet, or the last scan made for another Profile or folder: no count. */
     data object NotScanned : ReceiptsRow
     data object NoFolder : ReceiptsRow
 

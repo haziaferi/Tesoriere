@@ -134,7 +134,7 @@ data class StatementView(
  * Where a file's balances break (SPEC R150) after [at], the row under [rowKey]: the file's figure, the
  * rows' one, and what accounts for it, the rows added by hand (SPEC R152), the newest on top, and the
  * money set aside as File incomplete with its note (SPEC R154); [open] while they do not cover it. A
- * row added there is dated from [from], the row before's day, to the break row's own (gap scan 19).
+ * row added there is dated from [from], the row before's day, to the break row's own.
  * [left] is what is left to add, signed as a row would be; [addedSum] the rows added, signed; and
  * [asideAmount] the money set aside, signed. [id] is the break itself, its row's place in the file;
  * [key], its steps' key, is the row's key, or, for the closing line's break on a row that breaks
@@ -231,7 +231,7 @@ class StatementModel(
     /** The receipt picked on Pair by hand's page, by row. */
     private var picks by mutableStateOf<Map<String, String>>(emptyMap())
 
-    /** The rows whose Pair by hand page has acted since it opened: its action is off until the page opens again (Task 17 review, M1). */
+    /** The rows whose Pair by hand page has acted since it opened: its action is off until the page opens again. */
     private var handUsed by mutableStateOf<Set<String>>(emptySet())
 
     /** A write of Pair or Record runs: every action is off, and Close is BUSY. */
@@ -298,8 +298,8 @@ class StatementModel(
     /**
      * Adds a row the file lacks at the break [at] (SPEC R152), beside any added there before:
      * ticked, of either sign and any amount, past the break too; an outflow filed
-     * under [categoryId]; money in goes to Savings as any row of money in, under no category
-     * (gap scan 19), so [categoryId] is then not asked.
+     * under [categoryId]; money in goes to Savings as any row of money in, under no category,
+     * so [categoryId] is then not asked.
      */
     fun addMissing(at: BreakId, day: LocalDate, amount: Money, payee: String, categoryId: String?) {
         if (writing || done || payee.isBlank() || amount == 0L) return
@@ -343,14 +343,14 @@ class StatementModel(
     }
     private var today: LocalDate = LocalDate(1970, 1, 1)
 
-    /** The Profile data the review was built from, or null when it is to be built again (PR E review, M2). */
+    /** The Profile data the review was built from, or null when it is to be built again. */
     @Volatile
     private var builtFrom: ProfileData? = null
 
     /**
      * Reads the file off the calling thread and builds the review (SPEC R103-R107); nothing applies
      * once the import ended. Should the Profile shown have changed during the read (a receipt
-     * recorded meanwhile, say), the review is built again on it, so its pairs are suggested (PR E review, M2).
+     * recorded meanwhile, say), the review is built again on it, so its pairs are suggested.
      */
     suspend fun read() {
         val mine = ++generation
@@ -363,7 +363,7 @@ class StatementModel(
             val text = decodeText(file.bytes)
             val st = StatementImport.statement(text)
             val p = st.rows
-            // past the cap the statement is refused as too large, before any review is built (Task 17 review, M2);
+            // past the cap the statement is refused as too large, before any review is built;
             // the closing balance is worked out here once, as the breaks are, so no check walks the file again on the main thread
             if (p.isEmpty() || p.size > MAX_ROWS) none else Read(st, StatementImport.review(d, p, day), Balances.breaks(st), Balances.closing(st))
         }
@@ -383,12 +383,12 @@ class StatementModel(
     }
 
     /**
-     * The review built again on [d] when it was built from other data (PR E review, M2): a receipt
-     * recorded or paired since gets its row suggested. It changes only that (PR E review round 2,
-     * H1, M): every other row stays as it was, its status, tick, category and the keys held when the
-     * review was built, so a twin of a row paired here is not read as recorded, and a category the
-     * user filed is never replaced by a payee rule's. Nothing while a write runs; the screens call it
-     * when the Profile shown changes, and Record and Pair before they act.
+     * The review built again on [d] when it was built from other data: a receipt recorded or paired
+     * since gets its row suggested. It changes only that: every other row stays as it was, its
+     * status, tick, category and the keys held when the review was built, so a twin of a row paired
+     * here is not read as recorded, and a category the user filed is never replaced by a payee
+     * rule's. Nothing while a write runs; the screens call it when the Profile shown changes, and
+     * Record and Pair before they act.
      */
     fun refresh(d: ProfileData) {
         if (done || writing || step != StatementStep.REVIEW || d === builtFrom) return
@@ -396,7 +396,7 @@ class StatementModel(
         builtFrom = d
     }
 
-    /** The last rebuild worked out and what from, so the screens' view and the refresh after it share one (PR E review round 2). */
+    /** The last rebuild worked out and what from, so the screens' view and the refresh after it share one. */
     private class Rebuilt(val d: ProfileData, val rows: List<ReviewRow>, val held: Map<String, Held>, val result: List<ReviewRow>)
 
     @Volatile
@@ -404,7 +404,7 @@ class StatementModel(
 
     /**
      * The rows as a refresh over [d] would leave them, written nowhere: the view shows them at once,
-     * before the refresh lands, so no frame shows the rows as they were (PR E review round 2, Low).
+     * before the refresh lands, so no frame shows the rows as they were.
      */
     private fun rebuilt(d: ProfileData): List<ReviewRow> {
         val rs = rows
@@ -460,7 +460,7 @@ class StatementModel(
 
     /**
      * Not this: the row names no pair from now on, to record alone (SPEC R118), and is ticked, as a
-     * row to record arrives, so no row is left unticked without a reason (SPEC R154; owner, 2026-12-12).
+     * row to record arrives, so no row is left unticked without a reason (SPEC R154).
      */
     fun notThis(key: String) {
         if (writing || done) return
@@ -588,7 +588,7 @@ class StatementModel(
         settle(job, mine)
     }
 
-    /** The step that ends write [mine] for the import: run inside its job, so it is over before [AppModel.awaitWrites] returns (PR E review, L2). */
+    /** The step that ends write [mine] for the import: run inside its job, so it is over before [AppModel.awaitWrites] returns. */
     private fun finished(mine: Int): () -> Unit = { if (mine == generation) writing = false }
 
     private fun settle(job: Job, mine: Int) {
@@ -604,7 +604,7 @@ class StatementModel(
     /**
      * The receipts the row under [key] can be paired with (SPEC R40): the receipt payments with no
      * bank keys and the receipts waiting, those meeting the row as R37 says first, then the newest
-     * first (owner's standing defaults, 2026-12-03).
+     * first.
      */
     fun handChoices(key: String, waiting: List<ReceiptFile> = this.waiting()): List<HandChoice> {
         val d = data() ?: return emptyList()
@@ -637,7 +637,7 @@ class StatementModel(
         picks = picks - key
     }
 
-    /** Whether Pair by hand's action has acted since its page opened (Task 17 review, M1). */
+    /** Whether Pair by hand's action has acted since its page opened. */
     fun handActed(key: String): Boolean = key in handUsed
 
     fun pickHand(key: String, id: String) {
@@ -650,7 +650,7 @@ class StatementModel(
      * paired at once when nothing is to be filed first, else its box asks the difference (or a
      * category gone) under the row; a waiting receipt comes back, for its review to open with
      * [target], whose Record records it and pairs it. [id] is the receipt the page shows picked;
-     * one no longer offered, a second activation, or one while a write runs does nothing (Task 17 review, M1).
+     * one no longer offered, a second activation, or one while a write runs does nothing.
      */
     fun pairByHand(key: String, id: String, waiting: List<ReceiptFile> = this.waiting()): ReceiptFile? {
         if (writing || done || key in handUsed) return null
@@ -695,7 +695,8 @@ class StatementModel(
     fun confirm() {
         if (writing || done) return
         val d = data() ?: return
-        // Record acts on the review as the Profile shown has it: a receipt recorded meanwhile is suggested, not recorded twice (PR E review, M2)
+        // Record acts on the review as the Profile shown has it: a receipt recorded meanwhile is
+        // suggested, not recorded twice
         refresh(d)
         val v = view(d) ?: return
         if (!v.canRecord) return
@@ -732,10 +733,10 @@ class StatementModel(
         done = true
     }
 
-    /** The view over the Profile shown, the review built again on it first when it changed (PR E review, M2). */
+    /** The view over the Profile shown, the review built again on it first when it changed. */
     fun view(): StatementView? = data()?.let { d -> refresh(d); view(d) }
 
-    /** The view last worked out and what it was worked out from (Task 17 review, M2). */
+    /** The view last worked out and what it was worked out from. */
     private class Memo(val d: ProfileData, val rows: List<ReviewRow>, val held: Map<String, Held>, val writing: Boolean, val checks: Any, val view: StatementView)
 
     @Volatile
@@ -744,11 +745,11 @@ class StatementModel(
     /**
      * What the screens show of the import over [d], or null before the review is read or once it
      * ended; worked out once per Profile, rows, held state and write, since each check walks the
-     * whole review (Task 17 review, M2).
+     * whole review.
      */
     fun view(d: ProfileData): StatementView? {
         if (done || step != StatementStep.REVIEW) return null
-        // the rows as a refresh over [d] leaves them, before it lands (PR E review round 2, Low)
+        // the rows as a refresh over [d] leaves them, before it lands
         val rs = rebuilt(d)
         val h = held
         val w = writing
@@ -882,7 +883,7 @@ class StatementModel(
     }
 
     companion object {
-        /** The most rows a statement may give; more are refused as too large (owner's standing instruction, Task 17 review, M2). */
+        /** The most rows a statement may give; more are refused as too large. */
         const val MAX_ROWS = 2_000
 
         private val OFX = Regex("<OFX>", RegexOption.IGNORE_CASE)

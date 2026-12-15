@@ -23,8 +23,8 @@ import kotlin.time.Instant
  * Changed from Sci-Fin: `Category.spent` and `Category.lastResetMonth` are gone, since spent is
  * worked out per month (SPEC R25, R59); Settings' appearance fields are gone (SPEC R16); the
  * feature switches of SPEC R18 are added; a recurring expense has a category and a ledger row
- * can carry the category it was filed under (owner answer 2 of 2026-11-24); a card can be marked
- * as one whose charges are not logged, with a payoff category (SPEC R109).
+ * can carry the category it was filed under; a card can be marked as one whose charges are not
+ * logged, with a payoff category (SPEC R109).
  */
 
 @Serializable
@@ -79,7 +79,7 @@ data class RecurringExpense(
     val icon: String? = null,
     val amount: Money,
     val cadence: Cadence,
-    /** The category its sweeps are filed under (owner answer 2 of 2026-11-24). */
+    /** The category its sweeps are filed under. */
     val categoryId: String,
     /** The floor for walking the chain of due dates backwards: no occurrence predates it. */
     val firstDueDate: LocalDate,
@@ -170,15 +170,15 @@ data class Transaction(
     val rate: Money? = null,
     /**
      * The category a row counting as spending is filed under, as written (SPEC R25, R51): a
-     * recurring sweep's at sweep time (owner answer 2 of 2026-11-24), and the payoff category on a
-     * card's payoff rows while its charges are not logged (SPEC R109), and a card's interest or
-     * fees on its `acct:` row (SPEC R110); null on every other row.
+     * recurring sweep's at sweep time, and the payoff category on a card's payoff rows while its
+     * charges are not logged (SPEC R109), and a card's interest or fees on its `acct:` row (SPEC
+     * R110); null on every other row.
      */
     val categoryId: String? = null,
     /**
      * A `rec:` row written while its expense was linked to a card, or to a Loan with a payment
      * charged to it: an Account payoff, a transfer that moves Savings and counts in no spent
-     * (SPEC R67, R93, owner answers A and F of 2026-11-25). Written once, never read from the link.
+     * (SPEC R67, R93). Written once, never read from the link.
      */
     val accountPayoff: Boolean = false,
     /**
@@ -323,10 +323,10 @@ data class AppState(
      */
     val receiptProfileId: String? = null,
     /**
-     * How the app looks and speaks, for the whole device (owner, 2026-12-02: app-wide in v1): the
-     * theme (SPEC R16 Themes), the accent, Steel on a fresh install (SPEC R149), and the language
-     * (SPEC R07). Device-only: a backup carries none of them (SPEC R130). Part of schema 1, edited
-     * in place until the first install (phase 2 plan, Task 6).
+     * How the app looks and speaks, for the whole device (app-wide in v1): the theme (SPEC R16
+     * Themes), the accent, Steel on a fresh install (SPEC R149), and the language (SPEC R07).
+     * Device-only: a backup carries none of them (SPEC R130). Part of schema 1, edited in place
+     * until the first install (phase 2 plan, Task 6).
      */
     val lookTheme: ThemeChoice = ThemeChoice.DEVICE,
     val lookAccent: Accent = Accent.STEEL,
@@ -381,7 +381,7 @@ data class CopySchedule(
 /**
  * One deleted thing in the Trash, kept 30 days (SPEC R18, R121). [payload] is JSON (Trash.encode): what the delete
  * removed and what a restore needs (SPEC R122). A backup carries every item as it is, its delete day with it, so
- * its 30 days run on, and a restore replaces the device's Trash with the file's (SPEC R130, owner, 2026-11-26).
+ * its 30 days run on, and a restore replaces the device's Trash with the file's (SPEC R130).
  */
 @Serializable
 @Entity(tableName = "trash", indices = [Index("profileId")])

@@ -1,9 +1,9 @@
 """Screen axes for scoring Tesoriere's mockups in the design pass (SPEC R16, R14).
 
-Ported 2026-12-01 from Chatelaine's tools/borrowed_axes.py, a sibling app (same type family, shapes and spacing
-rhythm). Changed from the source: this header, a floor parameter on text_contrast_fails with Tesoriere's TEXT_FLOOR
-(R16: 7:1, 4.5:1 for large text), and not_stock() at the end, from SisyphusFit's vl_run.py. The axis catalogue these
-were chosen from stays outside the repository; design/axis-recommendations-2026-12-01.md lists the choice.
+Ported from Chatelaine's tools/borrowed_axes.py, a sibling app (same type family, shapes and spacing rhythm).
+Changed from the source: this header, a floor parameter on text_contrast_fails with Tesoriere's TEXT_FLOOR (R16: 7:1,
+4.5:1 for large text), and not_stock() at the end, from SisyphusFit's vl_run.py. The axis catalogue these were chosen
+from stays outside the repository; design/axis-recommendations-2026-12-01.md lists the choice.
 Chatelaine's rule numbers in the comments (R96) are Chatelaine's, not Tesoriere's. purpose(), tier(), TARGET_CLS and
 TARGET_CTX name Chatelaine's mockup classes: a Tesoriere mockup states each control's purpose in markup
 (data-purpose="family/action"), which purpose() reads first, and marks controls with role="button" where they are not
@@ -700,7 +700,7 @@ def _over(top, under):
     return tuple(top[k] * a + under[k] * (1 - a) for k in range(3)) + (1.0,)
 
 
-TEXT_FLOOR = (7.0, 4.5)  # Tesoriere, owner 2026-12-01: WCAG AAA (normal, large); Chatelaine's source used (4.5, 3.0)
+TEXT_FLOOR = (7.0, 4.5)  # Tesoriere: WCAG AAA (normal, large); Chatelaine's source used (4.5, 3.0)
 
 
 def text_in_view(probe, e):

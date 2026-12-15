@@ -1,6 +1,6 @@
 """Renders design-pass mockups: a PNG and a DOM probe per page and theme, for check_screens.py (SPEC R16).
 
-Ported 2026-12-01 from Chatelaine's tools/render_screens.py (its SPEC R96). Changed for Tesoriere: each probe also
+Ported from Chatelaine's tools/render_screens.py (its SPEC R96). Changed for Tesoriere: each probe also
 holds "stock", the shapes of the elements marked data-drawn (cards, rows, buttons, bars), for the not-stock score
 of R14 (borrowed_axes.not_stock).
 
@@ -14,7 +14,10 @@ Markup the probe reads: data-purpose="<family>/<action>" on what the user acts o
 data-ctx on regions (a bar, a dialog), class "list" on the scrolling list, role="button" (or checkbox, tab,
 switch, link) on anything tapped that is not a native control, and data-drawn on every drawn shape that carries the
 look (not the page itself). Each element also gets "clip", the viewport cut by every ancestor whose overflow is not
-visible, and, with text of its own, "tbox", the box of that text, so the contrast check measures only text in view.
+visible and that holds it: a fixed element is held only by an ancestor with a transform (or translate, rotate,
+scale), a filter, a perspective or containment, an absolute one only from its positioned ancestor up, as the browser
+clips them; an ancestor drawn as display:contents has no box and clips nothing. With text of its own it also gets
+"tbox", the box of that text, so the contrast check measures only text in view.
 
 One browser stays open for the whole run (~/.claude/tools/headless_browser.py).
 """
@@ -29,10 +32,19 @@ import borrowed_axes as ba  # noqa: E402
 
 PHONE, WINDOWS, WIDE = (412, 915), (1280, 800), (1920, 1080)
 
+# whether an ancestor holds a fixed element, from its computed style; check_screens.py --selftest compares it with the browser
+HOLDS = r"""const set=v=>v!==undefined&&v!=='none'&&v!=='';
+const holdsFixed=s=>set(s.transform)||set(s.translate)||set(s.rotate)||set(s.scale)||set(s.filter)||set(s.backdropFilter)||set(s.perspective)
+ ||/paint|layout|strict|content/.test(s.contain)||['auto','hidden'].includes(s.contentVisibility)
+ ||/transform|translate|rotate|scale|perspective|filter|contain/.test(s.willChange);"""
+
 PROBE = r"""(()=>{const out=[],rows=[...document.querySelectorAll('[data-row]')];
 const roles=['button','checkbox','tab','switch','link','menuitem','option'];
-const clip=el=>{let c=[0,0,innerWidth,innerHeight];for(let a=el.parentElement;a;a=a.parentElement){const s=getComputedStyle(a);
- if(s.overflowX!=='visible'||s.overflowY!=='visible'){const q=a.getBoundingClientRect();c=[Math.max(c[0],q.left),Math.max(c[1],q.top),Math.min(c[2],q.right),Math.min(c[3],q.bottom)]}}return c};
+""" + HOLDS + r"""
+const clip=el=>{let c=[0,0,innerWidth,innerHeight],mode=getComputedStyle(el).position;for(let a=el.parentElement;a;a=a.parentElement){const s=getComputedStyle(a);
+ if(s.display==='contents')continue;const chain=mode==='fixed'?holdsFixed(s):mode==='absolute'?(s.position!=='static'||holdsFixed(s)):true;if(!chain)continue;
+ if(s.overflowX!=='visible'||s.overflowY!=='visible'){const q=a.getBoundingClientRect();c=[Math.max(c[0],q.left),Math.max(c[1],q.top),Math.min(c[2],q.right),Math.min(c[3],q.bottom)]}
+ mode=s.position}return c};
 const tbox=el=>{let b=null;const rg=document.createRange();for(const n of el.childNodes){if(n.nodeType!==3||!n.textContent.trim())continue;
  rg.selectNodeContents(n);const q=rg.getBoundingClientRect();if(q.width<=0||q.height<=0)continue;
  b=b?[Math.min(b[0],q.left),Math.min(b[1],q.top),Math.max(b[2],q.right),Math.max(b[3],q.bottom)]:[q.left,q.top,q.right,q.bottom]}return b};

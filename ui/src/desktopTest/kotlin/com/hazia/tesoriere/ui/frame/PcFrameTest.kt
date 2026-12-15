@@ -47,8 +47,8 @@ class PcFrameTest {
         assertTrue(settings.bottom >= (PC_H - 16).dp - 0.5.dp, "Settings at ${settings.bottom}")
     }
 
-    // SPEC:R16 (owner, 2026-12-02: portrait on the phone; Android 16 ignores the lock from 600 dp, so a
-    // tablet or an unfolded foldable in landscape gets the PC layout, beside its system bars)
+    // SPEC:R16 (portrait on the phone; Android 16 ignores the lock from 600 dp, so a tablet or an
+    // unfolded foldable in landscape gets the PC layout, beside its system bars)
     @Test
     fun `on a large Android screen the PC layout keeps everything tappable out of the system bars`() = pcTest {
         val bands = SystemBands(top = 32.dp, bottom = 24.dp, start = 48.dp, end = 16.dp)

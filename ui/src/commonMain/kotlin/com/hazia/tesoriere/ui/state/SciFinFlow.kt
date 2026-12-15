@@ -112,8 +112,8 @@ class SciFinFlow {
 
     /**
      * Counts the files opened and let go: a read or a password try applies its result only while the
-     * count is the one it started under, so one that ends after Close or another file is dropped
-     * (PR D whole-branch review, M2). A key half derived cannot be stopped; its result is let go.
+     * count is the one it started under, so one that ends after Close or another file is dropped. A
+     * key half derived cannot be stopped; its result is let go.
      */
     private var generation = 0
 
@@ -122,7 +122,7 @@ class SciFinFlow {
 
     /**
      * [file] read as text (UTF-8, or Windows-1252) and its first step, worked out off the calling
-     * thread; a file over [com.hazia.tesoriere.ui.state.MAX_OPENED_BYTES] is no backup (PR D review).
+     * thread; a file over [com.hazia.tesoriere.ui.state.MAX_OPENED_BYTES] is no backup.
      * It takes the place of any file open, and of a password still being tried.
      */
     suspend fun open(file: OpenedFile) {
@@ -164,7 +164,7 @@ class SciFinFlow {
         }
     }
 
-    /** The file and what was read of it let go: after Close, and once imported (PR D review, L9); a read or try under way is dropped. */
+    /** The file and what was read of it let go: after Close, and once imported; a read or try under way is dropped. */
     fun clear() {
         generation++
         busy = false
@@ -187,7 +187,7 @@ class SciFinFlow {
     /** The cards' figures, probed once per file read: a category given changes neither which cards ask nor what they paid. */
     private var cards: Map<String, Money>? = null
 
-    /** What asks a category, worked out once per read (PR D review, M6), the cards' probe once per file. */
+    /** What asks a category, worked out once per read, the cards' probe once per file. */
     fun asks(): List<SciFinAsk> {
         val r = read ?: return emptyList()
         if (r !== asksOf) {

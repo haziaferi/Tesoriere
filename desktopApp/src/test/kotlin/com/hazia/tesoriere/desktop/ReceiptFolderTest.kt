@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.time.Duration.Companion.milliseconds
 
-/** The receipt folder on Windows and the window's focus (Task 15 review, L4 and M1). Every file here is made up. */
+/** The receipt folder on Windows and the window's focus. Every file here is made up. */
 class ReceiptFolderTest {
     // SPEC:R30
     @Test

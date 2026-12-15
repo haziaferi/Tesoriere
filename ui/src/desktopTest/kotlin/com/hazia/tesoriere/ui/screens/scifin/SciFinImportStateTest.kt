@@ -140,7 +140,7 @@ class SciFinImportStateTest {
         assertEquals("c-card", flow.asks().single { it.card }.categoryId)
     }
 
-    // SPEC:R133 SPEC:R16 (PR D review, H1)
+    // SPEC:R133 SPEC:R16
     @Test
     fun `the password's key is derived off the main thread, and Open is off while it runs`() {
         val main = java.util.concurrent.Executors.newSingleThreadExecutor().asCoroutineDispatcher()
@@ -170,7 +170,7 @@ class SciFinImportStateTest {
         try { runBlocking(main, block) } finally { main.close() }
     }
 
-    // SPEC:R133 SPEC:R19 (PR D whole-branch review, M2)
+    // SPEC:R133 SPEC:R19
     @Test
     fun `a password try that finishes after Close leaves the import closed`() = onMain {
         val flow = SciFinFlow()
@@ -186,7 +186,7 @@ class SciFinImportStateTest {
         assertFalse(flow.busy)
     }
 
-    // SPEC:R133 SPEC:R19 (PR D whole-branch review, M2)
+    // SPEC:R133 SPEC:R19
     @Test
     fun `a password try that finishes after another file is opened leaves the other file's step`() = onMain {
         val flow = SciFinFlow()
@@ -200,7 +200,7 @@ class SciFinImportStateTest {
         assertFalse(flow.busy)
     }
 
-    // SPEC:R134 (PR D review, H1)
+    // SPEC:R134
     @Test
     fun `a file over 50 MB is refused as no backup, unread`() = runBlocking {
         val flow = SciFinFlow()
@@ -209,7 +209,7 @@ class SciFinImportStateTest {
         assertEquals(50L * 1024 * 1024, MAX_OPENED_BYTES)
     }
 
-    // SPEC:R137 (PR D review, M6)
+    // SPEC:R137
     @Test
     fun `the asks are worked out once per read`() = runBlocking {
         val flow = SciFinFlow()
@@ -220,7 +220,7 @@ class SciFinImportStateTest {
         assertNotSame(first, flow.asks(), "a new read, new asks")
     }
 
-    // SPEC:R19 (PR D review, L9)
+    // SPEC:R19
     @Test
     fun `clearing the import drops the file and what was read of it`() = runBlocking {
         val flow = SciFinFlow()
@@ -234,7 +234,7 @@ class SciFinImportStateTest {
         assertTrue(flow.asks().isEmpty())
     }
 
-    // SPEC:R19 SPEC:R16 (PR D review, M2)
+    // SPEC:R19 SPEC:R16
     @Test
     fun `two taps on Import on first run add the file's Profiles once`() = withScope {
         val (repo, clock) = freshStore()
@@ -251,7 +251,7 @@ class SciFinImportStateTest {
         assertEquals(listOf("Casa Prova"), repo.profiles().map { it.name }, "first run's choices do nothing once a Profile exists")
     }
 
-    // SPEC:R141 SPEC:R19 (PR D review, L12)
+    // SPEC:R141 SPEC:R19
     @Test
     fun `an import the store refuses says so, and adds nothing`() = withScope {
         val db = freshDatabase()
@@ -278,7 +278,7 @@ class SciFinImportStateTest {
         assertEquals(true, fine)
     }
 
-    // SPEC:R141 SPEC:R19 SPEC:R16 (PR D gap fixes, 1)
+    // SPEC:R141 SPEC:R19 SPEC:R16
     @Test
     fun `a first-run import whose write fails leaves no Profile, and the retry adds one copy with the look picked`() = withScope {
         val db = freshDatabase()

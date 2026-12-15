@@ -53,7 +53,7 @@ class FirstRunActions(val startEmpty: () -> Unit, val import: () -> Unit, val ch
 @Composable
 fun FirstRunScreen(
     lang: Lang, languageChoice: LanguageChoice, on: FirstRunActions, phone: Boolean, panel: (@Composable () -> Unit)? = null,
-    /** False while the first Profile is written or a file is read: the two ways in and Change do nothing (PR D review, M2). */
+    /** False while the first Profile is written or a file is read: the two ways in and Change do nothing. */
     enabled: Boolean = true,
 ) {
     val p = LocalPalette.current

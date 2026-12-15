@@ -162,16 +162,17 @@ object Balances {
      * rows joined by their balances, the starts of a full chain to one of [ends]: when the balances
      * close on themselves, each of [ends] the rows pass, any of their balances too when not [hard];
      * else the one balance more rows leave than reach, when the one more reach than leave is among
-     * [ends] or not [hard]. With none such the day needs a break: the balances more of its rows
-     * leave than reach, then every other, in the file's order. A day with a row of no balance is
-     * walked as listed, so it starts where its first row does.
+     * [ends] or not [hard]. With none such the day needs a break: of the balances not joined to one
+     * of [ends], then of those joined, first the ones more of its rows leave than reach, then every
+     * other, each in the file's order. A day with a row of no balance is walked as listed, so it
+     * starts where its first row does.
      */
     private fun startsOf(day: List<Int>, rows: List<BankRow>, column: List<Money?>, ends: List<Money>, hard: Boolean): List<Money> {
         fun before(i: Int) = column.getOrNull(i)?.let { it - rows[i].amount }
         if (day.size == 1 || day.any { column.getOrNull(it) == null }) return listOfNotNull(before(day.first()))
         val degree = HashMap<Money, Int>()
         val part = HashMap<Money, Money>()
-        fun find(v: Money): Money { var a = v; while (part.getValue(a) != a) a = part.getValue(a); return a }
+        fun find(v: Money): Money { var a = v; while (part.getValue(a) != a) { val g = part.getValue(part.getValue(a)); part[a] = g; a = g }; return a }
         for (i in day) {
             val (a, b) = before(i)!! to column[i]!!
             degree.merge(a, 1, Int::plus)
@@ -190,7 +191,9 @@ object Balances {
                 uneven.entries.filter { it.value == 1 }.map { it.key }.takeIf { !hard || uneven.entries.first { it.value == -1 }.key in ends }.orEmpty()
             else -> emptyList()
         }
-        return good.ifEmpty { balances.filter { degree.getValue(it) > 0 } + balances }.distinct()
+        val endParts = ends.filter { it in part }.map { find(it) }.toSet()
+        val leaving = balances.filter { degree.getValue(it) > 0 }
+        return good.ifEmpty { (leaving + balances).distinct().sortedBy { find(it) in endParts } }.distinct()
     }
 
     /**
@@ -262,7 +265,7 @@ object Balances {
      * only when its day is the latest any of the account's statements covered, so an older statement
      * imported afterwards keeps nothing; a header line is kept with an account named by the user,
      * and taken from any other account that had it, so Change re-answers the question for that
-     * header line and the next file with it is matched to the account picked (gap scan 23).
+     * header line and the next file with it is matched to the account picked.
      */
     fun keep(d: ProfileData, s: Statement, account: String?): ProfileData {
         val name = account ?: return d

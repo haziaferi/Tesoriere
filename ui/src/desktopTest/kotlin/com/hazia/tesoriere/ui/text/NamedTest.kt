@@ -22,7 +22,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * A header's names cut in the middle (SPEC R16 Screen header, owner 2026-12-10): only a name the
+ * A header's names cut in the middle (SPEC R16 Screen header): only a name the
  * user, a bank or another app gave is cut, keeping its start and end around one "…", until the
  * text fits on one line; the app's own words never are.
  */

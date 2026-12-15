@@ -797,7 +797,7 @@ class StatementImportTest {
         assertTrue(expected.size > 20, "the case pairs rows: ${expected.size}")
         assertEquals(expected, StatementImport.pairedSince(d, rows))
     }
-    // --- R26: twins told apart (owner ruling of 2026-11-26) ---
+    // --- R26: twins told apart ---
 
     private fun coffee(fitid: String?) = BankRow(LocalDate(2026, 3, 11), -cents("4.50"), "BAR CENTRALE", fitid)
 

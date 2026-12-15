@@ -249,7 +249,7 @@ class ReceiptReviewScreenTest {
         )
         for ((step, texts) in cases) checkScreen(FrameKind(null), texts) { phone, lang -> Review(profile(lang), queue(lang), phone, lang, step) }
         checkScreen(FrameKind(null), { l ->
-            // the line names the receipt, as the mockup's shape does (Task 16 review, M2)
+            // the line names the receipt, as the mockup's shape does
             if (l == Lang.EN) listOf("File the difference", "+€0.30 · Coop · Via Roma, 12 Dec", "Groceries") else listOf("Archivia la differenza", "+€0,30 · Coop · Via Roma, 12 dic")
         }) { phone, lang -> Review(profile(lang, more = listOf(bankRow("49.00"))), queue(lang), phone, lang, Screen.ReceiptStep(ReceiptStepKind.DIFFERENCE)) }
     }
@@ -278,7 +278,7 @@ class ReceiptReviewScreenTest {
         }
     }
 
-    // SPEC:R33 (Task 16 review, M1)
+    // SPEC:R33
     @Test
     fun `while Record's write runs, Close, Later, the lines and the source are off and no question shows`() {
         val pool = java.util.concurrent.Executors.newSingleThreadExecutor()
@@ -355,7 +355,7 @@ class ReceiptReviewScreenTest {
         }
     }
 
-    // SPEC:R16 SPEC:R33 (PR D review lessons: the review held above the Activity; back leaves through Close)
+    // SPEC:R16 SPEC:R33 (the review held above the Activity; back leaves through Close)
     @Test
     fun `Review opens the receipt, a recreated screen keeps the moved line, and the back gesture asks before leaving`() = appOn { model, nav, generation ->
         onNodeWithText("Review").performClick()
@@ -388,7 +388,7 @@ class ReceiptReviewScreenTest {
         assertTrue(model.state.value.profile!!.payments.isEmpty(), "nothing recorded (SPEC R33)")
     }
 
-    // SPEC:R16 SPEC:R115 (PR D review lessons: never a review with no queue)
+    // SPEC:R16 SPEC:R115 (never a review with no queue)
     @Test
     fun `Record of the last receipt goes back to This month, and a review with no queue shows This month`() = appOn { model, nav, _ ->
         nav.go(Screen.ReceiptReview)

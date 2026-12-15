@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
 
     /**
      * The system's document picker; its result goes to the platform's wait, which outlives this
-     * Activity, so a pick finished after the Activity was recreated still arrives (PR D review, M1).
+     * Activity, so a pick finished after the Activity was recreated still arrives.
      */
     private val openDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> platform.documents.picked(uri) }
     private val launch: (Array<String>) -> Unit = { types -> openDocument.launch(types) }

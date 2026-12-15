@@ -137,7 +137,7 @@ class FirstRunScreenTest {
         assertTrue(onAllNodes(hasText("This month")).fetchSemanticsNodes().isNotEmpty(), "This month is shown")
     }
 
-    // SPEC:R16 (PR D review, M2)
+    // SPEC:R16
     @Test
     fun `two taps on Start empty make one Profile`() = firstRun { model, _, repo ->
         // the second and third requests come from the model, not the screen: once the first write lands, first
@@ -150,7 +150,7 @@ class FirstRunScreenTest {
         assertEquals(1, runBlocking { repo.profiles() }.size)
     }
 
-    // SPEC:R16 (PR D review, M2)
+    // SPEC:R16
     @Test
     fun `while the first Profile is written first run's choices are off`() = phoneTest {
         show { FirstRunScreen(Lang.EN, LanguageChoice.DEVICE, none, true, enabled = false) }

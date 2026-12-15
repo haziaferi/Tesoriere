@@ -26,7 +26,7 @@ import kotlin.time.Instant
  *   adjustments, and the sweep rows filed under the category (SPEC R67). Sci-Fin's slice per
  *   recurring expense and its Goals slice are gone, and a `savings`, `spend:` or `acct:` row
  *   counts in no slice unless it was filed under a category when written: money into a Goal or
- *   paid off an Account is a transfer, counted when a payment spends it (owner, 2026-11-25).
+ *   paid off an Account is a transfer, counted when a payment spends it.
  *   Parts and sweep rows with no category (both only from a Sci-Fin backup) are Uncategorised
  *   (SPEC R99). A card's payment's sweeps, and a Loan's once a payment is charged to it, are an
  *   Account payoff, in no slice and no expense: the charges they pay count through their parts

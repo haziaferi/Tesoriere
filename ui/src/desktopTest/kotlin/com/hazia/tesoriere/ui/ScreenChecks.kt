@@ -38,10 +38,10 @@ private fun reference(phone: Boolean, kind: FrameKind): Pinned {
  * both themes and both languages, the pinned elements stand where the bare frame has them, no
  * clickable is under 40 dp and no text is cut; at 200 % text on the phone nothing is cut and the
  * bar and the action's spot keep their place, while a strip's text follows the text size and the
- * strip grows upwards with it, standing on the action's spot, as the header grows with the text
- * (owner's default, 2026-12-03). [texts] must show in each language. With [dockGrows], the action's
- * spot holds more than the action, such as the split editor's note, and grows upwards: its foot
- * stays, and the strip, at its own height, stands on it.
+ * strip grows upwards with it, standing on the action's spot, as the header grows with the text.
+ * [texts] must show in each language. With [dockGrows], the action's spot holds more than the
+ * action, such as the split editor's note, and grows upwards: its foot stays, and the strip, at
+ * its own height, stands on it.
  */
 @OptIn(ExperimentalTestApi::class)
 fun checkScreen(
@@ -95,7 +95,7 @@ fun checkScreen(
 }
 
 /**
- * The header's line holding a name cut in the middle (SPEC R16 Screen header, owner 2026-12-10):
+ * The header's line holding a name cut in the middle (SPEC R16 Screen header):
  * one "…" in it, the line's [start] and [end] kept, the whole [full] text its content description,
  * at most [lines] lines, and its right edge at or before [right]. Returns the line shown.
  */

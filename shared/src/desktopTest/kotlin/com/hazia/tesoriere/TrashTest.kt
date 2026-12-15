@@ -361,7 +361,7 @@ class TrashTest {
         assertNull(Receipts.problem(Fixture.receiptApp, back, next))
     }
 
-    // ---- the owner's answers of 2026-11-25 ------------------------------------------------------
+    // ---- deleting and restoring a Goal, a card or a category (R122, R123, R124) -----------------
 
     // SPEC:R122 SPEC:R54
     @Test fun `R122 a deleted Goal's 30_00 payment re-filed restores the Goal, and removed refuses it with WRITTEN_SINCE`() {
@@ -675,8 +675,6 @@ class TrashTest {
         assertEquals(figures(d0, "2026-08", "2026-09"), figures(back, "2026-08", "2026-09"))
     }
 
-    // ---- after review of Task 18 ---------------------------------------------------------------
-
     /**
      * The 42.30 receipt payment of 10 March, Groceries 30.00 and Household 12.30, deleted; then its
      * bank row of 12 March, of [amount], recorded under Groceries as a payment of its own. Returns
@@ -809,7 +807,7 @@ class TrashTest {
         assertEquals(RestoreProblem.WRITTEN_SINCE, Trash.restoreProblem(edited, p))
     }
 
-    // ---- after review of the receipts and pairs pull request: R127 --------------------------------
+    // ---- R127 ------------------------------------------------------------------------------------
 
     private fun foodWorld(): ProfileData = receiptWorld().let { it.copy(categories = it.categories + category("food", "Food")) }
 
@@ -945,7 +943,7 @@ class TrashTest {
         assertEquals(cents("12.30"), Spent.of(paired, "fun", "2026-03"))
     }
 
-    // ---- after review of the receipts and pairs pull request: twins --------------------------------
+    // ---- twins -----------------------------------------------------------------------------------
 
     /** [rows] ticked under Food from Savings and confirmed in one import. */
     private fun recordRows(d: ProfileData, vararg rows: BankRow): ProfileData {

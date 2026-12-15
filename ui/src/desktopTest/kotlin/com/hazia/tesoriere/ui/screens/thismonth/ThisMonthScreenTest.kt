@@ -119,7 +119,7 @@ class ThisMonthScreenTest {
         return (row.left.value + 16).toInt() to (row.bottom.value - 12 - 4).toInt()
     }
 
-    // SPEC:R16 SPEC:R38 (PR E review, M2: no receipt recorded while a statement is read)
+    // SPEC:R16 SPEC:R38 (no receipt recorded while a statement is read)
     @Test
     fun `while a statement is read, Review and Import are off`() = phoneTest {
         show { ThisMonthScreen(state, true, Lang.EN, on.copy(busy = true)) }

@@ -57,7 +57,7 @@ import kotlinx.serialization.json.Json
  *   the recorded ids and its bank keys among the import's keys, as the removal leaves them (SPEC
  *   R41). The payload keeps what each payment from a deleted Goal or charged to a deleted Account
  *   took from it ([TrashPayload.charged]); a change since, which wrote a row in the item's place
- *   (SPEC R54), refuses the restore with a code ([RestoreProblem], owner answer of 2026-11-25).
+ *   (SPEC R54), refuses the restore with a code ([RestoreProblem]).
  *   A payment whose other side of a pair was recorded while it was in the Trash, a receipt's or a
  *   bank row's, is noted ([RestoreNotice.PairAvailable]) and may come back as that payment's pair,
  *   through Pairing.pairReceiptIn or Pairing.pairBankWithPayment, so the purchase counts

@@ -80,14 +80,14 @@ class AndroidPlatform(private val context: Context) : Platform {
         return id.substringAfter(':').ifEmpty { id }
     }
 
-    /** The tree's persisted read permission given back (Task 15 review, L3). */
+    /** The tree's persisted read permission given back. */
     override fun releaseFolder(ref: String) {
         runCatching { context.contentResolver.releasePersistableUriPermission(Uri.parse(ref), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
     }
 
     /**
      * The system's document picker (ACTION_OPEN_DOCUMENT), opened by the Activity in front, its result
-     * awaited here, above the Activity, so a pick survives the Activity recreated (PR D review, M1).
+     * awaited here, above the Activity, so a pick survives the Activity recreated.
      */
     val documents = PickerBridge<Array<String>, Uri>()
 
@@ -107,7 +107,7 @@ class AndroidPlatform(private val context: Context) : Platform {
                     if (!c.isNull(1)) size = c.getLong(1)
                     c.getString(0)
                 } ?: uri.lastPathSegment.orEmpty()
-                // over the cap the file is refused unread (PR D review)
+                // over the cap the file is refused unread
                 if ((size ?: 0L) > MAX_OPENED_BYTES) return@runCatching OpenedFile(name, ByteArray(0), tooLarge = true)
                 val bytes = resolver.openInputStream(uri)?.use(::readCapped) ?: return@runCatching null
                 if (bytes.size > MAX_OPENED_BYTES) OpenedFile(name, ByteArray(0), tooLarge = true) else OpenedFile(name, bytes)

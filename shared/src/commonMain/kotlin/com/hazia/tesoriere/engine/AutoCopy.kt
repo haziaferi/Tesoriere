@@ -31,8 +31,8 @@ import kotlinx.datetime.LocalDate
  *   written in place of an encrypted one (SPEC R132); a pause owes a notice as a failure does
  *   ([AutoCopy.afterPause]), so the weekly backup never stops unseen.
  * - [AutoCopy.outcome] reads the export: a file naming records the store cannot read is copied
- *   all the same, owing RECORDS_UNREADABLE's notice, and no old copy is deleted while it lasts
- *   (owner, 2026-11-27); an export with no file is NOT_MADE.
+ *   all the same, owing RECORDS_UNREADABLE's notice, and no old copy is deleted while it lasts;
+ *   an export with no file is NOT_MADE.
  * - A refused change gives a code: [AutoCopy.everyProblem] NO_FOLDER, and
  *   [AutoCopy.withoutPasswordProblem] R132's REQUIRED; Sci-Fin's AppStore returned in silence.
  * - An unknown frequency token reads as WEEKLY, since only `off` turns the copy off; Sci-Fin read it
@@ -260,9 +260,9 @@ object AutoCopy {
     /**
      * The backup a copy writes, from the export (SPEC R130, R148): its plain text when the export
      * gave a whole file; the same text as [CopyText.Lacking] when the file lacks records, copied all
-     * the same (owner, 2026-11-27): RECORDS_UNREADABLE when the export named records the store
-     * cannot read, else RECORDS_LEFT_OUT when it left any out; a record repaired is carried, so
-     * it lacks nothing. NOT_MADE when the export gave a code in place of a file or found no Profile.
+     * the same: RECORDS_UNREADABLE when the export named records the store cannot read, else
+     * RECORDS_LEFT_OUT when it left any out; a record repaired is carried, so it lacks nothing.
+     * NOT_MADE when the export gave a code in place of a file or found no Profile.
      */
     fun outcome(export: Export): CopyText = when (export) {
         is Export.Ok -> when {
