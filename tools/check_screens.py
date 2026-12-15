@@ -83,8 +83,18 @@ FIXTURES = {
     # a dim line half in view is measured against the dark box behind its visible half, and fails there
     "partly": '<div style="height:110px;overflow:hidden;background:#111;color:#eee">'
               '<p style="margin:0;height:100px">In view</p><p style="margin:0;line-height:20px;color:#555">Half shown</p></div>',
+    # a fixed bar inside a scrolling box is not clipped by it: its pale text is in view and fails
+    "fixed": '<div style="height:100px;overflow:auto"><p style="margin:0">In list</p>'
+             '<div style="position:fixed;left:0;top:600px;width:412px;height:80px"><p style="color:#bbb">Fixed bar</p></div></div>',
+    # an absolute line whose positioned ancestor is outside the scrolling box escapes it, and fails
+    "escaping": '<div style="height:100px;overflow:hidden"><p style="margin:0">In box</p>'
+                '<span style="position:absolute;top:400px;left:0;color:#ccc">Escaping line</span></div>',
+    # the same line with the box itself positioned stays clipped by it, out of view and not measured
+    "held": '<div style="position:relative;height:100px;overflow:hidden"><p style="margin:0">In box</p>'
+            '<span style="position:absolute;top:400px;left:0;color:#ccc">Held line</span></div>',
 }
-EXPECTED = {"alike": (1, 0, 0, 0), "sizes": (0, 1, 0, 0), "clean": (0, 0, 0, 0), "clipped": (0, 0, 0, 0), "partly": (0, 0, 1, 0)}
+EXPECTED = {"alike": (1, 0, 0, 0), "sizes": (0, 1, 0, 0), "clean": (0, 0, 0, 0), "clipped": (0, 0, 0, 0), "partly": (0, 0, 1, 0),
+            "fixed": (0, 0, 1, 0), "escaping": (0, 0, 1, 0), "held": (0, 0, 0, 0)}
 
 
 def selftest():
