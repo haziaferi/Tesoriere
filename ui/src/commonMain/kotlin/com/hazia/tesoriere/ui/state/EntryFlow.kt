@@ -54,14 +54,26 @@ fun EntryDraft.amount(): Money? = StatementImport.amount(amountText)
 fun EntryDraft.splitStart(): EntryDraft =
     if (parts.isNotEmpty()) this else copy(parts = listOfNotNull(categoryId?.let { Part(it, amount() ?: 0) }))
 
+/** [id] filed as the category of split part [part], one past the last taking what is left to file when something is, or of the whole payment when it is null. */
+fun EntryDraft.filed(part: Int?, id: String): EntryDraft = when {
+    part == null -> copy(categoryId = id)
+    part in parts.indices -> copy(parts = parts.mapIndexed { n, p -> if (n == part) p.copy(categoryId = id) else p })
+    else -> copy(parts = parts + Part(id, maxOf(0L, (amount() ?: 0) - parts.sumOf { it.amount })))
+}
+
+/** What it would record, as far as telling whether it was changed: one category is the same as one part holding it all. */
+private fun EntryDraft.key(): Any =
+    listOf(amount() ?: amountText, payee.trim(), date, source, parts.ifEmpty { listOfNotNull(categoryId?.let { Part(it, amount() ?: 0) }) })
+
 /**
  * The payment open in Add payment or the split editor and the pickers they open, kept while those
- * screens are on the stack: [editing] names a recorded payment being split, null for a new one.
+ * screens are on the stack: [editing] names a recorded payment being split or changed, null for a new one.
  * The app's model holds it beside the way back, so a recreated Activity finds it as it was; until
  * [started], no payment is open and no entry screen shows.
  */
 class EntryFlow {
     var entry: EntryDraft by mutableStateOf(newEntry(LocalDate(1970, 1, 1)))
+    private var opened: EntryDraft by mutableStateOf(entry)
     var editing: String? by mutableStateOf(null)
     var started: Boolean by mutableStateOf(false)
         private set
@@ -72,18 +84,21 @@ class EntryFlow {
     /** The last Save was not stored: the form says so until the next Save (mockup `add-payment-save-failed`). */
     var saveFailed: Boolean by mutableStateOf(false)
 
-    fun start(today: LocalDate) {
-        entry = newEntry(today)
-        editing = null
-        started = true
-        saving = false
-        saveFailed = false
-    }
+    /** Whether the payment holds something not saved yet. */
+    val changed: Boolean get() = started && entry.key() != opened.key()
+
+    fun start(today: LocalDate) = open(newEntry(today), null)
+
+    /** Payment [p] open in the form, to change it (SPEC R24, mockup `edit-payment`), its amount typed in [lang]. */
+    fun edit(p: Payment, lang: Lang) = open(entryOf(p, lang), p.id)
 
     /** Payment [p] open in the split editor, its amount typed in [lang]. */
-    fun split(p: Payment, lang: Lang) {
-        entry = entryOf(p, lang).splitStart()
-        editing = p.id
+    fun split(p: Payment, lang: Lang) = open(entryOf(p, lang).splitStart(), p.id)
+
+    private fun open(e: EntryDraft, id: String?) {
+        entry = e
+        opened = e
+        editing = id
         started = true
         saving = false
         saveFailed = false

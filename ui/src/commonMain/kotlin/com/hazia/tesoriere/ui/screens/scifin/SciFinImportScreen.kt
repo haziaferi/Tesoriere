@@ -46,6 +46,7 @@ import com.hazia.tesoriere.ui.components.PromptDialog
 import com.hazia.tesoriere.ui.components.QuietButton
 import com.hazia.tesoriere.ui.components.SecondaryButton
 import com.hazia.tesoriere.ui.components.SectionHead
+import com.hazia.tesoriere.ui.components.TextEntry
 import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.components.ruleBelow
 import com.hazia.tesoriere.ui.frame.Dims
@@ -313,23 +314,4 @@ fun SciFinNewCategory(ask: SciFinAsk, phone: Boolean, lang: Lang, onAdd: (String
         }
         Txt(s.createdInProfile(ask.profileName, MoneyText.format(0, lang)), TesoriereType.small, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
     }
-}
-
-/** A field typed into, as the payee's: the surface with an ink underline, 48 dp high. */
-@Composable
-internal fun TextEntry(value: String, onValue: (String) -> Unit, password: Boolean, tag: String, onDone: () -> Unit = {}) {
-    val p = LocalPalette.current
-    BasicTextField(
-        value, onValue,
-        Modifier.fillMaxWidth().heightIn(min = Dims.control).testTag(tag).clip(TesoriereShapes.field).background(p.surface)
-            .drawBehind { val w = 2.dp.toPx(); drawRect(p.ink, Offset(0f, size.height - w), size.copy(height = w)) },
-        textStyle = TesoriereType.body.copy(color = p.ink),
-        keyboardOptions = if (password) KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Done)
-        else KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { onDone() }),
-        singleLine = true,
-        visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
-        cursorBrush = SolidColor(p.ink),
-        decorationBox = { inner -> Box(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), contentAlignment = Alignment.CenterStart) { inner() } },
-    )
 }

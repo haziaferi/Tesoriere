@@ -15,12 +15,12 @@ import com.hazia.tesoriere.payments.PaymentSource
 import com.hazia.tesoriere.ui.components.MoneyPanel
 import com.hazia.tesoriere.ui.components.PickerFrame
 import com.hazia.tesoriere.ui.components.QuietButton
+import com.hazia.tesoriere.ui.components.SaveFailedRow
 import com.hazia.tesoriere.ui.components.SecondaryButton
 import com.hazia.tesoriere.ui.components.SectionHead
 import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.components.ruleBelow
 import com.hazia.tesoriere.ui.screens.FigureRow
-import com.hazia.tesoriere.ui.screens.entry.SaveFailedRow
 import com.hazia.tesoriere.ui.screens.entry.sourceName
 import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
@@ -33,10 +33,9 @@ import kotlinx.datetime.LocalDate
 
 /**
  * What a payment's detail does with it: [split] it, [edit] its fields, move it to the Trash
- * ([trash]). Edit shows only once it has a screen to open. [failed] is the payment whose move to
- * the Trash could not be written.
+ * ([trash]). [failed] is the payment whose move to the Trash could not be written.
  */
-data class PaymentActions(val split: (String) -> Unit, val trash: (String) -> Unit, val edit: ((String) -> Unit)? = null, val failed: String? = null)
+data class PaymentActions(val split: (String) -> Unit, val trash: (String) -> Unit, val edit: (String) -> Unit = {}, val failed: String? = null)
 
 /** A payment's detail on the phone (mockup `entry-detail`); on the PC [PaymentBody] stands beside the list it was picked in. */
 @Composable
@@ -60,16 +59,30 @@ fun PaymentBody(d: ProfileData, p: Payment, today: LocalDate, lang: Lang, on: Pa
     SectionHead(s.parts)
     p.parts.forEach { part -> FigureRow(categoryName(d, part.categoryId, s), MoneyText.format(part.amount, lang), strong = part.categoryId == null) }
     if (facts) {
-        Fact(s.date, day)
+        val byHand = p.bankKeys == null && p.receiptId == null
+        if (byHand) Fact(s.date, day)
         sourceName(d, p.source, s).takeIf { it.isNotEmpty() }?.let { Fact(s.from, it) }
-        // how a receipt's or a statement's payment reads here has no mockup yet: the row shows for one entered by hand
-        if (p.bankKeys == null && p.receiptId == null) Fact(s.bankRow, s.noneEnteredByHand)
+        val row = when {
+            byHand -> s.noneEnteredByHand
+            p.bankKeys == null -> s.notMatchedYet
+            else -> bankRowOf(p)?.let { (date, text) ->
+                s.bankRowLine(text, DateText.dayShort(date, lang).let { if (date.year == today.year) it else s.dayAndYear(it, date.year) })
+            }
+        }
+        row?.let { Fact(s.bankRow, it) }
     }
     Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SecondaryButton(s.split) { on.split(p.id) }
-        on.edit?.let { edit -> SecondaryButton(s.edit) { edit(p.id) } }
+        SecondaryButton(s.edit, Modifier.testTag("edit")) { on.edit(p.id) }
     }
     QuietButton(s.moveToTrash, Modifier.padding(horizontal = 8.dp).testTag("trash")) { on.trash(p.id) }
+}
+
+/** The day and the text of the bank row [p] came from or was paired with, read from its key `syn:date|amount|description` (SPEC R26). */
+internal fun bankRowOf(p: Payment): Pair<LocalDate, String>? {
+    val parts = p.bankKeys?.synKey?.removePrefix("syn:")?.split('|', limit = 3)?.takeIf { it.size == 3 } ?: return null
+    val date = runCatching { LocalDate.parse(parts[0]) }.getOrNull() ?: return null
+    return parts[2].trim().takeIf { it.isNotEmpty() }?.let { date to it }
 }
 
 @Composable

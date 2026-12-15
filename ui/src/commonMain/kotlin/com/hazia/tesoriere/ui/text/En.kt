@@ -1,5 +1,7 @@
 package com.hazia.tesoriere.ui.text
 
+import com.hazia.tesoriere.ui.state.CadenceChoice
+
 /** English, as the mockups word it (SPEC R07, R16). */
 object En : Strings {
     private fun n(count: Int, one: String, many: String) = "$count ${if (count == 1) one else many}"
@@ -239,6 +241,7 @@ object En : Strings {
     ).joinToString(" · ")
 
     override val newPayment = "New payment"
+    override val editThePayment = "Edit the payment"
     override val payment = "Payment"
     override val amount = "Amount"
     override val category = "Category"
@@ -294,8 +297,6 @@ object En : Strings {
     override val add = "Add"
     override val perMonth = "/month"
     override fun monthlyUntil(amount: String, month: String) = "$amount a month, until $month"
-    override fun dueMonthly(day: String) = "due $day · monthly"
-    override fun dueYearly(day: String, share: String) = "due $day · yearly, $share a month"
     override fun startMonth(month: String) = "Start $month"
     override fun startMonthAsk(month: String) = "Start $month?"
     override fun newMonthBody(left: String, month: String, zero: String, due: List<String>) =
@@ -308,6 +309,7 @@ object En : Strings {
 
     override val coverage = "Coverage"
     override val ofSavingsAtRecentSpending = "of Savings at recent spending"
+    override val coverageNotYet = "shown once there is spending to compare Savings with"
     override val ageOfMoney = "Age of money"
     override val incomeAndExpenses = "Income and expenses"
     override val changeMonth = "Change month"
@@ -393,6 +395,130 @@ object En : Strings {
     override fun setSavingsTo(amount: String) = "Set Savings, $amount"
     override val setSavingsNote = "The money you have, not set aside in a goal. Changing it later logs the change in the ledger."
     override val noCategoriesYet = "No categories yet: add them in Plan."
+    override fun spentIn(month: String, amount: String) = "Spent in $month: $amount"
+    override val save = "Save"
+    override fun saveNamed(name: String) = "Save $name"
+    override val goal = "Goal"
+    override val moneySetAsideOutOfSavings = "Money set aside out of Savings"
+    override val target = "Target"
+    override val savedSoFar = "Saved so far"
+    override val planItBy = "Plan it by"
+    override val aDate = "A date"
+    override val aMonthlyAmount = "A monthly amount"
+    override val by = "By"
+    override val eachMonth = "Each month"
+    override fun aMonth(amount: String) = "$amount a month"
+    override fun goalNote(plan: String?) = (plan?.let { "$it. " } ?: "") +
+        "If you change what is saved so far, the difference comes out of Savings or goes back to it."
+    override val noTargetNote = "Without a target, the goal has no date and no monthly amount."
+    override val savedComesOutOfSavings = "What you have saved so far comes out of Savings."
+    override val recurringExpense = "Recurring expense"
+    override val knownInAdvance = "A cost known in advance"
+    override val amountEachTime = "Amount, each time"
+    override val every = "Every"
+    override val nextDue = "Next due"
+    override val firstDay = "First day"
+    override val secondDay = "Second day"
+    override fun dayNumber(n: Int) = "Day $n"
+    override fun setsAside(share: String, category: String) = "Sets aside $share a month in $category until it is due."
+    override fun dueThen(next: String, then: String) = "Next due $next, then $then."
+    override fun twiceAMonthNote(total: String, next: String, then: String) = "$total a month. ${dueThen(next, then)}"
+    override fun cadenceOption(c: CadenceChoice) = when (c) {
+        CadenceChoice.WEEK -> "Every week"
+        CadenceChoice.TWO_WEEKS -> "Every 2 weeks"
+        CadenceChoice.TWO_DAYS -> "Twice a month, on two days you pick"
+        CadenceChoice.MONTH -> "Every month, on the same date"
+        CadenceChoice.DAYS_30 -> "Every 30 days"
+        CadenceChoice.TWO_MONTHS -> "Every 2 months, on the same date"
+        CadenceChoice.DAYS_60 -> "Every 60 days"
+        CadenceChoice.YEAR -> "Every year, on the same date"
+        CadenceChoice.DAYS_365 -> "Every 365 days"
+    }
+    override fun cadenceValue(c: CadenceChoice) =
+        if (c == CadenceChoice.TWO_DAYS) "Month, on two days you pick" else cadenceOption(c).removePrefix("Every ").replaceFirstChar { it.uppercase() }
+    override fun howOften(name: String) = "How often $name is due"
+    override fun ofEveryMonthFor(name: String) = "Of every month, for $name"
+    override fun tapADay(taken: Int, takenIsFirst: Boolean) = "Tap a day to pick it. Day $taken is already the ${if (takenIsFirst) "first" else "second"} day."
+    override val shortMonthNote = "In a month without this day, the last day of the month counts."
+    override fun dueLine(c: CadenceChoice, day: String, share: String?, days: Pair<Int, Int>?): String {
+        val how = when (c) {
+            CadenceChoice.WEEK -> "weekly"
+            CadenceChoice.TWO_WEEKS -> "every 2 weeks"
+            CadenceChoice.TWO_DAYS -> days?.let { (a, b) -> "on the ${ordinal(a)} and the ${ordinal(b)}" } ?: "twice a month"
+            CadenceChoice.MONTH -> "monthly"
+            CadenceChoice.DAYS_30 -> "every 30 days"
+            CadenceChoice.TWO_MONTHS -> "every 2 months"
+            CadenceChoice.DAYS_60 -> "every 60 days"
+            CadenceChoice.YEAR -> "yearly"
+            CadenceChoice.DAYS_365 -> "every 365 days"
+        }
+        return "due $day · $how" + (share?.let { ", $it a month" } ?: "")
+    }
+    private fun ordinal(n: Int) = "$n" + when {
+        n in 11..13 -> "th"
+        n % 10 == 1 -> "st"
+        n % 10 == 2 -> "nd"
+        n % 10 == 3 -> "rd"
+        else -> "th"
+    }
+
+    override fun moveToTrashAsk(name: String) = "Move $name to the Trash?"
+    override fun goalTrashBody(amount: String) =
+        "It holds $amount. Return it to Savings, or it goes to the Trash with the goal and no longer counts. The Trash keeps it for 30 days."
+    override fun moveAndReturn(amount: String) = "Move it, return $amount"
+    override fun moveWithIts(amount: String) = "Move it with its $amount"
+    override fun keepItem(name: String) = "Keep $name"
+    override fun recurringTrashBody(amount: String, day: String, negative: String, category: String, month: String) =
+        "$amount is set aside for $day. Returned to Savings, it counts as $negative in $category for $month. Otherwise it stays counted as spent. The Trash keeps the expense for 30 days."
+    override fun moveLeaveSpent(amount: String) = "Move it, leave $amount as spent"
+    override val anotherCategory = "Another category"
+    override fun beforeTrash(category: String, item: String?) =
+        if (item == null) "Before $category goes to the Trash" else "For $item, before $category goes to the Trash"
+    override fun categoryTrashNote(category: String, item: String?, monthly: String?) =
+        (if (item != null && monthly != null) "$item, $monthly a month, goes into the category you pick from now on."
+        else "Everything that files under $category goes into the category you pick from now on.") +
+            " What was already spent stays in $category. The Trash keeps $category for 30 days."
+    override fun moveNamedToTrash(name: String) = "Move $name to the Trash"
+    override fun spentOfIn(spent: String, plan: String, month: String) = "$spent of $plan in $month"
+
+    override val changeSavings = "Change Savings"
+    override fun savingsNow(amount: String) = "Now $amount"
+    override fun savingsCorrection(signed: String) = "The money you have, not set aside in a goal. Adds a correction of $signed to the ledger."
+    override val closeWithoutSaving = "Close without saving?"
+    override val notSavedYet = "What you changed here is not saved yet."
+    override val keepEditing = "Keep editing"
+    override fun changeMonthToo(month: String) = "Change $month too?"
+    override fun monthDifference(month: String, name: String, amount: String, more: Boolean, day: String) =
+        "$month is already counted with the old details. With the new ones, $name takes $amount ${if (more) "more" else "less"} from Savings, on $day."
+    override fun returnToSavings(amount: String) = "Return $amount to Savings"
+    override fun leaveAsItIs(month: String) = "Leave $month as it is"
+
+    override fun bankRowLine(text: String, day: String) = "$text, $day"
+    override val notMatchedYet = "not matched yet"
+    override fun removeNote(missing: String) = "Remove the note, $missing missing"
+    override fun removeAdded(amount: String) = "Remove the added row, $amount"
+
+    override val movedTitle = "Your data file was damaged"
+    override fun movedBody(file: String) =
+        "Tesoriere set it aside as $file and started with an empty file. Nothing was deleted. Restore your latest backup to bring your data back."
+    override val notMovedTitle = "Your data file is damaged"
+    override val notMovedBody = "Tesoriere could not set it aside, so it did not open it. Nothing was deleted. Make room on the device or move the file yourself, then open Tesoriere again."
+    override val noSpaceTitle = "Not enough free space"
+    override val noSpaceBody = "Before this update Tesoriere keeps a copy of your data, and there is no room for it. Your data is as it was. Free some space, then try again."
+    override val newerTitle = "Your data is from a newer Tesoriere"
+    override fun newerBody(theirs: Int, ours: Int) =
+        "It was saved by a version that writes schema $theirs; this one reads up to schema $ours. Nothing was changed. Install the newer Tesoriere."
+    override val updateFailedTitle = "The update of your data did not finish"
+    override val updateFailedBody = "Your data is as it was before, and a copy is kept beside it. Tesoriere will try again when it opens next."
+    override val notReadTitle = "Tesoriere could not read your data"
+    override val notReadBody = "The file is in place and nothing was changed. Restart the device, then open Tesoriere again."
+    override val busyTitle = "Tesoriere is already open"
+    override val busyBody = "Another Tesoriere window is using your data. Close it first, then open Tesoriere here."
+    override val unreadableTitle = "A data file was damaged"
+    override val unreadableBody = "Tesoriere kept the damaged file and deleted nothing, but its note of which file and when can no longer be read. If your figures are not what you expect, restore your latest backup."
+    override val tryAgain = "Try again"
+    override val carryOn = "Continue"
+
     override val spent = "Spent"
     override fun inMonth(month: String) = "In $month"
     override val moveToTrash = "Move to the Trash"

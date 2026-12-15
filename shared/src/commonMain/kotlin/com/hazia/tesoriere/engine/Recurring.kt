@@ -363,6 +363,10 @@ object Recurring {
     fun reversalAmount(d: ProfileData, e: RecurringExpense, today: LocalDate): Money =
         reversedRows(d, e, today).sumOf { it.amount }
 
+    /** The categories a return on deletion is filed under, those of the rows it reverses (SPEC R66); an Account payoff's count in none. */
+    fun reversalCategories(d: ProfileData, e: RecurringExpense, today: LocalDate): List<String?> =
+        reversedRows(d, e, today).filter { !it.accountPayoff }.map { it.categoryId }.distinct()
+
     /** The expense's `rec:` rows a deletion offers back (SPEC R66); none for a finished expense. */
     private fun reversedRows(d: ProfileData, e: RecurringExpense, today: LocalDate): List<Transaction> {
         if (e.finishedAt != null) return emptyList()

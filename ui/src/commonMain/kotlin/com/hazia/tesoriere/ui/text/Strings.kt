@@ -2,13 +2,14 @@ package com.hazia.tesoriere.ui.text
 
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.hazia.tesoriere.ui.state.CadenceChoice
 
 /**
  * Every word the interface shows, in English ([En]) and Italian ([It]), as worded in the design
  * pass's mockups (SPEC R07, R13, R16); StringsTest holds each against design/mockups/strings.tsv.
  * Money and dates reach the functions already written by [MoneyText] and [DateText].
  * Forms for a count the mockups do not show (one receipt where they show three) are the builder's
- * drafts, to be confirmed with the second set of mockups (phase 2 plan, Task 5).
+ * drafts until the owner has seen them.
  */
 interface Strings {
     val appName: String
@@ -267,6 +268,7 @@ interface Strings {
 
     // a payment, the split editor, the ledger
     val newPayment: String
+    val editThePayment: String
     val payment: String
     val amount: String
     val category: String
@@ -325,8 +327,6 @@ interface Strings {
     val add: String
     val perMonth: String
     fun monthlyUntil(amount: String, month: String): String
-    fun dueMonthly(day: String): String
-    fun dueYearly(day: String, share: String): String
     fun startMonth(month: String): String
     fun startMonthAsk(month: String): String
     /**
@@ -339,6 +339,7 @@ interface Strings {
     // Reports
     val coverage: String
     val ofSavingsAtRecentSpending: String
+    val coverageNotYet: String
     val ageOfMoney: String
     val incomeAndExpenses: String
     val changeMonth: String
@@ -433,6 +434,105 @@ interface Strings {
     fun setSavingsTo(amount: String): String
     val setSavingsNote: String
     val noCategoriesYet: String
+
+    // Plan's editors (mockups `edit-*`, `new-*`, `pick-cadence`, `pick-due-day`, `pick-goal-month`)
+    fun spentIn(month: String, amount: String): String
+    val save: String
+    fun saveNamed(name: String): String
+    val goal: String
+    val moneySetAsideOutOfSavings: String
+    val target: String
+    val savedSoFar: String
+    val planItBy: String
+    val aDate: String
+    val aMonthlyAmount: String
+    val by: String
+    val eachMonth: String
+    fun aMonth(amount: String): String
+    /** The note under a goal: [plan], as [monthlyUntil] words it, when it has one, then what a change of the saved money does (SPEC R52). */
+    fun goalNote(plan: String?): String
+    val noTargetNote: String
+    val savedComesOutOfSavings: String
+    val recurringExpense: String
+    val knownInAdvance: String
+    val amountEachTime: String
+    val every: String
+    val nextDue: String
+    val firstDay: String
+    val secondDay: String
+    fun dayNumber(n: Int): String
+    fun setsAside(share: String, category: String): String
+    fun dueThen(next: String, then: String): String
+    fun twiceAMonthNote(total: String, next: String, then: String): String
+    /** One of the cadences to pick: `Every 2 weeks`. */
+    fun cadenceOption(c: CadenceChoice): String
+    /** The same after the field's own label, `Every`: `2 weeks`. */
+    fun cadenceValue(c: CadenceChoice): String
+    fun howOften(name: String): String
+    fun ofEveryMonthFor(name: String): String
+    fun tapADay(taken: Int, takenIsFirst: Boolean): String
+    val shortMonthNote: String
+    /**
+     * The line under a recurring expense in Plan (mockups `plan-cadences`, `plan-cadences-days`): [day] is its
+     * date, with the weekday for a weekly one; [share] the month's share of a bimonthly or yearly one; [days]
+     * the two days of one due twice a month.
+     */
+    fun dueLine(c: CadenceChoice, day: String, share: String?, days: Pair<Int, Int>?): String
+
+    // moved to the Trash (mockups `trash-goal`, `trash-recurring`, `trash-category`, `trash-category-many`)
+    fun moveToTrashAsk(name: String): String
+    fun goalTrashBody(amount: String): String
+    fun moveAndReturn(amount: String): String
+    fun moveWithIts(amount: String): String
+    fun keepItem(name: String): String
+    /** [amount] swept for [day]; returned it counts as [negative] in [category] for [month] (SPEC R66). */
+    fun recurringTrashBody(amount: String, day: String, negative: String, category: String, month: String): String
+    fun moveLeaveSpent(amount: String): String
+    val anotherCategory: String
+    /** Before [category] goes; [item] when one expense alone files under it. */
+    fun beforeTrash(category: String, item: String?): String
+    fun categoryTrashNote(category: String, item: String?, monthly: String?): String
+    fun moveNamedToTrash(name: String): String
+    fun spentOfIn(spent: String, plan: String, month: String): String
+
+    // Savings changed, a form left with changes, a month already counted (mockups `change-savings`, `edit-close`, `month-difference`)
+    val changeSavings: String
+    fun savingsNow(amount: String): String
+    fun savingsCorrection(signed: String): String
+    val closeWithoutSaving: String
+    val notSavedYet: String
+    val keepEditing: String
+    fun changeMonthToo(month: String): String
+    fun monthDifference(month: String, name: String, amount: String, more: Boolean, day: String): String
+    fun returnToSavings(amount: String): String
+    fun leaveAsItIs(month: String): String
+
+    /** A payment's bank row: the bank's own text and its day. */
+    fun bankRowLine(text: String, day: String): String
+    val notMatchedYet: String
+    /** What a screen reader says on Remove beside a break's note and beside a row added by hand. */
+    fun removeNote(missing: String): String
+    fun removeAdded(amount: String): String
+
+    // the start-up notices (SPEC R144, R145; mockups `notice-*`)
+    val movedTitle: String
+    fun movedBody(file: String): String
+    val notMovedTitle: String
+    val notMovedBody: String
+    val noSpaceTitle: String
+    val noSpaceBody: String
+    val newerTitle: String
+    fun newerBody(theirs: Int, ours: Int): String
+    val updateFailedTitle: String
+    val updateFailedBody: String
+    val notReadTitle: String
+    val notReadBody: String
+    val busyTitle: String
+    val busyBody: String
+    val unreadableTitle: String
+    val unreadableBody: String
+    val tryAgain: String
+    val carryOn: String
 
     // a category's and a payment's detail, the ledger's search
     val spent: String

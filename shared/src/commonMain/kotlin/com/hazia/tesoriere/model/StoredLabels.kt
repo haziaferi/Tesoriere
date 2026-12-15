@@ -70,4 +70,10 @@ object StoredLabels {
 
     /** [template] with its `{0}` replaced by [name]. */
     fun fill(template: String, name: String): String = template.replace("{0}", name)
+
+    /** The template [text] was filled from and the name in it; null when it is none of them. */
+    fun named(text: String): Pair<String, String>? = TEMPLATES.firstNotNullOfOrNull { t ->
+        val (before, after) = t.split("{0}")
+        text.takeIf { it.length > before.length + after.length && it.startsWith(before) && it.endsWith(after) }?.let { t to it.removePrefix(before).removeSuffix(after) }
+    }
 }

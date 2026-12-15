@@ -1,5 +1,6 @@
 package com.hazia.tesoriere.ui.text
 
+import com.hazia.tesoriere.ui.state.CadenceChoice
 import java.io.File
 import kotlin.reflect.KProperty1
 import kotlin.reflect.full.declaredMemberFunctions
@@ -85,6 +86,9 @@ class StringsTest {
         assertEquals(21, ENGINE_LABELS.size)
         for (l in ENGINE_LABELS) both(En.stored(l), It.stored(l))
         assertEquals("Coop", It.stored("Coop"))
+        // a template keeps the name in it as the user typed it
+        for ((tpl, en, it) in listOf(Triple("Toward", "Holiday", "Vacanze"), Triple("Spent from", "Holiday", "Vacanze"), Triple("Payment to", "Visa", "Visa"))) both(En.stored("$tpl $en"), It.stored("$tpl $it"))
+        both(En.stored("Visa payment"), It.stored("Visa payment"))
     }
 
     // SPEC:R07 SPEC:R16 SPEC:R49
@@ -246,8 +250,8 @@ class StringsTest {
     fun `strings with figures on Plan, Reports, Settings and the Ledger read as the mockups`() {
         both(En.monthlyUntil(m(10000, Lang.EN), "August"), It.monthlyUntil(m(10000, Lang.IT), "agosto"))
         both(En.monthlyUntil(m(6000, Lang.EN), "December 2027"), It.monthlyUntil(m(6000, Lang.IT), "dicembre 2027"))
-        both(En.dueMonthly("1 January"), It.dueMonthly("1 gennaio"))
-        both(En.dueYearly("3 March", m(3850, Lang.EN)), It.dueYearly("3 marzo", m(3850, Lang.IT)))
+        both(En.dueLine(CadenceChoice.MONTH, "1 January", null, null), It.dueLine(CadenceChoice.MONTH, "1 gennaio", null, null))
+        both(En.dueLine(CadenceChoice.YEAR, "3 March", m(3850, Lang.EN), null), It.dueLine(CadenceChoice.YEAR, "3 marzo", m(3850, Lang.IT), null))
         both(En.spendingIn("December"), It.spendingIn("dicembre"))
         both(En.monthSoFar("December"), It.monthSoFar("dicembre"))
         both(En.days(52), It.days(52))
@@ -294,20 +298,82 @@ class StringsTest {
         assertEquals("schema 10 · esportato l’8 marzo", It.schemaLine(10, "8 marzo").lowercase())
     }
 
+    // SPEC:R07 SPEC:R16 SPEC:R55 SPEC:R59 SPEC:R60
+    @Test
+    fun `strings with figures of Plan's editors and their pickers read as the mockups`() {
+        both(En.spentIn("December", m(21240, Lang.EN)), It.spentIn("dicembre", m(21240, Lang.IT)))
+        both(En.saveNamed("Groceries"), It.saveNamed("Spesa"))
+        both(En.aMonth(m(80000, Lang.EN)), It.aMonth(m(80000, Lang.IT)))
+        both(En.goalNote(En.monthlyUntil(m(10000, Lang.EN), "August 2027")), It.goalNote(It.monthlyUntil(m(10000, Lang.IT), "agosto 2027")))
+        both(En.dayNumber(15), It.dayNumber(15))
+        both(En.setsAside(m(3850, Lang.EN), "Transport"), It.setsAside(m(3850, Lang.IT), "Trasporti"))
+        both(En.dueThen("15 December", "22 December"), It.dueThen("15 dicembre", "22 dicembre"))
+        both(En.twiceAMonthNote(m(4000, Lang.EN), "15 December", "1 January"), It.twiceAMonthNote(m(4000, Lang.IT), "15 dicembre", "1 gennaio"))
+        CadenceChoice.entries.forEach { both(En.cadenceOption(it), It.cadenceOption(it)) }
+        listOf(CadenceChoice.TWO_DAYS, CadenceChoice.MONTH, CadenceChoice.YEAR).forEach { both(En.cadenceValue(it), It.cadenceValue(it)) }
+        both(En.howOften("Car insurance"), It.howOften("Assicurazione auto"))
+        both(En.ofEveryMonthFor("Cleaning"), It.ofEveryMonthFor("Pulizie"))
+        both(En.tapADay(1, true), It.tapADay(1, true))
+        both(En.tapADay(15, false), It.tapADay(15, false))
+        both(En.dueLine(CadenceChoice.WEEK, "Friday 18 December", null, null), It.dueLine(CadenceChoice.WEEK, "venerdì 18 dicembre", null, null))
+        both(En.dueLine(CadenceChoice.TWO_WEEKS, "Monday 21 December", null, null), It.dueLine(CadenceChoice.TWO_WEEKS, "lunedì 21 dicembre", null, null))
+        both(En.dueLine(CadenceChoice.TWO_DAYS, "15 December", null, 1 to 15), It.dueLine(CadenceChoice.TWO_DAYS, "15 dicembre", null, 1 to 15))
+        both(En.dueLine(CadenceChoice.DAYS_30, "28 December", null, null), It.dueLine(CadenceChoice.DAYS_30, "28 dicembre", null, null))
+        both(En.dueLine(CadenceChoice.TWO_MONTHS, "10 February", m(2100, Lang.EN), null), It.dueLine(CadenceChoice.TWO_MONTHS, "10 febbraio", m(2100, Lang.IT), null))
+        both(En.dueLine(CadenceChoice.DAYS_60, "10 February", m(2100, Lang.EN), null), It.dueLine(CadenceChoice.DAYS_60, "10 febbraio", m(2100, Lang.IT), null))
+        both(En.dueLine(CadenceChoice.DAYS_365, "3 March", m(3850, Lang.EN), null), It.dueLine(CadenceChoice.DAYS_365, "3 marzo", m(3850, Lang.IT), null))
+    }
+
+    // SPEC:R07 SPEC:R16 SPEC:R58 SPEC:R66 SPEC:R123 SPEC:R65 SPEC:R52
+    @Test
+    fun `strings with figures of the moves to the Trash and of a change to Savings read as the mockups`() {
+        both(En.moveToTrashAsk("Holiday"), It.moveToTrashAsk("Vacanze"))
+        both(En.goalTrashBody(m(40000, Lang.EN)), It.goalTrashBody(m(40000, Lang.IT)))
+        both(En.moveAndReturn(m(40000, Lang.EN)), It.moveAndReturn(m(40000, Lang.IT)))
+        both(En.moveWithIts(m(40000, Lang.EN)), It.moveWithIts(m(40000, Lang.IT)))
+        both(En.keepItem("Car insurance"), It.keepItem("Assicurazione auto"))
+        both(En.recurringTrashBody(m(34650, Lang.EN), "3 March", m(-34650, Lang.EN), "Transport", "December"),
+            It.recurringTrashBody(m(34650, Lang.IT), "3 marzo", m(-34650, Lang.IT), "Trasporti", "dicembre"))
+        both(En.moveLeaveSpent(m(34650, Lang.EN)), It.moveLeaveSpent(m(34650, Lang.IT)))
+        both(En.beforeTrash("Transport", "Car insurance"), It.beforeTrash("Trasporti", "Assicurazione auto"))
+        both(En.beforeTrash("Household", null), It.beforeTrash("Casa", null))
+        both(En.categoryTrashNote("Transport", "Car insurance", m(3850, Lang.EN)), It.categoryTrashNote("Trasporti", "Assicurazione auto", m(3850, Lang.IT)))
+        both(En.categoryTrashNote("Household", null, null), It.categoryTrashNote("Casa", null, null))
+        both(En.moveNamedToTrash("Household"), It.moveNamedToTrash("Casa"))
+        both(En.spentOfIn(m(21240, Lang.EN), m(30000, Lang.EN), "December"), It.spentOfIn(m(21240, Lang.IT), m(30000, Lang.IT), "dicembre"))
+        both(En.savingsNow(m(482000, Lang.EN)), It.savingsNow(m(482000, Lang.IT)))
+        both(En.savingsCorrection(MoneyText.format(18000, Lang.EN, signed = true)), It.savingsCorrection(MoneyText.format(18000, Lang.IT, signed = true)))
+        both(En.changeMonthToo("December"), It.changeMonthToo("dicembre"))
+        both(En.monthDifference("December", "Phone", m(300, Lang.EN), true, "18 December"), It.monthDifference("dicembre", "Telefono", m(300, Lang.IT), true, "18 dicembre"))
+        both(En.monthDifference("December", "Phone", m(300, Lang.EN), false, "18 December"), It.monthDifference("dicembre", "Telefono", m(300, Lang.IT), false, "18 dicembre"))
+        both(En.returnToSavings(m(300, Lang.EN)), It.returnToSavings(m(300, Lang.IT)))
+        both(En.leaveAsItIs("December"), It.leaveAsItIs("dicembre"))
+        both(En.bankRowLine("ESSELUNGA MILANO", "10 Dec"), It.bankRowLine("ESSELUNGA MILANO", "10 dic"))
+        both(En.removeNote(m(4000, Lang.EN)), It.removeNote(m(4000, Lang.IT)))
+        both(En.removeAdded(m(1200, Lang.EN)), It.removeAdded(m(1200, Lang.IT)))
+    }
+
+    // SPEC:R07 SPEC:R144 SPEC:R145
+    @Test
+    fun `strings with figures of the start-up notices read as the mockups`() {
+        both(En.movedBody("tesoriere-damaged-2026-12-02.db"), It.movedBody("tesoriere-damaged-2026-12-02.db"))
+        both(En.newerBody(3, 2), It.newerBody(3, 2))
+    }
+
     // SPEC:R07
     @Test
     fun `Italian elides before 8 and 11 and writes ad before a vowel`() {
         assertEquals("Si abbina allo scontrino Coop dell’8 dic, €9,00", It.pairsWithReceipt("Coop", "8 dic", "€9,00"))
         assertEquals("Da Chatelaine, l’ultimo dell’11 dicembre", It.fromChatelaineLast("11 dicembre"))
-        assertEquals("scade l’8 marzo · mensile", It.dueMonthly("8 marzo"))
+        assertEquals("scade l’8 marzo · mensile", It.dueLine(CadenceChoice.MONTH, "8 marzo", null, null))
         assertEquals("Inserito a mano, ad aprile", It.loggedByHandInto("aprile"))
         assertEquals("1 scontrino in attesa", It.receiptsWaiting(1))
         assertEquals("1 receipt waiting", En.receiptsWaiting(1))
         assertEquals("Inserito a mano, a ", It.loggedByHandInto(""))
         // the first of a month is "1°", and one more receipt is "ancora 1"
-        assertEquals("scade il 1° gennaio · mensile", It.dueMonthly("1 gennaio"))
+        assertEquals("scade il 1° gennaio · mensile", It.dueLine(CadenceChoice.MONTH, "1 gennaio", null, null))
         assertEquals("Si abbina allo scontrino Coop del 1° dic, €9,00", It.pairsWithReceipt("Coop", "1 dic", "€9,00"))
-        assertEquals("scade il 18 dicembre · mensile", It.dueMonthly("18 dicembre"))
+        assertEquals("scade il 18 dicembre · mensile", It.dueLine(CadenceChoice.MONTH, "18 dicembre", null, null))
         assertEquals("Da Chatelaine · ancora 1 in attesa", It.fromChatelaineMoreWaiting(1))
     }
 

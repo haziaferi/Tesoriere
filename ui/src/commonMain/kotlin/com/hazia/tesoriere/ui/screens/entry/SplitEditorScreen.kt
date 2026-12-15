@@ -28,9 +28,12 @@ import com.hazia.tesoriere.statements.StatementImport
 import com.hazia.tesoriere.ui.components.AmountEntry
 import com.hazia.tesoriere.ui.components.ButtonRow
 import com.hazia.tesoriere.ui.components.Field
+import com.hazia.tesoriere.ui.components.Labelled
 import com.hazia.tesoriere.ui.components.MoneyPanel
 import com.hazia.tesoriere.ui.components.PrimaryAction
 import com.hazia.tesoriere.ui.components.QuietButton
+import com.hazia.tesoriere.ui.components.SaveFailedLine
+import com.hazia.tesoriere.ui.components.SaveFailedRow
 import com.hazia.tesoriere.ui.components.SectionHead
 import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.components.ruleBelow

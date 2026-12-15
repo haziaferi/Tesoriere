@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -34,16 +35,17 @@ import com.hazia.tesoriere.ui.theme.TesoriereType
 
 /**
  * A money surface (SPEC R16 Look): the raised surface with the cut corner, a small label, the
- * headline figure at its fixed size (R16 Text size) and a small line under it.
+ * headline figure at its fixed size (R16 Text size), a small line under it, and the [action] it has.
  */
 @Composable
-fun MoneyPanel(label: String, figure: String, line: String?, modifier: Modifier = Modifier, title: String? = null) {
+fun MoneyPanel(label: String, figure: String, line: String?, modifier: Modifier = Modifier, title: String? = null, action: (@Composable () -> Unit)? = null) {
     val p = LocalPalette.current
     Column(modifier.fillMaxWidth().clip(TesoriereShapes.cut).background(p.surface).padding(16.dp)) {
         Txt(label, TesoriereType.small, p.secondary)
         if (title != null) Txt(title, TesoriereType.title)
         FixedTextSize { Txt(figure, TesoriereType.figure, modifier = Modifier.testTag("money-figure")) }
         if (line != null) Txt(line, TesoriereType.small, p.secondary)
+        action?.invoke()
     }
 }
 
@@ -58,10 +60,15 @@ fun Monogram(size: Dp = 40.dp, modifier: Modifier = Modifier) {
 
 /**
  * A question over the screen, on the scrim (SPEC R16 Receipt review, R33): its title, the body,
- * then the way to stay as the primary action and the way to leave as a quiet button.
+ * then the way to stay as the primary action and the way to leave as a quiet button. [middle] is a
+ * second way through, outlined between them (mockup `trash-goal`). The text scrolls when it does not
+ * fit, the buttons always in view; they wait while not [enabled], and [failed] says the last write was not stored.
  */
 @Composable
-fun ConfirmDialog(title: String, body: String, stay: String, leave: String, onStay: () -> Unit, onLeave: () -> Unit) {
+fun ConfirmDialog(
+    title: String, body: String, stay: String, leave: String, onStay: () -> Unit, onLeave: () -> Unit,
+    middle: Pair<String, () -> Unit>? = null, enabled: Boolean = true, failed: Boolean = false,
+) {
     val p = LocalPalette.current
     Box(
         Modifier.fillMaxSize().background(p.scrim)
@@ -74,11 +81,16 @@ fun ConfirmDialog(title: String, body: String, stay: String, leave: String, onSt
             Modifier.widthIn(max = 400.dp).fillMaxWidth().clip(TesoriereShapes.cut).background(p.surface)
                 .border(1.dp, p.edge, TesoriereShapes.cut).semantics { dialog() }.padding(24.dp),
         ) {
-            Txt(title, TesoriereType.title)
-            Txt(body, modifier = Modifier.padding(top = 8.dp))
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                Txt(title, TesoriereType.title)
+                Txt(body, modifier = Modifier.padding(top = 8.dp))
+                if (failed) SaveFailedLine(Modifier.padding(top = 8.dp))
+            }
             Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                PrimaryAction(stay, true, onClick = onStay)
-                QuietButton(leave, onClick = onLeave)
+                PrimaryAction(stay, enabled, onClick = onStay)
+                middle?.let { (label, act) -> SecondaryButton(label, enabled, Modifier.fillMaxWidth(), act) }
+                // its label lines up with the buttons over it
+                QuietButton(leave, enabled, Modifier.offset(x = (-8).dp), onLeave)
             }
         }
     }

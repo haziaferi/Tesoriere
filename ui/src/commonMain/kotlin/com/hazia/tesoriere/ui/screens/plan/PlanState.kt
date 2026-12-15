@@ -12,6 +12,9 @@ import com.hazia.tesoriere.model.Cadence
 import com.hazia.tesoriere.model.Category
 import com.hazia.tesoriere.model.Money
 import com.hazia.tesoriere.model.ProfileData
+import com.hazia.tesoriere.model.RecurringExpense
+import com.hazia.tesoriere.ui.state.CadenceChoice
+import com.hazia.tesoriere.ui.state.storedDays
 import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.MoneyText
@@ -21,8 +24,10 @@ import kotlinx.datetime.LocalDate
 /** A goal as Plan shows it (SPEC R55): saved against its target, and with a target, the monthly amount and the month it ends. */
 data class GoalLine(val id: String, val name: String, val saved: Money, val target: Money?, val monthly: Money?, val endMonth: LocalDate?)
 
-/** A recurring expense as Plan shows it (SPEC R61, R62): its next due date and cadence, and for one apportioned, its monthly share. */
-data class RecurringLine(val id: String, val name: String, val amount: Money, val cadence: Cadence, val nextDue: LocalDate, val monthlyShare: Money?)
+/** A recurring expense as Plan shows it (SPEC R61, R62): its next due date and cadence, for one apportioned its monthly share, and for one due twice a month its two [days]. */
+data class RecurringLine(
+    val id: String, val name: String, val amount: Money, val choice: CadenceChoice, val nextDue: LocalDate, val monthlyShare: Money?, val days: Pair<Int, Int>? = null,
+)
 
 /**
  * Plan (SPEC R16, mockup `plan`): the categories with their plans, the goals, the recurring
@@ -39,13 +44,22 @@ fun planState(d: ProfileData, today: LocalDate): PlanState {
         GoalLine(g.id, g.name, g.saved, g.target, derived?.monthly, end)
     }
     val recurring = d.recurringExpenses.filter { it.finishedAt == null }.map { e ->
-        val apportioned = with(Recurring) { e.cadence.apportioned }
-        val share = if (apportioned) e.apportionedShare ?: Recurring.apportionedShareFor(e, Recurring.previousOccurrence(e) ?: today) else null
-        RecurringLine(e.id, e.name, e.amount, e.cadence, e.dueDate, share)
+        RecurringLine(e.id, e.name, e.amount, CadenceChoice.of(e), e.dueDate, shareOf(e, today), if (e.cadence == Cadence.SEMIMONTHLY) storedDays(e) else null)
     }
     val last = monthStart(d.settings.lastMonthProcessed)
     val next = today.ymKey().takeIf { last == null || last < today.firstOfMonth() }
     return PlanState(d.categories, goals, recurring, next)
+}
+
+/** What a bimonthly or yearly expense sets aside each month (SPEC R62); null for the others. */
+private fun shareOf(e: RecurringExpense, today: LocalDate): Money? =
+    if (with(Recurring) { e.cadence.apportioned }) e.apportionedShare ?: Recurring.apportionedShareFor(e, Recurring.previousOccurrence(e) ?: today) else null
+
+/** What an expense takes every month, when that is one figure; null for one counted in weeks or days. */
+fun monthlyFigure(e: RecurringExpense, today: LocalDate): Money? = shareOf(e, today) ?: when (CadenceChoice.of(e)) {
+    CadenceChoice.MONTH -> e.amount
+    CadenceChoice.TWO_DAYS -> e.amount * 2
+    else -> null
 }
 
 /** The new month started (SPEC R70): every month since the last processed, up to today's, as an open runs them. */
@@ -60,15 +74,9 @@ fun goalLine(g: GoalLine, today: LocalDate, s: Strings, lang: Lang): String? {
     return s.monthlyUntil(MoneyText.format(monthly, lang), if (away >= 12) "$name ${end.year}" else name)
 }
 
-/**
- * `due 1 January · monthly`, `due 3 March · yearly, €38.50 a month`. The other cadences' words
- * are not in the mockups: they wait for the second set (Task 5), and show no line.
- */
-fun recurringLine(r: RecurringLine, s: Strings, lang: Lang): String? {
-    val day = DateText.dayMonth(r.nextDue, lang)
-    return when (r.cadence) {
-        Cadence.MONTHLY -> s.dueMonthly(day)
-        Cadence.YEARLY -> r.monthlyShare?.let { s.dueYearly(day, MoneyText.format(it, lang)) }
-        else -> null
-    }
+/** `due 1 January · monthly`, `due 3 March · yearly, €38.50 a month`; one counted in weeks names the day of the week (mockup `plan-cadences`). */
+fun recurringLine(r: RecurringLine, today: LocalDate, s: Strings, lang: Lang): String {
+    val weekly = r.choice == CadenceChoice.WEEK || r.choice == CadenceChoice.TWO_WEEKS
+    val day = if (weekly) DateText.dayLong(r.nextDue, lang, r.nextDue.year) else dueDay(r.nextDue, today, s, lang)
+    return s.dueLine(r.choice, day, r.monthlyShare?.let { MoneyText.format(it, lang) }, r.days)
 }

@@ -38,16 +38,17 @@ import com.hazia.tesoriere.ui.theme.TesoriereType
  * [StatementImport.amount], or what was typed when it is no amount. [large] is Add payment's
  * headline figure at its fixed size; otherwise a part's amount in a field. [sign], when not 0,
  * shows the amount signed that way, as a row added at a break shows its direction (mockup `statement-missing-part`).
+ * [plain] is an editor's field: the amount at the start, and nothing shown while it is empty (mockup `edit-goal`).
  */
 @Composable
-fun AmountEntry(text: String, lang: Lang, onText: (String) -> Unit, modifier: Modifier = Modifier, large: Boolean = false, sign: Int = 0) {
+fun AmountEntry(text: String, lang: Lang, onText: (String) -> Unit, modifier: Modifier = Modifier, large: Boolean = false, sign: Int = 0, plain: Boolean = false) {
     val p = LocalPalette.current
     var focused by remember { mutableStateOf(false) }
     val shown = if (focused) text else StatementImport.amount(text)?.let {
         if (sign == 0 || it == 0L) MoneyText.format(it, lang) else MoneyText.format(if (sign < 0) -kotlin.math.abs(it) else kotlin.math.abs(it), lang, signed = true)
     } ?: text
-    val style = (if (large) TesoriereType.figure else TesoriereType.body.copy(fontWeight = TesoriereType.strong.fontWeight))
-        .copy(color = p.ink, textAlign = if (large) TextAlign.Start else TextAlign.End)
+    val style = (if (large) TesoriereType.figure else if (plain) TesoriereType.body else TesoriereType.body.copy(fontWeight = TesoriereType.strong.fontWeight))
+        .copy(color = p.ink, textAlign = if (large || plain) TextAlign.Start else TextAlign.End)
     val field: @Composable () -> Unit = {
         BasicTextField(
             shown,
@@ -61,8 +62,8 @@ fun AmountEntry(text: String, lang: Lang, onText: (String) -> Unit, modifier: Mo
             cursorBrush = SolidColor(p.ink),
             decorationBox = { inner ->
                 Box(Modifier.fillMaxWidth().padding(horizontal = if (large) 0.dp else 12.dp, vertical = if (large) 4.dp else 8.dp),
-                    contentAlignment = if (large) Alignment.CenterStart else Alignment.CenterEnd) {
-                    if (shown.isEmpty()) Txt(MoneyText.format(0, lang), style, p.secondary)
+                    contentAlignment = if (large || plain) Alignment.CenterStart else Alignment.CenterEnd) {
+                    if (shown.isEmpty() && !plain) Txt(MoneyText.format(0, lang), style, p.secondary)
                     inner()
                 }
             },

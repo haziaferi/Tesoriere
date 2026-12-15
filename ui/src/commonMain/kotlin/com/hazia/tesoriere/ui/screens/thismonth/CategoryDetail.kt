@@ -17,6 +17,7 @@ import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.ui.components.EntryRow
 import com.hazia.tesoriere.ui.components.PickerFrame
 import com.hazia.tesoriere.ui.components.QuietButton
+import com.hazia.tesoriere.ui.components.SecondaryButton
 import com.hazia.tesoriere.ui.components.SectionHead
 import com.hazia.tesoriere.ui.components.SpentFigure
 import com.hazia.tesoriere.ui.frame.PcFrame
@@ -49,12 +50,13 @@ fun categoryLines(d: ProfileData, id: String, ym: String): List<LedgerLine> {
 /**
  * A category's month (mockup `category-detail`): spent against plan with its bar, then what was
  * spent in it. On the phone a task screen; on the PC beside the month's categories, [all], any of
- * which opens in its place.
+ * which opens in its place. [onEdit] opens its editor, on the PC a [panel] where its month was.
  */
 @Composable
 fun CategoryDetail(
     c: CategoryLine, lines: List<LedgerLine>, all: ThisMonthState, today: LocalDate, phone: Boolean, lang: Lang,
     onEntry: (String) -> Unit, onCategory: (String) -> Unit, onClose: () -> Unit, nav: PlaceNav,
+    onEdit: () -> Unit = {}, panel: (@Composable () -> Unit)? = null,
 ) {
     val w = LocalStrings.current
     val month = DateText.month(all.month, lang)
@@ -65,6 +67,7 @@ fun CategoryDetail(
             EntryRow(ledgerTitle(l, w), entryDay(l, today, w, lang), MoneyText.format(l.amount, lang, signed = true),
                 onClick = if (l.isPayment) ({ onEntry(l.id) }) else null)
         }
+        SecondaryButton(w.edit, Modifier.padding(16.dp).testTag("edit"), onEdit)
     }
     val title = Named.of { it(c.name) }
     if (phone) {
@@ -75,7 +78,8 @@ fun CategoryDetail(
         val surface = LocalPalette.current.surface
         PcCols {
             Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) { SpentAgainstPlan(all, lang, onCategory) }
-            Column(Modifier.width(440.dp).fillMaxHeight().testTag("detail").background(surface).verticalScroll(rememberScrollState())) {
+            if (panel != null) panel()
+            else Column(Modifier.width(440.dp).fillMaxHeight().testTag("detail").background(surface).verticalScroll(rememberScrollState())) {
                 Column(Modifier.fillMaxWidth()) { body() }
             }
         }

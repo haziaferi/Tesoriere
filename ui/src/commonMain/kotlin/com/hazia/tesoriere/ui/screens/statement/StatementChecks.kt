@@ -1,15 +1,24 @@
 package com.hazia.tesoriere.ui.screens.statement
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.model.Money
@@ -17,49 +26,42 @@ import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.statements.SetAsideReason
 import com.hazia.tesoriere.statements.StatementImport
 import com.hazia.tesoriere.ui.components.AmountEntry
-import com.hazia.tesoriere.ui.components.Seg
-import com.hazia.tesoriere.ui.state.typedAmount
-import com.hazia.tesoriere.ui.text.Strings
-import com.hazia.tesoriere.ui.components.NoteRow
-import com.hazia.tesoriere.ui.components.PayeePicker
-import com.hazia.tesoriere.ui.screens.entry.payeesUsed
-import com.hazia.tesoriere.ui.screens.ledger.categoryName
-import com.hazia.tesoriere.ui.components.PickRow
-import com.hazia.tesoriere.ui.components.PickerFrame
-import com.hazia.tesoriere.ui.components.PrimaryAction
-import com.hazia.tesoriere.ui.components.Txt
-import com.hazia.tesoriere.ui.screens.scifin.TextEntry
-import com.hazia.tesoriere.ui.state.RowView
-import com.hazia.tesoriere.ui.state.StatementModel
-import com.hazia.tesoriere.ui.text.Lang
-import com.hazia.tesoriere.ui.text.LocalStrings
-import com.hazia.tesoriere.ui.text.MoneyText
-import com.hazia.tesoriere.ui.theme.LocalPalette
-import com.hazia.tesoriere.ui.theme.TesoriereType
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.ui.Alignment
 import com.hazia.tesoriere.ui.components.CategoryChoice
 import com.hazia.tesoriere.ui.components.CategoryPicker
 import com.hazia.tesoriere.ui.components.DatePicker
 import com.hazia.tesoriere.ui.components.Field
 import com.hazia.tesoriere.ui.components.Line2
+import com.hazia.tesoriere.ui.components.NoteRow
+import com.hazia.tesoriere.ui.components.PayeePicker
+import com.hazia.tesoriere.ui.components.PickRow
+import com.hazia.tesoriere.ui.components.PickerFrame
+import com.hazia.tesoriere.ui.components.PrimaryAction
 import com.hazia.tesoriere.ui.components.QuietButton
 import com.hazia.tesoriere.ui.components.SecondaryButton
+import com.hazia.tesoriere.ui.components.Seg
+import com.hazia.tesoriere.ui.components.TextEntry
 import com.hazia.tesoriere.ui.components.Tick
+import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.components.ruleBelow
 import com.hazia.tesoriere.ui.frame.Dims
+import com.hazia.tesoriere.ui.screens.entry.payeesUsed
+import com.hazia.tesoriere.ui.screens.ledger.categoryName
 import com.hazia.tesoriere.ui.state.BreakView
 import com.hazia.tesoriere.ui.state.Checks
+import com.hazia.tesoriere.ui.state.RowView
+import com.hazia.tesoriere.ui.state.StatementModel
 import com.hazia.tesoriere.ui.state.StatementView
+import com.hazia.tesoriere.ui.state.typedAmount
 import com.hazia.tesoriere.ui.text.DateText
+import com.hazia.tesoriere.ui.text.Lang
+import com.hazia.tesoriere.ui.text.LocalStrings
+import com.hazia.tesoriere.ui.text.MoneyText
 import com.hazia.tesoriere.ui.text.Named
-import kotlinx.datetime.LocalDate
+import com.hazia.tesoriere.ui.text.Strings
+import com.hazia.tesoriere.ui.theme.LocalPalette
+import com.hazia.tesoriere.ui.theme.TesoriereType
 import kotlin.math.abs
+import kotlinx.datetime.LocalDate
 
 /**
  * What the statement's checks put above its rows (SPEC R150, R151; mockups `statement-no-balance`,
@@ -118,7 +120,7 @@ internal fun BreakBox(b: BreakView, lang: Lang, enabled: Boolean, onAdd: () -> U
     if (b.aside != null) {
         Column(Modifier.padding(start = 48.dp, end = 16.dp, bottom = 12.dp).edged(p.edge).testTag("break-aside")) {
             Txt(s.missingAside(MoneyText.format(abs(b.asideAmount), lang), b.aside), TesoriereType.small, modifier = Modifier.padding(start = 12.dp, top = 8.dp, end = 8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { QuietButton(s.remove, enabled, Modifier.testTag("break-remove"), onUndo) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { QuietButton(s.remove, enabled, Modifier.testTag("break-remove").semantics { contentDescription = s.removeNote(MoneyText.format(abs(b.asideAmount), lang)) }, onUndo) }
         }
         return
     }
@@ -169,7 +171,7 @@ internal fun AddedRowItem(r: RowView, v: StatementView, lang: Lang, onCategory: 
                 Line2({ Txt(r.row.description, TesoriereType.strong) }, { Txt(MoneyText.format(r.row.amount, lang, signed = true)) })
                 Line2(
                     { Txt(s.dot(s.dot(DateText.rowDay(r.row.date, lang), s.statusAddedByHand), s.toRecordLower), TesoriereType.small, p.secondary) },
-                    { QuietButton(s.remove, enabled, Modifier.testTag("added-remove"), onRemove) },
+                    { QuietButton(s.remove, enabled, Modifier.testTag("added-remove").semantics { contentDescription = s.removeAdded(MoneyText.format(abs(r.row.amount), lang)) }, onRemove) },
                 )
                 if (r.row.amount < 0) {
                     Field(r.categoryId?.let { v.names[it] } ?: s.fileUnder, Modifier.padding(top = 8.dp).testTag("added-category"), enabled, onCategory)

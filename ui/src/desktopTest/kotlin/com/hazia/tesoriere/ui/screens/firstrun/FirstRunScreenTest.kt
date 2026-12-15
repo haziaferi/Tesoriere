@@ -207,6 +207,15 @@ class FirstRunScreenTest {
         assertEquals("Principale", repo.profiles().single().name, "named in the language in use at that moment")
     }
 
+    // SPEC:R141 SPEC:R16
+    @Test
+    fun `a first Profile whose look cannot be written is not there either`() = runBlocking {
+        val (repo, _) = freshStore()
+        assertTrue(runCatching { repo.createProfile("Main", "p-1") { error("disk full") } }.isFailure)
+        assertTrue(repo.profiles().isEmpty())
+        assertEquals(null, repo.appState())
+    }
+
     // SPEC:R16 SPEC:R149 SPEC:R07 SPEC:R19
     @Test
     fun `Italian and Mauve picked on first run are still set after a Sci-Fin import`() = withScope {

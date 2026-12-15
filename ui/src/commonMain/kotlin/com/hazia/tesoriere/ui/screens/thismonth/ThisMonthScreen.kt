@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -16,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.engine.monthStart
 import com.hazia.tesoriere.ui.components.EntryRow
@@ -23,6 +25,7 @@ import com.hazia.tesoriere.receipts.Refusal
 import com.hazia.tesoriere.ui.components.MoneyPanel
 import com.hazia.tesoriere.ui.components.PickerFrame
 import com.hazia.tesoriere.ui.components.PrimaryAction
+import com.hazia.tesoriere.ui.components.QuietButton
 import com.hazia.tesoriere.ui.components.SecondaryButton
 import com.hazia.tesoriere.ui.components.SectionHead
 import com.hazia.tesoriere.ui.components.SpentRow
@@ -60,7 +63,7 @@ data class ThisMonthActions(
     val nav: PlaceNav,
     val choose: () -> Unit = {},
     val refused: () -> Unit = {},
-    /** Savings given its first figure (SPEC R49). */
+    /** Savings given its first figure, or changed (SPEC R49, R52). */
     val setSavings: () -> Unit = {},
     /** One of the latest entries, a payment, opened in the Ledger (the PC's column). */
     val entry: (String) -> Unit = {},
@@ -121,7 +124,9 @@ private fun Savings(s: ThisMonthState, lang: Lang, on: ThisMonthActions) {
         return
     }
     MoneyPanel(w.savings, m(s.savings), w.savingsLine(m(s.heldInGoals), s.goalCount, s.coverageDays).ifEmpty { null },
-        Modifier.padding(16.dp))
+        Modifier.padding(16.dp)) {
+        QuietButton(w.changeSavings, Modifier.padding(top = 4.dp).offset(x = (-8).dp).testTag("change-savings"), on.setSavings)
+    }
 }
 
 @Composable

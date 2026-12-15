@@ -20,10 +20,25 @@ sealed interface Screen {
     /** Start month's question over Plan (SPEC R70, mockup `new-month`). */
     data object NewMonth : Screen
 
+    /** A category's editor (mockups `edit-category`, `new-category`), null [id] making a new one: a task screen on the phone, a panel beside the screen it came from on the PC, as the editors below. */
+    data class CategoryEditor(val id: String?) : Screen
+
+    /** A goal's editor (mockups `edit-goal`, `new-goal`). */
+    data class GoalEditor(val id: String?) : Screen
+
+    /** A recurring expense's editor (mockups `edit-recurring`, `new-recurring`). */
+    data class RecurringEditor(val id: String?) : Screen
+
+    /** A picker one of an editor's fields opens. */
+    data class EditorStep(val what: EditorStepKind) : Screen
+
+    /** The category to take the place of [id] before it goes to the Trash (SPEC R123, mockup `trash-category`). */
+    data class ReplaceCategory(val id: String) : Screen
+
     /** The reports' month picker (mockup `pick-month`): a task screen on the phone, a panel beside Reports on the PC. */
     data object ReportsMonth : Screen
 
-    /** Savings' first figure (SPEC R49, mockup `set-savings`): a task screen on the phone, a panel beside This month on the PC. */
+    /** Savings' first figure or a change of it (SPEC R49, R52; mockups `set-savings`, `change-savings`): a task screen on the phone, a panel beside This month on the PC. */
     data object SetSavings : Screen
 
     /** A category's month (mockup `category-detail`). */
@@ -72,6 +87,9 @@ sealed interface Screen {
 
 /** Settings' steps (mockups `pick-theme`, `pick-language`, `category-links`), and the category a link files into (SPEC R34). */
 enum class SettingsStepKind { THEME, LANGUAGE, LINKS, LINK }
+
+/** The pickers of Plan's editors (mockups `pick-goal-month`, `pick-cadence`, `pick-due-day`): a goal's month; an expense's cadence, next due date, two days and category. */
+enum class EditorStepKind { GOAL_MONTH, CADENCE, DUE, FIRST_DAY, SECOND_DAY, CATEGORY }
 
 /** The pickers a payment's fields open (SPEC R16 Pickers on the phone). */
 enum class Picker { CATEGORY, SOURCE, DATE, PAYEE }

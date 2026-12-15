@@ -54,11 +54,12 @@ fun DatePicker(
     onClose: () -> Unit,
     width: Dp = 420.dp,
     range: ClosedRange<LocalDate>? = null,
+    title: CharSequence? = null,
 ) {
     val s = LocalStrings.current
     val p = LocalPalette.current
     var month by remember { mutableStateOf(LocalDate(selected.year, selected.month, 1)) }
-    PickerFrame(s.date, line, phone, onClose, width = width) {
+    PickerFrame(title ?: s.date, line, phone, onClose, width = width) {
         val prev = month.minus(1, DateTimeUnit.MONTH)
         val next = month.plus(1, DateTimeUnit.MONTH)
         // the mockups' `row line2`: the three spread across, wrapping at large text sizes (SPEC R16 Text size)

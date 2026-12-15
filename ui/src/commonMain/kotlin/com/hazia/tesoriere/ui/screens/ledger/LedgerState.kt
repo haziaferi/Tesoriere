@@ -99,18 +99,12 @@ private fun rowLine(t: Transaction, goals: Map<String, String>): LedgerLine {
     }
 }
 
-/**
- * [text] when the user or a bank wrote it; empty when it is one of the engine's own labels
- * ([Strings.stored] words those, SPEC R07) or a template filled with a name, whose words no mockup has yet.
- */
-private fun typed(text: String?): String {
-    if (text == null) return ""
-    if (text in ENGINE_LABELS) return ""
-    if (StoredLabels.TEMPLATES.any { tpl -> Regex(Regex.escape(tpl).replace("{0}", "\\E.+\\Q")).matches(text) }) return ""
-    return text
-}
+/** [text] when the user or a bank wrote it; empty when the engine did, a label of its own or a template with a name in it ([Strings.stored] words those, SPEC R07). */
+private fun typed(text: String?): String = if (text == null || byEngine(text)) "" else text
 
-private fun label(text: String?): String? = text?.takeIf { it in ENGINE_LABELS }
+private fun label(text: String?): String? = text?.takeIf(::byEngine)
+
+private fun byEngine(text: String): Boolean = text in ENGINE_LABELS || StoredLabels.named(text) != null
 
 internal val ENGINE_LABELS = setOf(
     StoredLabels.CORRECTION, StoredLabels.STARTING_BALANCE, StoredLabels.AUTO_DEPOSIT, StoredLabels.PAYDAY, StoredLabels.SAVINGS,

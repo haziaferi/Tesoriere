@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.ui.frame.Dims
 import com.hazia.tesoriere.ui.theme.LocalPalette
@@ -61,9 +62,9 @@ fun Field(value: String, modifier: Modifier = Modifier, enabled: Boolean = true,
     }
 }
 
-/** A segmented choice, such as the accent (SPEC R16, R149): the chosen one on the selected colour with an ink underline. */
+/** A segmented choice, such as the accent (SPEC R16, R149): the chosen one on the selected colour with an ink underline. [wide] shares the whole width between them. */
 @Composable
-fun Seg(options: List<String>, selected: Int, modifier: Modifier = Modifier, tags: List<String> = emptyList(), onSelect: (Int) -> Unit) {
+fun Seg(options: List<String>, selected: Int, modifier: Modifier = Modifier, tags: List<String> = emptyList(), wide: Boolean = false, onSelect: (Int) -> Unit) {
     val p = LocalPalette.current
     val shape = TesoriereShapes.control
     // the row is not clipped, or it would cut a focused option's ring; each option is clipped to
@@ -77,7 +78,7 @@ fun Seg(options: List<String>, selected: Int, modifier: Modifier = Modifier, tag
                 topEnd = if (i == options.lastIndex) r else 0.dp, bottomEnd = if (i == options.lastIndex) r else 0.dp,
             )
             Box(
-                Modifier.sizeIn(minWidth = 72.dp, minHeight = Dims.minTarget)
+                (if (wide) Modifier.weight(1f) else Modifier).sizeIn(minWidth = 72.dp, minHeight = Dims.minTarget)
                     .then(tags.getOrNull(i)?.let { Modifier.testTag(it) } ?: Modifier)
                     .selectable(on, role = Role.RadioButton) { onSelect(i) }
                     .clip(own)
@@ -86,7 +87,7 @@ fun Seg(options: List<String>, selected: Int, modifier: Modifier = Modifier, tag
                     } else Modifier)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
-            ) { Txt(label, TesoriereType.small.copy(fontWeight = TesoriereType.strong.fontWeight), p.ink) }
+            ) { Txt(label, TesoriereType.small.copy(fontWeight = TesoriereType.strong.fontWeight), p.ink, align = TextAlign.Center) }
         }
     }
 }

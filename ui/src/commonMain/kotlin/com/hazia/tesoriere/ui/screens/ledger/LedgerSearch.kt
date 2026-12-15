@@ -25,20 +25,20 @@ import com.hazia.tesoriere.statements.StatementImport
 import com.hazia.tesoriere.ui.components.EntryRow
 import com.hazia.tesoriere.ui.components.QuietButton
 import com.hazia.tesoriere.ui.components.SectionHead
+import com.hazia.tesoriere.ui.components.TextEntry
 import com.hazia.tesoriere.ui.frame.HeaderAction
 import com.hazia.tesoriere.ui.frame.PcFrame
 import com.hazia.tesoriere.ui.frame.PhoneFrame
 import com.hazia.tesoriere.ui.frame.Place
 import com.hazia.tesoriere.ui.screens.PcCols
 import com.hazia.tesoriere.ui.screens.PlaceNav
-import com.hazia.tesoriere.ui.screens.scifin.TextEntry
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.text.MoneyText
 import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.theme.LocalPalette
-import kotlinx.datetime.LocalDate
 import kotlin.math.abs
+import kotlinx.datetime.LocalDate
 
 /** Lower case and without Italian's accents, so `caffe` finds `CAFFÈ`. */
 private fun plain(t: String) = t.lowercase().map { ACCENTS[it] ?: it }.joinToString("")

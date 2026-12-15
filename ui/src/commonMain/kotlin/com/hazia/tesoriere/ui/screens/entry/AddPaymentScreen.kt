@@ -33,9 +33,12 @@ import com.hazia.tesoriere.ui.components.ButtonRow
 import com.hazia.tesoriere.ui.components.CategoryBar
 import com.hazia.tesoriere.ui.components.ConfirmDialog
 import com.hazia.tesoriere.ui.components.Field
+import com.hazia.tesoriere.ui.components.Labelled
 import com.hazia.tesoriere.ui.components.Line2
 import com.hazia.tesoriere.ui.components.PrimaryAction
 import com.hazia.tesoriere.ui.components.QuietButton
+import com.hazia.tesoriere.ui.components.SaveFailedLine
+import com.hazia.tesoriere.ui.components.SaveFailedRow
 import com.hazia.tesoriere.ui.components.SectionHead
 import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.components.ruleBelow
@@ -54,6 +57,7 @@ import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.text.MoneyText
+import com.hazia.tesoriere.ui.text.Named
 import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereType
@@ -95,11 +99,18 @@ fun AddPaymentScreen(
 ) {
     val s = LocalStrings.current
     val spent = spentWithThisPayment(d, entry, editing)
+    // a payment changed names the one recorded, whatever is typed over it (mockup `edit-payment`)
+    val old = editing?.let { id -> d.payments.firstOrNull { it.id == id } }
+    val title = if (editing == null) s.newPayment else s.editThePayment
+    val which: CharSequence? = old?.let { p ->
+        val day = DateText.dayMonth(p.date, lang).let { if (p.date.year == today.year) it else s.dayAndYear(it, p.date.year) }
+        p.payee?.takeIf { it.isNotBlank() }?.let { payee -> Named.of { s.dot(it(payee), day) } } ?: day
+    }
     SaveAsking(d, entry, editing, lang, on.save) { trySave ->
         val save: @Composable () -> Unit = { PrimaryAction(saveLabel(s, entry, lang), entry.canSave(d, editing), Modifier.testTag("save"), trySave) }
         if (phone) {
             PhoneFrame(
-                s.newPayment, s.loggedByHandInto(DateText.monthName(entry.date.month.ordinal + 1, lang)),
+                title, which ?: s.loggedByHandInto(DateText.monthName(entry.date.month.ordinal + 1, lang)),
                 HeaderAction(s.close, "close", on.close), emptyList(), null, {},
                 // the strip's text follows the text size, the strip growing upwards with it (SPEC R16 Text size)
                 { if (failed) SaveFailedLine(Modifier.weight(1f)) else if (spent != null) Txt(s.categoryWithPayment(spent.name, MoneyText.format(spent.spent, lang), MoneyText.format(spent.plan, lang)), TesoriereType.small, modifier = Modifier.weight(1f)) },
@@ -108,7 +119,7 @@ fun AddPaymentScreen(
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { EntryFields(d, entry, today, lang, on) }
             }
         } else {
-            PcFrame(s.newPayment, null, {
+            PcFrame(title, which, {
                 QuietButton(s.close, Modifier.testTag("close"), on.close)
                 if (!panelAction) save()
             }, place, on.nav.onPlace, on.nav.onSettings) {
@@ -124,20 +135,6 @@ fun AddPaymentScreen(
         }
     }
 }
-
-/**
- * A Save that was not stored, in the phone's strip (mockup `add-payment-save-failed`); a screen
- * reader says it as it appears, the tap on Save having changed nothing else on the screen.
- */
-@Composable
-internal fun SaveFailedLine(modifier: Modifier = Modifier) =
-    Txt(LocalStrings.current.saveFailed, TesoriereType.small,
-        modifier = modifier.testTag("save-failed").semantics { liveRegion = LiveRegionMode.Polite })
-
-/** The same, as a row at the top of the PC's form. */
-@Composable
-internal fun SaveFailedRow() =
-    SaveFailedLine(Modifier.fillMaxWidth().ruleBelow().padding(horizontal = 16.dp, vertical = 12.dp))
 
 /**
  * [content] with its Save: a payment whose source Goal holds less than it asks first, as a dialog
@@ -178,15 +175,6 @@ private fun EntryFields(d: ProfileData, entry: EntryDraft, today: LocalDate, lan
     }
     Labelled(s.from) { Field(sourceName(d, entry.source, s), Modifier.testTag("source")) { on.pick(Picker.SOURCE, null) } }
     ButtonRow(s.splitAcrossCategories, rule = false, onClick = on.split)
-}
-
-/** A field with its small label above it (the mockups' `row` holding a `small` and a `field`). */
-@Composable
-internal fun Labelled(label: String, field: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Txt(label, TesoriereType.small, LocalPalette.current.secondary)
-        field()
-    }
 }
 
 /** The PC's column beside the form: the category this month, spent with this payment against its plan, and the bar. */

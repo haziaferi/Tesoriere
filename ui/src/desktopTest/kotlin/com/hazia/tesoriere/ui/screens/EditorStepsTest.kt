@@ -1,0 +1,356 @@
+package com.hazia.tesoriere.ui.screens
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import com.hazia.tesoriere.cents
+import com.hazia.tesoriere.data.ProfileRepository
+import com.hazia.tesoriere.model.Cadence
+import com.hazia.tesoriere.model.ProfileData
+import com.hazia.tesoriere.payments.Part
+import com.hazia.tesoriere.ui.MOCKUP_BANDS
+import com.hazia.tesoriere.ui.TesoriereApp
+import com.hazia.tesoriere.ui.frame.LocalSystemBands
+import com.hazia.tesoriere.ui.frame.Place
+import com.hazia.tesoriere.ui.pcTest
+import com.hazia.tesoriere.ui.phoneTest
+import com.hazia.tesoriere.ui.state.AppModel
+import com.hazia.tesoriere.ui.state.Nav
+import com.hazia.tesoriere.ui.state.Screen
+import com.hazia.tesoriere.ui.state.TestPlatform
+import com.hazia.tesoriere.ui.state.freshStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.datetime.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** What the editors of Plan, Savings and a payment do in the app: save, ask before losing changes, move to the Trash (SPEC R16, R52, R55, R58–R66, R123). */
+@OptIn(ExperimentalTestApi::class)
+class EditorStepsTest {
+    private val d = MockupData.profile
+
+    @Volatile private var failing = false
+
+    private fun filled(p: ProfileData) = p.copy(
+        categories = d.categories.map { it.copy(profileId = p.profileId) }, payments = d.payments.map { it.copy(profileId = p.profileId) },
+        goals = d.goals.map { it.copy(profileId = p.profileId) }, recurringExpenses = d.recurringExpenses.map { it.copy(profileId = p.profileId) },
+        savings = p.savings.copy(amount = cents("4,820.00")),
+    )
+
+    private fun app(phone: Boolean, at: Place, block: suspend DesktopComposeUiTest.(AppModel, Nav, ProfileRepository) -> Unit) {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val run: suspend DesktopComposeUiTest.() -> Unit = {
+            val (repo, clock) = freshStore()
+            repo.createProfile("Main", "p-1")
+            repo.update("p-1") { filled(it) }
+            var n = 0
+            val model = AppModel(repo, clock, { if (failing) error("disk full") else "x-${++n}" }, TestPlatform("en"), scope)
+            val nav = Nav(Screen.AtPlace(at))
+            setContent { CompositionLocalProvider(LocalSystemBands provides MOCKUP_BANDS) { TesoriereApp(model, nav) } }
+            waitUntil(timeoutMillis = 5_000) { model.state.value.profile != null }
+            waitForIdle()
+            block(model, nav, repo)
+        }
+        try { if (phone) phoneTest(run) else pcTest(run) } finally { scope.cancel() }
+    }
+
+    private fun ComposeUiTest.shown(text: String) = onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+    private fun ComposeUiTest.tap(text: String) { onNodeWithText(text).performClick(); waitForIdle() }
+    private fun ComposeUiTest.row(text: String) { onNodeWithText(text).performScrollTo().performClick(); waitForIdle() }
+    private fun ComposeUiTest.tag(tag: String) { onNodeWithTag(tag).performClick(); waitForIdle() }
+    private fun ComposeUiTest.fill(tag: String, text: String) { onNodeWithTag(tag).performTextReplacement(text); waitForIdle() }
+    private fun ComposeUiTest.until(what: () -> Boolean) { waitUntil(timeoutMillis = 5_000, condition = what); waitForIdle() }
+    private val AppModel.data get() = state.value.profile!!
+    private val plan = Screen.AtPlace(Place.PLAN)
+
+    // SPEC:R16 SPEC:R59
+    @Test
+    fun `a category opened from Plan is renamed, its plan changed, and its icon and spending kept`() = app(true, Place.PLAN) { model, nav, _ ->
+        row("Groceries")
+        assertEquals(Screen.CategoryEditor("groceries"), nav.current)
+        assertTrue(shown("Spent in December: €212.40"))
+        fill("name", "Food")
+        fill("plan", "320")
+        tap("Save Food")
+        until { model.data.categories.any { it.name == "Food" } }
+        assertEquals(plan, nav.current)
+        assertEquals(cents("320.00"), model.data.categories.first { it.id == "groceries" }.planned)
+        assertEquals(d.categories.size, model.data.categories.size)
+    }
+
+    // SPEC:R16
+    @Test
+    fun `Save with nothing changed goes back, and Close asks only when something was changed`() = app(true, Place.PLAN) { model, nav, _ ->
+        row("Groceries")
+        tag("save")
+        until { nav.current == plan }
+        row("Groceries")
+        fill("plan", "300")
+        tag("close")
+        assertEquals(plan, nav.current, "300 typed over 300.00 is no change")
+        row("Groceries")
+        fill("name", "Food")
+        tag("close")
+        assertTrue(shown("Close without saving?"))
+        tap("Keep editing")
+        assertEquals(Screen.CategoryEditor("groceries"), nav.current)
+        assertTrue(shown("Save Food"), "what was typed is kept")
+        // the back gesture asks as Close does, and takes the question away when it is already asked
+        nav.systemBack(); waitForIdle()
+        assertTrue(shown("Close without saving?"))
+        nav.systemBack(); waitForIdle()
+        assertTrue(!shown("Close without saving?") && shown("Save Food"))
+        tag("close")
+        tap("Close and lose the changes")
+        assertEquals(plan, nav.current)
+        assertEquals("Groceries", model.data.categories.first { it.id == "groceries" }.name)
+    }
+
+    // SPEC:R16
+    @Test
+    fun `on the PC another row and the rail ask too, and go where they were tapped`() = app(false, Place.PLAN) { _, nav, _ ->
+        row("Groceries")
+        fill("name", "Food")
+        row("Transport")
+        assertTrue(shown("Close without saving?"))
+        assertEquals(Screen.CategoryEditor("groceries"), nav.current)
+        tap("Close and lose the changes")
+        assertEquals(listOf(plan, Screen.CategoryEditor("transport")), nav.stack.value)
+        fill("name", "Trains")
+        tap("Ledger")
+        assertTrue(shown("Close without saving?"))
+        tap("Close and lose the changes")
+        assertEquals(Screen.AtPlace(Place.LEDGER), nav.current)
+    }
+
+    // SPEC:R16
+    @Test
+    fun `on the PC a category's month asks before its Close drops the editor's changes`() = app(false, Place.THIS_MONTH) { _, nav, _ ->
+        row("Transport")
+        tag("edit")
+        assertEquals(Screen.CategoryEditor("transport"), nav.current)
+        fill("name", "Trains")
+        onAllNodes(hasTestTag("close"))[0].performClick()
+        waitForIdle()
+        assertTrue(shown("Close without saving?"))
+        tap("Close and lose the changes")
+        assertTrue(nav.stack.value.none { it is Screen.CategoryEditor })
+    }
+
+    // SPEC:R123
+    @Test
+    fun `a category nothing files under goes straight to the Trash, one in use asks for another first`() = app(true, Place.PLAN) { model, nav, repo ->
+        row("Gifts")
+        tag("trash")
+        until { model.data.categories.none { it.id == "gifts" } }
+        assertEquals(plan, nav.current)
+        row("Transport")
+        tag("trash")
+        assertEquals(Screen.ReplaceCategory("transport"), nav.current)
+        assertTrue(shown("Car insurance, €38.50 a month, goes into the category you pick from now on."))
+        onNodeWithTag("trash").assertIsNotEnabled()
+        tap("Household")
+        assertEquals(Screen.ReplaceCategory("transport"), nav.current, "a tap picks, the button moves")
+        tap("Move Transport to the Trash")
+        until { model.data.categories.none { it.id == "transport" } }
+        assertEquals(plan, nav.current)
+        assertEquals("household", model.data.recurringExpenses.first { it.id == "car" }.categoryId)
+        assertEquals(setOf("category" to "Gifts", "category" to "Transport"), repo.trash().map { it.kind to it.name }.toSet())
+    }
+
+    // SPEC:R52 SPEC:R55
+    @Test
+    fun `a goal's month is picked, and its saved money changed moves Savings`() = app(true, Place.PLAN) { model, nav, _ ->
+        row("Holiday")
+        tag("by")
+        assertTrue(nav.current is Screen.EditorStep)
+        row("June 2027")
+        assertEquals(Screen.GoalEditor("holiday"), nav.current)
+        fill("saved", "500")
+        tap("Save Holiday")
+        until { nav.current == plan }
+        val g = model.data.goals.first { it.id == "holiday" }
+        assertEquals(cents("500.00"), g.saved)
+        assertEquals("2027-06", g.targetDate.toString().take(7))
+        assertEquals(cents("4,720.00"), model.data.savings.amount)
+    }
+
+    // SPEC:R58
+    @Test
+    fun `a goal moved to the Trash returns its money, or takes it along, or stays`() = app(true, Place.PLAN) { model, nav, repo ->
+        row("Holiday")
+        tag("trash")
+        assertTrue(shown("Move Holiday to the Trash?"))
+        tap("Keep Holiday")
+        assertEquals(Screen.GoalEditor("holiday"), nav.current)
+        tag("trash")
+        tap("Move it, return €400.00")
+        until { model.data.goals.none { it.id == "holiday" } }
+        assertEquals(plan, nav.current)
+        assertEquals(cents("5,220.00"), model.data.savings.amount)
+        row("New laptop")
+        tag("trash")
+        tap("Move it with its €210.00")
+        until { model.data.goals.isEmpty() }
+        assertEquals(cents("5,220.00"), model.data.savings.amount)
+        assertEquals(2, repo.trash().count { it.kind == "goal" })
+    }
+
+    // SPEC:R58 SPEC:R141
+    @Test
+    fun `a move to the Trash that is not stored keeps the question and says so, and the next one lands`() = app(true, Place.PLAN) { model, nav, _ ->
+        row("Holiday")
+        tag("trash")
+        failing = true
+        tap("Move it, return €400.00")
+        until { onAllNodes(hasTestTag("save-failed")).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(shown("Move Holiday to the Trash?"))
+        assertEquals(cents("4,820.00"), model.data.savings.amount)
+        failing = false
+        tap("Move it, return €400.00")
+        until { model.data.goals.none { it.id == "holiday" } }
+        assertEquals(plan, nav.current)
+    }
+
+    // SPEC:R60 SPEC:R64 SPEC:R65 SPEC:R66
+    @Test
+    fun `an expense is added, its edit asks about the month already counted, and its removal offers what was set aside`() = app(true, Place.PLAN) { model, nav, _ ->
+        onAllNodes(hasText("Add"))[2].performScrollTo().performClick(); waitForIdle()
+        onNodeWithTag("save").assertIsNotEnabled()
+        fill("name", "Gym")
+        fill("amount", "30")
+        tag("every")
+        row("Every month, on the same date")
+        tag("due")
+        tag("day-20")
+        tag("category")
+        tap("Health")
+        assertEquals(Screen.RecurringEditor(null), nav.current)
+        tap("Save Gym")
+        until { model.data.recurringExpenses.any { it.name == "Gym" } }
+        assertEquals(plan, nav.current)
+        val gym = model.data.recurringExpenses.first { it.name == "Gym" }
+        assertEquals(listOf(Cadence.MONTHLY, LocalDate(2026, 12, 20), "health"), listOf(gym.cadence, gym.dueDate, gym.categoryId))
+        val before = model.data.savings.amount!!
+
+        row("Gym")
+        fill("amount", "40")
+        tap("Save Gym")
+        until { shown("Change December too?") }
+        assertTrue(shown("Gym takes €10.00 more from Savings, on 20 December."))
+        assertEquals(plan, nav.current)
+        tap("Take €10.00 from Savings")
+        until { model.data.savings.amount == before - cents("10.00") }
+        assertTrue(!shown("Change December too?"))
+
+        row("Gym")
+        tag("trash")
+        assertTrue(shown("€40.00 is set aside for 20 December. Returned to Savings, it counts as −€40.00 in Health for December."))
+        tap("Move it, return €40.00")
+        until { model.data.recurringExpenses.none { it.name == "Gym" } }
+        assertEquals(before + cents("30.00"), model.data.savings.amount)
+        assertEquals(plan, nav.current)
+    }
+
+    // SPEC:R65
+    @Test
+    fun `leaving the month as it is moves nothing`() = app(true, Place.PLAN) { model, _, _ ->
+        onAllNodes(hasText("Add"))[2].performScrollTo().performClick(); waitForIdle()
+        fill("name", "Gym"); fill("amount", "30")
+        tag("category"); tap("Health"); tap("Save Gym")
+        until { model.data.recurringExpenses.any { it.name == "Gym" } }
+        val before = model.data.savings.amount
+        row("Gym"); fill("amount", "25"); tap("Save Gym")
+        until { shown("Change December too?") }
+        assertTrue(shown("takes €5.00 less from Savings"))
+        tap("Leave December as it is")
+        assertEquals(before, model.data.savings.amount)
+        assertEquals(cents("25.00"), model.data.recurringExpenses.first { it.name == "Gym" }.amount)
+    }
+
+    // SPEC:R16 SPEC:R21 SPEC:R59
+    @Test
+    fun `New category from a payment's picker comes back to the payment with it picked`() {
+        for (phone in listOf(true, false)) app(phone, Place.THIS_MONTH) { model, nav, _ ->
+            tap("Add payment")
+            onNodeWithTag("amount").performClick()
+            onNodeWithTag("amount").performTextInput("12")
+            tag("category")
+            tap("New category")
+            assertEquals(Screen.CategoryEditor(null), nav.current)
+            fill("name", "Books")
+            tap("Save Books")
+            until { nav.current == Screen.AddPayment }
+            tag("save")
+            until { model.data.payments.any { it.total == cents("12.00") && it.date == MockupData.today } }
+            val books = model.data.categories.first { it.name == "Books" }
+            assertTrue(model.data.payments.any { it.parts == listOf(Part(books.id, cents("12.00"))) }, "phone $phone")
+        }
+    }
+
+    // SPEC:R16 SPEC:R59
+    @Test
+    fun `New category from an expense's picker comes back to the expense with it picked`() = app(true, Place.PLAN) { model, nav, _ ->
+        row("Phone")
+        tag("category")
+        tap("New category")
+        fill("name", "Bills")
+        tap("Save Bills")
+        until { nav.current == Screen.RecurringEditor("phone") }
+        tap("Save Phone")
+        until { nav.current == plan || shown("Change December too?") }
+        assertEquals(model.data.categories.first { it.name == "Bills" }.id, model.data.recurringExpenses.first { it.id == "phone" }.categoryId)
+    }
+
+    // SPEC:R49 SPEC:R52
+    @Test
+    fun `Change Savings names the correction, stores it, and asks before losing a figure typed`() {
+        for (phone in listOf(true, false)) app(phone, Place.THIS_MONTH) { model, nav, _ ->
+            tag("change-savings")
+            assertTrue(shown("Now €4,820.00"))
+            fill("amount", "5000")
+            assertTrue(shown("Adds a correction of +€180.00 to the ledger."))
+            if (phone) tag("close") else row("Transport")
+            assertTrue(shown("Close without saving?"))
+            tap("Keep editing")
+            tag("set-savings")
+            until { model.data.savings.amount == cents("5,000.00") }
+            assertEquals(Screen.AtPlace(Place.THIS_MONTH), nav.current)
+        }
+    }
+
+    // SPEC:R24
+    @Test
+    fun `Edit opens a payment filled in, and Save changes that payment and goes back to it`() = app(true, Place.LEDGER) { model, nav, _ ->
+        row("Trattoria Da Gino")
+        tag("edit")
+        assertEquals(Screen.AddPayment, nav.current)
+        assertTrue(shown("Edit the payment") && shown("Trattoria Da Gino · 10 December"))
+        tag("close")
+        assertEquals(Screen.PaymentDetail("gino"), nav.current, "nothing changed, nothing asked")
+        tag("edit")
+        fill("amount", "45")
+        tag("close")
+        assertTrue(shown("Close without saving?"))
+        tap("Keep editing")
+        tag("save")
+        until { nav.current == Screen.PaymentDetail("gino") }
+        assertEquals(cents("45.00"), model.data.payments.first { it.id == "gino" }.total)
+        assertEquals(d.payments.size, model.data.payments.size)
+        assertEquals(cents("4,817.00"), model.data.savings.amount)
+    }
+}

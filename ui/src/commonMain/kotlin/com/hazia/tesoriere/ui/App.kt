@@ -20,7 +20,9 @@ import com.hazia.tesoriere.payments.Spent
 import com.hazia.tesoriere.receipts.Receipts
 import com.hazia.tesoriere.ui.components.CategoryChoice
 import com.hazia.tesoriere.ui.frame.Place
+import com.hazia.tesoriere.ui.screens.NoticeAction
 import com.hazia.tesoriere.ui.screens.PlaceNav
+import com.hazia.tesoriere.ui.screens.StartNoticeScreen
 import com.hazia.tesoriere.ui.screens.entry.EntryActions
 import com.hazia.tesoriere.ui.screens.entry.EntryScreens
 import com.hazia.tesoriere.ui.screens.firstrun.FirstRunActions
@@ -62,10 +64,13 @@ import com.hazia.tesoriere.ui.screens.thismonth.thisMonthState
 import com.hazia.tesoriere.ui.state.AppModel
 import com.hazia.tesoriere.ui.state.AppUi
 import com.hazia.tesoriere.ui.state.CloseOutcome
+import com.hazia.tesoriere.ui.state.EditorAsk
 import com.hazia.tesoriere.ui.state.EntryFlow
 import com.hazia.tesoriere.ui.state.Nav
+import com.hazia.tesoriere.ui.state.SavingsForm
 import com.hazia.tesoriere.ui.state.Screen
 import com.hazia.tesoriere.ui.state.SettingsStepKind
+import com.hazia.tesoriere.ui.state.StartHost
 import com.hazia.tesoriere.ui.state.splitStart
 import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.theme.LocalPalette
@@ -84,12 +89,12 @@ val PHONE_MAX_WIDTH = 600.dp
 
 /**
  * The whole app (SPEC R16): the theme and words in force, then the screen on top of [nav]'s stack,
- * in the phone's layout or the PC's by the window's width. While the store is read, and when it
- * could not be opened, only the page shows: how the start-up notices read is the second set of
- * mockups' (phase 2 plan, Task 5). With no Profile the app is on first run (Task 13).
+ * in the phone's layout or the PC's by the window's width. The start-up notices come before it, one
+ * at a time (SPEC R144, R145), [host] doing what their buttons ask; while the store is read only the
+ * page shows. With no Profile the app is on first run.
  */
 @Composable
-fun TesoriereApp(model: AppModel, nav: Nav) {
+fun TesoriereApp(model: AppModel, nav: Nav, host: StartHost = StartHost.NONE) {
     val ui by model.state.collectAsState()
     val stack by nav.stack.collectAsState()
     // any way out of the import, the back gesture or a place on the rail included, lets the file go;
@@ -102,7 +107,7 @@ fun TesoriereApp(model: AppModel, nav: Nav) {
     val statementReading by model.statementReading.collectAsState()
     LaunchedEffect(stack, statementReading) { if (stack.none { it.isStatement() } && !statementReading) model.endStatement() }
     DisposableEffect(nav, model) {
-        val hook = { s: Screen -> receiptBack(model, s) }
+        val hook = { s: Screen -> formBack(model, nav, s) || receiptBack(model, s) }
         nav.onSystemBack = hook
         onDispose { if (nav.onSystemBack === hook) nav.onSystemBack = null }
     }
@@ -111,7 +116,15 @@ fun TesoriereApp(model: AppModel, nav: Nav) {
             BoxWithConstraints(Modifier.fillMaxSize().background(LocalPalette.current.page)) {
                 val phone = maxWidth < PHONE_MAX_WIDTH
                 val d = ui.profile
-                if (!ui.loading && ui.storeOpen) {
+                val notice = ui.notices.firstOrNull()
+                var trying by remember(model) { mutableStateOf(false) }
+                if (notice != null && (!ui.loading || !ui.storeOpen)) StartNoticeScreen(notice, phone, enabled = !trying) { action ->
+                    when (action) {
+                        NoticeAction.CONTINUE -> { host.answered(notice); model.dismiss(notice) }
+                        NoticeAction.RETRY -> { trying = true; host.retry { trying = false } }
+                        NoticeAction.CLOSE -> host.close()
+                    }
+                } else if (!ui.loading && ui.storeOpen) {
                     if (d != null) Screens(ui, d, stack, phone, model, nav, model.entry) else FirstRun(ui, stack.last(), phone, model, nav)
                 }
             }
@@ -211,13 +224,19 @@ private fun SciFinScreens(
     else SciFinImportScreen(sciFin, phone, ui.lang, import, behind = behind, panel = panel, panelAction = screen is Screen.SciFinNew, writing = adding, railPlaces = places != null)
 }
 
-/** A button whose screen, mocked in the second set, is built by Task 17b, or waits for phase 2b: it does nothing yet. */
-private val LATER: () -> Unit = {}
-
+/**
+ * The screens over the open Profile, from the top of [stack]. A form open anywhere in it is never
+ * left with changes without asking, whichever way out is taken: Close, the back gesture, the rail
+ * or a row beside it (mockup `edit-close`).
+ */
 @Composable
 private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boolean, model: AppModel, nav: Nav, entry: EntryFlow) {
     val screen = stack.last()
-    val places = PlaceNav(onPlace = nav::toPlace, onSettings = { nav.go(Screen.Settings) })
+    val steps = EditorSteps(ui, d, model, nav)
+    // a place leaves every screen open over it; Settings opens over them and loses nothing
+    val places = PlaceNav(onPlace = { p -> leave(model, nav, 0) { nav.toPlace(p) } }, onSettings = { nav.go(Screen.Settings) })
+    // closes what stands above the first [keep] screens, asking first when it holds changes, then goes on
+    val downTo = { keep: Int, then: () -> Unit -> leave(model, nav, keep) { while (nav.stack.value.size > keep) if (!nav.back()) break; then() } }
     val place = (stack.first() as? Screen.AtPlace)?.place ?: Place.THIS_MONTH
     val addPayment = { entry.start(ui.today); nav.go(Screen.AddPayment) }
     val reading by model.reading.collectAsState()
@@ -252,6 +271,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             model.trashPayment(id) { landed = true; if (nav.current == Screen.PaymentDetail(id)) nav.back() }
                 .invokeOnCompletion { if (!landed) trashFailed = id }
         },
+        edit = { id -> d.payments.firstOrNull { it.id == id }?.let { entry.edit(it, ui.lang); nav.go(Screen.AddPayment) } },
         failed = trashFailed,
     )
     val ledger = @Composable { open: String? ->
@@ -264,29 +284,89 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
                 search = { nav.search.value = ""; nav.picked.value = null; nav.go(Screen.LedgerSearch) }, payment = onPayment, nav = places))
     }
     // a payment opened from a list: its detail on the phone, the Ledger with it picked on the PC
-    val openPayment = { id: String -> if (phone) nav.go(Screen.PaymentDetail(id)) else { nav.toPlace(Place.LEDGER); nav.picked.value = id } }
+    val openPayment = { id: String -> if (phone) nav.go(Screen.PaymentDetail(id)) else leave(model, nav, 0) { nav.toPlace(Place.LEDGER); nav.picked.value = id } }
     val thisMonth = @Composable { panel: (@Composable () -> Unit)?, panelAction: Boolean ->
+        // This month's own rows stay in reach beside the Savings panel: they close it first
+        val away = { then: () -> Unit -> if (screen == Screen.SetSavings) downTo(1, then) else then() }
         ThisMonthScreen(
             thisMonthState(d, receiptsRow(d, ui.app, inbox), ui.today), phone, ui.lang,
             // Review opens the receipts waiting now, one at a time (SPEC R16 Receipt review)
-            ThisMonthActions(review = { if (model.startReview()) nav.go(Screen.ReceiptReview) }, import = { openStatementFrom(model, nav) }, add = addPayment, settings = { nav.go(Screen.Settings) }, category = { nav.go(Screen.CategoryDetail(it)) }, nav = places,
-                setSavings = { nav.go(Screen.SetSavings) }, entry = openPayment,
-                choose = model::chooseReceiptFolder, refused = { nav.go(Screen.ReceiptsRefused) }, busy = statementReading),
+            ThisMonthActions(review = { away { if (model.startReview()) nav.go(Screen.ReceiptReview) } }, import = { away { openStatementFrom(model, nav) } },
+                add = { away(addPayment) }, settings = { nav.go(Screen.Settings) }, category = { away { nav.go(Screen.CategoryDetail(it)) } }, nav = places,
+                setSavings = { if (screen != Screen.SetSavings) steps.savings() }, entry = openPayment,
+                choose = model::chooseReceiptFolder, refused = { away { nav.go(Screen.ReceiptsRefused) } }, busy = statementReading),
             panel, panelAction,
+        )
+    }
+    val plan = @Composable { panel: (@Composable () -> Unit)?, open: String? ->
+        PlanScreen(
+            planState(d, ui.today), ui.today, phone, ui.lang,
+            PlanActions(category = steps::category, goal = steps::goal, recurring = steps::recurring, addCategory = { steps.category(null) },
+                addGoal = { steps.goal(null) }, addRecurring = { steps.recurring(null) }, nav = places, startMonth = { nav.go(Screen.NewMonth) }),
+            panel, open,
+        )
+    }
+    val categoryDetail = @Composable { id: String, panel: (@Composable () -> Unit)? ->
+        val month = thisMonthState(d, receiptsRow(d, ui.app, inbox), ui.today)
+        val c = month.categories.firstOrNull { it.id == id }
+        if (c == null) LaunchedEffect(Unit) { nav.back() }
+        else CategoryDetail(c, categoryLines(d, c.id, month.month), month, ui.today, phone, ui.lang, onEntry = openPayment,
+            onCategory = { to -> downTo(stack.dropLastWhile { it.isEditor() }.size) { nav.panel(Screen.CategoryDetail(to)) } },
+            onClose = { downTo(stack.dropLastWhile { it.isEditor() }.size - 1) {} }, nav = places, onEdit = { steps.category(id) }, panel = panel)
+    }
+    // the payment's form and its pickers, with a category made from the picker beside the form on the PC
+    val entryScreens = @Composable { under: List<Screen>, over: (@Composable () -> Unit)? ->
+        // no payment open, as after the process was ended: back to the place, never a payment of nothing
+        if (!entry.started) LaunchedEffect(Unit) { nav.toPlace(place) } else EntryScreens(
+            d, under, entry, ui.today, place, phone, ui.lang,
+            EntryActions(
+                change = { entry.entry = it },
+                pick = { what, part -> downTo(under.size) { nav.panel(Screen.Pick(what, part)) } },
+                split = { downTo(under.size) { entry.entry = entry.entry.splitStart(); nav.go(Screen.Split(entry.editing)) } },
+                // the form is left once the payment is stored: a write that fails keeps it, what was typed,
+                // and a line saying so until the next Save (mockup add-payment-save-failed)
+                save = save@{ draft ->
+                    if (entry.saving) return@save
+                    entry.saving = true
+                    entry.saveFailed = false
+                    var landed = false
+                    val editing = entry.editing
+                    val stored = {
+                        landed = true
+                        if (model.editors.ask is EditorAsk.Unsaved) model.editors.ask = null
+                        // a payment changed goes back to where it was picked, a new one to the place
+                        if (nav.current.isEntry()) { if (editing == null) nav.toPlace(place) else while (nav.current.isEntry()) if (!nav.back()) break }
+                    }
+                    val job = editing?.let { model.editPayment(it, draft, stored) } ?: model.recordPayment(draft, stored)
+                    job.invokeOnCompletion { entry.saving = false; if (!landed) entry.saveFailed = true }
+                },
+                // a picker open beside the form closes with it
+                close = { downTo(under.indexOfLast { it == Screen.AddPayment || it is Screen.Split }) {} },
+                nav = places,
+            ),
+            back = { nav.back() }, newCategory = steps::categoryFromPicker, over = over,
         )
     }
     when (screen) {
         Screen.AtPlace(Place.THIS_MONTH) -> thisMonth(null, false)
         Screen.SetSavings -> {
-            val step = @Composable { SetSavingsStep(ui, phone, model, nav) }
+            val step = @Composable { SetSavingsStep(ui, d, phone, model, nav) }
             if (phone) step() else thisMonth(step, true)
         }
-        is Screen.CategoryDetail -> {
-            val month = thisMonthState(d, receiptsRow(d, ui.app, inbox), ui.today)
-            val c = month.categories.firstOrNull { it.id == screen.id }
-            if (c == null) LaunchedEffect(Unit) { nav.back() }
-            else CategoryDetail(c, categoryLines(d, c.id, month.month), month, ui.today, phone, ui.lang, onEntry = openPayment,
-                onCategory = { nav.panel(Screen.CategoryDetail(it)) }, onClose = { nav.back() }, nav = places)
+        is Screen.CategoryDetail -> categoryDetail(screen.id, null)
+        // an editor of Plan, or a step of one: beside the screen it was opened from on the PC
+        is Screen.CategoryEditor, is Screen.GoalEditor, is Screen.RecurringEditor, is Screen.EditorStep, is Screen.ReplaceCategory -> {
+            val panel = @Composable { steps.Panel(screen, phone) }
+            val under = stack.dropLastWhile { it.isEditor() }
+            val from = under.lastOrNull()
+            when {
+                phone -> panel()
+                from is Screen.CategoryDetail -> categoryDetail(from.id, panel)
+                from is Screen.Pick -> entryScreens(under, panel)
+                else -> plan(panel, stack.firstNotNullOfOrNull {
+                    when (it) { is Screen.CategoryEditor -> it.id; is Screen.GoalEditor -> it.id; is Screen.RecurringEditor -> it.id; else -> null }
+                })
+            }
         }
         is Screen.PaymentDetail -> {
             val p = d.payments.firstOrNull { it.id == screen.id }
@@ -340,17 +420,10 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
         }
         Screen.AtPlace(Place.LEDGER) -> ledger(null)
         Screen.AtPlace(Place.PLAN), Screen.NewMonth -> {
-            val plan = planState(d, ui.today)
-            PlanScreen(
-                plan, ui.today, phone, ui.lang,
-                // editing and adding categories, goals and recurring expenses wait for their editors
-                // (Task 17b): they open nothing yet
-                PlanActions(category = { LATER() }, goal = { LATER() }, recurring = { LATER() }, addCategory = LATER, addGoal = LATER,
-                    addRecurring = LATER, nav = places, startMonth = { nav.go(Screen.NewMonth) }),
-            )
+            plan(null, null)
             if (screen == Screen.NewMonth) {
                 // started meanwhile, as by the app coming back to the front: nothing left to ask
-                val ym = plan.nextMonth
+                val ym = planState(d, ui.today).nextMonth
                 if (ym == null) LaunchedEffect(Unit) { nav.back() }
                 else NewMonthDialog(newMonthState(d, ym), ui.lang, onStart = { nav.back(); model.startMonth() }, onNotYet = { nav.back() })
             }
@@ -375,49 +448,26 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
         }
         // the import from Settings' data rows (SPEC R19): Import adds the file's Profiles and comes back to Settings
         Screen.SciFinImport, is Screen.SciFinPick, is Screen.SciFinNew -> SciFinScreens(ui, screen, phone, model, nav, places, behind = { settings(null) }, imported = {})
-        // no payment open, as after the process was ended: back to the place, never a payment of nothing
-        Screen.AddPayment, is Screen.Split, is Screen.Pick -> if (!entry.started) LaunchedEffect(Unit) { nav.toPlace(place) } else EntryScreens(
-            d, stack, entry, ui.today, place, phone, ui.lang,
-            EntryActions(
-                change = { entry.entry = it },
-                pick = { what, part -> nav.panel(Screen.Pick(what, part)) },
-                split = { entry.entry = entry.entry.splitStart(); nav.go(Screen.Split(entry.editing)) },
-                // the form is left once the payment is stored: a write that fails keeps it, what was typed,
-                // and a line saying so until the next Save (mockup add-payment-save-failed)
-                save = save@{ draft ->
-                    if (entry.saving) return@save
-                    entry.saving = true
-                    entry.saveFailed = false
-                    var landed = false
-                    val stored = {
-                        landed = true
-                        if (nav.current.let { it == Screen.AddPayment || it is Screen.Split || it is Screen.Pick }) nav.toPlace(place)
-                    }
-                    val job = entry.editing?.let { model.editPayment(it, draft, stored) } ?: model.recordPayment(draft, stored)
-                    job.invokeOnCompletion { entry.saving = false; if (!landed) entry.saveFailed = true }
-                },
-                close = { nav.back() },
-                nav = places,
-            ),
-            back = { nav.back() },
-        )
+        Screen.AddPayment, is Screen.Split, is Screen.Pick -> entryScreens(stack, null)
         else -> Unit
     }
+    steps.Ask()
 }
 
-/** Savings' first figure: the form is left once it is stored; a write that fails keeps what was typed and says so. */
+/** Add payment, the split editor and their pickers. */
+private fun Screen.isEntry() = this == Screen.AddPayment || this is Screen.Split || this is Screen.Pick
+
+/** Savings' first figure, or a change of it: the form is left once it is stored; a write that fails keeps what was typed and says so. */
 @Composable
-private fun SetSavingsStep(ui: AppUi, phone: Boolean, model: AppModel, nav: Nav) {
-    var text by rememberSaveable { mutableStateOf("") }
-    var saving by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    SetSavings(text, { text = it }, phone, ui.lang, saving = saving, failed = failed, onClose = { nav.back() }, onSet = { amount ->
-        saving = true
-        failed = false
-        var landed = false
-        model.setSavings(amount) { landed = true; if (nav.current == Screen.SetSavings) nav.back() }
-            .invokeOnCompletion { saving = false; if (!landed) failed = true }
-    })
+private fun SetSavingsStep(ui: AppUi, d: ProfileData, phone: Boolean, model: AppModel, nav: Nav) {
+    val flow = model.editors.savings
+    SetSavings(flow.form.text, { flow.form = SavingsForm(it) }, phone, ui.lang, saving = flow.saving, failed = flow.failed, now = d.savings.amount,
+        onClose = { close(model, nav) }, onSet = { amount ->
+            model.save(flow, {
+                if (model.editors.ask is EditorAsk.Unsaved) model.editors.ask = null
+                if (nav.current == Screen.SetSavings) nav.back()
+            }) { model.setSavings(amount, it) }
+        })
 }
 
 /** The step one of Settings' rows opened (SPEC R16, R34): a pick is kept at once and goes one screen back. */
