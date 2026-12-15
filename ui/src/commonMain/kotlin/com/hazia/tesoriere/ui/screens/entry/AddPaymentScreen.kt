@@ -53,6 +53,8 @@ import com.hazia.tesoriere.ui.state.EntryDraft
 import com.hazia.tesoriere.ui.state.GoalShort
 import com.hazia.tesoriere.ui.state.Picker
 import com.hazia.tesoriere.ui.state.goalShort
+import com.hazia.tesoriere.ui.state.SourceGone
+import com.hazia.tesoriere.ui.state.sourceGone
 import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.LocalStrings
@@ -136,21 +138,37 @@ fun AddPaymentScreen(
     }
 }
 
+/** What changing or removing a payment whose Goal or Account was deleted moves instead (SPEC R54). */
+internal fun sourceGoneBody(gone: SourceGone, s: Strings, lang: Lang): String =
+    if (gone.goal) s.savingsInstead(MoneyText.format(kotlin.math.abs(gone.toSavings), lang), gone.toSavings > 0) else s.accountGoneBody
+
 /**
  * [content] with its Save: a payment whose source Goal holds less than it asks first, as a dialog
- * over the screen, and saves on Take from Savings (SPEC R54, mockup `goal-short`).
+ * over the screen, and saves on Take from Savings (SPEC R54, mockup `goal-short`); so does a change
+ * to one whose Goal or Account was deleted since (mockup `edit-payment-goal-gone`).
  */
 @Composable
 internal fun SaveAsking(d: ProfileData, entry: EntryDraft, editing: String?, lang: Lang, save: (PaymentDraft) -> Unit, content: @Composable (trySave: () -> Unit) -> Unit) {
     val s = LocalStrings.current
     var asking by remember { mutableStateOf<Pair<PaymentDraft, GoalShort>?>(null) }
+    var gone by remember { mutableStateOf<Pair<PaymentDraft, SourceGone>?>(null) }
     Box(Modifier.fillMaxSize()) {
         content {
             val draft = entry.toPaymentDraft()
             if (draft != null) {
                 val short = goalShort(d, draft, editing)
-                if (short == null) save(draft) else asking = draft to short
+                val lost = editing?.let { sourceGone(d, it, draft) }
+                if (lost != null) gone = draft to lost else if (short == null) save(draft) else asking = draft to short
             }
+        }
+        gone?.let { (draft, lost) ->
+            ConfirmDialog(if (lost.goal) s.goalGone else s.accountGone, sourceGoneBody(lost, s, lang), saveLabel(s, entry, lang), s.changeThePayment,
+                onStay = {
+                    gone = null
+                    // moved to a Goal that is short of it: that is asked too
+                    val short = goalShort(d, draft, editing)
+                    if (short == null) save(draft) else asking = draft to short
+                }, onLeave = { gone = null })
         }
         asking?.let { (draft, short) ->
             val rest = MoneyText.format(short.fromSavings, lang)

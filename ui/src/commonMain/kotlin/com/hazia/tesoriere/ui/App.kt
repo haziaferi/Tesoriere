@@ -71,7 +71,10 @@ import com.hazia.tesoriere.ui.state.SavingsForm
 import com.hazia.tesoriere.ui.state.Screen
 import com.hazia.tesoriere.ui.state.SettingsStepKind
 import com.hazia.tesoriere.ui.state.StartHost
+import com.hazia.tesoriere.ui.state.sourceGone
 import com.hazia.tesoriere.ui.state.splitStart
+import com.hazia.tesoriere.ui.state.StartNotice
+import com.hazia.tesoriere.data.StoreProblem
 import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereTheme
@@ -125,7 +128,9 @@ fun TesoriereApp(model: AppModel, nav: Nav, host: StartHost = StartHost.NONE) {
                         NoticeAction.CLOSE -> host.close()
                     }
                 } else if (!ui.loading && ui.storeOpen) {
-                    if (d != null) Screens(ui, d, stack, phone, model, nav, model.entry) else FirstRun(ui, stack.last(), phone, model, nav)
+                    // a store not read is no first run: there may be a Profile in it
+                    if (ui.unread) StartNoticeScreen(StartNotice.NotOpened(StoreProblem.OPEN_FAILED), phone, enabled = !trying) { trying = true; model.openAgain { trying = false } }
+                    else if (d != null) Screens(ui, d, stack, phone, model, nav, model.entry) else FirstRun(ui, stack.last(), phone, model, nav)
                 }
             }
         }
@@ -153,9 +158,9 @@ private fun FirstRun(ui: AppUi, screen: Screen, phone: Boolean, model: AppModel,
     val picker = @Composable {
         LanguagePicker(choice, ui.deviceLang, phone, onPick = { model.setLanguage(it); nav.back() }, onClose = { nav.back() })
     }
-    val first = @Composable { FirstRunScreen(ui.lang, choice, actions, phone, enabled = open) }
+    val first = @Composable { FirstRunScreen(ui.lang, choice, actions, phone, enabled = open, failed = model.startFailed) }
     when (screen) {
-        Screen.FirstRunLanguage -> if (phone) picker() else FirstRunScreen(ui.lang, choice, actions, phone, panel = picker, enabled = open)
+        Screen.FirstRunLanguage -> if (phone) picker() else FirstRunScreen(ui.lang, choice, actions, phone, panel = picker, enabled = open, failed = model.startFailed)
         // on first run the rail has nowhere to go: the review's rail shows the monogram only
         Screen.SciFinImport, is Screen.SciFinPick, is Screen.SciFinNew ->
             SciFinScreens(ui, screen, phone, model, nav, null, behind = first, imported = { nav.toPlace(Place.THIS_MONTH) })
@@ -258,19 +263,29 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
                 folder = model::chooseReceiptFolder, links = step(SettingsStepKind.LINKS),
                 link = { nav.settingsStep(Screen.SettingsStep(SettingsStepKind.LINK, it)) },
                 data = { if (it == DataRow.SCIFIN) openSciFinFrom(model, nav) }, nav = places),
-            panel,
+            panel, failed = model.settingFailed,
         )
     }
+    // what Settings says of a change not stored goes as it is left
+    val inSettings = stack.any { it == Screen.Settings }
+    LaunchedEffect(inSettings) { model.settingFailed = false }
     // a payment whose move to the Trash could not be written: its detail says so until the next try
     var trashFailed by remember { mutableStateOf<String?>(null) }
+    var trashing by remember { mutableStateOf(false) }
+    val trashPayment = trash@{ id: String ->
+        if (trashing) return@trash
+        trashing = true
+        trashFailed = null
+        // on the PC it stays the one picked once gone, so a second click finds no other payment under it
+        if (!phone) nav.picked.value = id
+        var landed = false
+        model.trashPayment(id) { landed = true; if (nav.current == Screen.PaymentDetail(id)) nav.back() }
+            .invokeOnCompletion { trashing = false; if (!landed) trashFailed = id }
+        Unit
+    }
     val onPayment = PaymentActions(
         split = { id -> d.payments.firstOrNull { it.id == id }?.let { entry.split(it, ui.lang); nav.go(Screen.Split(id)) } },
-        trash = { id ->
-            trashFailed = null
-            var landed = false
-            model.trashPayment(id) { landed = true; if (nav.current == Screen.PaymentDetail(id)) nav.back() }
-                .invokeOnCompletion { if (!landed) trashFailed = id }
-        },
+        trash = { id -> if (sourceGone(d, id, null) == null) trashPayment(id) else model.editors.ask = EditorAsk.TrashPayment(id) },
         edit = { id -> d.payments.firstOrNull { it.id == id }?.let { entry.edit(it, ui.lang); nav.go(Screen.AddPayment) } },
         failed = trashFailed,
     )
@@ -278,7 +293,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
         val lines = ledgerLines(d, ui.today.ymKey())
         val picked by nav.picked.collectAsState()
         // on the PC the newest payment shows until another entry is picked
-        val selected = open ?: picked?.takeIf { id -> d.payments.any { it.id == id } } ?: lines.firstOrNull { it.isPayment }?.id
+        val selected = open ?: picked ?: lines.firstOrNull { it.isPayment }?.id
         LedgerScreen(d, lines, selected, ui.today, phone, ui.lang,
             LedgerActions(add = addPayment, open = { if (phone) nav.go(Screen.PaymentDetail(it)) else { if (open != null) nav.back(); nav.picked.value = it } },
                 search = { nav.search.value = ""; nav.picked.value = null; nav.go(Screen.LedgerSearch) }, payment = onPayment, nav = places))
@@ -378,7 +393,8 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             val query by nav.search.collectAsState()
             val picked by nav.picked.collectAsState()
             val found = remember(d, query, ui.lang) { ledgerSearch(d, query, ui.strings) }
-            val selected = picked?.takeIf { id -> found.any { it.id == id } } ?: found.firstOrNull { it.isPayment }?.id
+            // the one picked, the first found when it is not among them, and none when it has just gone to the Trash
+            val selected = picked?.takeIf { id -> found.any { it.id == id } || d.payments.none { it.id == id } } ?: found.firstOrNull { it.isPayment }?.id
             LedgerSearch(d, query, { nav.search.value = it }, found, selected, ui.today, phone, ui.lang,
                 onOpen = { if (phone) nav.go(Screen.PaymentDetail(it)) else nav.picked.value = it }, payment = onPayment, onClose = { nav.back() }, nav = places)
         }
@@ -425,7 +441,17 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
                 // started meanwhile, as by the app coming back to the front: nothing left to ask
                 val ym = planState(d, ui.today).nextMonth
                 if (ym == null) LaunchedEffect(Unit) { nav.back() }
-                else NewMonthDialog(newMonthState(d, ym), ui.lang, onStart = { nav.back(); model.startMonth() }, onNotYet = { nav.back() })
+                else {
+                    var starting by remember { mutableStateOf(false) }
+                    var failed by remember { mutableStateOf(false) }
+                    // left once the month is stored: there is then no month to start
+                    NewMonthDialog(newMonthState(d, ym), ui.lang, onStart = {
+                        starting = true
+                        failed = false
+                        var landed = false
+                        model.startMonth { landed = true }.invokeOnCompletion { starting = false; failed = !landed }
+                    }, onNotYet = { nav.back() }, enabled = !starting, failed = failed)
+                }
             }
         }
         Screen.AtPlace(Place.REPORTS), Screen.ReportsMonth -> {
@@ -451,7 +477,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
         Screen.AddPayment, is Screen.Split, is Screen.Pick -> entryScreens(stack, null)
         else -> Unit
     }
-    steps.Ask()
+    steps.Ask(trashPayment)
 }
 
 /** Add payment, the split editor and their pickers. */
@@ -483,7 +509,7 @@ private fun SettingsStep(ui: AppUi, d: ProfileData, step: Screen.SettingsStep, l
             if (link == null) { LaunchedEffect(Unit) { close() }; return }
             val ym = ui.today.ymKey()
             val choices = d.categories.map { CategoryChoice(it.id, it.name, Spent.of(d, it.id, ym), it.planned) }
-            LinkPicker(link, choices, phone, ui.lang, { id -> model.update { Receipts.changeLink(it, link.chatelaineId, id) }; close() }, close)
+            LinkPicker(link, choices, phone, ui.lang, { id -> model.changeLink(link.chatelaineId, id); close() }, close)
         }
     }
 }

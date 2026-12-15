@@ -7,9 +7,8 @@ import com.hazia.tesoriere.engine.CategoryEditing
 import com.hazia.tesoriere.engine.GoalDraft
 import com.hazia.tesoriere.engine.Goals
 import com.hazia.tesoriere.engine.Recurring
-import com.hazia.tesoriere.engine.dateWithDay
 import com.hazia.tesoriere.engine.firstOfMonth
-import com.hazia.tesoriere.engine.firstOfNextMonth
+import com.hazia.tesoriere.engine.firstWithDay
 import com.hazia.tesoriere.engine.plusMonthsClamped
 import com.hazia.tesoriere.model.Cadence
 import com.hazia.tesoriere.model.Category
@@ -22,7 +21,6 @@ import com.hazia.tesoriere.model.ceilDiv
 import com.hazia.tesoriere.statements.StatementImport
 import com.hazia.tesoriere.ui.text.Lang
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.number
 
 /** What a form holds. [key] is what it would store: two forms with the same key differ only in how a figure was typed. */
 interface Form {
@@ -189,7 +187,7 @@ data class RecurringForm(
         if (choice != CadenceChoice.TWO_DAYS) return set.copy(firstDueDate = due, dueDate = due)
         // one not begun yet stays in its first month or later
         val from = maxOf(today, stored?.firstDueDate?.takeIf { it > today }?.firstOfMonth() ?: today)
-        val (a, b) = listOf(nextWithDay(from, days.first), nextWithDay(from, days.second)).sorted()
+        val (a, b) = listOf(firstWithDay(from, days.first), firstWithDay(from, days.second)).sorted()
         // one already due twice a month keeps its first day where it can, as an edit of one day alone does (SPEC R65)
         return if (stored?.cadence == Cadence.SEMIMONTHLY) Recurring.withSemimonthlyFields(set, a, b) else set.copy(firstDueDate = a, dueDate = a, dueDate2 = b)
     }
@@ -197,7 +195,11 @@ data class RecurringForm(
     /** [expense] with its schedule worked out as the engine will on Save, for the note under the form. */
     fun preview(profileId: String, today: LocalDate): RecurringExpense {
         val e = expense(profileId, today)
-        val planned = if (scheduleKept) e else Recurring.derivePlan(e, today)
+        val planned = when {
+            scheduleKept -> e
+            stored != null -> Recurring.replanned(stored, e, today)
+            else -> Recurring.derivePlan(e, today)
+        }
         val sameShare = scheduleKept && stored?.amount == e.amount
         return planned.copy(apportionedShare = if (sameShare) stored.apportionedShare else Recurring.apportionedShareFor(planned, today))
     }
@@ -216,19 +218,6 @@ fun storedDays(e: RecurringExpense): Pair<Int, Int> {
     return a to b
 }
 
-/**
- * The first date on or after [from] that is day [day] itself: the chain reads its day from the date
- * stored, so a 31 taken from a short month would stay a 28 or a 30 for good.
- */
-private fun nextWithDay(from: LocalDate, day: Int): LocalDate {
-    var month = from.firstOfMonth()
-    while (true) {
-        val d = dateWithDay(month.year, month.month.number, day)
-        if (d.day == day && d >= from) return d
-        month = month.firstOfNextMonth()
-    }
-}
-
 /** Savings' figure as typed (SPEC R49, R52; mockups `set-savings`, `change-savings`). */
 data class SavingsForm(val text: String = "") : Form {
     val amount: Money? get() = StatementImport.amount(text)
@@ -243,8 +232,11 @@ sealed interface EditorAsk {
     /** Goal [id] holds money: return it, or leave it with the goal (SPEC R58, mockup `trash-goal`). */
     data class TrashGoal(val id: String) : EditorAsk
 
-    /** Expense [id] has money set aside for a date not passed yet (SPEC R66, mockup `trash-recurring`). */
+    /** Expense [id] has money set aside for a date not passed yet, or takes a Loan or card along (SPEC R66, mockups `trash-recurring*`). */
     data class TrashRecurring(val id: String) : EditorAsk
+
+    /** Payment [id] goes to the Trash after its Goal or Account was deleted (SPEC R54, mockup `trash-payment-goal-gone`). */
+    data class TrashPayment(val id: String) : EditorAsk
 
     /** The month was counted before the edit: take or return the difference, or leave it (SPEC R65, mockup `month-difference`). */
     data class MonthDifference(val change: Recurring.Reconcile) : EditorAsk

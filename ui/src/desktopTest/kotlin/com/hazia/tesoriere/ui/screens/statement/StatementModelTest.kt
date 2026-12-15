@@ -500,4 +500,25 @@ class StatementModelTest {
             pool.shutdownNow()
         }
     }
+
+    // SPEC:R141
+    @Test
+    fun `a Record that is not stored says so, and the next one records`() {
+        var failing = false
+        withModel(failing = { failing }) { model, repo ->
+            val m = model.read()
+            m.only("ATM")
+            m.file(m.key("ATM"), "transport")
+            failing = true
+            m.confirm()
+            model.awaitWrites()
+            assertTrue(m.view()!!.failed)
+            assertFalse(m.done)
+            failing = false
+            m.confirm()
+            model.awaitWrites()
+            assertFalse(m.failed)
+            assertEquals(1, repo.load("p-1")!!.payments.size)
+        }
+    }
 }

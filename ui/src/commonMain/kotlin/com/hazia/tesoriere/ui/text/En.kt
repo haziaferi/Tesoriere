@@ -468,6 +468,14 @@ object En : Strings {
     override fun moveAndReturn(amount: String) = "Move it, return $amount"
     override fun moveWithIts(amount: String) = "Move it with its $amount"
     override fun keepItem(name: String) = "Keep $name"
+    override fun linkedTrash(name: String, owed: String?, loan: Boolean, alone: Boolean) =
+        "The ${if (loan) "loan" else "card"} $name${owed?.let { ", with $it still owed," } ?: ""} goes to the Trash with it." +
+            if (alone) " The Trash keeps both for 30 days." else ""
+    override val goalGone = "The goal it came from was deleted"
+    override val accountGone = "The account it was charged to was deleted"
+    override fun savingsInstead(amount: String, back: Boolean) = if (back) "$amount goes back to Savings instead." else "$amount comes out of Savings instead."
+    override val accountGoneBody = "It is no longer in the app, so its balance does not change."
+    override val keepThePayment = "Keep the payment"
     override fun recurringTrashBody(amount: String, day: String, negative: String, category: String, month: String) =
         "$amount is set aside for $day. Returned to Savings, it counts as $negative in $category for $month. Otherwise it stays counted as spent. The Trash keeps the expense for 30 days."
     override fun moveLeaveSpent(amount: String) = "Move it, leave $amount as spent"

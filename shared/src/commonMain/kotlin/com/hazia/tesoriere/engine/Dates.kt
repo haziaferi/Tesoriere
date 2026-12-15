@@ -44,6 +44,19 @@ fun dateWithDay(year: Int, month: Int, day: Int): LocalDate =
     LocalDate(year, month, minOf(day, lastDayOfMonth(year, month)))
 
 /**
+ * The first date on or after [from] that is day [day] itself: a chain reads its day from the date
+ * stored, so a 31 taken from a short month would stay a 28 or a 30 for good.
+ */
+fun firstWithDay(from: LocalDate, day: Int): LocalDate {
+    var month = from.firstOfMonth()
+    while (true) {
+        val d = dateWithDay(month.year, month.month.number, day)
+        if (d.day == day && d >= from) return d
+        month = month.firstOfNextMonth()
+    }
+}
+
+/**
  * Month arithmetic that clamps rather than overflows: 31 January plus one month is 28 or 29
  * February, not 2 or 3 March. [anchorDay] lets a clamped date return to its own day the month
  * after, so a short month never becomes the new anchor.

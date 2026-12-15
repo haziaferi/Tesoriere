@@ -21,6 +21,7 @@ import com.hazia.tesoriere.model.Accent
 import com.hazia.tesoriere.model.LanguageChoice
 import com.hazia.tesoriere.model.ThemeChoice
 import com.hazia.tesoriere.receipts.PickupMode
+import com.hazia.tesoriere.ui.components.SaveFailedRow
 import com.hazia.tesoriere.ui.components.SectionHead
 import com.hazia.tesoriere.ui.components.Seg
 import com.hazia.tesoriere.ui.components.SettingRow
@@ -60,29 +61,30 @@ data class SettingsActions(
  * the PC the category links stand in their own column, and a step opens as [panel] in its place.
  */
 @Composable
-fun SettingsScreen(s: SettingsState, phone: Boolean, lang: Lang, on: SettingsActions, panel: (@Composable () -> Unit)? = null) {
+fun SettingsScreen(s: SettingsState, phone: Boolean, lang: Lang, on: SettingsActions, panel: (@Composable () -> Unit)? = null, failed: Boolean = false) {
     val w = LocalStrings.current
     if (phone) {
         PhoneFrame(w.settings, null, null, emptyList(), null, on.nav.onPlace, {}, null) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { Rows(s, lang, on, linksOpen = false) }
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { if (failed) SaveFailedRow(); Rows(s, lang, on, linksOpen = false) }
         }
     } else {
         PcFrame(w.settings, null, {}, null, on.nav.onPlace, on.nav.onSettings) {
             val surface = LocalPalette.current.surface
             PcCols {
                 if (panel != null) {
-                    Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) { Rows(s, lang, on, linksOpen = false) }
+                    Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) { if (failed) SaveFailedRow(); Rows(s, lang, on, linksOpen = false) }
                     panel()
                     return@PcCols
                 }
                 // with no receipts section, no links column: one column at most 560 dp wide (mockup `settings-other-profile`)
                 if (!s.receipts) {
                     Column(Modifier.widthIn(max = 560.dp).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) {
+                        if (failed) SaveFailedRow()
                         Rows(s, lang, on, linksOpen = false)
                     }
                     return@PcCols
                 }
-                Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) { Rows(s, lang, on, linksOpen = true) }
+                Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) { if (failed) SaveFailedRow(); Rows(s, lang, on, linksOpen = true) }
                 Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) {
                     SectionHead(w.categoryLinksHeader)
                     s.links.forEach { LinkRow(it, on.link) }

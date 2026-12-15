@@ -491,6 +491,14 @@ object It : Strings {
     override fun moveAndReturn(amount: String) = "Sposta e riporta $amount"
     override fun moveWithIts(amount: String) = "Sposta con i suoi $amount"
     override fun keepItem(name: String) = "Tieni $name"
+    override fun linkedTrash(name: String, owed: String?, loan: Boolean, alone: Boolean) =
+        "Con la spesa va nel Cestino anche ${if (loan) "il prestito" else "la carta"} $name${owed?.let { ", con $it ancora da pagare" } ?: ""}." +
+            if (alone) " Il Cestino tiene tutto per 30 giorni." else ""
+    override val goalGone = "L’obiettivo da cui veniva è stato eliminato"
+    override val accountGone = "Il conto a cui era addebitato è stato eliminato"
+    override fun savingsInstead(amount: String, back: Boolean) = if (back) "$amount tornano invece nei Risparmi." else "$amount escono invece dai Risparmi."
+    override val accountGoneBody = "Non è più nell’app, quindi il suo saldo non cambia."
+    override val keepThePayment = "Tieni il pagamento"
     override fun recurringTrashBody(amount: String, day: String, negative: String, category: String, month: String) =
         "Per ${il(day)} sono stati messi da parte $amount. Se li riporti nei Risparmi, contano come $negative in $category ${a(month)}. " +
             "Altrimenti restano contati come spesi. Il Cestino tiene la spesa per 30 giorni."

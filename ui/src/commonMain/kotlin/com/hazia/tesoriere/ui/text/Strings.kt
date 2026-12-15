@@ -485,6 +485,18 @@ interface Strings {
     fun moveAndReturn(amount: String): String
     fun moveWithIts(amount: String): String
     fun keepItem(name: String): String
+
+    /** The Loan ([loan]) or card an expense pays, going to the Trash with it, with what is [owed] if anything; [alone] when nothing else is said of the Trash (SPEC R66). */
+    fun linkedTrash(name: String, owed: String?, loan: Boolean, alone: Boolean): String
+
+    /** A payment's Goal, or its Account, deleted since (SPEC R54). */
+    val goalGone: String
+    val accountGone: String
+
+    /** The money a change of that payment moves in Savings in the Goal's place: [back] into it, or out of it. */
+    fun savingsInstead(amount: String, back: Boolean): String
+    val accountGoneBody: String
+    val keepThePayment: String
     /** [amount] swept for [day]; returned it counts as [negative] in [category] for [month] (SPEC R66). */
     fun recurringTrashBody(amount: String, day: String, negative: String, category: String, month: String): String
     fun moveLeaveSpent(amount: String): String

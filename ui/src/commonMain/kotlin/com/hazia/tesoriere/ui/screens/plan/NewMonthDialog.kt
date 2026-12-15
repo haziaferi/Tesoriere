@@ -22,13 +22,13 @@ fun newMonthState(d: ProfileData, ym: String): NewMonthState {
 
 /** Start month asks first (SPEC R70, mockup `new-month`): a dialog over Plan; Not yet changes nothing. */
 @Composable
-fun NewMonthDialog(s: NewMonthState, lang: Lang, onStart: () -> Unit, onNotYet: () -> Unit) {
+fun NewMonthDialog(s: NewMonthState, lang: Lang, onStart: () -> Unit, onNotYet: () -> Unit, enabled: Boolean = true, failed: Boolean = false) {
     val w = LocalStrings.current
     val name = { d: LocalDate -> DateText.monthName(d.month.ordinal + 1, lang) }
     val month = name(s.first)
     ConfirmDialog(
         w.startMonthAsk(month),
         w.newMonthBody(name(s.first.plusMonthsClamped(-1, 1)), month, MoneyText.format(0, lang), s.due.map { (n, a) -> "$n, ${MoneyText.format(a, lang)}" }),
-        w.startMonth(month), w.notYet, onStart, onNotYet,
+        w.startMonth(month), w.notYet, onStart, onNotYet, enabled = enabled, failed = failed,
     )
 }

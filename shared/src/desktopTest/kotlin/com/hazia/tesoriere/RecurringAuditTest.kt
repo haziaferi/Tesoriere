@@ -212,4 +212,24 @@ class RecurringAuditTest {
         assertEquals(AccountType.CREDIT to cents("4,100.00"), d.accounts.single().let { it.type to it.balance })
         assertEquals(cents("5,000.00"), d.savingsAmount)
     }
+
+    // SPEC:R65
+    @Test fun `R65 a twice-a-month expense with either day moved after this month's sweep keeps the other day and offers nothing back`() {
+        val today = LocalDate(2026, 12, 10)
+        val entered = recurring("s", "300.00", Cadence.SEMIMONTHLY, LocalDate(2026, 1, 1), dueDate2 = LocalDate(2026, 1, 15))
+        val e = Recurring.derivePlan(entered, today).copy(lastSweptMonth = "2026-12")
+        assertEquals(listOf(LocalDate(2026, 12, 1), LocalDate(2026, 12, 15)), Recurring.occurrenceDatesInMonth(e, 2026, 12))
+        // the 15th to the 20th
+        val (a, none) = Recurring.edit(world(e), e.copy(dueDate = LocalDate(2027, 1, 1), dueDate2 = LocalDate(2026, 12, 20)), today)
+        assertNull(none)
+        assertEquals(listOf(LocalDate(2026, 12, 1), LocalDate(2026, 12, 20)), Recurring.occurrenceDatesInMonth(a.recurringExpenses.single(), 2026, 12))
+    }
+
+    // SPEC:R65 SPEC:R70
+    @Test fun `R65 an edit keeps the month swept and the end of a term written since the form was opened`() {
+        val stored = monthly("gym", "40.00", 15, due = LocalDate(2026, 12, 15), swept = "2026-12").copy(finishedAt = LocalDate(2026, 12, 1))
+        val typed = stored.copy(name = "Gym", lastSweptMonth = "2026-11", finishedAt = null)
+        val after = Recurring.edit(world(stored), typed, LocalDate(2026, 12, 10)).first.recurringExpenses.single()
+        assertEquals(Triple("Gym", "2026-12", LocalDate(2026, 12, 1)), Triple(after.name, after.lastSweptMonth, after.finishedAt))
+    }
 }

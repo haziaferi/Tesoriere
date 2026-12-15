@@ -74,6 +74,7 @@ object StatementFixture {
     fun withModel(
         seed: List<(com.hazia.tesoriere.model.AppState, ProfileData, TestClock) -> ProfileData> = emptyList(),
         dispatcher: CoroutineDispatcher = Dispatchers.Default,
+        failing: () -> Boolean = { false },
         block: suspend CoroutineScope.(AppModel, ProfileRepository) -> Unit,
     ) = runBlocking {
         val scope = CoroutineScope(SupervisorJob() + dispatcher)
@@ -85,7 +86,7 @@ object StatementFixture {
             }
             for (s in seed) repo.updateWithApp("p-1") { app, d -> app to s(app, d, clock) }
             var n = 0
-            val model = AppModel(repo, clock, { "m-${++n}" }, TestPlatform(), scope)
+            val model = AppModel(repo, clock, { if (failing()) error("disk full") else "m-${++n}" }, TestPlatform(), scope)
             model.settled { it.profile != null }
             scope.block(model, repo)
         } finally {

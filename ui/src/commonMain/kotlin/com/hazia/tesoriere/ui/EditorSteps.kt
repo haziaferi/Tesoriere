@@ -24,6 +24,9 @@ import com.hazia.tesoriere.ui.state.AppModel
 import com.hazia.tesoriere.ui.state.AppUi
 import com.hazia.tesoriere.ui.state.CategoryForm
 import com.hazia.tesoriere.ui.state.EditorAsk
+import com.hazia.tesoriere.ui.state.sourceGone
+import com.hazia.tesoriere.ui.screens.entry.sourceGoneBody
+import com.hazia.tesoriere.model.AccountType
 import com.hazia.tesoriere.ui.state.EditorStepKind
 import com.hazia.tesoriere.ui.state.Form
 import com.hazia.tesoriere.ui.state.FormFlow
@@ -244,7 +247,7 @@ internal class EditorSteps(private val ui: AppUi, private val d: ProfileData, pr
             },
             trash = d.recurringExpenses.firstOrNull { it.id == screen.id }?.let { e ->
                 {
-                    if (Recurring.reversalAmount(d, e, ui.today) <= 0) trashRecurring(e.id, false)
+                    if (Recurring.reversalAmount(d, e, ui.today) <= 0 && d.accounts.none { it.id == e.linkedAccountId }) trashRecurring(e.id, false)
                     else { editors.writeFailed = false; editors.ask = EditorAsk.TrashRecurring(e.id) }
                 }
             }))
@@ -278,7 +281,7 @@ internal class EditorSteps(private val ui: AppUi, private val d: ProfileData, pr
 
     /** The question asked over the screen shown, if there is one (mockups `edit-close`, `trash-goal`, `trash-recurring`, `month-difference`). */
     @Composable
-    fun Ask() {
+    fun Ask(trashPayment: (String) -> Unit) {
         val s = LocalStrings.current
         val m = { c: Long -> MoneyText.format(c, ui.lang) }
         val month = DateText.monthName(ui.today.month.ordinal + 1, ui.lang)
@@ -293,15 +296,29 @@ internal class EditorSteps(private val ui: AppUi, private val d: ProfileData, pr
             }
             is EditorAsk.TrashRecurring -> {
                 val e = d.recurringExpenses.firstOrNull { it.id == ask.id } ?: return LaunchedEffect(ask) { none() }
-                val back = m(Recurring.reversalAmount(d, e, ui.today))
+                val held = Recurring.reversalAmount(d, e, ui.today)
+                // the Loan or card it pays goes with it, and comes back with it
+                val linked = d.accounts.firstOrNull { it.id == e.linkedAccountId }?.let { a ->
+                    s.linkedTrash(a.name, a.balance.takeIf { it > 0 }?.let(m), a.type == AccountType.LOAN, alone = held <= 0)
+                }
+                if (held <= 0) {
+                    if (linked == null) return LaunchedEffect(ask) { none() }
+                    return ConfirmDialog(s.moveToTrashAsk(e.name), linked, s.moveToTrash, s.keepItem(e.name), { trashRecurring(e.id, false) }, none,
+                        enabled = !editors.writing, failed = editors.writeFailed)
+                }
+                val back = m(held)
                 // the return counts where the money was filed, whatever the expense's category is now (SPEC R66)
                 val filed = Recurring.reversalCategories(d, e, ui.today).map { id -> d.categories.firstOrNull { it.id == id }?.name ?: ui.trashed[id] ?: s.uncategorised }
                 ConfirmDialog(
                     s.moveToTrashAsk(e.name),
-                    s.recurringTrashBody(back, DateText.dayMonth(e.dueDate, ui.lang), m(-Recurring.reversalAmount(d, e, ui.today)), s.categoryList(filed, false), month),
+                    s.recurringTrashBody(back, DateText.dayMonth(e.dueDate, ui.lang), m(-held), s.categoryList(filed, false), month) + (linked?.let { " $it" } ?: ""),
                     s.moveAndReturn(back), s.keepItem(e.name), { trashRecurring(e.id, true) }, none,
                     middle = s.moveLeaveSpent(back) to { trashRecurring(e.id, false) }, enabled = !editors.writing, failed = editors.writeFailed,
                 )
+            }
+            is EditorAsk.TrashPayment -> {
+                val gone = sourceGone(d, ask.id, null) ?: return LaunchedEffect(ask) { none() }
+                ConfirmDialog(if (gone.goal) s.goalGone else s.accountGone, sourceGoneBody(gone, s, ui.lang), s.moveToTrash, s.keepThePayment, { none(); trashPayment(ask.id) }, none)
             }
             is EditorAsk.MonthDifference -> {
                 val c = ask.change

@@ -44,6 +44,7 @@ import com.hazia.tesoriere.ui.components.Line2
 import com.hazia.tesoriere.ui.components.PrimaryAction
 import com.hazia.tesoriere.ui.components.PromptDialog
 import com.hazia.tesoriere.ui.components.QuietButton
+import com.hazia.tesoriere.ui.components.SaveFailedLine
 import com.hazia.tesoriere.ui.components.SecondaryButton
 import com.hazia.tesoriere.ui.components.SectionHead
 import com.hazia.tesoriere.ui.components.Tick
@@ -242,7 +243,7 @@ fun StatementImportScreen(
             { Txt(strip, TesoriereType.small, modifier = Modifier.weight(1f).testTag("strip-text")) },
             {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (note != null) Txt(note, TesoriereType.small, modifier = Modifier.testTag("record-note"))
+                    if (v.failed) SaveFailedLine() else if (note != null) Txt(note, TesoriereType.small, modifier = Modifier.testTag("record-note"))
                     record()
                 }
             },
@@ -282,7 +283,7 @@ private fun Summary(v: StatementView, lang: Lang, note: String?) {
         if (v.pairsWaiting > 0) FigureRow(s.pairsWaiting, "${v.pairsWaiting}")
         if (v.paired > 0) FigureRow(s.paired, "${v.paired}")
         if (v.recordedAlready > 0) FigureRow(s.recordedAlready, "${v.recordedAlready}")
-        if (note != null) Txt(note, TesoriereType.small, modifier = Modifier.padding(16.dp).testTag("record-note"))
+        if (v.failed) SaveFailedLine(Modifier.padding(16.dp)) else if (note != null) Txt(note, TesoriereType.small, modifier = Modifier.padding(16.dp).testTag("record-note"))
     }
 }
 

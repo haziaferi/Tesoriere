@@ -89,4 +89,12 @@ class LedgerStateTest {
         assertEquals(listOf("coop", "move", "ikea", "esse", "inc"), lines.map { it.id })
         assertEquals(listOf("nov"), ledgerLines(d, "2026-11").map { it.id })
     }
+
+    // SPEC:R07 SPEC:R16
+    @Test
+    fun `an expense the user named as one of the app's labels keeps its name in Italian too`() {
+        val own = Transaction("rec", Fixture.PROFILE, LocalDate(2026, 12, 12), at, null, cents("150.00"), "rec:car", "Loan payment")
+        val line = ledgerLines(d.copy(transactions = listOf(own)), "2026-12").single { it.id == "rec" }
+        assertEquals("Loan payment", ledgerTitle(line, It))
+    }
 }

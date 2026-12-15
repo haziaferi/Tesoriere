@@ -50,6 +50,8 @@ class MainActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this) {
             if (!app.nav.systemBack()) finish()
         }
+        // Close leaves the process up: opened again by hand, a store that was not opened is tried once more
+        if (savedInstanceState == null && app.model.value?.state?.value?.storeOpen == false) app.open {}
         val host = StartHost(retry = app::open, close = ::finish, answered = app::answered)
         setContent {
             val model by app.model.collectAsState()

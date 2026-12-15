@@ -124,6 +124,8 @@ data class ReviewView(
     val changing: Set<String> = emptySet(),
     /** Opened from Pair by hand: the bank row its Record pairs it with (SPEC R40). */
     val bankPair: BankPairView? = null,
+    /** The last Record or Pair was not stored (SPEC R141). */
+    val failed: Boolean = false,
 ) {
     val file: ReceiptFile get() = review.file
     val canRecord: Boolean get() = problem == null && !writing &&
@@ -169,6 +171,10 @@ class ReceiptReviewModel(
 
     /** A write of Record or Pair runs: Record, Pair, Close, Later and every change are off meanwhile. */
     var writing by mutableStateOf(false)
+        private set
+
+    /** The last Record or Pair was not stored: the review says so until the next, or until the receipt is left. */
+    var failed by mutableStateOf(false)
         private set
 
     /** R33's question shown, or null. */
@@ -297,6 +303,7 @@ class ReceiptReviewModel(
     fun end() {
         generation++
         writing = false
+        failed = false
         done = true
     }
 
@@ -305,6 +312,7 @@ class ReceiptReviewModel(
         val i = d?.let { resolve(it)?.first } ?: index
         generation++
         writing = false
+        failed = false
         index = i + 1
         held = null
     }
@@ -375,11 +383,12 @@ class ReceiptReviewModel(
      * A write [start]ed with the step that ends it: the write is off for the review inside its job,
      * before [AppModel.awaitWrites] returns, and on its completion should it never start.
      */
-    private fun write(start: (() -> Unit) -> kotlinx.coroutines.Job) {
+    private fun write(start: ((Boolean) -> Unit) -> kotlinx.coroutines.Job) {
         val mine = ++generation
         writing = true
-        val finished = { if (mine == generation) writing = false }
-        start(finished).invokeOnCompletion { finished() }
+        failed = false
+        start { stored -> if (mine == generation) { writing = false; failed = !stored } }
+            .invokeOnCompletion { if (mine == generation) writing = false }
     }
 
     /** Not this: the bank row's payment is not offered again for this receipt (SPEC R118). */
@@ -457,7 +466,7 @@ class ReceiptReviewModel(
             goalShort(base, PaymentDraft(r.file.date, r.file.totalPaid, r.source, r.file.store, Receipts.parts(r)), null) else null
         // opened to pair with a bank row, the review offers no other (SPEC R40)
         return ReviewView(i + 1, queue.size, r, names, groups, unplaced, asks, records, problem, blocking, unlinked.toSet(),
-            if (t == null) pairOffer(app, d, base, r, h) else null, changes, short, writing, h.changing, bankPair)
+            if (t == null) pairOffer(app, d, base, r, h) else null, changes, short, writing, h.changing, bankPair, failed)
     }
 
     /**

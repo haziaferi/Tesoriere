@@ -165,6 +165,31 @@ phone-edit-goal	▾	▾
 phone-edit-goal	€100.00 a month, until August 2027. If you change what is saved so far, the difference comes out of Savings or goes back to it.	€100,00 al mese, fino ad agosto 2027. Se cambi quanto hai messo da parte finora, la differenza esce dai Risparmi o ci torna.
 phone-edit-goal	Move to the Trash	Sposta nel Cestino
 phone-edit-goal	Save Holiday	Salva Vacanze
+phone-edit-payment-goal-gone	12:30	12:30
+phone-edit-payment-goal-gone	Close	Chiudi
+phone-edit-payment-goal-gone	Edit the payment	Modifica il pagamento
+phone-edit-payment-goal-gone	Trattoria Da Gino · 10 December	Trattoria Da Gino · 10 dicembre
+phone-edit-payment-goal-gone	Amount	Importo
+phone-edit-payment-goal-gone	€42.00	€42,00
+phone-edit-payment-goal-gone	Payee	Beneficiario
+phone-edit-payment-goal-gone	Trattoria Da Gino	Trattoria Da Gino
+phone-edit-payment-goal-gone	▾	▾
+phone-edit-payment-goal-gone	Date	Data
+phone-edit-payment-goal-gone	Thursday 10 December	giovedì 10 dicembre
+phone-edit-payment-goal-gone	▾	▾
+phone-edit-payment-goal-gone	Category	Categoria
+phone-edit-payment-goal-gone	Eating out	Ristoranti
+phone-edit-payment-goal-gone	▾	▾
+phone-edit-payment-goal-gone	From	Da
+phone-edit-payment-goal-gone	Savings	Risparmi
+phone-edit-payment-goal-gone	▾	▾
+phone-edit-payment-goal-gone	Split across categories	Dividi tra più categorie
+phone-edit-payment-goal-gone	Eating out this month, with this payment: €58.50 of €50.00	Ristoranti questo mese, con questo pagamento: €58,50 di €50,00
+phone-edit-payment-goal-gone	Save payment, €42.00	Salva pagamento, €42,00
+phone-edit-payment-goal-gone	The goal it came from was deleted	L’obiettivo da cui veniva è stato eliminato
+phone-edit-payment-goal-gone	€30.00 goes back to Savings instead.	€30,00 tornano invece nei Risparmi.
+phone-edit-payment-goal-gone	Save payment, €42.00	Salva pagamento, €42,00
+phone-edit-payment-goal-gone	Change the payment	Modifica il pagamento
 phone-edit-payment	12:30	12:30
 phone-edit-payment	Close	Chiudi
 phone-edit-payment	Edit the payment	Modifica il pagamento
@@ -3936,6 +3961,200 @@ phone-trash-goal	It holds €400.00. Return it to Savings, or it goes to the Tra
 phone-trash-goal	Move it, return €400.00	Sposta e riporta €400,00
 phone-trash-goal	Move it with its €400.00	Sposta con i suoi €400,00
 phone-trash-goal	Keep Holiday	Tieni Vacanze
+phone-trash-payment-account-gone	12:30	12:30
+phone-trash-payment-account-gone	Close	Chiudi
+phone-trash-payment-account-gone	Payment	Pagamento
+phone-trash-payment-account-gone	Ikea San Giuliano · 11 December	Ikea San Giuliano · 11 dicembre
+phone-trash-payment-account-gone	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
+phone-trash-payment-account-gone	Ikea San Giuliano	Ikea San Giuliano
+phone-trash-payment-account-gone	€120.00	€120,00
+phone-trash-payment-account-gone	Parts	Parti
+phone-trash-payment-account-gone	Household	Casa
+phone-trash-payment-account-gone	€70.00	€70,00
+phone-trash-payment-account-gone	Gifts	Regali
+phone-trash-payment-account-gone	€50.00	€50,00
+phone-trash-payment-account-gone	Date	Data
+phone-trash-payment-account-gone	Friday 11 December	venerdì 11 dicembre
+phone-trash-payment-account-gone	From	Da
+phone-trash-payment-account-gone	Savings	Risparmi
+phone-trash-payment-account-gone	Bank row	Riga bancaria
+phone-trash-payment-account-gone	none, entered by hand	nessuna, inserito a mano
+phone-trash-payment-account-gone	Split	Dividi
+phone-trash-payment-account-gone	Edit	Modifica
+phone-trash-payment-account-gone	Move to the Trash	Sposta nel Cestino
+phone-trash-payment-account-gone	The account it was charged to was deleted	Il conto a cui era addebitato è stato eliminato
+phone-trash-payment-account-gone	It is no longer in the app, so its balance does not change.	Non è più nell’app, quindi il suo saldo non cambia.
+phone-trash-payment-account-gone	Move to the Trash	Sposta nel Cestino
+phone-trash-payment-account-gone	Keep the payment	Tieni il pagamento
+phone-trash-payment-goal-gone	12:30	12:30
+phone-trash-payment-goal-gone	Close	Chiudi
+phone-trash-payment-goal-gone	Payment	Pagamento
+phone-trash-payment-goal-gone	Ikea San Giuliano · 11 December	Ikea San Giuliano · 11 dicembre
+phone-trash-payment-goal-gone	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
+phone-trash-payment-goal-gone	Ikea San Giuliano	Ikea San Giuliano
+phone-trash-payment-goal-gone	€120.00	€120,00
+phone-trash-payment-goal-gone	Parts	Parti
+phone-trash-payment-goal-gone	Household	Casa
+phone-trash-payment-goal-gone	€70.00	€70,00
+phone-trash-payment-goal-gone	Gifts	Regali
+phone-trash-payment-goal-gone	€50.00	€50,00
+phone-trash-payment-goal-gone	Date	Data
+phone-trash-payment-goal-gone	Friday 11 December	venerdì 11 dicembre
+phone-trash-payment-goal-gone	From	Da
+phone-trash-payment-goal-gone	Savings	Risparmi
+phone-trash-payment-goal-gone	Bank row	Riga bancaria
+phone-trash-payment-goal-gone	none, entered by hand	nessuna, inserito a mano
+phone-trash-payment-goal-gone	Split	Dividi
+phone-trash-payment-goal-gone	Edit	Modifica
+phone-trash-payment-goal-gone	Move to the Trash	Sposta nel Cestino
+phone-trash-payment-goal-gone	The goal it came from was deleted	L’obiettivo da cui veniva è stato eliminato
+phone-trash-payment-goal-gone	€30.00 goes back to Savings instead.	€30,00 tornano invece nei Risparmi.
+phone-trash-payment-goal-gone	Move to the Trash	Sposta nel Cestino
+phone-trash-payment-goal-gone	Keep the payment	Tieni il pagamento
+phone-trash-payment-refund	12:30	12:30
+phone-trash-payment-refund	Close	Chiudi
+phone-trash-payment-refund	Payment	Pagamento
+phone-trash-payment-refund	Ikea San Giuliano · 11 December	Ikea San Giuliano · 11 dicembre
+phone-trash-payment-refund	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
+phone-trash-payment-refund	Ikea San Giuliano	Ikea San Giuliano
+phone-trash-payment-refund	€120.00	€120,00
+phone-trash-payment-refund	Parts	Parti
+phone-trash-payment-refund	Household	Casa
+phone-trash-payment-refund	€70.00	€70,00
+phone-trash-payment-refund	Gifts	Regali
+phone-trash-payment-refund	€50.00	€50,00
+phone-trash-payment-refund	Date	Data
+phone-trash-payment-refund	Friday 11 December	venerdì 11 dicembre
+phone-trash-payment-refund	From	Da
+phone-trash-payment-refund	Savings	Risparmi
+phone-trash-payment-refund	Bank row	Riga bancaria
+phone-trash-payment-refund	none, entered by hand	nessuna, inserito a mano
+phone-trash-payment-refund	Split	Dividi
+phone-trash-payment-refund	Edit	Modifica
+phone-trash-payment-refund	Move to the Trash	Sposta nel Cestino
+phone-trash-payment-refund	The goal it came from was deleted	L’obiettivo da cui veniva è stato eliminato
+phone-trash-payment-refund	€15.00 comes out of Savings instead.	€15,00 escono invece dai Risparmi.
+phone-trash-payment-refund	Move to the Trash	Sposta nel Cestino
+phone-trash-payment-refund	Keep the payment	Tieni il pagamento
+phone-trash-recurring-linked-due	12:30	12:30
+phone-trash-recurring-linked-due	Plan	Piano
+phone-trash-recurring-linked-due	December 2026	dicembre 2026
+phone-trash-recurring-linked-due	Categories	Categorie
+phone-trash-recurring-linked-due	Add	Aggiungi
+phone-trash-recurring-linked-due	Groceries	Spesa
+phone-trash-recurring-linked-due	€300.00	€300,00
+phone-trash-recurring-linked-due	/month	/mese
+phone-trash-recurring-linked-due	›	›
+phone-trash-recurring-linked-due	Household	Casa
+phone-trash-recurring-linked-due	€80.00	€80,00
+phone-trash-recurring-linked-due	/month	/mese
+phone-trash-recurring-linked-due	›	›
+phone-trash-recurring-linked-due	Eating out	Ristoranti
+phone-trash-recurring-linked-due	€50.00	€50,00
+phone-trash-recurring-linked-due	/month	/mese
+phone-trash-recurring-linked-due	›	›
+phone-trash-recurring-linked-due	Transport	Trasporti
+phone-trash-recurring-linked-due	€60.00	€60,00
+phone-trash-recurring-linked-due	/month	/mese
+phone-trash-recurring-linked-due	›	›
+phone-trash-recurring-linked-due	Health	Salute
+phone-trash-recurring-linked-due	€40.00	€40,00
+phone-trash-recurring-linked-due	/month	/mese
+phone-trash-recurring-linked-due	›	›
+phone-trash-recurring-linked-due	Gifts	Regali
+phone-trash-recurring-linked-due	€30.00	€30,00
+phone-trash-recurring-linked-due	/month	/mese
+phone-trash-recurring-linked-due	›	›
+phone-trash-recurring-linked-due	Goals	Obiettivi
+phone-trash-recurring-linked-due	Add	Aggiungi
+phone-trash-recurring-linked-due	Holiday	Vacanze
+phone-trash-recurring-linked-due	€400.00	€400,00
+phone-trash-recurring-linked-due	of €1,200.00	di €1.200,00
+phone-trash-recurring-linked-due	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+phone-trash-recurring-linked-due	New laptop	Portatile nuovo
+phone-trash-recurring-linked-due	€210.00	€210,00
+phone-trash-recurring-linked-due	of €900.00	di €900,00
+phone-trash-recurring-linked-due	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+phone-trash-recurring-linked-due	Recurring expenses	Spese ricorrenti
+phone-trash-recurring-linked-due	Add	Aggiungi
+phone-trash-recurring-linked-due	Rent	Affitto
+phone-trash-recurring-linked-due	due 1 January · monthly	scade il 1° gennaio · mensile
+phone-trash-recurring-linked-due	€650.00	€650,00
+phone-trash-recurring-linked-due	Phone	Telefono
+phone-trash-recurring-linked-due	due 18 December · monthly	scade il 18 dicembre · mensile
+phone-trash-recurring-linked-due	€12.00	€12,00
+phone-trash-recurring-linked-due	Car insurance	Assicurazione auto
+phone-trash-recurring-linked-due	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+phone-trash-recurring-linked-due	€462.00	€462,00
+phone-trash-recurring-linked-due	This month	Questo mese
+phone-trash-recurring-linked-due	Ledger	Registro
+phone-trash-recurring-linked-due	Plan	Piano
+phone-trash-recurring-linked-due	Reports	Resoconti
+phone-trash-recurring-linked-due	Start January	Inizia gennaio
+phone-trash-recurring-linked-due	Move Visa payment to the Trash?	Spostare Pagamento Visa nel Cestino?
+phone-trash-recurring-linked-due	€60.00 is set aside for 20 December. Returned to Savings, it counts as −€60.00 in Household for December. Otherwise it stays counted as spent. The Trash keeps the expense for 30 days. The card Visa, with €120.00 still owed, goes to the Trash with it.	Per il 20 dicembre sono stati messi da parte €60,00. Se li riporti nei Risparmi, contano come −€60,00 in Casa a dicembre. Altrimenti restano contati come spesi. Il Cestino tiene la spesa per 30 giorni. Con la spesa va nel Cestino anche la carta Visa, con €120,00 ancora da pagare.
+phone-trash-recurring-linked-due	Move it, return €60.00	Sposta e riporta €60,00
+phone-trash-recurring-linked-due	Move it, leave €60.00 as spent	Sposta e lascia €60,00 come spesi
+phone-trash-recurring-linked-due	Keep Visa payment	Tieni Pagamento Visa
+phone-trash-recurring-linked	12:30	12:30
+phone-trash-recurring-linked	Plan	Piano
+phone-trash-recurring-linked	December 2026	dicembre 2026
+phone-trash-recurring-linked	Categories	Categorie
+phone-trash-recurring-linked	Add	Aggiungi
+phone-trash-recurring-linked	Groceries	Spesa
+phone-trash-recurring-linked	€300.00	€300,00
+phone-trash-recurring-linked	/month	/mese
+phone-trash-recurring-linked	›	›
+phone-trash-recurring-linked	Household	Casa
+phone-trash-recurring-linked	€80.00	€80,00
+phone-trash-recurring-linked	/month	/mese
+phone-trash-recurring-linked	›	›
+phone-trash-recurring-linked	Eating out	Ristoranti
+phone-trash-recurring-linked	€50.00	€50,00
+phone-trash-recurring-linked	/month	/mese
+phone-trash-recurring-linked	›	›
+phone-trash-recurring-linked	Transport	Trasporti
+phone-trash-recurring-linked	€60.00	€60,00
+phone-trash-recurring-linked	/month	/mese
+phone-trash-recurring-linked	›	›
+phone-trash-recurring-linked	Health	Salute
+phone-trash-recurring-linked	€40.00	€40,00
+phone-trash-recurring-linked	/month	/mese
+phone-trash-recurring-linked	›	›
+phone-trash-recurring-linked	Gifts	Regali
+phone-trash-recurring-linked	€30.00	€30,00
+phone-trash-recurring-linked	/month	/mese
+phone-trash-recurring-linked	›	›
+phone-trash-recurring-linked	Goals	Obiettivi
+phone-trash-recurring-linked	Add	Aggiungi
+phone-trash-recurring-linked	Holiday	Vacanze
+phone-trash-recurring-linked	€400.00	€400,00
+phone-trash-recurring-linked	of €1,200.00	di €1.200,00
+phone-trash-recurring-linked	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+phone-trash-recurring-linked	New laptop	Portatile nuovo
+phone-trash-recurring-linked	€210.00	€210,00
+phone-trash-recurring-linked	of €900.00	di €900,00
+phone-trash-recurring-linked	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+phone-trash-recurring-linked	Recurring expenses	Spese ricorrenti
+phone-trash-recurring-linked	Add	Aggiungi
+phone-trash-recurring-linked	Rent	Affitto
+phone-trash-recurring-linked	due 1 January · monthly	scade il 1° gennaio · mensile
+phone-trash-recurring-linked	€650.00	€650,00
+phone-trash-recurring-linked	Phone	Telefono
+phone-trash-recurring-linked	due 18 December · monthly	scade il 18 dicembre · mensile
+phone-trash-recurring-linked	€12.00	€12,00
+phone-trash-recurring-linked	Car insurance	Assicurazione auto
+phone-trash-recurring-linked	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+phone-trash-recurring-linked	€462.00	€462,00
+phone-trash-recurring-linked	This month	Questo mese
+phone-trash-recurring-linked	Ledger	Registro
+phone-trash-recurring-linked	Plan	Piano
+phone-trash-recurring-linked	Reports	Resoconti
+phone-trash-recurring-linked	Start January	Inizia gennaio
+phone-trash-recurring-linked	Move Car payment to the Trash?	Spostare Rata auto nel Cestino?
+phone-trash-recurring-linked	The loan Car loan, with €4,000.00 still owed, goes to the Trash with it. The Trash keeps both for 30 days.	Con la spesa va nel Cestino anche il prestito Prestito auto, con €4.000,00 ancora da pagare. Il Cestino tiene tutto per 30 giorni.
+phone-trash-recurring-linked	Move to the Trash	Sposta nel Cestino
+phone-trash-recurring-linked	Keep Car payment	Tieni Rata auto
 phone-trash-recurring	12:30	12:30
 phone-trash-recurring	Close	Chiudi
 phone-trash-recurring	Recurring expense	Spesa ricorrente
@@ -4514,6 +4733,39 @@ windows-edit-goal	▾	▾
 windows-edit-goal	€100.00 a month, until August 2027. If you change what is saved so far, the difference comes out of Savings or goes back to it.	€100,00 al mese, fino ad agosto 2027. Se cambi quanto hai messo da parte finora, la differenza esce dai Risparmi o ci torna.
 windows-edit-goal	Move to the Trash	Sposta nel Cestino
 windows-edit-goal	Save Holiday	Salva Vacanze
+windows-edit-payment-goal-gone	T	T
+windows-edit-payment-goal-gone	This month	Questo mese
+windows-edit-payment-goal-gone	Ledger	Registro
+windows-edit-payment-goal-gone	Plan	Piano
+windows-edit-payment-goal-gone	Reports	Resoconti
+windows-edit-payment-goal-gone	Settings	Impostazioni
+windows-edit-payment-goal-gone	Edit the payment	Modifica il pagamento
+windows-edit-payment-goal-gone	Trattoria Da Gino · 10 December	Trattoria Da Gino · 10 dicembre
+windows-edit-payment-goal-gone	Close	Chiudi
+windows-edit-payment-goal-gone	Save payment, €42.00	Salva pagamento, €42,00
+windows-edit-payment-goal-gone	Amount	Importo
+windows-edit-payment-goal-gone	€42.00	€42,00
+windows-edit-payment-goal-gone	Payee	Beneficiario
+windows-edit-payment-goal-gone	Trattoria Da Gino	Trattoria Da Gino
+windows-edit-payment-goal-gone	▾	▾
+windows-edit-payment-goal-gone	Date	Data
+windows-edit-payment-goal-gone	Thursday 10 December	giovedì 10 dicembre
+windows-edit-payment-goal-gone	▾	▾
+windows-edit-payment-goal-gone	Category	Categoria
+windows-edit-payment-goal-gone	Eating out	Ristoranti
+windows-edit-payment-goal-gone	▾	▾
+windows-edit-payment-goal-gone	From	Da
+windows-edit-payment-goal-gone	Savings	Risparmi
+windows-edit-payment-goal-gone	▾	▾
+windows-edit-payment-goal-gone	Split across categories	Dividi tra più categorie
+windows-edit-payment-goal-gone	Eating out this month	Ristoranti questo mese
+windows-edit-payment-goal-gone	Spent, with this payment	Speso, con questo pagamento
+windows-edit-payment-goal-gone	€58.50	€58,50
+windows-edit-payment-goal-gone	of €50.00	di €50,00
+windows-edit-payment-goal-gone	The goal it came from was deleted	L’obiettivo da cui veniva è stato eliminato
+windows-edit-payment-goal-gone	€30.00 goes back to Savings instead.	€30,00 tornano invece nei Risparmi.
+windows-edit-payment-goal-gone	Save payment, €42.00	Salva pagamento, €42,00
+windows-edit-payment-goal-gone	Change the payment	Modifica il pagamento
 windows-edit-payment	T	T
 windows-edit-payment	This month	Questo mese
 windows-edit-payment	Ledger	Registro
@@ -11376,6 +11628,283 @@ windows-trash-goal	It holds €400.00. Return it to Savings, or it goes to the T
 windows-trash-goal	Move it, return €400.00	Sposta e riporta €400,00
 windows-trash-goal	Move it with its €400.00	Sposta con i suoi €400,00
 windows-trash-goal	Keep Holiday	Tieni Vacanze
+windows-trash-payment-account-gone	T	T
+windows-trash-payment-account-gone	This month	Questo mese
+windows-trash-payment-account-gone	Ledger	Registro
+windows-trash-payment-account-gone	Plan	Piano
+windows-trash-payment-account-gone	Reports	Resoconti
+windows-trash-payment-account-gone	Settings	Impostazioni
+windows-trash-payment-account-gone	Ledger	Registro
+windows-trash-payment-account-gone	December 2026	dicembre 2026
+windows-trash-payment-account-gone	Search	Cerca
+windows-trash-payment-account-gone	Add payment	Aggiungi pagamento
+windows-trash-payment-account-gone	Saturday 12 December	sabato 12 dicembre
+windows-trash-payment-account-gone	Coop · Via Roma	Coop · Via Roma
+windows-trash-payment-account-gone	−€48.70	−€48,70
+windows-trash-payment-account-gone	Groceries, Household, Pet food · receipt	Spesa, Casa, Cibo animali · scontrino
+windows-trash-payment-account-gone	To goal: Holiday	All’obiettivo: Vacanze
+windows-trash-payment-account-gone	−€100.00	−€100,00
+windows-trash-payment-account-gone	Moved from Savings	Spostati dai Risparmi
+windows-trash-payment-account-gone	Friday 11 December	venerdì 11 dicembre
+windows-trash-payment-account-gone	Ikea San Giuliano	Ikea San Giuliano
+windows-trash-payment-account-gone	−€120.00	−€120,00
+windows-trash-payment-account-gone	Household, Gifts	Casa, Regali
+windows-trash-payment-account-gone	Thursday 10 December	giovedì 10 dicembre
+windows-trash-payment-account-gone	Trattoria Da Gino	Trattoria Da Gino
+windows-trash-payment-account-gone	−€42.00	−€42,00
+windows-trash-payment-account-gone	Eating out	Ristoranti
+windows-trash-payment-account-gone	Wednesday 9 December	mercoledì 9 dicembre
+windows-trash-payment-account-gone	Esselunga	Esselunga
+windows-trash-payment-account-gone	−€38.20	−€38,20
+windows-trash-payment-account-gone	Groceries, difference · receipt and bank	Spesa, differenza · scontrino e banca
+windows-trash-payment-account-gone	Saturday 5 December	sabato 5 dicembre
+windows-trash-payment-account-gone	Acme Srl	Acme Srl
+windows-trash-payment-account-gone	+€1,850.00	+€1.850,00
+windows-trash-payment-account-gone	Income: salary, logged by hand	Entrata: stipendio, inserita a mano
+windows-trash-payment-account-gone	Tuesday 1 December	martedì 1° dicembre
+windows-trash-payment-account-gone	Orbita card	Orbita card
+windows-trash-payment-account-gone	−€40.00	−€40,00
+windows-trash-payment-account-gone	Uncategorised	Senza categoria
+windows-trash-payment-account-gone	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
+windows-trash-payment-account-gone	Ikea San Giuliano	Ikea San Giuliano
+windows-trash-payment-account-gone	€120.00	€120,00
+windows-trash-payment-account-gone	Parts	Parti
+windows-trash-payment-account-gone	Household	Casa
+windows-trash-payment-account-gone	€70.00	€70,00
+windows-trash-payment-account-gone	Gifts	Regali
+windows-trash-payment-account-gone	€50.00	€50,00
+windows-trash-payment-account-gone	Split	Dividi
+windows-trash-payment-account-gone	Edit	Modifica
+windows-trash-payment-account-gone	Move to the Trash	Sposta nel Cestino
+windows-trash-payment-account-gone	The account it was charged to was deleted	Il conto a cui era addebitato è stato eliminato
+windows-trash-payment-account-gone	It is no longer in the app, so its balance does not change.	Non è più nell’app, quindi il suo saldo non cambia.
+windows-trash-payment-account-gone	Move to the Trash	Sposta nel Cestino
+windows-trash-payment-account-gone	Keep the payment	Tieni il pagamento
+windows-trash-payment-goal-gone	T	T
+windows-trash-payment-goal-gone	This month	Questo mese
+windows-trash-payment-goal-gone	Ledger	Registro
+windows-trash-payment-goal-gone	Plan	Piano
+windows-trash-payment-goal-gone	Reports	Resoconti
+windows-trash-payment-goal-gone	Settings	Impostazioni
+windows-trash-payment-goal-gone	Ledger	Registro
+windows-trash-payment-goal-gone	December 2026	dicembre 2026
+windows-trash-payment-goal-gone	Search	Cerca
+windows-trash-payment-goal-gone	Add payment	Aggiungi pagamento
+windows-trash-payment-goal-gone	Saturday 12 December	sabato 12 dicembre
+windows-trash-payment-goal-gone	Coop · Via Roma	Coop · Via Roma
+windows-trash-payment-goal-gone	−€48.70	−€48,70
+windows-trash-payment-goal-gone	Groceries, Household, Pet food · receipt	Spesa, Casa, Cibo animali · scontrino
+windows-trash-payment-goal-gone	To goal: Holiday	All’obiettivo: Vacanze
+windows-trash-payment-goal-gone	−€100.00	−€100,00
+windows-trash-payment-goal-gone	Moved from Savings	Spostati dai Risparmi
+windows-trash-payment-goal-gone	Friday 11 December	venerdì 11 dicembre
+windows-trash-payment-goal-gone	Ikea San Giuliano	Ikea San Giuliano
+windows-trash-payment-goal-gone	−€120.00	−€120,00
+windows-trash-payment-goal-gone	Household, Gifts	Casa, Regali
+windows-trash-payment-goal-gone	Thursday 10 December	giovedì 10 dicembre
+windows-trash-payment-goal-gone	Trattoria Da Gino	Trattoria Da Gino
+windows-trash-payment-goal-gone	−€42.00	−€42,00
+windows-trash-payment-goal-gone	Eating out	Ristoranti
+windows-trash-payment-goal-gone	Wednesday 9 December	mercoledì 9 dicembre
+windows-trash-payment-goal-gone	Esselunga	Esselunga
+windows-trash-payment-goal-gone	−€38.20	−€38,20
+windows-trash-payment-goal-gone	Groceries, difference · receipt and bank	Spesa, differenza · scontrino e banca
+windows-trash-payment-goal-gone	Saturday 5 December	sabato 5 dicembre
+windows-trash-payment-goal-gone	Acme Srl	Acme Srl
+windows-trash-payment-goal-gone	+€1,850.00	+€1.850,00
+windows-trash-payment-goal-gone	Income: salary, logged by hand	Entrata: stipendio, inserita a mano
+windows-trash-payment-goal-gone	Tuesday 1 December	martedì 1° dicembre
+windows-trash-payment-goal-gone	Orbita card	Orbita card
+windows-trash-payment-goal-gone	−€40.00	−€40,00
+windows-trash-payment-goal-gone	Uncategorised	Senza categoria
+windows-trash-payment-goal-gone	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
+windows-trash-payment-goal-gone	Ikea San Giuliano	Ikea San Giuliano
+windows-trash-payment-goal-gone	€120.00	€120,00
+windows-trash-payment-goal-gone	Parts	Parti
+windows-trash-payment-goal-gone	Household	Casa
+windows-trash-payment-goal-gone	€70.00	€70,00
+windows-trash-payment-goal-gone	Gifts	Regali
+windows-trash-payment-goal-gone	€50.00	€50,00
+windows-trash-payment-goal-gone	Split	Dividi
+windows-trash-payment-goal-gone	Edit	Modifica
+windows-trash-payment-goal-gone	Move to the Trash	Sposta nel Cestino
+windows-trash-payment-goal-gone	The goal it came from was deleted	L’obiettivo da cui veniva è stato eliminato
+windows-trash-payment-goal-gone	€30.00 goes back to Savings instead.	€30,00 tornano invece nei Risparmi.
+windows-trash-payment-goal-gone	Move to the Trash	Sposta nel Cestino
+windows-trash-payment-goal-gone	Keep the payment	Tieni il pagamento
+windows-trash-payment-refund	T	T
+windows-trash-payment-refund	This month	Questo mese
+windows-trash-payment-refund	Ledger	Registro
+windows-trash-payment-refund	Plan	Piano
+windows-trash-payment-refund	Reports	Resoconti
+windows-trash-payment-refund	Settings	Impostazioni
+windows-trash-payment-refund	Ledger	Registro
+windows-trash-payment-refund	December 2026	dicembre 2026
+windows-trash-payment-refund	Search	Cerca
+windows-trash-payment-refund	Add payment	Aggiungi pagamento
+windows-trash-payment-refund	Saturday 12 December	sabato 12 dicembre
+windows-trash-payment-refund	Coop · Via Roma	Coop · Via Roma
+windows-trash-payment-refund	−€48.70	−€48,70
+windows-trash-payment-refund	Groceries, Household, Pet food · receipt	Spesa, Casa, Cibo animali · scontrino
+windows-trash-payment-refund	To goal: Holiday	All’obiettivo: Vacanze
+windows-trash-payment-refund	−€100.00	−€100,00
+windows-trash-payment-refund	Moved from Savings	Spostati dai Risparmi
+windows-trash-payment-refund	Friday 11 December	venerdì 11 dicembre
+windows-trash-payment-refund	Ikea San Giuliano	Ikea San Giuliano
+windows-trash-payment-refund	−€120.00	−€120,00
+windows-trash-payment-refund	Household, Gifts	Casa, Regali
+windows-trash-payment-refund	Thursday 10 December	giovedì 10 dicembre
+windows-trash-payment-refund	Trattoria Da Gino	Trattoria Da Gino
+windows-trash-payment-refund	−€42.00	−€42,00
+windows-trash-payment-refund	Eating out	Ristoranti
+windows-trash-payment-refund	Wednesday 9 December	mercoledì 9 dicembre
+windows-trash-payment-refund	Esselunga	Esselunga
+windows-trash-payment-refund	−€38.20	−€38,20
+windows-trash-payment-refund	Groceries, difference · receipt and bank	Spesa, differenza · scontrino e banca
+windows-trash-payment-refund	Saturday 5 December	sabato 5 dicembre
+windows-trash-payment-refund	Acme Srl	Acme Srl
+windows-trash-payment-refund	+€1,850.00	+€1.850,00
+windows-trash-payment-refund	Income: salary, logged by hand	Entrata: stipendio, inserita a mano
+windows-trash-payment-refund	Tuesday 1 December	martedì 1° dicembre
+windows-trash-payment-refund	Orbita card	Orbita card
+windows-trash-payment-refund	−€40.00	−€40,00
+windows-trash-payment-refund	Uncategorised	Senza categoria
+windows-trash-payment-refund	Friday 11 December · from Savings	venerdì 11 dicembre · dai Risparmi
+windows-trash-payment-refund	Ikea San Giuliano	Ikea San Giuliano
+windows-trash-payment-refund	€120.00	€120,00
+windows-trash-payment-refund	Parts	Parti
+windows-trash-payment-refund	Household	Casa
+windows-trash-payment-refund	€70.00	€70,00
+windows-trash-payment-refund	Gifts	Regali
+windows-trash-payment-refund	€50.00	€50,00
+windows-trash-payment-refund	Split	Dividi
+windows-trash-payment-refund	Edit	Modifica
+windows-trash-payment-refund	Move to the Trash	Sposta nel Cestino
+windows-trash-payment-refund	The goal it came from was deleted	L’obiettivo da cui veniva è stato eliminato
+windows-trash-payment-refund	€15.00 comes out of Savings instead.	€15,00 escono invece dai Risparmi.
+windows-trash-payment-refund	Move to the Trash	Sposta nel Cestino
+windows-trash-payment-refund	Keep the payment	Tieni il pagamento
+windows-trash-recurring-linked-due	T	T
+windows-trash-recurring-linked-due	This month	Questo mese
+windows-trash-recurring-linked-due	Ledger	Registro
+windows-trash-recurring-linked-due	Plan	Piano
+windows-trash-recurring-linked-due	Reports	Resoconti
+windows-trash-recurring-linked-due	Settings	Impostazioni
+windows-trash-recurring-linked-due	Plan	Piano
+windows-trash-recurring-linked-due	December 2026	dicembre 2026
+windows-trash-recurring-linked-due	Start January	Inizia gennaio
+windows-trash-recurring-linked-due	Categories	Categorie
+windows-trash-recurring-linked-due	Add	Aggiungi
+windows-trash-recurring-linked-due	Groceries	Spesa
+windows-trash-recurring-linked-due	€300.00	€300,00
+windows-trash-recurring-linked-due	/month	/mese
+windows-trash-recurring-linked-due	›	›
+windows-trash-recurring-linked-due	Household	Casa
+windows-trash-recurring-linked-due	€80.00	€80,00
+windows-trash-recurring-linked-due	/month	/mese
+windows-trash-recurring-linked-due	›	›
+windows-trash-recurring-linked-due	Eating out	Ristoranti
+windows-trash-recurring-linked-due	€50.00	€50,00
+windows-trash-recurring-linked-due	/month	/mese
+windows-trash-recurring-linked-due	›	›
+windows-trash-recurring-linked-due	Transport	Trasporti
+windows-trash-recurring-linked-due	€60.00	€60,00
+windows-trash-recurring-linked-due	/month	/mese
+windows-trash-recurring-linked-due	›	›
+windows-trash-recurring-linked-due	Health	Salute
+windows-trash-recurring-linked-due	€40.00	€40,00
+windows-trash-recurring-linked-due	/month	/mese
+windows-trash-recurring-linked-due	›	›
+windows-trash-recurring-linked-due	Gifts	Regali
+windows-trash-recurring-linked-due	€30.00	€30,00
+windows-trash-recurring-linked-due	/month	/mese
+windows-trash-recurring-linked-due	›	›
+windows-trash-recurring-linked-due	Goals	Obiettivi
+windows-trash-recurring-linked-due	Add	Aggiungi
+windows-trash-recurring-linked-due	Holiday	Vacanze
+windows-trash-recurring-linked-due	€400.00	€400,00
+windows-trash-recurring-linked-due	of €1,200.00	di €1.200,00
+windows-trash-recurring-linked-due	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+windows-trash-recurring-linked-due	New laptop	Portatile nuovo
+windows-trash-recurring-linked-due	€210.00	€210,00
+windows-trash-recurring-linked-due	of €900.00	di €900,00
+windows-trash-recurring-linked-due	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+windows-trash-recurring-linked-due	Recurring expenses	Spese ricorrenti
+windows-trash-recurring-linked-due	Add	Aggiungi
+windows-trash-recurring-linked-due	Rent	Affitto
+windows-trash-recurring-linked-due	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-trash-recurring-linked-due	€650.00	€650,00
+windows-trash-recurring-linked-due	Phone	Telefono
+windows-trash-recurring-linked-due	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-trash-recurring-linked-due	€12.00	€12,00
+windows-trash-recurring-linked-due	Car insurance	Assicurazione auto
+windows-trash-recurring-linked-due	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+windows-trash-recurring-linked-due	€462.00	€462,00
+windows-trash-recurring-linked-due	Move Visa payment to the Trash?	Spostare Pagamento Visa nel Cestino?
+windows-trash-recurring-linked-due	€60.00 is set aside for 20 December. Returned to Savings, it counts as −€60.00 in Household for December. Otherwise it stays counted as spent. The Trash keeps the expense for 30 days. The card Visa, with €120.00 still owed, goes to the Trash with it.	Per il 20 dicembre sono stati messi da parte €60,00. Se li riporti nei Risparmi, contano come −€60,00 in Casa a dicembre. Altrimenti restano contati come spesi. Il Cestino tiene la spesa per 30 giorni. Con la spesa va nel Cestino anche la carta Visa, con €120,00 ancora da pagare.
+windows-trash-recurring-linked-due	Move it, return €60.00	Sposta e riporta €60,00
+windows-trash-recurring-linked-due	Move it, leave €60.00 as spent	Sposta e lascia €60,00 come spesi
+windows-trash-recurring-linked-due	Keep Visa payment	Tieni Pagamento Visa
+windows-trash-recurring-linked	T	T
+windows-trash-recurring-linked	This month	Questo mese
+windows-trash-recurring-linked	Ledger	Registro
+windows-trash-recurring-linked	Plan	Piano
+windows-trash-recurring-linked	Reports	Resoconti
+windows-trash-recurring-linked	Settings	Impostazioni
+windows-trash-recurring-linked	Plan	Piano
+windows-trash-recurring-linked	December 2026	dicembre 2026
+windows-trash-recurring-linked	Start January	Inizia gennaio
+windows-trash-recurring-linked	Categories	Categorie
+windows-trash-recurring-linked	Add	Aggiungi
+windows-trash-recurring-linked	Groceries	Spesa
+windows-trash-recurring-linked	€300.00	€300,00
+windows-trash-recurring-linked	/month	/mese
+windows-trash-recurring-linked	›	›
+windows-trash-recurring-linked	Household	Casa
+windows-trash-recurring-linked	€80.00	€80,00
+windows-trash-recurring-linked	/month	/mese
+windows-trash-recurring-linked	›	›
+windows-trash-recurring-linked	Eating out	Ristoranti
+windows-trash-recurring-linked	€50.00	€50,00
+windows-trash-recurring-linked	/month	/mese
+windows-trash-recurring-linked	›	›
+windows-trash-recurring-linked	Transport	Trasporti
+windows-trash-recurring-linked	€60.00	€60,00
+windows-trash-recurring-linked	/month	/mese
+windows-trash-recurring-linked	›	›
+windows-trash-recurring-linked	Health	Salute
+windows-trash-recurring-linked	€40.00	€40,00
+windows-trash-recurring-linked	/month	/mese
+windows-trash-recurring-linked	›	›
+windows-trash-recurring-linked	Gifts	Regali
+windows-trash-recurring-linked	€30.00	€30,00
+windows-trash-recurring-linked	/month	/mese
+windows-trash-recurring-linked	›	›
+windows-trash-recurring-linked	Goals	Obiettivi
+windows-trash-recurring-linked	Add	Aggiungi
+windows-trash-recurring-linked	Holiday	Vacanze
+windows-trash-recurring-linked	€400.00	€400,00
+windows-trash-recurring-linked	of €1,200.00	di €1.200,00
+windows-trash-recurring-linked	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+windows-trash-recurring-linked	New laptop	Portatile nuovo
+windows-trash-recurring-linked	€210.00	€210,00
+windows-trash-recurring-linked	of €900.00	di €900,00
+windows-trash-recurring-linked	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+windows-trash-recurring-linked	Recurring expenses	Spese ricorrenti
+windows-trash-recurring-linked	Add	Aggiungi
+windows-trash-recurring-linked	Rent	Affitto
+windows-trash-recurring-linked	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-trash-recurring-linked	€650.00	€650,00
+windows-trash-recurring-linked	Phone	Telefono
+windows-trash-recurring-linked	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-trash-recurring-linked	€12.00	€12,00
+windows-trash-recurring-linked	Car insurance	Assicurazione auto
+windows-trash-recurring-linked	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+windows-trash-recurring-linked	€462.00	€462,00
+windows-trash-recurring-linked	Move Car payment to the Trash?	Spostare Rata auto nel Cestino?
+windows-trash-recurring-linked	The loan Car loan, with €4,000.00 still owed, goes to the Trash with it. The Trash keeps both for 30 days.	Con la spesa va nel Cestino anche il prestito Prestito auto, con €4.000,00 ancora da pagare. Il Cestino tiene tutto per 30 giorni.
+windows-trash-recurring-linked	Move to the Trash	Sposta nel Cestino
+windows-trash-recurring-linked	Keep Car payment	Tieni Rata auto
 windows-trash-recurring	T	T
 windows-trash-recurring	This month	Questo mese
 windows-trash-recurring	Ledger	Registro

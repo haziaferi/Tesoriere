@@ -2589,6 +2589,48 @@ def remove_labels():
     return task(t("Bank statement", "Estratto conto"), None, "".join(f'<div class="row rule-b" data-row>{n}</div>' for n in names), rail="this")
 
 
+LINKED = lambda kind, name, owed, kept=True: (
+    t(f"The {kind[0]} {name[0]}, with {owed} still owed, goes to the Trash with it.", f"Con la spesa va nel Cestino anche {kind[1]} {name[1]}, con {owed} ancora da pagare.")
+    + (t(" The Trash keeps both for 30 days.", " Il Cestino tiene tutto per 30 giorni.") if kept else ""))
+
+
+def trash_linked(due):
+    """An expense that pays a loan or a card takes it along (R66): the question names it and what is still owed, also when nothing is set aside."""
+    def make():
+        phone, pc = plan()
+        if due:
+            ask = trash_ask(t("Move Visa payment to the Trash?", "Spostare Pagamento Visa nel Cestino?"),
+                            t("€60.00 is set aside for 20 December. Returned to Savings, it counts as −€60.00 in Household for December. Otherwise it stays counted as spent. The Trash keeps the expense for 30 days. ",
+                              "Per il 20 dicembre sono stati messi da parte €60,00. Se li riporti nei Risparmi, contano come −€60,00 in Casa a dicembre. Altrimenti restano contati come spesi. Il Cestino tiene la spesa per 30 giorni. ")
+                            + LINKED(("card", "la carta"), ("Visa", "Visa"), eur(120), kept=False),
+                            t("Move it, return €60.00", "Sposta e riporta €60,00"), "trash/return", t("Move it, leave €60.00 as spent", "Sposta e lascia €60,00 come spesi"),
+                            t("Keep Visa payment", "Tieni Pagamento Visa"))
+        else:
+            ask = dialog(t("Move Car payment to the Trash?", "Spostare Rata auto nel Cestino?"), LINKED(("loan", "il prestito"), ("Car loan", "Prestito auto"), eur(4000)),
+                         t("Move to the Trash", "Sposta nel Cestino"), "trash/confirm", t("Keep Car payment", "Tieni Rata auto"), "trash/stay")
+        return phone + ask, pc + ask
+    return make
+
+
+def source_gone(what):
+    """A payment whose goal or account was deleted (R54): moving it to the Trash, or changing its money, says first what moves instead."""
+    def make():
+        goal = t("The goal it came from was deleted", "L’obiettivo da cui veniva è stato eliminato")
+        back = t("€30.00 goes back to Savings instead.", "€30,00 tornano invece nei Risparmi.")
+        out = t("€15.00 comes out of Savings instead.", "€15,00 escono invece dai Risparmi.")
+        account = (t("The account it was charged to was deleted", "Il conto a cui era addebitato è stato eliminato"),
+                   t("It is no longer in the app, so its balance does not change.", "Non è più nell’app, quindi il suo saldo non cambia."))
+        if what == "edit":
+            phone, pc = edit_payment()
+            d = dialog(goal, back, t("Save payment, €42.00", "Salva pagamento, €42,00"), "entry/save", t("Change the payment", "Modifica il pagamento"), "goal-short/change")
+        else:
+            phone, pc = entry_detail()[0], pc_entry_detail()[1]
+            title, body = {"goal": (goal, back), "refund": (goal, out), "account": account}[what]
+            d = dialog(title, body, t("Move to the Trash", "Sposta nel Cestino"), "trash/confirm", t("Keep the payment", "Tieni il pagamento"), "trash/stay")
+        return phone + d, pc + d
+    return make
+
+
 SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "receipt-close": lambda: receipt_review(dialog=True), "statement-import": statement_import,
            "split-editor": split_editor, "add-payment": add_payment, "first-run": first_run, "ledger": ledger, "plan": plan, "reports": reports,
@@ -2646,6 +2688,10 @@ SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "new-recurring": beside(new_recurring, pc_plan), "new-recurring-week": beside(new_recurring_week, pc_plan),
            "pick-due-day-first": beside(pick_due_day_first, pc_plan), "trash-category-many": beside(trash_category_many, on_row(pc_plan, "Household", "Casa")),
            "plan-cadences-days": plan_cadences_days, "ledger-named": ledger_named, "remove-labels": remove_labels,
+           # eighth set (Task 17b): what the review of the editors found unasked
+           "trash-recurring-linked": trash_linked(False), "trash-recurring-linked-due": trash_linked(True),
+           "trash-payment-goal-gone": source_gone("goal"), "trash-payment-refund": source_gone("refund"),
+           "trash-payment-account-gone": source_gone("account"), "edit-payment-goal-gone": source_gone("edit"),
            # fifth set: a save that did not land
            "add-payment-save-failed": lambda: add_payment(failed=True), "split-editor-save-failed": lambda: split_editor(failed=True),
            # fifth set (Task 17c)

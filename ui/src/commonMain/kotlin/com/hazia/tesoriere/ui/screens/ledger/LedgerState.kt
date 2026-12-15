@@ -92,7 +92,9 @@ private fun rowLine(t: Transaction, goals: Map<String, String>): LedgerLine {
             LedgerLine(t.id, t.date, name, LedgerDetail(goalId = key.id), effect, LineKind.GOAL_MOVE)
         }
         else -> {
-            val title = typed(t.payee).ifEmpty { typed(t.targetLabel) }
+            // only Savings' own rows carry a label of the app's: an expense, a goal or an account is named by the user, "Car payment" included
+            val named = key != null && key != TransactionKey.SavingsKey
+            val title = typed(t.payee).ifEmpty { if (named) t.targetLabel else typed(t.targetLabel) }
             val own = if (title.isEmpty()) label(t.payee) ?: label(t.targetLabel) else null
             LedgerLine(t.id, t.date, title, LedgerDetail(listOfNotNull(t.categoryId), byApp = own != null), effect, LineKind.OTHER, own)
         }

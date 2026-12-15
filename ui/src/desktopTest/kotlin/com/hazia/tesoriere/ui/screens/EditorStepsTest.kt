@@ -15,9 +15,13 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import com.hazia.tesoriere.cents
 import com.hazia.tesoriere.data.ProfileRepository
+import com.hazia.tesoriere.model.Account
+import com.hazia.tesoriere.model.AccountType
 import com.hazia.tesoriere.model.Cadence
 import com.hazia.tesoriere.model.ProfileData
+import com.hazia.tesoriere.model.Transaction
 import com.hazia.tesoriere.payments.Part
+import com.hazia.tesoriere.payments.PaymentSource
 import com.hazia.tesoriere.ui.MOCKUP_BANDS
 import com.hazia.tesoriere.ui.TesoriereApp
 import com.hazia.tesoriere.ui.frame.LocalSystemBands
@@ -37,9 +41,11 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 /** What the editors of Plan, Savings and a payment do in the app: save, ask before losing changes, move to the Trash (SPEC R16, R52, R55, R58–R66, R123). */
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, ExperimentalTime::class)
 class EditorStepsTest {
     private val d = MockupData.profile
 
@@ -51,12 +57,12 @@ class EditorStepsTest {
         savings = p.savings.copy(amount = cents("4,820.00")),
     )
 
-    private fun app(phone: Boolean, at: Place, block: suspend DesktopComposeUiTest.(AppModel, Nav, ProfileRepository) -> Unit) {
+    private fun app(phone: Boolean, at: Place, more: (ProfileData) -> ProfileData = { it }, block: suspend DesktopComposeUiTest.(AppModel, Nav, ProfileRepository) -> Unit) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val run: suspend DesktopComposeUiTest.() -> Unit = {
             val (repo, clock) = freshStore()
             repo.createProfile("Main", "p-1")
-            repo.update("p-1") { filled(it) }
+            repo.update("p-1") { more(filled(it)) }
             var n = 0
             val model = AppModel(repo, clock, { if (failing) error("disk full") else "x-${++n}" }, TestPlatform("en"), scope)
             val nav = Nav(Screen.AtPlace(at))
@@ -353,4 +359,106 @@ class EditorStepsTest {
         assertEquals(d.payments.size, model.data.payments.size)
         assertEquals(cents("4,817.00"), model.data.savings.amount)
     }
+
+    private fun ComposeUiTest.last(text: String) {
+        val all = onAllNodes(hasText(text))
+        all[all.fetchSemanticsNodes().size - 1].performClick()
+        waitForIdle()
+    }
+    private fun ComposeUiTest.has(tag: String) = onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
+
+    // SPEC:R16 SPEC:R41
+    @Test
+    fun `on the PC a second click on Move to the Trash finds no other payment under it`() = app(false, Place.LEDGER) { model, _, _ ->
+        tag("trash")
+        until { model.data.payments.none { it.id == "coop" } }
+        assertTrue(!has("trash"), "nothing takes its place")
+        row("Ikea San Giuliano")
+        assertTrue(has("trash"))
+        assertEquals(d.payments.size - 1, model.data.payments.size)
+    }
+
+    private fun sweep(profile: String) = Transaction("sw", profile, LocalDate(2026, 12, 18), Instant.parse("2026-12-01T10:00:00Z"), "Phone", cents("12.00"), "rec:phone", "Phone", categoryId = "household")
+
+    private fun linked(type: AccountType, balance: String) = { p: ProfileData ->
+        p.copy(accounts = listOf(Account("acc", p.profileId, "Visa", type = type, balance = cents(balance), linkedRecurringExpenseId = "phone")),
+            recurringExpenses = p.recurringExpenses.map { if (it.id == "phone") it.copy(linkedAccountId = "acc") else it })
+    }
+
+    // SPEC:R66
+    @Test
+    fun `an expense that pays a loan or a card names it before both go to the Trash`() {
+        app(true, Place.PLAN, linked(AccountType.LOAN, "4,000.00")) { model, nav, _ ->
+            row("Phone")
+            tag("trash")
+            assertTrue(shown("The loan Visa, with €4,000.00 still owed, goes to the Trash with it. The Trash keeps both for 30 days."))
+            tap("Keep Phone")
+            assertEquals(1, model.data.accounts.size)
+            tag("trash")
+            last("Move to the Trash")
+            until { model.data.recurringExpenses.none { it.id == "phone" } }
+            assertTrue(model.data.accounts.isEmpty())
+            assertEquals(plan, nav.current)
+        }
+        app(true, Place.PLAN, linked(AccountType.CREDIT, "0.00")) { _, _, _ ->
+            row("Phone")
+            tag("trash")
+            assertTrue(shown("The card Visa goes to the Trash with it."), "nothing owed, nothing said of it")
+        }
+        app(true, Place.PLAN, { p -> linked(AccountType.CREDIT, "120.00")(p).let { q -> q.copy(recurringExpenses = q.recurringExpenses.map { it.copy(lastSweptMonth = "2026-12") },
+            transactions = listOf(sweep(q.profileId))) } }) { model, _, _ ->
+            row("Phone")
+            tag("trash")
+            assertTrue(shown("€12.00 is set aside for 18 December.") && shown("The Trash keeps the expense for 30 days. The card Visa, with €120.00 still owed, goes to the Trash with it."))
+            tap("Move it, return €12.00")
+            until { model.data.accounts.isEmpty() }
+            assertEquals(cents("4,832.00"), model.data.savings.amount)
+        }
+    }
+
+    private fun gone(source: PaymentSource) = { p: ProfileData -> p.copy(payments = p.payments.map { if (it.id == "gino") it.copy(source = source) else it }) }
+
+    // SPEC:R54
+    @Test
+    fun `a payment whose goal was deleted says where its money goes before it is changed or moves to the Trash`() =
+        app(true, Place.LEDGER, gone(PaymentSource.Goal("old"))) { model, nav, _ ->
+            row("Trattoria Da Gino")
+            tag("trash")
+            assertTrue(shown("The goal it came from was deleted") && shown("€42.00 goes back to Savings instead."))
+            tap("Keep the payment")
+            assertEquals(Screen.PaymentDetail("gino"), nav.current)
+            tag("edit")
+            fill("amount", "50")
+            tag("save")
+            assertTrue(shown("€8.00 comes out of Savings instead."))
+            tap("Change the payment")
+            assertEquals(Screen.AddPayment, nav.current)
+            fill("amount", "12")
+            tag("save")
+            assertTrue(shown("€30.00 goes back to Savings instead."))
+            last("Save payment, €12.00")
+            until { nav.current == Screen.PaymentDetail("gino") }
+            assertEquals(cents("4,850.00"), model.data.savings.amount)
+            tag("trash")
+            assertTrue(shown("€12.00 goes back to Savings instead."))
+            last("Move to the Trash")
+            until { model.data.payments.none { it.id == "gino" } }
+            assertEquals(cents("4,862.00"), model.data.savings.amount)
+        }
+
+    // SPEC:R54
+    @Test
+    fun `a payment whose account was deleted says its balance does not change, and filing it elsewhere asks nothing`() =
+        app(true, Place.LEDGER, gone(PaymentSource.Account("old"))) { model, nav, _ ->
+            row("Trattoria Da Gino")
+            tag("trash")
+            assertTrue(shown("The account it was charged to was deleted") && shown("It is no longer in the app, so its balance does not change."))
+            tap("Keep the payment")
+            tag("edit")
+            tag("category")
+            row("Gifts")
+            tag("save")
+            until { nav.current == Screen.PaymentDetail("gino") }
+            assertEquals("gifts", model.data.payments.first { it.id == "gino" }.parts.single().categoryId)
+        }
 }

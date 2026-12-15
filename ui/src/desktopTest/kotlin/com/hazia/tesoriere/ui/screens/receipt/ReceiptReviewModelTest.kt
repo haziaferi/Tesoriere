@@ -67,6 +67,7 @@ class ReceiptReviewModelTest {
     private fun withModel(
         folder: String = "no-such-folder", seed: (ProfileData) -> ProfileData = { it },
         dispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default,
+        failing: () -> Boolean = { false },
         block: suspend CoroutineScope.(AppModel, ProfileRepository) -> Unit,
     ) =
         runBlocking {
@@ -76,7 +77,7 @@ class ReceiptReviewModelTest {
                 repo.createProfile("Main", "p-1")
                 repo.updateWithApp("p-1") { app, d -> Receipts.chooseFolder(app, seed(d.copy(categories = categories)), folder) }
                 var n = 0
-                val model = AppModel(repo, clock, { "m-${++n}" }, TestPlatform(), scope)
+                val model = AppModel(repo, clock, { if (failing()) error("disk full") else "m-${++n}" }, TestPlatform(), scope)
                 model.settled { it.profile != null }
                 scope.block(model, repo)
             } finally {
@@ -352,6 +353,25 @@ class ReceiptReviewModelTest {
             }
         } finally {
             pool.shutdownNow()
+        }
+    }
+
+    // SPEC:R141
+    @Test
+    fun `a receipt whose Record is not stored stays open and says so, and the next one records it`() {
+        var failing = false
+        withModel(failing = { failing }) { model, repo ->
+            val r = model.open(coop())
+            r.addAsNew("ch-pet")
+            failing = true
+            r.confirm()
+            model.awaitWrites()
+            assertTrue(r.view()!!.failed)
+            failing = false
+            r.confirm()
+            model.awaitWrites()
+            assertEquals(1, repo.load("p-1")!!.payments.size)
+            assertNull(r.current())
         }
     }
 }

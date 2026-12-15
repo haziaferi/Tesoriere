@@ -300,6 +300,29 @@ object Recurring {
         return next.copy(recurringExpenses = next.recurringExpenses.map { if (it.id == e.id) it.copy(lastSweptMonth = ym) else it })
     }
 
+    /**
+     * [edited] with its chain as an edit of [before] leaves it (SPEC R65): as it was when the
+     * schedule was not touched, else started again from the date entered. A semimonthly expense
+     * already begun with one of its two days moved keeps the other, and its start with it, so the
+     * dates this month has passed still count.
+     */
+    fun replanned(before: RecurringExpense, edited: RecurringExpense, today: LocalDate): RecurringExpense {
+        if (!scheduleChanged(before, edited)) return edited
+        val was = semimonthlyDays(before)
+        val days = semimonthlyDays(edited)
+        if (was != null && days != null && before.firstDueDate <= today && (was intersect days).size == 1) {
+            val (first, second) = days.map { firstWithDay(before.firstDueDate, it) }.sorted()
+            return derivePlan(edited.copy(dueDate = first, dueDate2 = second), today)
+        }
+        val secondOnly = edited.dueDate == before.dueDate && edited.firstDueDate == before.firstDueDate &&
+            edited.cadence == before.cadence && edited.dateMode == before.dateMode
+        return derivePlan(edited, today, firstDue = if (secondOnly) before.firstDueDate else edited.dueDate)
+    }
+
+    /** The two days of the month a semimonthly expense falls due on, or null for another cadence. */
+    private fun semimonthlyDays(e: RecurringExpense): Set<Int>? =
+        e.dueDate2?.takeIf { e.cadence == Cadence.SEMIMONTHLY }?.let { setOf(e.firstDueDate.day, it.day) }?.takeIf { it.size == 2 }
+
     /** What an edit may leave to settle: the difference this month's sweep would have under the new settings. */
     data class Reconcile(val expenseId: String, val delta: Money, val occurrenceDate: LocalDate)
 
@@ -315,12 +338,8 @@ object Recurring {
         val before = d.recurringExpenses.firstOrNull { it.id == edited.id } ?: return d to null
         val sweptThisMonth = before.lastSweptMonth == today.ymKey()
         val beforeAmt = if (sweptThisMonth) sweepAmountForMonth(before, today.year, today.month.number) else 0
-        var e = edited.copy(profileId = d.profileId, createdOn = before.createdOn)            // an edit never moves the creation day (SPEC R60)
-        // the chain starts again from the date entered; only a semimonthly edit of the second date alone keeps the first
-        if (scheduleChanged(before, e)) {
-            val secondOnly = e.dueDate == before.dueDate && e.firstDueDate == before.firstDueDate && e.cadence == before.cadence && e.dateMode == before.dateMode
-            e = derivePlan(e, today, firstDue = if (secondOnly) before.firstDueDate else e.dueDate)
-        }
+        // an edit never moves the creation day (SPEC R60), nor what the sweeps and the end of a term wrote since the form was opened
+        var e = replanned(before, edited.copy(profileId = d.profileId, createdOn = before.createdOn, lastSweptMonth = before.lastSweptMonth, finishedAt = before.finishedAt), today)
         e = if (e.cadence.apportioned) {
             if (planChanged(before, e)) e.copy(apportionedShare = apportionedShareFor(e, today)) else e.copy(apportionedShare = before.apportionedShare)
         } else e.copy(apportionedShare = null)

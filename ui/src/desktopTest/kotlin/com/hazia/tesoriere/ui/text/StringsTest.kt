@@ -334,6 +334,11 @@ class StringsTest {
         both(En.keepItem("Car insurance"), It.keepItem("Assicurazione auto"))
         both(En.recurringTrashBody(m(34650, Lang.EN), "3 March", m(-34650, Lang.EN), "Transport", "December"),
             It.recurringTrashBody(m(34650, Lang.IT), "3 marzo", m(-34650, Lang.IT), "Trasporti", "dicembre"))
+        both(En.linkedTrash("Car loan", m(400000, Lang.EN), true, true), It.linkedTrash("Prestito auto", m(400000, Lang.IT), true, true))
+        assertEquals("The card Visa goes to the Trash with it.", En.linkedTrash("Visa", null, loan = false, alone = false))
+        assertEquals("Con la spesa va nel Cestino anche la carta Visa.", It.linkedTrash("Visa", null, loan = false, alone = false))
+        both(En.savingsInstead(m(3000, Lang.EN), true), It.savingsInstead(m(3000, Lang.IT), true))
+        both(En.savingsInstead(m(1500, Lang.EN), false), It.savingsInstead(m(1500, Lang.IT), false))
         both(En.moveLeaveSpent(m(34650, Lang.EN)), It.moveLeaveSpent(m(34650, Lang.IT)))
         both(En.beforeTrash("Transport", "Car insurance"), It.beforeTrash("Trasporti", "Assicurazione auto"))
         both(En.beforeTrash("Household", null), It.beforeTrash("Casa", null))

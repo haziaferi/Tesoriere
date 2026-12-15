@@ -1,5 +1,6 @@
 package com.hazia.tesoriere.ui.state
 
+import com.hazia.tesoriere.engine.SystemClock
 import com.hazia.tesoriere.model.Money
 import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.payments.PaymentDraft
@@ -16,4 +17,20 @@ fun goalShort(d: ProfileData, draft: PaymentDraft, editing: String?): GoalShort?
     val id = (draft.source as PaymentSource.Goal).id
     val rest = Payments.fromSavings(d, draft, editing)
     return GoalShort(d.goals.first { it.id == id }.name, draft.total - rest, rest)
+}
+
+/**
+ * A payment whose Goal, or else its Account, was deleted since, with what changing or removing it
+ * moves in Savings (SPEC R54): a Goal's money goes to Savings in its place, an Account's goes nowhere.
+ */
+data class SourceGone(val goal: Boolean, val toSavings: Money)
+
+/** What to say before payment [id] is replaced by [draft], or removed when it is null; null when its source is there, or none of its money moves. */
+fun sourceGone(d: ProfileData, id: String, draft: PaymentDraft?): SourceGone? {
+    val notice = Payments.notice(d, id) ?: return null
+    val old = d.payments.first { it.id == id }
+    if (draft != null && draft.total == old.total && draft.source == old.source) return null
+    if (notice == PaymentNotice.SOURCE_ACCOUNT_DELETED) return SourceGone(goal = false, toSavings = 0)
+    val after = if (draft == null) Payments.remove(d, id, SystemClock, "check") else Payments.edit(d, id, draft, SystemClock, "check")
+    return ((after.savings.amount ?: 0) - (d.savings.amount ?: 0)).takeIf { it != 0L }?.let { SourceGone(goal = true, toSavings = it) }
 }
