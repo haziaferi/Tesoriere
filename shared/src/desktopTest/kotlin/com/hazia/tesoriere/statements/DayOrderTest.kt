@@ -200,9 +200,9 @@ class DayOrderTest {
 
     // SPEC:R150
     @Test
-    fun `on 3,000 random files of 2 or 3 days of up to 4 rows the walk shows the fewest breaks any order of each day gives`() {
-        // not every file: where a day ends is worked out from where the next day can start, not by trying every order
-        // of both, and of 100,000 files from seeds 1 to 10, 4 show one break more than the fewest
+    fun `on 3,000 random files of 2 or 3 days of up to 4 rows from seed 17, the walk never shows more or fewer breaks than the fewest any order of each day gives`() {
+        // not every file of every seed: where a day ends is worked out from where the next day can start, not by trying
+        // every order of both, and of 100,000 files from seeds 1 to 10, 1 shows one break more than the fewest
         assertEquals(0, moreBreaksThanFewest(17, 3000), "files with more breaks than the fewest")
     }
 

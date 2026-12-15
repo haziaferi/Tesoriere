@@ -163,7 +163,8 @@ object Balances {
      * close on themselves, each of [ends] the rows pass, any of their balances too when not [hard];
      * else the one balance more rows leave than reach, when the one more reach than leave is among
      * [ends] or not [hard]. With none such the day needs a break: the balances more of its rows
-     * leave than reach, then every other, in the file's order. A day with a row of no balance is
+     * leave than reach, those not joined to one of [ends] first, then every other, in the file's
+     * order. A day with a row of no balance is
      * walked as listed, so it starts where its first row does.
      */
     private fun startsOf(day: List<Int>, rows: List<BankRow>, column: List<Money?>, ends: List<Money>, hard: Boolean): List<Money> {
@@ -171,7 +172,7 @@ object Balances {
         if (day.size == 1 || day.any { column.getOrNull(it) == null }) return listOfNotNull(before(day.first()))
         val degree = HashMap<Money, Int>()
         val part = HashMap<Money, Money>()
-        fun find(v: Money): Money { var a = v; while (part.getValue(a) != a) a = part.getValue(a); return a }
+        fun find(v: Money): Money { var a = v; while (part.getValue(a) != a) { val g = part.getValue(part.getValue(a)); part[a] = g; a = g }; return a }
         for (i in day) {
             val (a, b) = before(i)!! to column[i]!!
             degree.merge(a, 1, Int::plus)
@@ -190,7 +191,9 @@ object Balances {
                 uneven.entries.filter { it.value == 1 }.map { it.key }.takeIf { !hard || uneven.entries.first { it.value == -1 }.key in ends }.orEmpty()
             else -> emptyList()
         }
-        return good.ifEmpty { balances.filter { degree.getValue(it) > 0 } + balances }.distinct()
+        val endParts = ends.filter { it in part }.map { find(it) }.toSet()
+        val leaving = balances.filter { degree.getValue(it) > 0 }.sortedBy { find(it) in endParts }
+        return good.ifEmpty { leaving + balances }.distinct()
     }
 
     /**

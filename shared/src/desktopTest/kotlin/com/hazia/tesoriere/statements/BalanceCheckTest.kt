@@ -453,6 +453,22 @@ class BalanceCheckTest {
         assertEquals(-cents("43.00"), b.missing)
     }
 
+    // SPEC:R150 SPEC:R152
+    @Test
+    fun `a day needing a break starts away from where it must end, so the day before ends there and the file breaks once`() {
+        // 6 March holds 100.00 to 110.00 and, apart, 90.00 to 70.00, and must end at 70.00, where 7 March starts:
+        // it starts from 100.00, not 90.00, so 5 March, closed on itself, ends at 100.00
+        val rows = listOf(
+            Triple(5, "-20.00", "80.00"), Triple(5, "-10.00", "70.00"), Triple(5, "10.00", "100.00"), Triple(5, "20.00", "90.00"),
+            Triple(6, "5.00", "110.00"), Triple(6, "-20.00", "70.00"), Triple(6, "5.00", "105.00"),
+            Triple(7, "-20.00", "70.00"), Triple(7, "20.00", "90.00"))
+        val s = Statement(rows.mapIndexed { i, (d, a, _) -> BankRow(march(d), cents(a), "PAGAMENTO $i", null) },
+            StatementBalances(opening = null, closing = cents("70.00"), column = rows.map { cents(it.third) }))
+        val b = Balances.breaks(s).single()
+        assertEquals(march(6), b.row.date)
+        assertEquals(cents("70.00") to march(7), Balances.closing(s))
+    }
+
     private fun april(sum: String, from: Int = 1): Statement {
         val rest = cents(sum) - cents("300.00")
         val body = buildString {
