@@ -77,11 +77,11 @@ fun SectionHead(text: String, end: String? = null, modifier: Modifier = Modifier
     )
 }
 
-/** A row that opens something: at least 56 dp high, 12 and 16 dp of padding, a rule below. */
+/** A row that opens something: at least 56 dp high, 12 and 16 dp of padding, a rule below. With no [onClick] it opens nothing and is no button. */
 @Composable
-fun TapRow(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun TapRow(onClick: (() -> Unit)?, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.fillMaxWidth().heightIn(min = Dims.row).ruleBelow().clickable(role = Role.Button, onClick = onClick)
+        modifier.fillMaxWidth().heightIn(min = Dims.row).ruleBelow().then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.Center,
         content = content,
@@ -90,9 +90,14 @@ fun TapRow(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composa
 
 /** A category's spent against its plan: name, `€212.40 of €300.00`, and the bar (SPEC R16 Spent against plan). */
 @Composable
-fun SpentRow(name: String, spent: Money, plan: Money, lang: Lang, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun SpentRow(name: String, spent: Money, plan: Money, lang: Lang, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    TapRow(onClick, modifier) { SpentFigure(name, spent, plan, lang) }
+
+/** [SpentRow]'s figures and bar on their own, where there is nothing to open. */
+@Composable
+fun SpentFigure(name: String, spent: Money, plan: Money, lang: Lang, modifier: Modifier = Modifier) {
     val p = LocalPalette.current
-    TapRow(onClick, modifier) {
+    Column(modifier) {
         Line2(
             { Txt(name, TesoriereType.strong) },
             {
@@ -109,9 +114,9 @@ fun SpentRow(name: String, spent: Money, plan: Money, lang: Lang, modifier: Modi
     }
 }
 
-/** A ledger entry: the payee and its signed amount, a line under it. */
+/** A ledger entry: the payee and its signed amount, a line under it; with no [onClick] it opens nothing. */
 @Composable
-fun EntryRow(title: String, line: String, amount: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun EntryRow(title: String, line: String, amount: String, modifier: Modifier = Modifier, onClick: (() -> Unit)?) {
     val p = LocalPalette.current
     TapRow(onClick, modifier) {
         Line2({ Txt(title, TesoriereType.strong) }, { Txt(amount, TesoriereType.strong, align = TextAlign.End) })

@@ -1,5 +1,7 @@
 package com.hazia.tesoriere.ui.text
 
+import com.hazia.tesoriere.model.StoredLabels
+
 /** Italian, as the mockups word it (SPEC R07, R16). */
 object It : Strings {
     private fun n(count: Int, one: String, many: String) = "$count ${if (count == 1) one else many}"
@@ -415,6 +417,40 @@ object It : Strings {
     override val damagedLine = "Una parte non si legge, quindi non è stato importato nulla. Esporta un nuovo backup da Sci-Fin."
     override val name = "Nome"
     override val notSetYet = "Non ancora impostati"
+    override val setSavings = "Imposta i Risparmi"
+    override fun setSavingsTo(amount: String) = "Imposta i Risparmi, $amount"
+    override val setSavingsNote = "I soldi che hai, non messi da parte in un obiettivo. Cambiarlo dopo registra la modifica nel registro."
+    override val noCategoriesYet = "Ancora nessuna categoria: aggiungile in Piano."
+    override val spent = "Speso"
+    override fun inMonth(month: String) = a(month).replaceFirstChar { it.uppercase() }
+    override val moveToTrash = "Sposta nel Cestino"
+    override val payeeCategoryOrAmount = "Beneficiario, categoria o importo"
+    override fun foundInEveryMonth(n: Int) = "$n ${if (n == 1) "trovato" else "trovati"}, in tutti i mesi"
+    override fun stored(label: String) = when (label) {
+        StoredLabels.CORRECTION -> "Correzione"
+        StoredLabels.STARTING_BALANCE -> "Saldo iniziale"
+        StoredLabels.AUTO_DEPOSIT -> "Deposito automatico"
+        StoredLabels.PAYDAY -> "Giorno di paga"
+        StoredLabels.SAVINGS -> "Risparmi"
+        StoredLabels.GOAL_DELETED_RETURNED -> "Obiettivo eliminato — restituito ai Risparmi"
+        StoredLabels.RECURRING_SWEEP -> "Accantonamento ricorrente"
+        StoredLabels.DELETION_REVERSAL -> "Storno per eliminazione"
+        StoredLabels.EDIT_RECONCILIATION -> "Riconciliazione per modifica"
+        StoredLabels.ACCOUNT_CLOSED -> "Conto chiuso"
+        StoredLabels.OPENING_BALANCE -> "Saldo di apertura"
+        StoredLabels.PAID_OFF -> "Saldato"
+        StoredLabels.INCREASED -> "Aumentato"
+        StoredLabels.LOAN -> "Prestito"
+        StoredLabels.LOAN_PAYMENT -> "Rata del prestito"
+        StoredLabels.SAVINGS_GOAL -> "Obiettivo di risparmio"
+        StoredLabels.LOAN_FINISHED -> "Prestito estinto"
+        StoredLabels.DELETED_GOAL_PAYMENT -> "Pagamento da un obiettivo eliminato"
+        StoredLabels.DELETED_ACCOUNT_PAYMENT -> "Pagamento a un conto eliminato"
+        StoredLabels.RESTORED -> "Ripristinato dal Cestino"
+        StoredLabels.STATEMENT_ENTRY -> "Voce dell’estratto"
+        else -> label
+    }
+    override val writtenByTheApp = "scritto dall’app"
     override fun schemaLine(schema: Int, exportedDay: String?) = "Schema $schema" + (exportedDay?.let { " · esportato ${il(it)}" } ?: "")
     override fun dayAndYear(day: String, year: Int) = "${first(day)} $year"
     override fun arrivesAsNew(profile: String) = "Profilo “$profile”, arriva come nuovo Profilo"

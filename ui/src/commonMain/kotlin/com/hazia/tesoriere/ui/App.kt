@@ -70,6 +70,14 @@ import com.hazia.tesoriere.ui.state.splitStart
 import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereTheme
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.hazia.tesoriere.ui.screens.ledger.LedgerSearch
+import com.hazia.tesoriere.ui.screens.ledger.PaymentActions
+import com.hazia.tesoriere.ui.screens.ledger.PaymentDetail
+import com.hazia.tesoriere.ui.screens.ledger.ledgerSearch
+import com.hazia.tesoriere.ui.screens.thismonth.CategoryDetail
+import com.hazia.tesoriere.ui.screens.thismonth.SetSavings
+import com.hazia.tesoriere.ui.screens.thismonth.categoryLines
 
 /** Below this width the phone's layout is used, at or above it the PC's (SPEC R16: phone and Windows). */
 val PHONE_MAX_WIDTH = 600.dp
@@ -234,22 +242,70 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             panel,
         )
     }
-    val thisMonth = @Composable { panel: (@Composable () -> Unit)? ->
+    // a payment whose move to the Trash could not be written: its detail says so until the next try
+    var trashFailed by remember { mutableStateOf<String?>(null) }
+    val onPayment = PaymentActions(
+        split = { id -> d.payments.firstOrNull { it.id == id }?.let { entry.split(it, ui.lang); nav.go(Screen.Split(id)) } },
+        trash = { id ->
+            trashFailed = null
+            var landed = false
+            model.trashPayment(id) { landed = true; if (nav.current == Screen.PaymentDetail(id)) nav.back() }
+                .invokeOnCompletion { if (!landed) trashFailed = id }
+        },
+        failed = trashFailed,
+    )
+    val ledger = @Composable { open: String? ->
+        val lines = ledgerLines(d, ui.today.ymKey())
+        val picked by nav.picked.collectAsState()
+        // on the PC the newest payment shows until another entry is picked
+        val selected = open ?: picked?.takeIf { id -> d.payments.any { it.id == id } } ?: lines.firstOrNull { it.isPayment }?.id
+        LedgerScreen(d, lines, selected, ui.today, phone, ui.lang,
+            LedgerActions(add = addPayment, open = { if (phone) nav.go(Screen.PaymentDetail(it)) else { if (open != null) nav.back(); nav.picked.value = it } },
+                search = { nav.search.value = ""; nav.picked.value = null; nav.go(Screen.LedgerSearch) }, payment = onPayment, nav = places))
+    }
+    // a payment opened from a list: its detail on the phone, the Ledger with it picked on the PC
+    val openPayment = { id: String -> if (phone) nav.go(Screen.PaymentDetail(id)) else { nav.toPlace(Place.LEDGER); nav.picked.value = id } }
+    val thisMonth = @Composable { panel: (@Composable () -> Unit)?, panelAction: Boolean ->
         ThisMonthScreen(
             thisMonthState(d, receiptsRow(d, ui.app, inbox), ui.today), phone, ui.lang,
-            // a category's detail on the phone waits for its screen (Task 17b); Review
-            // opens the receipts waiting now, one at a time (SPEC R16 Receipt review)
-            ThisMonthActions(review = { if (model.startReview()) nav.go(Screen.ReceiptReview) }, import = { openStatementFrom(model, nav) }, add = addPayment, settings = { nav.go(Screen.Settings) }, category = { LATER() }, nav = places,
+            // Review opens the receipts waiting now, one at a time (SPEC R16 Receipt review)
+            ThisMonthActions(review = { if (model.startReview()) nav.go(Screen.ReceiptReview) }, import = { openStatementFrom(model, nav) }, add = addPayment, settings = { nav.go(Screen.Settings) }, category = { nav.go(Screen.CategoryDetail(it)) }, nav = places,
+                setSavings = { nav.go(Screen.SetSavings) }, entry = openPayment,
                 choose = model::chooseReceiptFolder, refused = { nav.go(Screen.ReceiptsRefused) }, busy = statementReading),
-            panel,
+            panel, panelAction,
         )
     }
     when (screen) {
-        Screen.AtPlace(Place.THIS_MONTH) -> thisMonth(null)
+        Screen.AtPlace(Place.THIS_MONTH) -> thisMonth(null, false)
+        Screen.SetSavings -> {
+            val step = @Composable { SetSavingsStep(ui, phone, model, nav) }
+            if (phone) step() else thisMonth(step, true)
+        }
+        is Screen.CategoryDetail -> {
+            val month = thisMonthState(d, receiptsRow(d, ui.app, inbox), ui.today)
+            val c = month.categories.firstOrNull { it.id == screen.id }
+            if (c == null) LaunchedEffect(Unit) { nav.back() }
+            else CategoryDetail(c, categoryLines(d, c.id, month.month), month, ui.today, phone, ui.lang, onEntry = openPayment,
+                onCategory = { nav.panel(Screen.CategoryDetail(it)) }, onClose = { nav.back() }, nav = places)
+        }
+        is Screen.PaymentDetail -> {
+            val p = d.payments.firstOrNull { it.id == screen.id }
+            if (p == null) LaunchedEffect(Unit) { nav.back() }
+            else if (phone) PaymentDetail(d, p, ui.today, ui.lang, onPayment, onClose = { nav.back() })
+            else ledger(p.id)
+        }
+        Screen.LedgerSearch -> {
+            val query by nav.search.collectAsState()
+            val picked by nav.picked.collectAsState()
+            val found = remember(d, query, ui.lang) { ledgerSearch(d, query, ui.strings) }
+            val selected = picked?.takeIf { id -> found.any { it.id == id } } ?: found.firstOrNull { it.isPayment }?.id
+            LedgerSearch(d, query, { nav.search.value = it }, found, selected, ui.today, phone, ui.lang,
+                onOpen = { if (phone) nav.go(Screen.PaymentDetail(it)) else nav.picked.value = it }, payment = onPayment, onClose = { nav.back() }, nav = places)
+        }
         // the files not taken (SPEC R30): a task screen on the phone, a panel beside This month on the PC
         Screen.ReceiptsRefused -> {
             val list = @Composable { ReceiptsRefused(inbox.refused, phone, onClose = { nav.back() }) }
-            if (phone) list() else thisMonth(list)
+            if (phone) list() else thisMonth(list, false)
         }
         // the receipt review (SPEC R16): with no review open, or none left in it, back to where it was opened
         Screen.ReceiptReview, is Screen.ReceiptStep -> {
@@ -258,7 +314,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             // only whether a receipt is left: the view itself is worked out once, by the review's screens
             if (r == null || r.done || r.current() == null) {
                 LaunchedEffect(Unit) { leaveReview(model, nav) }
-                thisMonth(null)
+                thisMonth(null, false)
             } else {
                 ReceiptReviewScreens(r, ui.app, d, screen, ui.today, phone, ui.lang, go = nav::panel, back = { nav.back() }, nav = places)
             }
@@ -269,7 +325,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             val m = open
             if (m == null || m.done) {
                 LaunchedEffect(Unit) { leaveStatement(model, nav) }
-                thisMonth(null)
+                thisMonth(null, false)
             } else {
                 // a place or Settings from the rail leaves as Close does; nothing while a write runs
                 // with a row added by hand Close asks first, and the place tapped is kept for Close and lose the changes, as the receipt review keeps it
@@ -277,22 +333,12 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
                 StatementScreens(
                     m, d, ui.trashed, screen, ui.today, phone, ui.lang, go = nav::panel, back = { nav.back() },
                     nav = PlaceNav(onPlace = { exit(Screen.AtPlace(it)) }, onSettings = { exit(Screen.Settings) }),
-                    behind = { thisMonth(null) }, pickAnother = { model.openStatement {} },
+                    behind = { thisMonth(null, false) }, pickAnother = { model.openStatement {} },
                     openWaiting = { f, t -> if (model.startPairReview(f, t)) nav.go(Screen.ReceiptReview) }, waiting = inbox.ready,
                 )
             }
         }
-        Screen.AtPlace(Place.LEDGER) -> {
-            val lines = ledgerLines(d, ui.today.ymKey())
-            var picked by remember { mutableStateOf<String?>(null) }
-            // on the PC the newest payment shows until another entry is picked
-            val selected = picked ?: lines.firstOrNull { l -> d.payments.any { it.id == l.id } }?.id
-            LedgerScreen(d, lines, selected, ui.today, phone, ui.lang,
-                LedgerActions(add = addPayment, open = { if (!phone) picked = it },
-                    split = { id -> d.payments.firstOrNull { it.id == id }?.let { entry.split(it, ui.lang); nav.go(Screen.Split(id)) } },
-                    // editing a payment's fields has no mockup of its own yet: Split edits its parts
-                    edit = { LATER() }, nav = places))
-        }
+        Screen.AtPlace(Place.LEDGER) -> ledger(null)
         Screen.AtPlace(Place.PLAN), Screen.NewMonth -> {
             val plan = planState(d, ui.today)
             PlanScreen(
@@ -357,6 +403,21 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
         )
         else -> Unit
     }
+}
+
+/** Savings' first figure: the form is left once it is stored; a write that fails keeps what was typed and says so. */
+@Composable
+private fun SetSavingsStep(ui: AppUi, phone: Boolean, model: AppModel, nav: Nav) {
+    var text by rememberSaveable { mutableStateOf("") }
+    var saving by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    SetSavings(text, { text = it }, phone, ui.lang, saving = saving, failed = failed, onClose = { nav.back() }, onSet = { amount ->
+        saving = true
+        failed = false
+        var landed = false
+        model.setSavings(amount) { landed = true; if (nav.current == Screen.SetSavings) nav.back() }
+            .invokeOnCompletion { saving = false; if (!landed) failed = true }
+    })
 }
 
 /** The step one of Settings' rows opened (SPEC R16, R34): a pick is kept at once and goes one screen back. */

@@ -14,6 +14,8 @@ import com.hazia.tesoriere.ui.text.Strings
 import kotlinx.datetime.LocalDate
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
+import com.hazia.tesoriere.ui.text.DateText
+import com.hazia.tesoriere.ui.text.Lang
 
 /** What a ledger line is (SPEC R16 Ledger): a payment, one from a receipt, a receipt paired with its bank row, income, money put into a goal, or another row. */
 enum class LineKind { PAYMENT, RECEIPT, PAIR, INCOME, GOAL_MOVE, OTHER }
@@ -31,6 +33,8 @@ data class LedgerDetail(
     /** A payment from a receipt (SPEC R31), and one paired with its bank row (SPEC R37). */
     val receipt: Boolean = false,
     val bank: Boolean = false,
+    /** A row the app wrote itself, with no name of the user's in it. */
+    val byApp: Boolean = false,
 )
 
 /**
@@ -45,14 +49,19 @@ data class LedgerLine(
     val detail: LedgerDetail,
     val amount: Money,
     val kind: LineKind,
-)
+    /** The engine's own label where there is no title the user typed, stored in English (SPEC R07). */
+    val label: String? = null,
+) {
+    /** A payment, however it came: it has a detail to open. */
+    val isPayment: Boolean get() = kind == LineKind.PAYMENT || kind == LineKind.RECEIPT || kind == LineKind.PAIR
+}
 
-/** The payments and ledger rows of month [ym] (`YYYY-MM`), newest first; on a day, payments before rows, each in the order logged, latest first. */
-fun ledgerLines(d: ProfileData, ym: String): List<LedgerLine> {
+/** The payments and ledger rows of month [ym] (`YYYY-MM`), of every month when it is null, newest first; on a day, payments before rows, each in the order logged, latest first. */
+fun ledgerLines(d: ProfileData, ym: String?): List<LedgerLine> {
     data class Keyed(val line: LedgerLine, val at: Instant, val payment: Boolean)
-    val payments = d.payments.filter { it.date.ymKey() == ym }.map { Keyed(paymentLine(it), it.loggedAt, true) }
+    val payments = d.payments.filter { ym == null || it.date.ymKey() == ym }.map { Keyed(paymentLine(it), it.loggedAt, true) }
     val goals = d.goals.associate { it.id to it.name }
-    val rows = d.transactions.filter { it.date.ymKey() == ym }.map { Keyed(rowLine(it, goals), it.loggedAt, false) }
+    val rows = d.transactions.filter { ym == null || it.date.ymKey() == ym }.map { Keyed(rowLine(it, goals), it.loggedAt, false) }
     return (payments + rows)
         .sortedWith(compareByDescending<Keyed> { it.line.date }.thenByDescending { it.payment }.thenByDescending { it.at })
         .map { it.line }
@@ -75,20 +84,24 @@ private fun rowLine(t: Transaction, goals: Map<String, String>): LedgerLine {
     return when {
         t.isIncome -> LedgerLine(
             t.id, t.date, typed(t.payee), LedgerDetail(salaryByHand = t.hoursWorked == null && t.payee != StoredLabels.AUTO_DEPOSIT && t.payee != StoredLabels.PAYDAY),
-            effect, LineKind.INCOME,
+            effect, LineKind.INCOME, label(t.payee),
         )
         key is TransactionKey.GoalKey && t.amount > 0 -> {
             // the goal's name as it is now, or as the row kept it when the goal has gone
             val name = goals[key.id] ?: t.targetLabel
             LedgerLine(t.id, t.date, name, LedgerDetail(goalId = key.id), effect, LineKind.GOAL_MOVE)
         }
-        else -> LedgerLine(t.id, t.date, typed(t.payee).ifEmpty { typed(t.targetLabel) }, LedgerDetail(listOfNotNull(t.categoryId)), effect, LineKind.OTHER)
+        else -> {
+            val title = typed(t.payee).ifEmpty { typed(t.targetLabel) }
+            val own = if (title.isEmpty()) label(t.payee) ?: label(t.targetLabel) else null
+            LedgerLine(t.id, t.date, title, LedgerDetail(listOfNotNull(t.categoryId), byApp = own != null), effect, LineKind.OTHER, own)
+        }
     }
 }
 
 /**
- * [text] when the user or a bank wrote it; empty when it is one of the engine's own labels, whose
- * words in each language wait for the second set of mockups (phase 2 plan, Task 5, SPEC R07).
+ * [text] when the user or a bank wrote it; empty when it is one of the engine's own labels
+ * ([Strings.stored] words those, SPEC R07) or a template filled with a name, whose words no mockup has yet.
  */
 private fun typed(text: String?): String {
     if (text == null) return ""
@@ -97,7 +110,9 @@ private fun typed(text: String?): String {
     return text
 }
 
-private val ENGINE_LABELS = setOf(
+private fun label(text: String?): String? = text?.takeIf { it in ENGINE_LABELS }
+
+internal val ENGINE_LABELS = setOf(
     StoredLabels.CORRECTION, StoredLabels.STARTING_BALANCE, StoredLabels.AUTO_DEPOSIT, StoredLabels.PAYDAY, StoredLabels.SAVINGS,
     StoredLabels.GOAL_DELETED_RETURNED, StoredLabels.RECURRING_SWEEP, StoredLabels.DELETION_REVERSAL, StoredLabels.EDIT_RECONCILIATION,
     StoredLabels.ACCOUNT_CLOSED, StoredLabels.OPENING_BALANCE, StoredLabels.PAID_OFF, StoredLabels.INCREASED, StoredLabels.LOAN,
@@ -109,10 +124,20 @@ private val ENGINE_LABELS = setOf(
 fun categoryName(d: ProfileData, id: String?, s: Strings): String =
     id?.let { c -> d.categories.firstOrNull { it.id == c }?.name } ?: s.uncategorised
 
-/** The entry's first line: the payee, or for money put into a goal, `To goal: Holiday` (SPEC R16 Ledger). */
+/** The entry's first line: the payee, for money put into a goal `To goal: Holiday` (SPEC R16 Ledger), or the app's own label (R07). */
 fun ledgerTitle(line: LedgerLine, s: Strings): String = when (line.kind) {
     LineKind.GOAL_MOVE -> s.toGoal(line.title)
-    else -> line.title
+    else -> line.title.ifEmpty { line.label?.let(s::stored) ?: "" }
+}
+
+/** The line under an entry listed outside its day: `12 Dec · receipt and bank`, with the year when it is not [today]'s. */
+fun entryDay(l: LedgerLine, today: LocalDate, s: Strings, lang: Lang): String {
+    val day = DateText.dayShort(l.date, lang).let { if (l.date.year == today.year) it else s.dayAndYear(it, l.date.year) }
+    return when {
+        l.detail.receipt && l.detail.bank -> s.dot(day, s.receiptAndBank)
+        l.detail.receipt -> s.dot(day, s.receiptWord)
+        else -> day
+    }
 }
 
 /** The entry's second line, as the mockups word it (SPEC R16 Ledger). */
@@ -120,6 +145,7 @@ fun ledgerDetail(detail: LedgerDetail, d: ProfileData, s: Strings): String {
     val cats = { s.categoryList(detail.categoryIds.map { categoryName(d, it, s) }, detail.difference) }
     return when {
         detail.goalId != null -> s.movedFromSavings
+        detail.byApp && detail.categoryIds.isEmpty() -> s.writtenByTheApp
         detail.salaryByHand -> s.incomeSalaryByHand
         detail.receipt && detail.bank -> s.dot(cats(), s.receiptAndBank)
         detail.receipt -> s.dot(cats(), s.receiptWord)

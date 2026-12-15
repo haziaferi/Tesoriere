@@ -7,6 +7,7 @@ import kotlin.reflect.full.memberProperties
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import com.hazia.tesoriere.ui.screens.ledger.ENGINE_LABELS
 
 /**
  * Every word the app shows is the mockups' (SPEC R07, R13, R16): design/mockups/strings.tsv lists
@@ -76,6 +77,25 @@ class StringsTest {
         both(En.newMonthBody("December", "January", m(0, Lang.EN), listOf("Rent, " + m(65000, Lang.EN))),
             It.newMonthBody("dicembre", "gennaio", m(0, Lang.IT), listOf("Affitto, " + m(65000, Lang.IT))))
         both(En.amountSpent(m(151200, Lang.EN)), It.amountSpent(m(151200, Lang.IT)))
+    }
+
+    // SPEC:R07
+    @Test
+    fun `every label the engine stores reads as the ledger-labels mockup words it`() {
+        assertEquals(21, ENGINE_LABELS.size)
+        for (l in ENGINE_LABELS) both(En.stored(l), It.stored(l))
+        assertEquals("Coop", It.stored("Coop"))
+    }
+
+    // SPEC:R07 SPEC:R16 SPEC:R49
+    @Test
+    fun `strings of Set Savings, a category's month and the search read as the second set of mockups`() {
+        both(En.setSavingsTo(m(482000, Lang.EN)), It.setSavingsTo(m(482000, Lang.IT)))
+        both(En.inMonth("December"), It.inMonth("dicembre"))
+        both(En.foundInEveryMonth(2), It.foundInEveryMonth(2))
+        // the builder's forms
+        assertEquals("1 found, in every month" to "1 trovato, in tutti i mesi", En.foundInEveryMonth(1) to It.foundInEveryMonth(1))
+        assertEquals("Ad agosto", It.inMonth("agosto"))
     }
 
     // SPEC:R07 SPEC:R16 SPEC:R33 SPEC:R114 SPEC:R118

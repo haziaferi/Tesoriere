@@ -22,6 +22,18 @@ sealed interface Screen {
 
     /** The reports' month picker (mockup `pick-month`): a task screen on the phone, a panel beside Reports on the PC. */
     data object ReportsMonth : Screen
+
+    /** Savings' first figure (SPEC R49, mockup `set-savings`): a task screen on the phone, a panel beside This month on the PC. */
+    data object SetSavings : Screen
+
+    /** A category's month (mockup `category-detail`). */
+    data class CategoryDetail(val id: String) : Screen
+
+    /** A payment's detail (mockup `entry-detail`): a task screen on the phone; on the PC the Ledger with it picked. */
+    data class PaymentDetail(val id: String) : Screen
+
+    /** The Ledger's search, over every month (mockup `ledger-search`). */
+    data object LedgerSearch : Screen
     data object AddPayment : Screen
     data class Split(val paymentId: String?) : Screen
 
@@ -87,6 +99,12 @@ class Nav(start: Screen = Screen.AtPlace(Place.THIS_MONTH)) {
     /** The month the reports show, `2026-12`; null is this month, whichever it is. */
     val reportsMonth = MutableStateFlow<String?>(null)
 
+    /** What the Ledger's search holds, kept while a payment it found is open over it. */
+    val search = MutableStateFlow("")
+
+    /** The payment picked in the PC's Ledger or its search; null is the newest. Choosing a place lets it go. */
+    val picked = MutableStateFlow<String?>(null)
+
     /** Opens [s] over the screen shown; a place replaces the stack. */
     fun go(s: Screen) {
         if (s is Screen.AtPlace) toPlace(s.place) else _stack.value = _stack.value + s
@@ -125,6 +143,7 @@ class Nav(start: Screen = Screen.AtPlace(Place.THIS_MONTH)) {
     }
 
     fun toPlace(p: Place) {
+        picked.value = null
         _stack.value = listOf(Screen.AtPlace(p))
     }
 

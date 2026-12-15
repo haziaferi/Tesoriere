@@ -429,6 +429,20 @@ interface Strings {
     val name: String
     /** Savings unset (SPEC R49), as the set-savings mockup words it. */
     val notSetYet: String
+    val setSavings: String
+    fun setSavingsTo(amount: String): String
+    val setSavingsNote: String
+    val noCategoriesYet: String
+
+    // a category's and a payment's detail, the ledger's search
+    val spent: String
+    fun inMonth(month: String): String
+    val moveToTrash: String
+    val payeeCategoryOrAmount: String
+    fun foundInEveryMonth(n: Int): String
+    /** A label the engine stored in English (StoredLabels, SPEC R07), in this language; any other text as it is. */
+    fun stored(label: String): String
+    val writtenByTheApp: String
     /** `Schema 10 · exported 1 December`, or the schema alone when the file names no day. */
     fun schemaLine(schema: Int, exportedDay: String?): String
     /** A day with its year, as the backup's Exported row: `1 December 2026`. */

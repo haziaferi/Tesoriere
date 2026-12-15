@@ -389,6 +389,17 @@ object En : Strings {
     override val damagedLine = "Part of it cannot be read, so none of it was imported. Export a new backup from Sci-Fin."
     override val name = "Name"
     override val notSetYet = "Not set yet"
+    override val setSavings = "Set Savings"
+    override fun setSavingsTo(amount: String) = "Set Savings, $amount"
+    override val setSavingsNote = "The money you have, not set aside in a goal. Changing it later logs the change in the ledger."
+    override val noCategoriesYet = "No categories yet: add them in Plan."
+    override val spent = "Spent"
+    override fun inMonth(month: String) = "In $month"
+    override val moveToTrash = "Move to the Trash"
+    override val payeeCategoryOrAmount = "Payee, category or amount"
+    override fun foundInEveryMonth(n: Int) = "$n found, in every month"
+    override fun stored(label: String) = label
+    override val writtenByTheApp = "written by the app"
     override fun schemaLine(schema: Int, exportedDay: String?) = "Schema $schema" + (exportedDay?.let { " · exported $it" } ?: "")
     override fun dayAndYear(day: String, year: Int) = "$day $year"
     override fun arrivesAsNew(profile: String) = "Profile “$profile”, arrives as a new Profile"

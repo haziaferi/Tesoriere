@@ -39,6 +39,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
 import kotlin.concurrent.Volatile
+import com.hazia.tesoriere.engine.Writes
+import com.hazia.tesoriere.model.Money
+import com.hazia.tesoriere.data.ProfileProblem
 
 /** The colours in force: dark or light, and the accent (SPEC R16 Themes, R149). */
 data class Look(val dark: Boolean, val accent: Accent)
@@ -396,6 +399,16 @@ class AppModel(
 
     /** Replaces payment [id] with [draft] (SPEC R24, R54), as [recordPayment] records one. */
     fun editPayment(id: String, draft: PaymentDraft, saved: () -> Unit = {}): Job = update({ Payments.edit(it, id, draft, clock, ids()) }, saved)
+
+    /** Savings set to [amount] (SPEC R49, R52); [saved] runs once it is stored. */
+    fun setSavings(amount: Money, saved: () -> Unit): Job = update({ Writes.savingsDirectEdit(it, amount, null, clock, ids()) }, saved)
+
+    /** Payment [id] moved to the Trash (SPEC R41, R121, R125); [saved] runs once it is stored. */
+    fun trashPayment(id: String, saved: () -> Unit): Job = writeThen({ r, profile ->
+        val name = _state.value.profile?.payments?.firstOrNull { it.id == id }?.payee ?: ""
+        r.deleteToTrash(profile, "payment", name) { Trash.deletePayment(it, id, clock, ids) }
+        r.load(profile)?.let { Update.Saved(it) } ?: Update.Refused(ProfileProblem.NO_SUCH_PROFILE)
+    }, saved)
 
     /** Returns once every write started so far is stored or refused: the window's close waits for it. */
     suspend fun awaitWrites() {
