@@ -105,6 +105,47 @@ phone-edit-category	Plan per month	Piano al mese
 phone-edit-category	€300.00	€300,00
 phone-edit-category	Move to the Trash	Sposta nel Cestino
 phone-edit-category	Save Groceries	Salva Spesa
+phone-edit-close	12:30	12:30
+phone-edit-close	Close	Chiudi
+phone-edit-close	Goal	Obiettivo
+phone-edit-close	Money set aside out of Savings	Soldi presi dai Risparmi e messi da parte
+phone-edit-close	Name	Nome
+phone-edit-close	Holiday	Vacanze
+phone-edit-close	Target	Importo da raggiungere
+phone-edit-close	€1,200.00	€1.200,00
+phone-edit-close	Saved so far	Messi da parte finora
+phone-edit-close	€400.00	€400,00
+phone-edit-close	Plan it by	Pianifica in base a
+phone-edit-close	A date	Una data
+phone-edit-close	A monthly amount	Un importo al mese
+phone-edit-close	By	Entro
+phone-edit-close	August 2027	agosto 2027
+phone-edit-close	▾	▾
+phone-edit-close	€100.00 a month, until August 2027. If you change what is saved so far, the difference comes out of Savings or goes back to it.	€100,00 al mese, fino ad agosto 2027. Se cambi quanto hai messo da parte finora, la differenza esce dai Risparmi o ci torna.
+phone-edit-close	Move to the Trash	Sposta nel Cestino
+phone-edit-close	Save Holiday	Salva Vacanze
+phone-edit-close	Close without saving?	Chiudere senza salvare?
+phone-edit-close	What you changed here is not saved yet.	Quello che hai modificato qui non è ancora salvato.
+phone-edit-close	Keep editing	Continua a modificare
+phone-edit-close	Close and lose the changes	Chiudi e perdi le modifiche
+phone-edit-goal-amount	12:30	12:30
+phone-edit-goal-amount	Close	Chiudi
+phone-edit-goal-amount	Goal	Obiettivo
+phone-edit-goal-amount	Money set aside out of Savings	Soldi presi dai Risparmi e messi da parte
+phone-edit-goal-amount	Name	Nome
+phone-edit-goal-amount	New laptop	Portatile nuovo
+phone-edit-goal-amount	Target	Importo da raggiungere
+phone-edit-goal-amount	€900.00	€900,00
+phone-edit-goal-amount	Saved so far	Messi da parte finora
+phone-edit-goal-amount	€210.00	€210,00
+phone-edit-goal-amount	Plan it by	Pianifica in base a
+phone-edit-goal-amount	A date	Una data
+phone-edit-goal-amount	A monthly amount	Un importo al mese
+phone-edit-goal-amount	Each month	Ogni mese
+phone-edit-goal-amount	€60.00	€60,00
+phone-edit-goal-amount	€60.00 a month, until December 2027. If you change what is saved so far, the difference comes out of Savings or goes back to it.	€60,00 al mese, fino a dicembre 2027. Se cambi quanto hai messo da parte finora, la differenza esce dai Risparmi o ci torna.
+phone-edit-goal-amount	Move to the Trash	Sposta nel Cestino
+phone-edit-goal-amount	Save New laptop	Salva Portatile nuovo
 phone-edit-goal	12:30	12:30
 phone-edit-goal	Close	Chiudi
 phone-edit-goal	Goal	Obiettivo
@@ -402,6 +443,14 @@ phone-ledger-labels	written by the app	scritto dall’app
 phone-ledger-labels	Statement entry	Voce dell’estratto
 phone-ledger-labels	−€30.00	−€30,00
 phone-ledger-labels	written by the app	scritto dall’app
+phone-ledger-named	12:30	12:30
+phone-ledger-named	Close	Chiudi
+phone-ledger-named	Ledger	Registro
+phone-ledger-named	December 2026	dicembre 2026
+phone-ledger-named	Toward Holiday	Verso Vacanze
+phone-ledger-named	Spent from Holiday	Speso da Vacanze
+phone-ledger-named	Payment to Visa	Pagamento a Visa
+phone-ledger-named	Visa payment	Pagamento Visa
 phone-ledger-search	12:30	12:30
 phone-ledger-search	Close	Chiudi
 phone-ledger-search	Search	Cerca
@@ -467,6 +516,124 @@ phone-link-category	Health	Salute
 phone-link-category	€12.00 of €40.00 this month	€12,00 di €40,00 questo mese
 phone-link-category	Gifts	Regali
 phone-link-category	€0.00 of €30.00 this month	€0,00 di €30,00 questo mese
+phone-month-difference-less	12:30	12:30
+phone-month-difference-less	Plan	Piano
+phone-month-difference-less	December 2026	dicembre 2026
+phone-month-difference-less	Categories	Categorie
+phone-month-difference-less	Add	Aggiungi
+phone-month-difference-less	Groceries	Spesa
+phone-month-difference-less	€300.00	€300,00
+phone-month-difference-less	/month	/mese
+phone-month-difference-less	›	›
+phone-month-difference-less	Household	Casa
+phone-month-difference-less	€80.00	€80,00
+phone-month-difference-less	/month	/mese
+phone-month-difference-less	›	›
+phone-month-difference-less	Eating out	Ristoranti
+phone-month-difference-less	€50.00	€50,00
+phone-month-difference-less	/month	/mese
+phone-month-difference-less	›	›
+phone-month-difference-less	Transport	Trasporti
+phone-month-difference-less	€60.00	€60,00
+phone-month-difference-less	/month	/mese
+phone-month-difference-less	›	›
+phone-month-difference-less	Health	Salute
+phone-month-difference-less	€40.00	€40,00
+phone-month-difference-less	/month	/mese
+phone-month-difference-less	›	›
+phone-month-difference-less	Gifts	Regali
+phone-month-difference-less	€30.00	€30,00
+phone-month-difference-less	/month	/mese
+phone-month-difference-less	›	›
+phone-month-difference-less	Goals	Obiettivi
+phone-month-difference-less	Add	Aggiungi
+phone-month-difference-less	Holiday	Vacanze
+phone-month-difference-less	€400.00	€400,00
+phone-month-difference-less	of €1,200.00	di €1.200,00
+phone-month-difference-less	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+phone-month-difference-less	New laptop	Portatile nuovo
+phone-month-difference-less	€210.00	€210,00
+phone-month-difference-less	of €900.00	di €900,00
+phone-month-difference-less	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+phone-month-difference-less	Recurring expenses	Spese ricorrenti
+phone-month-difference-less	Add	Aggiungi
+phone-month-difference-less	Rent	Affitto
+phone-month-difference-less	due 1 January · monthly	scade il 1° gennaio · mensile
+phone-month-difference-less	€650.00	€650,00
+phone-month-difference-less	Phone	Telefono
+phone-month-difference-less	due 18 December · monthly	scade il 18 dicembre · mensile
+phone-month-difference-less	€12.00	€12,00
+phone-month-difference-less	Car insurance	Assicurazione auto
+phone-month-difference-less	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+phone-month-difference-less	€462.00	€462,00
+phone-month-difference-less	This month	Questo mese
+phone-month-difference-less	Ledger	Registro
+phone-month-difference-less	Plan	Piano
+phone-month-difference-less	Reports	Resoconti
+phone-month-difference-less	Start January	Inizia gennaio
+phone-month-difference-less	Change December too?	Cambiare anche dicembre?
+phone-month-difference-less	December is already counted with the old details. With the new ones, Phone takes €3.00 less from Savings, on 18 December.	Dicembre è già contato con i dati di prima. Con quelli nuovi, Telefono prende €3,00 in meno dai Risparmi, il 18 dicembre.
+phone-month-difference-less	Return €3.00 to Savings	Riporta €3,00 nei Risparmi
+phone-month-difference-less	Leave December as it is	Lascia dicembre com’è
+phone-month-difference	12:30	12:30
+phone-month-difference	Plan	Piano
+phone-month-difference	December 2026	dicembre 2026
+phone-month-difference	Categories	Categorie
+phone-month-difference	Add	Aggiungi
+phone-month-difference	Groceries	Spesa
+phone-month-difference	€300.00	€300,00
+phone-month-difference	/month	/mese
+phone-month-difference	›	›
+phone-month-difference	Household	Casa
+phone-month-difference	€80.00	€80,00
+phone-month-difference	/month	/mese
+phone-month-difference	›	›
+phone-month-difference	Eating out	Ristoranti
+phone-month-difference	€50.00	€50,00
+phone-month-difference	/month	/mese
+phone-month-difference	›	›
+phone-month-difference	Transport	Trasporti
+phone-month-difference	€60.00	€60,00
+phone-month-difference	/month	/mese
+phone-month-difference	›	›
+phone-month-difference	Health	Salute
+phone-month-difference	€40.00	€40,00
+phone-month-difference	/month	/mese
+phone-month-difference	›	›
+phone-month-difference	Gifts	Regali
+phone-month-difference	€30.00	€30,00
+phone-month-difference	/month	/mese
+phone-month-difference	›	›
+phone-month-difference	Goals	Obiettivi
+phone-month-difference	Add	Aggiungi
+phone-month-difference	Holiday	Vacanze
+phone-month-difference	€400.00	€400,00
+phone-month-difference	of €1,200.00	di €1.200,00
+phone-month-difference	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+phone-month-difference	New laptop	Portatile nuovo
+phone-month-difference	€210.00	€210,00
+phone-month-difference	of €900.00	di €900,00
+phone-month-difference	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+phone-month-difference	Recurring expenses	Spese ricorrenti
+phone-month-difference	Add	Aggiungi
+phone-month-difference	Rent	Affitto
+phone-month-difference	due 1 January · monthly	scade il 1° gennaio · mensile
+phone-month-difference	€650.00	€650,00
+phone-month-difference	Phone	Telefono
+phone-month-difference	due 18 December · monthly	scade il 18 dicembre · mensile
+phone-month-difference	€12.00	€12,00
+phone-month-difference	Car insurance	Assicurazione auto
+phone-month-difference	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+phone-month-difference	€462.00	€462,00
+phone-month-difference	This month	Questo mese
+phone-month-difference	Ledger	Registro
+phone-month-difference	Plan	Piano
+phone-month-difference	Reports	Resoconti
+phone-month-difference	Start January	Inizia gennaio
+phone-month-difference	Change December too?	Cambiare anche dicembre?
+phone-month-difference	December is already counted with the old details. With the new ones, Phone takes €3.00 more from Savings, on 18 December.	Dicembre è già contato con i dati di prima. Con quelli nuovi, Telefono prende €3,00 in più dai Risparmi, il 18 dicembre.
+phone-month-difference	Take €3.00 from Savings	Prendi €3,00 dai Risparmi
+phone-month-difference	Leave December as it is	Lascia dicembre com’è
 phone-move-line-unlinked	12:30	12:30
 phone-move-line-unlinked	Close	Chiudi
 phone-move-line-unlinked	Move a line	Sposta una riga
@@ -501,6 +668,22 @@ phone-move-line	Health	Salute
 phone-move-line	€12.00 of €40.00 this month	€12,00 di €40,00 questo mese
 phone-move-line	Gifts	Regali
 phone-move-line	€0.00 of €30.00 this month	€0,00 di €30,00 questo mese
+phone-new-category	12:30	12:30
+phone-new-category	Close	Chiudi
+phone-new-category	New category	Nuova categoria
+phone-new-category	Name	Nome
+phone-new-category	Plan per month	Piano al mese
+phone-new-category	Save	Salva
+phone-new-goal	12:30	12:30
+phone-new-goal	Close	Chiudi
+phone-new-goal	Goal	Obiettivo
+phone-new-goal	Money set aside out of Savings	Soldi presi dai Risparmi e messi da parte
+phone-new-goal	Name	Nome
+phone-new-goal	Target	Importo da raggiungere
+phone-new-goal	Saved so far	Messi da parte finora
+phone-new-goal	Without a target, the goal has no date and no monthly amount.	Senza un importo da raggiungere, l’obiettivo non ha una data né un importo al mese.
+phone-new-goal	What you have saved so far comes out of Savings.	Quanto hai messo da parte finora esce dai Risparmi.
+phone-new-goal	Save	Salva
 phone-new-month	12:30	12:30
 phone-new-month	Plan	Piano
 phone-new-month	December 2026	dicembre 2026
@@ -560,6 +743,40 @@ phone-new-month	Start January?	Iniziare gennaio?
 phone-new-month	December stays as it is. January starts with every category at €0.00 spent and the same plans; Rent, €650.00, is due on 1 January.	Dicembre resta com’è. Gennaio inizia con ogni categoria a €0,00 spesi e gli stessi piani; Affitto, €650,00, scade il 1° gennaio.
 phone-new-month	Start January	Inizia gennaio
 phone-new-month	Not yet	Non ancora
+phone-new-recurring-week	12:30	12:30
+phone-new-recurring-week	Close	Chiudi
+phone-new-recurring-week	Recurring expense	Spesa ricorrente
+phone-new-recurring-week	A cost known in advance	Un costo noto in anticipo
+phone-new-recurring-week	Name	Nome
+phone-new-recurring-week	Swimming	Piscina
+phone-new-recurring-week	Amount	Importo
+phone-new-recurring-week	€25.00	€25,00
+phone-new-recurring-week	Every	Ogni
+phone-new-recurring-week	Week	Settimana
+phone-new-recurring-week	▾	▾
+phone-new-recurring-week	Next due	Prossima scadenza
+phone-new-recurring-week	15 December 2026	15 dicembre 2026
+phone-new-recurring-week	▾	▾
+phone-new-recurring-week	Category	Categoria
+phone-new-recurring-week	Health	Salute
+phone-new-recurring-week	▾	▾
+phone-new-recurring-week	Next due 15 December, then 22 December.	Scade il 15 dicembre, poi il 22 dicembre.
+phone-new-recurring-week	Save Swimming	Salva Piscina
+phone-new-recurring	12:30	12:30
+phone-new-recurring	Close	Chiudi
+phone-new-recurring	Recurring expense	Spesa ricorrente
+phone-new-recurring	A cost known in advance	Un costo noto in anticipo
+phone-new-recurring	Name	Nome
+phone-new-recurring	Amount	Importo
+phone-new-recurring	Every	Ogni
+phone-new-recurring	Month, on the same date	Mese, alla stessa data
+phone-new-recurring	▾	▾
+phone-new-recurring	Next due	Prossima scadenza
+phone-new-recurring	12 December 2026	12 dicembre 2026
+phone-new-recurring	▾	▾
+phone-new-recurring	Category	Categoria
+phone-new-recurring	▾	▾
+phone-new-recurring	Save	Salva
 phone-notice-busy	12:30	12:30
 phone-notice-busy	T	T
 phone-notice-busy	Tesoriere is already open	Tesoriere è già aperto
@@ -746,6 +963,43 @@ phone-pick-date	29	29
 phone-pick-date	30	30
 phone-pick-date	31	31
 phone-pick-date	Today, Wednesday 2 December	Oggi, mercoledì 2 dicembre
+phone-pick-due-day-first	12:30	12:30
+phone-pick-due-day-first	Close	Chiudi
+phone-pick-due-day-first	First day	Primo giorno
+phone-pick-due-day-first	Of every month, for Cleaning	Di ogni mese, per Pulizie
+phone-pick-due-day-first	Tap a day to pick it. Day 15 is already the second day.	Tocca un giorno per sceglierlo. Il giorno 15 è già il secondo.
+phone-pick-due-day-first	1	1
+phone-pick-due-day-first	2	2
+phone-pick-due-day-first	3	3
+phone-pick-due-day-first	4	4
+phone-pick-due-day-first	5	5
+phone-pick-due-day-first	6	6
+phone-pick-due-day-first	7	7
+phone-pick-due-day-first	8	8
+phone-pick-due-day-first	9	9
+phone-pick-due-day-first	10	10
+phone-pick-due-day-first	11	11
+phone-pick-due-day-first	12	12
+phone-pick-due-day-first	13	13
+phone-pick-due-day-first	14	14
+phone-pick-due-day-first	15	15
+phone-pick-due-day-first	16	16
+phone-pick-due-day-first	17	17
+phone-pick-due-day-first	18	18
+phone-pick-due-day-first	19	19
+phone-pick-due-day-first	20	20
+phone-pick-due-day-first	21	21
+phone-pick-due-day-first	22	22
+phone-pick-due-day-first	23	23
+phone-pick-due-day-first	24	24
+phone-pick-due-day-first	25	25
+phone-pick-due-day-first	26	26
+phone-pick-due-day-first	27	27
+phone-pick-due-day-first	28	28
+phone-pick-due-day-first	29	29
+phone-pick-due-day-first	30	30
+phone-pick-due-day-first	31	31
+phone-pick-due-day-first	In a month without this day, the last day of the month counts.	Nei mesi senza questo giorno vale l’ultimo del mese.
 phone-pick-due-day	12:30	12:30
 phone-pick-due-day	Close	Chiudi
 phone-pick-due-day	Second day	Secondo giorno
@@ -783,6 +1037,26 @@ phone-pick-due-day	29	29
 phone-pick-due-day	30	30
 phone-pick-due-day	31	31
 phone-pick-due-day	In a month without this day, the last day of the month counts.	Nei mesi senza questo giorno vale l’ultimo del mese.
+phone-pick-goal-month	12:30	12:30
+phone-pick-goal-month	Close	Chiudi
+phone-pick-goal-month	By	Entro
+phone-pick-goal-month	For Holiday	Per Vacanze
+phone-pick-goal-month	January 2027	gennaio 2027
+phone-pick-goal-month	€800.00 a month	€800,00 al mese
+phone-pick-goal-month	February 2027	febbraio 2027
+phone-pick-goal-month	€400.00 a month	€400,00 al mese
+phone-pick-goal-month	March 2027	marzo 2027
+phone-pick-goal-month	€266.67 a month	€266,67 al mese
+phone-pick-goal-month	April 2027	aprile 2027
+phone-pick-goal-month	€200.00 a month	€200,00 al mese
+phone-pick-goal-month	May 2027	maggio 2027
+phone-pick-goal-month	€160.00 a month	€160,00 al mese
+phone-pick-goal-month	June 2027	giugno 2027
+phone-pick-goal-month	€133.34 a month	€133,34 al mese
+phone-pick-goal-month	July 2027	luglio 2027
+phone-pick-goal-month	€114.29 a month	€114,29 al mese
+phone-pick-goal-month	August 2027	agosto 2027
+phone-pick-goal-month	€100.00 a month	€100,00 al mese
 phone-pick-language	12:30	12:30
 phone-pick-language	Close	Chiudi
 phone-pick-language	Language	Lingua
@@ -820,6 +1094,16 @@ phone-pick-theme	Light or dark	Chiaro o scuro
 phone-pick-theme	As the device	Come il dispositivo
 phone-pick-theme	Light	Chiaro
 phone-pick-theme	Dark	Scuro
+phone-plan-cadences-days	12:30	12:30
+phone-plan-cadences-days	Close	Chiudi
+phone-plan-cadences-days	Plan	Piano
+phone-plan-cadences-days	December 2026	dicembre 2026
+phone-plan-cadences-days	Water bill	Bolletta dell’acqua
+phone-plan-cadences-days	due 10 February · every 60 days, €21.00 a month	scade il 10 febbraio · ogni 60 giorni, €21,00 al mese
+phone-plan-cadences-days	€42.00	€42,00
+phone-plan-cadences-days	Car insurance	Assicurazione auto
+phone-plan-cadences-days	due 3 March · every 365 days, €38.50 a month	scade il 3 marzo · ogni 365 giorni, €38,50 al mese
+phone-plan-cadences-days	€462.00	€462,00
 phone-plan-cadences	12:30	12:30
 phone-plan-cadences	Plan	Piano
 phone-plan-cadences	December 2026	dicembre 2026
@@ -1457,6 +1741,11 @@ phone-receipts-refused	chatelaine-receipt-rc-32.json	chatelaine-receipt-rc-32.js
 phone-receipts-refused	In USD; this Profile is in EUR	In USD; questo Profilo è in EUR
 phone-receipts-refused	note.json	note.json
 phone-receipts-refused	Cannot be read	Non si può leggere
+phone-remove-labels	12:30	12:30
+phone-remove-labels	Close	Chiudi
+phone-remove-labels	Bank statement	Estratto conto
+phone-remove-labels	Remove the note, €40.00 missing	Rimuovi la nota, mancano €40,00
+phone-remove-labels	Remove the added row, €12.00	Rimuovi la riga aggiunta, €12,00
 phone-reports-early	12:30	12:30
 phone-reports-early	Reports	Resoconti
 phone-reports-early	Change month	Cambia mese
@@ -3591,6 +3880,22 @@ phone-this-month	Ledger	Registro
 phone-this-month	Plan	Piano
 phone-this-month	Reports	Resoconti
 phone-this-month	Add payment	Aggiungi pagamento
+phone-trash-category-many	12:30	12:30
+phone-trash-category-many	Close	Chiudi
+phone-trash-category-many	Another category	Un’altra categoria
+phone-trash-category-many	Before Household goes to the Trash	Prima di spostare Casa nel Cestino
+phone-trash-category-many	Everything that files under Household goes into the category you pick from now on. What was already spent stays in Household. The Trash keeps Household for 30 days.	Da ora in poi tutto quello che va in Casa passa alla categoria che scegli. Quanto hai già speso resta in Casa. Il Cestino tiene Casa per 30 giorni.
+phone-trash-category-many	Groceries	Spesa
+phone-trash-category-many	€212.40 of €300.00 in December	€212,40 di €300,00 a dicembre
+phone-trash-category-many	Eating out	Ristoranti
+phone-trash-category-many	€58.50 of €50.00 in December	€58,50 di €50,00 a dicembre
+phone-trash-category-many	Transport	Trasporti
+phone-trash-category-many	€41.00 of €60.00 in December	€41,00 di €60,00 a dicembre
+phone-trash-category-many	Health	Salute
+phone-trash-category-many	€12.00 of €40.00 in December	€12,00 di €40,00 a dicembre
+phone-trash-category-many	Gifts	Regali
+phone-trash-category-many	€0.00 of €30.00 in December	€0,00 di €30,00 a dicembre
+phone-trash-category-many	Move Household to the Trash	Sposta Casa nel Cestino
 phone-trash-category	12:30	12:30
 phone-trash-category	Close	Chiudi
 phone-trash-category	Another category	Un’altra categoria
@@ -3987,6 +4292,155 @@ windows-edit-category	Plan per month	Piano al mese
 windows-edit-category	€300.00	€300,00
 windows-edit-category	Move to the Trash	Sposta nel Cestino
 windows-edit-category	Save Groceries	Salva Spesa
+windows-edit-close	T	T
+windows-edit-close	This month	Questo mese
+windows-edit-close	Ledger	Registro
+windows-edit-close	Plan	Piano
+windows-edit-close	Reports	Resoconti
+windows-edit-close	Settings	Impostazioni
+windows-edit-close	Plan	Piano
+windows-edit-close	December 2026	dicembre 2026
+windows-edit-close	Categories	Categorie
+windows-edit-close	Add	Aggiungi
+windows-edit-close	Groceries	Spesa
+windows-edit-close	€300.00	€300,00
+windows-edit-close	/month	/mese
+windows-edit-close	›	›
+windows-edit-close	Household	Casa
+windows-edit-close	€80.00	€80,00
+windows-edit-close	/month	/mese
+windows-edit-close	›	›
+windows-edit-close	Eating out	Ristoranti
+windows-edit-close	€50.00	€50,00
+windows-edit-close	/month	/mese
+windows-edit-close	›	›
+windows-edit-close	Transport	Trasporti
+windows-edit-close	€60.00	€60,00
+windows-edit-close	/month	/mese
+windows-edit-close	›	›
+windows-edit-close	Health	Salute
+windows-edit-close	€40.00	€40,00
+windows-edit-close	/month	/mese
+windows-edit-close	›	›
+windows-edit-close	Gifts	Regali
+windows-edit-close	€30.00	€30,00
+windows-edit-close	/month	/mese
+windows-edit-close	›	›
+windows-edit-close	Goals	Obiettivi
+windows-edit-close	Add	Aggiungi
+windows-edit-close	Holiday	Vacanze
+windows-edit-close	€400.00	€400,00
+windows-edit-close	of €1,200.00	di €1.200,00
+windows-edit-close	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+windows-edit-close	New laptop	Portatile nuovo
+windows-edit-close	€210.00	€210,00
+windows-edit-close	of €900.00	di €900,00
+windows-edit-close	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+windows-edit-close	Recurring expenses	Spese ricorrenti
+windows-edit-close	Add	Aggiungi
+windows-edit-close	Rent	Affitto
+windows-edit-close	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-edit-close	€650.00	€650,00
+windows-edit-close	Phone	Telefono
+windows-edit-close	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-edit-close	€12.00	€12,00
+windows-edit-close	Car insurance	Assicurazione auto
+windows-edit-close	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+windows-edit-close	€462.00	€462,00
+windows-edit-close	Goal	Obiettivo
+windows-edit-close	Money set aside out of Savings	Soldi presi dai Risparmi e messi da parte
+windows-edit-close	Close	Chiudi
+windows-edit-close	Name	Nome
+windows-edit-close	Holiday	Vacanze
+windows-edit-close	Target	Importo da raggiungere
+windows-edit-close	€1,200.00	€1.200,00
+windows-edit-close	Saved so far	Messi da parte finora
+windows-edit-close	€400.00	€400,00
+windows-edit-close	Plan it by	Pianifica in base a
+windows-edit-close	A date	Una data
+windows-edit-close	A monthly amount	Un importo al mese
+windows-edit-close	By	Entro
+windows-edit-close	August 2027	agosto 2027
+windows-edit-close	▾	▾
+windows-edit-close	€100.00 a month, until August 2027. If you change what is saved so far, the difference comes out of Savings or goes back to it.	€100,00 al mese, fino ad agosto 2027. Se cambi quanto hai messo da parte finora, la differenza esce dai Risparmi o ci torna.
+windows-edit-close	Move to the Trash	Sposta nel Cestino
+windows-edit-close	Save Holiday	Salva Vacanze
+windows-edit-close	Close without saving?	Chiudere senza salvare?
+windows-edit-close	What you changed here is not saved yet.	Quello che hai modificato qui non è ancora salvato.
+windows-edit-close	Keep editing	Continua a modificare
+windows-edit-close	Close and lose the changes	Chiudi e perdi le modifiche
+windows-edit-goal-amount	T	T
+windows-edit-goal-amount	This month	Questo mese
+windows-edit-goal-amount	Ledger	Registro
+windows-edit-goal-amount	Plan	Piano
+windows-edit-goal-amount	Reports	Resoconti
+windows-edit-goal-amount	Settings	Impostazioni
+windows-edit-goal-amount	Plan	Piano
+windows-edit-goal-amount	December 2026	dicembre 2026
+windows-edit-goal-amount	Categories	Categorie
+windows-edit-goal-amount	Add	Aggiungi
+windows-edit-goal-amount	Groceries	Spesa
+windows-edit-goal-amount	€300.00	€300,00
+windows-edit-goal-amount	/month	/mese
+windows-edit-goal-amount	›	›
+windows-edit-goal-amount	Household	Casa
+windows-edit-goal-amount	€80.00	€80,00
+windows-edit-goal-amount	/month	/mese
+windows-edit-goal-amount	›	›
+windows-edit-goal-amount	Eating out	Ristoranti
+windows-edit-goal-amount	€50.00	€50,00
+windows-edit-goal-amount	/month	/mese
+windows-edit-goal-amount	›	›
+windows-edit-goal-amount	Transport	Trasporti
+windows-edit-goal-amount	€60.00	€60,00
+windows-edit-goal-amount	/month	/mese
+windows-edit-goal-amount	›	›
+windows-edit-goal-amount	Health	Salute
+windows-edit-goal-amount	€40.00	€40,00
+windows-edit-goal-amount	/month	/mese
+windows-edit-goal-amount	›	›
+windows-edit-goal-amount	Gifts	Regali
+windows-edit-goal-amount	€30.00	€30,00
+windows-edit-goal-amount	/month	/mese
+windows-edit-goal-amount	›	›
+windows-edit-goal-amount	Goals	Obiettivi
+windows-edit-goal-amount	Add	Aggiungi
+windows-edit-goal-amount	Holiday	Vacanze
+windows-edit-goal-amount	€400.00	€400,00
+windows-edit-goal-amount	of €1,200.00	di €1.200,00
+windows-edit-goal-amount	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+windows-edit-goal-amount	New laptop	Portatile nuovo
+windows-edit-goal-amount	€210.00	€210,00
+windows-edit-goal-amount	of €900.00	di €900,00
+windows-edit-goal-amount	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+windows-edit-goal-amount	Recurring expenses	Spese ricorrenti
+windows-edit-goal-amount	Add	Aggiungi
+windows-edit-goal-amount	Rent	Affitto
+windows-edit-goal-amount	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-edit-goal-amount	€650.00	€650,00
+windows-edit-goal-amount	Phone	Telefono
+windows-edit-goal-amount	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-edit-goal-amount	€12.00	€12,00
+windows-edit-goal-amount	Car insurance	Assicurazione auto
+windows-edit-goal-amount	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+windows-edit-goal-amount	€462.00	€462,00
+windows-edit-goal-amount	Goal	Obiettivo
+windows-edit-goal-amount	Money set aside out of Savings	Soldi presi dai Risparmi e messi da parte
+windows-edit-goal-amount	Close	Chiudi
+windows-edit-goal-amount	Name	Nome
+windows-edit-goal-amount	New laptop	Portatile nuovo
+windows-edit-goal-amount	Target	Importo da raggiungere
+windows-edit-goal-amount	€900.00	€900,00
+windows-edit-goal-amount	Saved so far	Messi da parte finora
+windows-edit-goal-amount	€210.00	€210,00
+windows-edit-goal-amount	Plan it by	Pianifica in base a
+windows-edit-goal-amount	A date	Una data
+windows-edit-goal-amount	A monthly amount	Un importo al mese
+windows-edit-goal-amount	Each month	Ogni mese
+windows-edit-goal-amount	€60.00	€60,00
+windows-edit-goal-amount	€60.00 a month, until December 2027. If you change what is saved so far, the difference comes out of Savings or goes back to it.	€60,00 al mese, fino a dicembre 2027. Se cambi quanto hai messo da parte finora, la differenza esce dai Risparmi o ci torna.
+windows-edit-goal-amount	Move to the Trash	Sposta nel Cestino
+windows-edit-goal-amount	Save New laptop	Salva Portatile nuovo
 windows-edit-goal	T	T
 windows-edit-goal	This month	Questo mese
 windows-edit-goal	Ledger	Registro
@@ -4538,6 +4992,19 @@ windows-ledger-labels	Restored from the Trash	Ripristinato dal Cestino
 windows-ledger-labels	written by the app	scritto dall’app
 windows-ledger-labels	Statement entry	Voce dell’estratto
 windows-ledger-labels	written by the app	scritto dall’app
+windows-ledger-named	T	T
+windows-ledger-named	This month	Questo mese
+windows-ledger-named	Ledger	Registro
+windows-ledger-named	Plan	Piano
+windows-ledger-named	Reports	Resoconti
+windows-ledger-named	Settings	Impostazioni
+windows-ledger-named	Ledger	Registro
+windows-ledger-named	December 2026	dicembre 2026
+windows-ledger-named	Close	Chiudi
+windows-ledger-named	Toward Holiday	Verso Vacanze
+windows-ledger-named	Spent from Holiday	Speso da Vacanze
+windows-ledger-named	Payment to Visa	Pagamento a Visa
+windows-ledger-named	Visa payment	Pagamento Visa
 windows-ledger-search	T	T
 windows-ledger-search	This month	Questo mese
 windows-ledger-search	Ledger	Registro
@@ -4673,6 +5140,126 @@ windows-link-category	Health	Salute
 windows-link-category	€12.00 of €40.00 this month	€12,00 di €40,00 questo mese
 windows-link-category	Gifts	Regali
 windows-link-category	€0.00 of €30.00 this month	€0,00 di €30,00 questo mese
+windows-month-difference-less	T	T
+windows-month-difference-less	This month	Questo mese
+windows-month-difference-less	Ledger	Registro
+windows-month-difference-less	Plan	Piano
+windows-month-difference-less	Reports	Resoconti
+windows-month-difference-less	Settings	Impostazioni
+windows-month-difference-less	Plan	Piano
+windows-month-difference-less	December 2026	dicembre 2026
+windows-month-difference-less	Start January	Inizia gennaio
+windows-month-difference-less	Categories	Categorie
+windows-month-difference-less	Add	Aggiungi
+windows-month-difference-less	Groceries	Spesa
+windows-month-difference-less	€300.00	€300,00
+windows-month-difference-less	/month	/mese
+windows-month-difference-less	›	›
+windows-month-difference-less	Household	Casa
+windows-month-difference-less	€80.00	€80,00
+windows-month-difference-less	/month	/mese
+windows-month-difference-less	›	›
+windows-month-difference-less	Eating out	Ristoranti
+windows-month-difference-less	€50.00	€50,00
+windows-month-difference-less	/month	/mese
+windows-month-difference-less	›	›
+windows-month-difference-less	Transport	Trasporti
+windows-month-difference-less	€60.00	€60,00
+windows-month-difference-less	/month	/mese
+windows-month-difference-less	›	›
+windows-month-difference-less	Health	Salute
+windows-month-difference-less	€40.00	€40,00
+windows-month-difference-less	/month	/mese
+windows-month-difference-less	›	›
+windows-month-difference-less	Gifts	Regali
+windows-month-difference-less	€30.00	€30,00
+windows-month-difference-less	/month	/mese
+windows-month-difference-less	›	›
+windows-month-difference-less	Goals	Obiettivi
+windows-month-difference-less	Add	Aggiungi
+windows-month-difference-less	Holiday	Vacanze
+windows-month-difference-less	€400.00	€400,00
+windows-month-difference-less	of €1,200.00	di €1.200,00
+windows-month-difference-less	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+windows-month-difference-less	New laptop	Portatile nuovo
+windows-month-difference-less	€210.00	€210,00
+windows-month-difference-less	of €900.00	di €900,00
+windows-month-difference-less	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+windows-month-difference-less	Recurring expenses	Spese ricorrenti
+windows-month-difference-less	Add	Aggiungi
+windows-month-difference-less	Rent	Affitto
+windows-month-difference-less	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-month-difference-less	€650.00	€650,00
+windows-month-difference-less	Phone	Telefono
+windows-month-difference-less	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-month-difference-less	€12.00	€12,00
+windows-month-difference-less	Car insurance	Assicurazione auto
+windows-month-difference-less	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+windows-month-difference-less	€462.00	€462,00
+windows-month-difference-less	Change December too?	Cambiare anche dicembre?
+windows-month-difference-less	December is already counted with the old details. With the new ones, Phone takes €3.00 less from Savings, on 18 December.	Dicembre è già contato con i dati di prima. Con quelli nuovi, Telefono prende €3,00 in meno dai Risparmi, il 18 dicembre.
+windows-month-difference-less	Return €3.00 to Savings	Riporta €3,00 nei Risparmi
+windows-month-difference-less	Leave December as it is	Lascia dicembre com’è
+windows-month-difference	T	T
+windows-month-difference	This month	Questo mese
+windows-month-difference	Ledger	Registro
+windows-month-difference	Plan	Piano
+windows-month-difference	Reports	Resoconti
+windows-month-difference	Settings	Impostazioni
+windows-month-difference	Plan	Piano
+windows-month-difference	December 2026	dicembre 2026
+windows-month-difference	Start January	Inizia gennaio
+windows-month-difference	Categories	Categorie
+windows-month-difference	Add	Aggiungi
+windows-month-difference	Groceries	Spesa
+windows-month-difference	€300.00	€300,00
+windows-month-difference	/month	/mese
+windows-month-difference	›	›
+windows-month-difference	Household	Casa
+windows-month-difference	€80.00	€80,00
+windows-month-difference	/month	/mese
+windows-month-difference	›	›
+windows-month-difference	Eating out	Ristoranti
+windows-month-difference	€50.00	€50,00
+windows-month-difference	/month	/mese
+windows-month-difference	›	›
+windows-month-difference	Transport	Trasporti
+windows-month-difference	€60.00	€60,00
+windows-month-difference	/month	/mese
+windows-month-difference	›	›
+windows-month-difference	Health	Salute
+windows-month-difference	€40.00	€40,00
+windows-month-difference	/month	/mese
+windows-month-difference	›	›
+windows-month-difference	Gifts	Regali
+windows-month-difference	€30.00	€30,00
+windows-month-difference	/month	/mese
+windows-month-difference	›	›
+windows-month-difference	Goals	Obiettivi
+windows-month-difference	Add	Aggiungi
+windows-month-difference	Holiday	Vacanze
+windows-month-difference	€400.00	€400,00
+windows-month-difference	of €1,200.00	di €1.200,00
+windows-month-difference	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+windows-month-difference	New laptop	Portatile nuovo
+windows-month-difference	€210.00	€210,00
+windows-month-difference	of €900.00	di €900,00
+windows-month-difference	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+windows-month-difference	Recurring expenses	Spese ricorrenti
+windows-month-difference	Add	Aggiungi
+windows-month-difference	Rent	Affitto
+windows-month-difference	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-month-difference	€650.00	€650,00
+windows-month-difference	Phone	Telefono
+windows-month-difference	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-month-difference	€12.00	€12,00
+windows-month-difference	Car insurance	Assicurazione auto
+windows-month-difference	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+windows-month-difference	€462.00	€462,00
+windows-month-difference	Change December too?	Cambiare anche dicembre?
+windows-month-difference	December is already counted with the old details. With the new ones, Phone takes €3.00 more from Savings, on 18 December.	Dicembre è già contato con i dati di prima. Con quelli nuovi, Telefono prende €3,00 in più dai Risparmi, il 18 dicembre.
+windows-month-difference	Take €3.00 from Savings	Prendi €3,00 dai Risparmi
+windows-month-difference	Leave December as it is	Lascia dicembre com’è
 windows-move-line-unlinked	T	T
 windows-move-line-unlinked	This month	Questo mese
 windows-move-line-unlinked	Ledger	Registro
@@ -4799,6 +5386,130 @@ windows-move-line	Health	Salute
 windows-move-line	€12.00 of €40.00 this month	€12,00 di €40,00 questo mese
 windows-move-line	Gifts	Regali
 windows-move-line	€0.00 of €30.00 this month	€0,00 di €30,00 questo mese
+windows-new-category	T	T
+windows-new-category	This month	Questo mese
+windows-new-category	Ledger	Registro
+windows-new-category	Plan	Piano
+windows-new-category	Reports	Resoconti
+windows-new-category	Settings	Impostazioni
+windows-new-category	Plan	Piano
+windows-new-category	December 2026	dicembre 2026
+windows-new-category	Categories	Categorie
+windows-new-category	Add	Aggiungi
+windows-new-category	Groceries	Spesa
+windows-new-category	€300.00	€300,00
+windows-new-category	/month	/mese
+windows-new-category	›	›
+windows-new-category	Household	Casa
+windows-new-category	€80.00	€80,00
+windows-new-category	/month	/mese
+windows-new-category	›	›
+windows-new-category	Eating out	Ristoranti
+windows-new-category	€50.00	€50,00
+windows-new-category	/month	/mese
+windows-new-category	›	›
+windows-new-category	Transport	Trasporti
+windows-new-category	€60.00	€60,00
+windows-new-category	/month	/mese
+windows-new-category	›	›
+windows-new-category	Health	Salute
+windows-new-category	€40.00	€40,00
+windows-new-category	/month	/mese
+windows-new-category	›	›
+windows-new-category	Gifts	Regali
+windows-new-category	€30.00	€30,00
+windows-new-category	/month	/mese
+windows-new-category	›	›
+windows-new-category	Goals	Obiettivi
+windows-new-category	Add	Aggiungi
+windows-new-category	Holiday	Vacanze
+windows-new-category	€400.00	€400,00
+windows-new-category	of €1,200.00	di €1.200,00
+windows-new-category	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+windows-new-category	New laptop	Portatile nuovo
+windows-new-category	€210.00	€210,00
+windows-new-category	of €900.00	di €900,00
+windows-new-category	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+windows-new-category	Recurring expenses	Spese ricorrenti
+windows-new-category	Add	Aggiungi
+windows-new-category	Rent	Affitto
+windows-new-category	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-new-category	€650.00	€650,00
+windows-new-category	Phone	Telefono
+windows-new-category	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-new-category	€12.00	€12,00
+windows-new-category	Car insurance	Assicurazione auto
+windows-new-category	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+windows-new-category	€462.00	€462,00
+windows-new-category	New category	Nuova categoria
+windows-new-category	Close	Chiudi
+windows-new-category	Name	Nome
+windows-new-category	Plan per month	Piano al mese
+windows-new-category	Save	Salva
+windows-new-goal	T	T
+windows-new-goal	This month	Questo mese
+windows-new-goal	Ledger	Registro
+windows-new-goal	Plan	Piano
+windows-new-goal	Reports	Resoconti
+windows-new-goal	Settings	Impostazioni
+windows-new-goal	Plan	Piano
+windows-new-goal	December 2026	dicembre 2026
+windows-new-goal	Categories	Categorie
+windows-new-goal	Add	Aggiungi
+windows-new-goal	Groceries	Spesa
+windows-new-goal	€300.00	€300,00
+windows-new-goal	/month	/mese
+windows-new-goal	›	›
+windows-new-goal	Household	Casa
+windows-new-goal	€80.00	€80,00
+windows-new-goal	/month	/mese
+windows-new-goal	›	›
+windows-new-goal	Eating out	Ristoranti
+windows-new-goal	€50.00	€50,00
+windows-new-goal	/month	/mese
+windows-new-goal	›	›
+windows-new-goal	Transport	Trasporti
+windows-new-goal	€60.00	€60,00
+windows-new-goal	/month	/mese
+windows-new-goal	›	›
+windows-new-goal	Health	Salute
+windows-new-goal	€40.00	€40,00
+windows-new-goal	/month	/mese
+windows-new-goal	›	›
+windows-new-goal	Gifts	Regali
+windows-new-goal	€30.00	€30,00
+windows-new-goal	/month	/mese
+windows-new-goal	›	›
+windows-new-goal	Goals	Obiettivi
+windows-new-goal	Add	Aggiungi
+windows-new-goal	Holiday	Vacanze
+windows-new-goal	€400.00	€400,00
+windows-new-goal	of €1,200.00	di €1.200,00
+windows-new-goal	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+windows-new-goal	New laptop	Portatile nuovo
+windows-new-goal	€210.00	€210,00
+windows-new-goal	of €900.00	di €900,00
+windows-new-goal	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+windows-new-goal	Recurring expenses	Spese ricorrenti
+windows-new-goal	Add	Aggiungi
+windows-new-goal	Rent	Affitto
+windows-new-goal	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-new-goal	€650.00	€650,00
+windows-new-goal	Phone	Telefono
+windows-new-goal	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-new-goal	€12.00	€12,00
+windows-new-goal	Car insurance	Assicurazione auto
+windows-new-goal	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+windows-new-goal	€462.00	€462,00
+windows-new-goal	Goal	Obiettivo
+windows-new-goal	Money set aside out of Savings	Soldi presi dai Risparmi e messi da parte
+windows-new-goal	Close	Chiudi
+windows-new-goal	Name	Nome
+windows-new-goal	Target	Importo da raggiungere
+windows-new-goal	Saved so far	Messi da parte finora
+windows-new-goal	Without a target, the goal has no date and no monthly amount.	Senza un importo da raggiungere, l’obiettivo non ha una data né un importo al mese.
+windows-new-goal	What you have saved so far comes out of Savings.	Quanto hai messo da parte finora esce dai Risparmi.
+windows-new-goal	Save	Salva
 windows-new-month	T	T
 windows-new-month	This month	Questo mese
 windows-new-month	Ledger	Registro
@@ -4859,6 +5570,148 @@ windows-new-month	Start January?	Iniziare gennaio?
 windows-new-month	December stays as it is. January starts with every category at €0.00 spent and the same plans; Rent, €650.00, is due on 1 January.	Dicembre resta com’è. Gennaio inizia con ogni categoria a €0,00 spesi e gli stessi piani; Affitto, €650,00, scade il 1° gennaio.
 windows-new-month	Start January	Inizia gennaio
 windows-new-month	Not yet	Non ancora
+windows-new-recurring-week	T	T
+windows-new-recurring-week	This month	Questo mese
+windows-new-recurring-week	Ledger	Registro
+windows-new-recurring-week	Plan	Piano
+windows-new-recurring-week	Reports	Resoconti
+windows-new-recurring-week	Settings	Impostazioni
+windows-new-recurring-week	Plan	Piano
+windows-new-recurring-week	December 2026	dicembre 2026
+windows-new-recurring-week	Categories	Categorie
+windows-new-recurring-week	Add	Aggiungi
+windows-new-recurring-week	Groceries	Spesa
+windows-new-recurring-week	€300.00	€300,00
+windows-new-recurring-week	/month	/mese
+windows-new-recurring-week	›	›
+windows-new-recurring-week	Household	Casa
+windows-new-recurring-week	€80.00	€80,00
+windows-new-recurring-week	/month	/mese
+windows-new-recurring-week	›	›
+windows-new-recurring-week	Eating out	Ristoranti
+windows-new-recurring-week	€50.00	€50,00
+windows-new-recurring-week	/month	/mese
+windows-new-recurring-week	›	›
+windows-new-recurring-week	Transport	Trasporti
+windows-new-recurring-week	€60.00	€60,00
+windows-new-recurring-week	/month	/mese
+windows-new-recurring-week	›	›
+windows-new-recurring-week	Health	Salute
+windows-new-recurring-week	€40.00	€40,00
+windows-new-recurring-week	/month	/mese
+windows-new-recurring-week	›	›
+windows-new-recurring-week	Gifts	Regali
+windows-new-recurring-week	€30.00	€30,00
+windows-new-recurring-week	/month	/mese
+windows-new-recurring-week	›	›
+windows-new-recurring-week	Goals	Obiettivi
+windows-new-recurring-week	Add	Aggiungi
+windows-new-recurring-week	Holiday	Vacanze
+windows-new-recurring-week	€400.00	€400,00
+windows-new-recurring-week	of €1,200.00	di €1.200,00
+windows-new-recurring-week	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+windows-new-recurring-week	New laptop	Portatile nuovo
+windows-new-recurring-week	€210.00	€210,00
+windows-new-recurring-week	of €900.00	di €900,00
+windows-new-recurring-week	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+windows-new-recurring-week	Recurring expenses	Spese ricorrenti
+windows-new-recurring-week	Add	Aggiungi
+windows-new-recurring-week	Rent	Affitto
+windows-new-recurring-week	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-new-recurring-week	€650.00	€650,00
+windows-new-recurring-week	Phone	Telefono
+windows-new-recurring-week	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-new-recurring-week	€12.00	€12,00
+windows-new-recurring-week	Car insurance	Assicurazione auto
+windows-new-recurring-week	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+windows-new-recurring-week	€462.00	€462,00
+windows-new-recurring-week	Recurring expense	Spesa ricorrente
+windows-new-recurring-week	A cost known in advance	Un costo noto in anticipo
+windows-new-recurring-week	Close	Chiudi
+windows-new-recurring-week	Name	Nome
+windows-new-recurring-week	Swimming	Piscina
+windows-new-recurring-week	Amount	Importo
+windows-new-recurring-week	€25.00	€25,00
+windows-new-recurring-week	Next due	Prossima scadenza
+windows-new-recurring-week	15 December 2026	15 dicembre 2026
+windows-new-recurring-week	▾	▾
+windows-new-recurring-week	Every	Ogni
+windows-new-recurring-week	Week	Settimana
+windows-new-recurring-week	▾	▾
+windows-new-recurring-week	Category	Categoria
+windows-new-recurring-week	Health	Salute
+windows-new-recurring-week	▾	▾
+windows-new-recurring-week	Next due 15 December, then 22 December.	Scade il 15 dicembre, poi il 22 dicembre.
+windows-new-recurring-week	Save Swimming	Salva Piscina
+windows-new-recurring	T	T
+windows-new-recurring	This month	Questo mese
+windows-new-recurring	Ledger	Registro
+windows-new-recurring	Plan	Piano
+windows-new-recurring	Reports	Resoconti
+windows-new-recurring	Settings	Impostazioni
+windows-new-recurring	Plan	Piano
+windows-new-recurring	December 2026	dicembre 2026
+windows-new-recurring	Categories	Categorie
+windows-new-recurring	Add	Aggiungi
+windows-new-recurring	Groceries	Spesa
+windows-new-recurring	€300.00	€300,00
+windows-new-recurring	/month	/mese
+windows-new-recurring	›	›
+windows-new-recurring	Household	Casa
+windows-new-recurring	€80.00	€80,00
+windows-new-recurring	/month	/mese
+windows-new-recurring	›	›
+windows-new-recurring	Eating out	Ristoranti
+windows-new-recurring	€50.00	€50,00
+windows-new-recurring	/month	/mese
+windows-new-recurring	›	›
+windows-new-recurring	Transport	Trasporti
+windows-new-recurring	€60.00	€60,00
+windows-new-recurring	/month	/mese
+windows-new-recurring	›	›
+windows-new-recurring	Health	Salute
+windows-new-recurring	€40.00	€40,00
+windows-new-recurring	/month	/mese
+windows-new-recurring	›	›
+windows-new-recurring	Gifts	Regali
+windows-new-recurring	€30.00	€30,00
+windows-new-recurring	/month	/mese
+windows-new-recurring	›	›
+windows-new-recurring	Goals	Obiettivi
+windows-new-recurring	Add	Aggiungi
+windows-new-recurring	Holiday	Vacanze
+windows-new-recurring	€400.00	€400,00
+windows-new-recurring	of €1,200.00	di €1.200,00
+windows-new-recurring	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+windows-new-recurring	New laptop	Portatile nuovo
+windows-new-recurring	€210.00	€210,00
+windows-new-recurring	of €900.00	di €900,00
+windows-new-recurring	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+windows-new-recurring	Recurring expenses	Spese ricorrenti
+windows-new-recurring	Add	Aggiungi
+windows-new-recurring	Rent	Affitto
+windows-new-recurring	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-new-recurring	€650.00	€650,00
+windows-new-recurring	Phone	Telefono
+windows-new-recurring	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-new-recurring	€12.00	€12,00
+windows-new-recurring	Car insurance	Assicurazione auto
+windows-new-recurring	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+windows-new-recurring	€462.00	€462,00
+windows-new-recurring	Recurring expense	Spesa ricorrente
+windows-new-recurring	A cost known in advance	Un costo noto in anticipo
+windows-new-recurring	Close	Chiudi
+windows-new-recurring	Name	Nome
+windows-new-recurring	Amount	Importo
+windows-new-recurring	Next due	Prossima scadenza
+windows-new-recurring	12 December 2026	12 dicembre 2026
+windows-new-recurring	▾	▾
+windows-new-recurring	Every	Ogni
+windows-new-recurring	Month, on the same date	Mese, alla stessa data
+windows-new-recurring	▾	▾
+windows-new-recurring	Category	Categoria
+windows-new-recurring	▾	▾
+windows-new-recurring	Save	Salva
 windows-notice-busy	T	T
 windows-notice-busy	Tesoriere is already open	Tesoriere è già aperto
 windows-notice-busy	Another Tesoriere window is using your data. Close it first, then open Tesoriere here.	Un’altra finestra di Tesoriere sta usando i tuoi dati. Chiudila prima, poi apri Tesoriere qui.
@@ -5307,6 +6160,97 @@ windows-pick-date	29	29
 windows-pick-date	30	30
 windows-pick-date	31	31
 windows-pick-date	Today, Wednesday 2 December	Oggi, mercoledì 2 dicembre
+windows-pick-due-day-first	T	T
+windows-pick-due-day-first	This month	Questo mese
+windows-pick-due-day-first	Ledger	Registro
+windows-pick-due-day-first	Plan	Piano
+windows-pick-due-day-first	Reports	Resoconti
+windows-pick-due-day-first	Settings	Impostazioni
+windows-pick-due-day-first	Plan	Piano
+windows-pick-due-day-first	December 2026	dicembre 2026
+windows-pick-due-day-first	Categories	Categorie
+windows-pick-due-day-first	Add	Aggiungi
+windows-pick-due-day-first	Groceries	Spesa
+windows-pick-due-day-first	€300.00	€300,00
+windows-pick-due-day-first	/month	/mese
+windows-pick-due-day-first	›	›
+windows-pick-due-day-first	Household	Casa
+windows-pick-due-day-first	€80.00	€80,00
+windows-pick-due-day-first	/month	/mese
+windows-pick-due-day-first	›	›
+windows-pick-due-day-first	Eating out	Ristoranti
+windows-pick-due-day-first	€50.00	€50,00
+windows-pick-due-day-first	/month	/mese
+windows-pick-due-day-first	›	›
+windows-pick-due-day-first	Transport	Trasporti
+windows-pick-due-day-first	€60.00	€60,00
+windows-pick-due-day-first	/month	/mese
+windows-pick-due-day-first	›	›
+windows-pick-due-day-first	Health	Salute
+windows-pick-due-day-first	€40.00	€40,00
+windows-pick-due-day-first	/month	/mese
+windows-pick-due-day-first	›	›
+windows-pick-due-day-first	Gifts	Regali
+windows-pick-due-day-first	€30.00	€30,00
+windows-pick-due-day-first	/month	/mese
+windows-pick-due-day-first	›	›
+windows-pick-due-day-first	Goals	Obiettivi
+windows-pick-due-day-first	Add	Aggiungi
+windows-pick-due-day-first	Holiday	Vacanze
+windows-pick-due-day-first	€400.00	€400,00
+windows-pick-due-day-first	of €1,200.00	di €1.200,00
+windows-pick-due-day-first	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+windows-pick-due-day-first	New laptop	Portatile nuovo
+windows-pick-due-day-first	€210.00	€210,00
+windows-pick-due-day-first	of €900.00	di €900,00
+windows-pick-due-day-first	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+windows-pick-due-day-first	Recurring expenses	Spese ricorrenti
+windows-pick-due-day-first	Add	Aggiungi
+windows-pick-due-day-first	Rent	Affitto
+windows-pick-due-day-first	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-pick-due-day-first	€650.00	€650,00
+windows-pick-due-day-first	Phone	Telefono
+windows-pick-due-day-first	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-pick-due-day-first	€12.00	€12,00
+windows-pick-due-day-first	Car insurance	Assicurazione auto
+windows-pick-due-day-first	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+windows-pick-due-day-first	€462.00	€462,00
+windows-pick-due-day-first	First day	Primo giorno
+windows-pick-due-day-first	Of every month, for Cleaning	Di ogni mese, per Pulizie
+windows-pick-due-day-first	Close	Chiudi
+windows-pick-due-day-first	Tap a day to pick it. Day 15 is already the second day.	Tocca un giorno per sceglierlo. Il giorno 15 è già il secondo.
+windows-pick-due-day-first	1	1
+windows-pick-due-day-first	2	2
+windows-pick-due-day-first	3	3
+windows-pick-due-day-first	4	4
+windows-pick-due-day-first	5	5
+windows-pick-due-day-first	6	6
+windows-pick-due-day-first	7	7
+windows-pick-due-day-first	8	8
+windows-pick-due-day-first	9	9
+windows-pick-due-day-first	10	10
+windows-pick-due-day-first	11	11
+windows-pick-due-day-first	12	12
+windows-pick-due-day-first	13	13
+windows-pick-due-day-first	14	14
+windows-pick-due-day-first	15	15
+windows-pick-due-day-first	16	16
+windows-pick-due-day-first	17	17
+windows-pick-due-day-first	18	18
+windows-pick-due-day-first	19	19
+windows-pick-due-day-first	20	20
+windows-pick-due-day-first	21	21
+windows-pick-due-day-first	22	22
+windows-pick-due-day-first	23	23
+windows-pick-due-day-first	24	24
+windows-pick-due-day-first	25	25
+windows-pick-due-day-first	26	26
+windows-pick-due-day-first	27	27
+windows-pick-due-day-first	28	28
+windows-pick-due-day-first	29	29
+windows-pick-due-day-first	30	30
+windows-pick-due-day-first	31	31
+windows-pick-due-day-first	In a month without this day, the last day of the month counts.	Nei mesi senza questo giorno vale l’ultimo del mese.
 windows-pick-due-day	T	T
 windows-pick-due-day	This month	Questo mese
 windows-pick-due-day	Ledger	Registro
@@ -5398,6 +6342,80 @@ windows-pick-due-day	29	29
 windows-pick-due-day	30	30
 windows-pick-due-day	31	31
 windows-pick-due-day	In a month without this day, the last day of the month counts.	Nei mesi senza questo giorno vale l’ultimo del mese.
+windows-pick-goal-month	T	T
+windows-pick-goal-month	This month	Questo mese
+windows-pick-goal-month	Ledger	Registro
+windows-pick-goal-month	Plan	Piano
+windows-pick-goal-month	Reports	Resoconti
+windows-pick-goal-month	Settings	Impostazioni
+windows-pick-goal-month	Plan	Piano
+windows-pick-goal-month	December 2026	dicembre 2026
+windows-pick-goal-month	Categories	Categorie
+windows-pick-goal-month	Add	Aggiungi
+windows-pick-goal-month	Groceries	Spesa
+windows-pick-goal-month	€300.00	€300,00
+windows-pick-goal-month	/month	/mese
+windows-pick-goal-month	›	›
+windows-pick-goal-month	Household	Casa
+windows-pick-goal-month	€80.00	€80,00
+windows-pick-goal-month	/month	/mese
+windows-pick-goal-month	›	›
+windows-pick-goal-month	Eating out	Ristoranti
+windows-pick-goal-month	€50.00	€50,00
+windows-pick-goal-month	/month	/mese
+windows-pick-goal-month	›	›
+windows-pick-goal-month	Transport	Trasporti
+windows-pick-goal-month	€60.00	€60,00
+windows-pick-goal-month	/month	/mese
+windows-pick-goal-month	›	›
+windows-pick-goal-month	Health	Salute
+windows-pick-goal-month	€40.00	€40,00
+windows-pick-goal-month	/month	/mese
+windows-pick-goal-month	›	›
+windows-pick-goal-month	Gifts	Regali
+windows-pick-goal-month	€30.00	€30,00
+windows-pick-goal-month	/month	/mese
+windows-pick-goal-month	›	›
+windows-pick-goal-month	Goals	Obiettivi
+windows-pick-goal-month	Add	Aggiungi
+windows-pick-goal-month	Holiday	Vacanze
+windows-pick-goal-month	€400.00	€400,00
+windows-pick-goal-month	of €1,200.00	di €1.200,00
+windows-pick-goal-month	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+windows-pick-goal-month	New laptop	Portatile nuovo
+windows-pick-goal-month	€210.00	€210,00
+windows-pick-goal-month	of €900.00	di €900,00
+windows-pick-goal-month	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+windows-pick-goal-month	Recurring expenses	Spese ricorrenti
+windows-pick-goal-month	Add	Aggiungi
+windows-pick-goal-month	Rent	Affitto
+windows-pick-goal-month	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-pick-goal-month	€650.00	€650,00
+windows-pick-goal-month	Phone	Telefono
+windows-pick-goal-month	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-pick-goal-month	€12.00	€12,00
+windows-pick-goal-month	Car insurance	Assicurazione auto
+windows-pick-goal-month	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+windows-pick-goal-month	€462.00	€462,00
+windows-pick-goal-month	By	Entro
+windows-pick-goal-month	For Holiday	Per Vacanze
+windows-pick-goal-month	Close	Chiudi
+windows-pick-goal-month	January 2027	gennaio 2027
+windows-pick-goal-month	€800.00 a month	€800,00 al mese
+windows-pick-goal-month	February 2027	febbraio 2027
+windows-pick-goal-month	€400.00 a month	€400,00 al mese
+windows-pick-goal-month	March 2027	marzo 2027
+windows-pick-goal-month	€266.67 a month	€266,67 al mese
+windows-pick-goal-month	April 2027	aprile 2027
+windows-pick-goal-month	€200.00 a month	€200,00 al mese
+windows-pick-goal-month	May 2027	maggio 2027
+windows-pick-goal-month	€160.00 a month	€160,00 al mese
+windows-pick-goal-month	June 2027	giugno 2027
+windows-pick-goal-month	€133.34 a month	€133,34 al mese
+windows-pick-goal-month	July 2027	luglio 2027
+windows-pick-goal-month	€114.29 a month	€114,29 al mese
+windows-pick-goal-month	August 2027	agosto 2027
+windows-pick-goal-month	€100.00 a month	€100,00 al mese
 windows-pick-language	T	T
 windows-pick-language	This month	Questo mese
 windows-pick-language	Ledger	Registro
@@ -5583,6 +6601,21 @@ windows-pick-theme	Close	Chiudi
 windows-pick-theme	As the device	Come il dispositivo
 windows-pick-theme	Light	Chiaro
 windows-pick-theme	Dark	Scuro
+windows-plan-cadences-days	T	T
+windows-plan-cadences-days	This month	Questo mese
+windows-plan-cadences-days	Ledger	Registro
+windows-plan-cadences-days	Plan	Piano
+windows-plan-cadences-days	Reports	Resoconti
+windows-plan-cadences-days	Settings	Impostazioni
+windows-plan-cadences-days	Plan	Piano
+windows-plan-cadences-days	December 2026	dicembre 2026
+windows-plan-cadences-days	Close	Chiudi
+windows-plan-cadences-days	Water bill	Bolletta dell’acqua
+windows-plan-cadences-days	due 10 February · every 60 days, €21.00 a month	scade il 10 febbraio · ogni 60 giorni, €21,00 al mese
+windows-plan-cadences-days	€42.00	€42,00
+windows-plan-cadences-days	Car insurance	Assicurazione auto
+windows-plan-cadences-days	due 3 March · every 365 days, €38.50 a month	scade il 3 marzo · ogni 365 giorni, €38,50 al mese
+windows-plan-cadences-days	€462.00	€462,00
 windows-plan-cadences	T	T
 windows-plan-cadences	This month	Questo mese
 windows-plan-cadences	Ledger	Registro
@@ -6442,6 +7475,16 @@ windows-receipts-refused	chatelaine-receipt-rc-32.json	chatelaine-receipt-rc-32.
 windows-receipts-refused	In USD; this Profile is in EUR	In USD; questo Profilo è in EUR
 windows-receipts-refused	note.json	note.json
 windows-receipts-refused	Cannot be read	Non si può leggere
+windows-remove-labels	T	T
+windows-remove-labels	This month	Questo mese
+windows-remove-labels	Ledger	Registro
+windows-remove-labels	Plan	Piano
+windows-remove-labels	Reports	Resoconti
+windows-remove-labels	Settings	Impostazioni
+windows-remove-labels	Bank statement	Estratto conto
+windows-remove-labels	Close	Chiudi
+windows-remove-labels	Remove the note, €40.00 missing	Rimuovi la nota, mancano €40,00
+windows-remove-labels	Remove the added row, €12.00	Rimuovi la riga aggiunta, €12,00
 windows-reports-early	T	T
 windows-reports-early	This month	Questo mese
 windows-reports-early	Ledger	Registro
@@ -10115,6 +11158,76 @@ windows-this-month	of €40.00	di €40,00
 windows-this-month	Gifts	Regali
 windows-this-month	€0.00	€0,00
 windows-this-month	of €30.00	di €30,00
+windows-trash-category-many	T	T
+windows-trash-category-many	This month	Questo mese
+windows-trash-category-many	Ledger	Registro
+windows-trash-category-many	Plan	Piano
+windows-trash-category-many	Reports	Resoconti
+windows-trash-category-many	Settings	Impostazioni
+windows-trash-category-many	Plan	Piano
+windows-trash-category-many	December 2026	dicembre 2026
+windows-trash-category-many	Categories	Categorie
+windows-trash-category-many	Add	Aggiungi
+windows-trash-category-many	Groceries	Spesa
+windows-trash-category-many	€300.00	€300,00
+windows-trash-category-many	/month	/mese
+windows-trash-category-many	›	›
+windows-trash-category-many	Household	Casa
+windows-trash-category-many	€80.00	€80,00
+windows-trash-category-many	/month	/mese
+windows-trash-category-many	›	›
+windows-trash-category-many	Eating out	Ristoranti
+windows-trash-category-many	€50.00	€50,00
+windows-trash-category-many	/month	/mese
+windows-trash-category-many	›	›
+windows-trash-category-many	Transport	Trasporti
+windows-trash-category-many	€60.00	€60,00
+windows-trash-category-many	/month	/mese
+windows-trash-category-many	›	›
+windows-trash-category-many	Health	Salute
+windows-trash-category-many	€40.00	€40,00
+windows-trash-category-many	/month	/mese
+windows-trash-category-many	›	›
+windows-trash-category-many	Gifts	Regali
+windows-trash-category-many	€30.00	€30,00
+windows-trash-category-many	/month	/mese
+windows-trash-category-many	›	›
+windows-trash-category-many	Goals	Obiettivi
+windows-trash-category-many	Add	Aggiungi
+windows-trash-category-many	Holiday	Vacanze
+windows-trash-category-many	€400.00	€400,00
+windows-trash-category-many	of €1,200.00	di €1.200,00
+windows-trash-category-many	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+windows-trash-category-many	New laptop	Portatile nuovo
+windows-trash-category-many	€210.00	€210,00
+windows-trash-category-many	of €900.00	di €900,00
+windows-trash-category-many	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+windows-trash-category-many	Recurring expenses	Spese ricorrenti
+windows-trash-category-many	Add	Aggiungi
+windows-trash-category-many	Rent	Affitto
+windows-trash-category-many	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-trash-category-many	€650.00	€650,00
+windows-trash-category-many	Phone	Telefono
+windows-trash-category-many	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-trash-category-many	€12.00	€12,00
+windows-trash-category-many	Car insurance	Assicurazione auto
+windows-trash-category-many	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+windows-trash-category-many	€462.00	€462,00
+windows-trash-category-many	Another category	Un’altra categoria
+windows-trash-category-many	Before Household goes to the Trash	Prima di spostare Casa nel Cestino
+windows-trash-category-many	Close	Chiudi
+windows-trash-category-many	Everything that files under Household goes into the category you pick from now on. What was already spent stays in Household. The Trash keeps Household for 30 days.	Da ora in poi tutto quello che va in Casa passa alla categoria che scegli. Quanto hai già speso resta in Casa. Il Cestino tiene Casa per 30 giorni.
+windows-trash-category-many	Groceries	Spesa
+windows-trash-category-many	€212.40 of €300.00 in December	€212,40 di €300,00 a dicembre
+windows-trash-category-many	Eating out	Ristoranti
+windows-trash-category-many	€58.50 of €50.00 in December	€58,50 di €50,00 a dicembre
+windows-trash-category-many	Transport	Trasporti
+windows-trash-category-many	€41.00 of €60.00 in December	€41,00 di €60,00 a dicembre
+windows-trash-category-many	Health	Salute
+windows-trash-category-many	€12.00 of €40.00 in December	€12,00 di €40,00 a dicembre
+windows-trash-category-many	Gifts	Regali
+windows-trash-category-many	€0.00 of €30.00 in December	€0,00 di €30,00 a dicembre
+windows-trash-category-many	Move Household to the Trash	Sposta Casa nel Cestino
 windows-trash-category	T	T
 windows-trash-category	This month	Questo mese
 windows-trash-category	Ledger	Registro
