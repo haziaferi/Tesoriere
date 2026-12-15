@@ -16,6 +16,12 @@ sealed interface Screen {
 
     /** A step one of Settings' rows opens: a task screen on the phone, a panel beside Settings on the PC. [chatelaineId] is the link changed. */
     data class SettingsStep(val what: SettingsStepKind, val chatelaineId: String = "") : Screen
+
+    /** Start month's question over Plan (SPEC R70, mockup `new-month`). */
+    data object NewMonth : Screen
+
+    /** The reports' month picker (mockup `pick-month`): a task screen on the phone, a panel beside Reports on the PC. */
+    data object ReportsMonth : Screen
     data object AddPayment : Screen
     data class Split(val paymentId: String?) : Screen
 
@@ -77,6 +83,9 @@ class Nav(start: Screen = Screen.AtPlace(Place.THIS_MONTH)) {
     private val _stack = MutableStateFlow(listOf(start))
     val stack: StateFlow<List<Screen>> = _stack.asStateFlow()
     val current: Screen get() = _stack.value.last()
+
+    /** The month the reports show, `2026-12`; null is this month, whichever it is. */
+    val reportsMonth = MutableStateFlow<String?>(null)
 
     /** Opens [s] over the screen shown; a place replaces the stack. */
     fun go(s: Screen) {

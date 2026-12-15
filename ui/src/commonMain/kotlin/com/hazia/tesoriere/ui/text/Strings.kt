@@ -328,6 +328,13 @@ interface Strings {
     fun dueMonthly(day: String): String
     fun dueYearly(day: String, share: String): String
     fun startMonth(month: String): String
+    fun startMonthAsk(month: String): String
+    /**
+     * New Month's dialog (mockup `new-month`): the month left, the new one, nothing spent as money, and
+     * each expense due on its 1st as `Rent, €650.00`; none and several are the builder's forms.
+     */
+    fun newMonthBody(left: String, month: String, zero: String, due: List<String>): String
+    val notYet: String
 
     // Reports
     val coverage: String
@@ -335,6 +342,9 @@ interface Strings {
     val ageOfMoney: String
     val incomeAndExpenses: String
     val changeMonth: String
+    val monthTitle: String
+    val forTheReports: String
+    fun amountSpent(amount: String): String
     fun spendingIn(month: String): String
     fun monthSoFar(month: String): String
     fun days(n: Int): String

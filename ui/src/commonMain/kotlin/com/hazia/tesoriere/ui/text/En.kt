@@ -297,12 +297,23 @@ object En : Strings {
     override fun dueMonthly(day: String) = "due $day · monthly"
     override fun dueYearly(day: String, share: String) = "due $day · yearly, $share a month"
     override fun startMonth(month: String) = "Start $month"
+    override fun startMonthAsk(month: String) = "Start $month?"
+    override fun newMonthBody(left: String, month: String, zero: String, due: List<String>) =
+        "$left stays as it is. $month starts with every category at $zero spent and the same plans" + when (due.size) {
+            0 -> "."
+            1 -> "; ${due[0]}, is due on 1 $month."
+            else -> "; ${due.dropLast(1).joinToString("; ")}, and ${due.last()}, are due on 1 $month."
+        }
+    override val notYet = "Not yet"
 
     override val coverage = "Coverage"
     override val ofSavingsAtRecentSpending = "of Savings at recent spending"
     override val ageOfMoney = "Age of money"
     override val incomeAndExpenses = "Income and expenses"
     override val changeMonth = "Change month"
+    override val monthTitle = "Month"
+    override val forTheReports = "For the reports"
+    override fun amountSpent(amount: String) = "$amount spent"
     override fun spendingIn(month: String) = "Spending in $month"
     override fun monthSoFar(month: String) = "$month, so far"
     override fun days(n: Int) = n(n, "day", "days")

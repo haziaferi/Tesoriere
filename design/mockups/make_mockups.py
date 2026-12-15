@@ -1075,8 +1075,8 @@ def pc_settings(panel):
 def pc_reports(panel):
     figs, spend, ie = reports_parts()
     return (f'{rail("reports")}<main>{pc_top(t("Reports", "Resoconti"), MONTH())}'
-            f'<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 340px;align-items:start">'
-            f'<div class="col" style="background:var(--surface)">{spend}</div><div class="col">{figs}{ie}</div>{panel}</div></main>')
+            f'<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 340px">'
+            f'<div class="col" style="background:var(--surface);align-self:start">{spend}</div><div class="col">{figs}{ie}</div>{panel}</div></main>')
 
 
 def pc_plan(panel, recurring=None):

@@ -69,6 +69,15 @@ class StringsTest {
         both(En.closeReceiptBody(1, null, emptyList(), emptyList()), It.closeReceiptBody(1, null, emptyList(), emptyList()))
     }
 
+    // SPEC:R07 SPEC:R16 SPEC:R70
+    @Test
+    fun `strings of New Month's dialog and the month picker read as the second set of mockups`() {
+        both(En.startMonthAsk("January"), It.startMonthAsk("gennaio"))
+        both(En.newMonthBody("December", "January", m(0, Lang.EN), listOf("Rent, " + m(65000, Lang.EN))),
+            It.newMonthBody("dicembre", "gennaio", m(0, Lang.IT), listOf("Affitto, " + m(65000, Lang.IT))))
+        both(En.amountSpent(m(151200, Lang.EN)), It.amountSpent(m(151200, Lang.IT)))
+    }
+
     // SPEC:R07 SPEC:R16 SPEC:R33 SPEC:R114 SPEC:R118
     @Test
     fun `strings of the receipt review's notes, pair, steps and dialogs read as the fourth set of mockups`() {

@@ -29,11 +29,15 @@ import com.hazia.tesoriere.ui.screens.ledger.LedgerActions
 import com.hazia.tesoriere.ui.screens.ledger.LedgerScreen
 import com.hazia.tesoriere.ui.screens.ledger.ledgerLines
 import com.hazia.tesoriere.ui.screens.plan.PlanActions
+import com.hazia.tesoriere.ui.screens.plan.NewMonthDialog
 import com.hazia.tesoriere.ui.screens.plan.PlanScreen
+import com.hazia.tesoriere.ui.screens.plan.newMonthState
 import com.hazia.tesoriere.ui.screens.plan.planState
 import com.hazia.tesoriere.ui.screens.receipt.ReceiptReviewScreens
+import com.hazia.tesoriere.ui.screens.reports.MonthPicker
 import com.hazia.tesoriere.ui.screens.reports.ReportsActions
 import com.hazia.tesoriere.ui.screens.reports.ReportsScreen
+import com.hazia.tesoriere.ui.screens.reports.monthChoices
 import com.hazia.tesoriere.ui.screens.reports.reportsState
 import com.hazia.tesoriere.ui.screens.scifin.SciFinActions
 import com.hazia.tesoriere.ui.screens.scifin.SciFinCategoryPicker
@@ -289,19 +293,35 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
                     // editing a payment's fields has no mockup of its own yet: Split edits its parts
                     edit = { LATER() }, nav = places))
         }
-        Screen.AtPlace(Place.PLAN) -> PlanScreen(
-            planState(d, ui.today), ui.today, phone, ui.lang,
-            // editing and adding categories, goals and recurring expenses wait for their editors
-            // (Task 17b): they open nothing yet. Start month runs at once: the confirmation Task 5 mocked is not
-            // built, and the same months are processed at the next open anyway (SPEC R70)
-            PlanActions(category = { LATER() }, goal = { LATER() }, recurring = { LATER() }, addCategory = LATER, addGoal = LATER,
-                addRecurring = LATER, nav = places, startMonth = model::startMonth),
-        )
-        Screen.AtPlace(Place.REPORTS) -> ReportsScreen(
-            // this month's reports: the month picker that changes it waits for its screen (Task 17b)
-            reportsState(d, ui.today.ymKey(), ui.today, ui.trashed), ui.today, phone, ui.lang,
-            ReportsActions(changeMonth = LATER, nav = places),
-        )
+        Screen.AtPlace(Place.PLAN), Screen.NewMonth -> {
+            val plan = planState(d, ui.today)
+            PlanScreen(
+                plan, ui.today, phone, ui.lang,
+                // editing and adding categories, goals and recurring expenses wait for their editors
+                // (Task 17b): they open nothing yet
+                PlanActions(category = { LATER() }, goal = { LATER() }, recurring = { LATER() }, addCategory = LATER, addGoal = LATER,
+                    addRecurring = LATER, nav = places, startMonth = { nav.go(Screen.NewMonth) }),
+            )
+            if (screen == Screen.NewMonth) {
+                // started meanwhile, as by the app coming back to the front: nothing left to ask
+                val ym = plan.nextMonth
+                if (ym == null) LaunchedEffect(Unit) { nav.back() }
+                else NewMonthDialog(newMonthState(d, ym), ui.lang, onStart = { nav.back(); model.startMonth() }, onNotYet = { nav.back() })
+            }
+        }
+        Screen.AtPlace(Place.REPORTS), Screen.ReportsMonth -> {
+            val now = ui.today.ymKey()
+            val picked by nav.reportsMonth.collectAsState()
+            val ym = picked ?: now
+            val months = @Composable {
+                val choices = remember(d, ui.today, ui.trashed) { monthChoices(d, ui.today, ui.trashed.keys) }
+                MonthPicker(choices, ym, now, phone, ui.lang, { nav.reportsMonth.value = it.takeIf { m -> m != now }; nav.back() }, { nav.back() })
+            }
+            val open = screen == Screen.ReportsMonth
+            if (open && phone) months()
+            else ReportsScreen(reportsState(d, ym, ui.today, ui.trashed), ui.today, phone, ui.lang,
+                ReportsActions(changeMonth = { nav.go(Screen.ReportsMonth) }, nav = places), panel = if (open) months else null)
+        }
         Screen.Settings -> settings(null)
         is Screen.SettingsStep -> {
             val picker = @Composable { SettingsStep(ui, d, screen, settingsNow().links, phone, model, nav) }

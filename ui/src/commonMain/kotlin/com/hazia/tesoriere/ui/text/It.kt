@@ -322,12 +322,24 @@ object It : Strings {
     override fun dueMonthly(day: String) = "scade ${il(day)} · mensile"
     override fun dueYearly(day: String, share: String) = "scade ${il(day)} · annuale, $share al mese"
     override fun startMonth(month: String) = "Inizia $month"
+    override fun startMonthAsk(month: String) = "Iniziare $month?"
+    override fun newMonthBody(left: String, month: String, zero: String, due: List<String>) =
+        "${left.replaceFirstChar { it.uppercase() }} resta com’è. ${month.replaceFirstChar { it.uppercase() }} inizia con ogni categoria a $zero spesi e gli stessi piani" +
+            when (due.size) {
+                0 -> "."
+                1 -> "; ${due[0]}, scade il 1° $month."
+                else -> "; ${due.dropLast(1).joinToString("; ")}, e ${due.last()}, scadono il 1° $month."
+            }
+    override val notYet = "Non ancora"
 
     override val coverage = "Copertura"
     override val ofSavingsAtRecentSpending = "di Risparmi alla spesa recente"
     override val ageOfMoney = "Età del denaro"
     override val incomeAndExpenses = "Entrate e uscite"
     override val changeMonth = "Cambia mese"
+    override val monthTitle = "Mese"
+    override val forTheReports = "Per i resoconti"
+    override fun amountSpent(amount: String) = "$amount spesi"
     override fun spendingIn(month: String) = "Spese di $month"
     override fun monthSoFar(month: String) = "$month, finora"
     override fun days(n: Int) = n(n, "giorno", "giorni")
