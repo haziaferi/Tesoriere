@@ -10,7 +10,8 @@ import com.hazia.tesoriere.model.Money
  * x ≠ y, followed by a real row; the degrees leave at most four such x, y. Each end tried costs a
  * degree count, one walk for a full chain and at most 4 × [ROWS_AFTER_JUMP] walks for one break,
  * each linear in the rows; the ends tried are usually one or two, but a next day that closes on
- * itself offers every balance it passes, and a day with no order is tried against each of them.
+ * itself, or that needs a break itself, offers every balance it passes, and a day with no order is
+ * tried against each of them.
  */
 internal object DayOrder {
 
