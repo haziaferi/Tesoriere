@@ -466,7 +466,7 @@ class AppModel(
     fun saveRecurring(e: RecurringExpense, new: Boolean, saved: (Recurring.Reconcile?) -> Unit): Job {
         var left: Recurring.Reconcile? = null
         return update({ d ->
-            if (new) Recurring.create(d, e, clock, ids) else Recurring.edit(d, e, clock.today()).also { left = it.second }.first
+            if (new) Recurring.create(d, e, clock, ids) else Recurring.edit(d, e, clock, ids).also { left = it.second }.first
         }) { saved(left) }
     }
 

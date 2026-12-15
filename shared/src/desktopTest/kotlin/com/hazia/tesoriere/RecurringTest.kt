@@ -168,9 +168,9 @@ class RecurringTest {
         val today = LocalDate(2026, 9, 14)
         val e = recurring("y", "1,200.00", Cadence.YEARLY, LocalDate(2026, 7, 15), dueDate = LocalDate(2027, 7, 15), share = "100.00", lastSweptMonth = "2026-09")
         val d = withExpenses(world(), e)
-        val (renamed, r1) = Recurring.edit(d, e.copy(name = "Car insurance"), today)
+        val (renamed, r1) = editRecurring(d, e.copy(name = "Car insurance"), today)
         assertEquals(cents("100.00"), renamed.recurringExpenses[0].apportionedShare); assertNull(r1)
-        val (replanned, _) = Recurring.edit(d, e.copy(amount = cents("2,400.00")), today)
+        val (replanned, _) = editRecurring(d, e.copy(amount = cents("2,400.00")), today)
         assertEquals(cents("240.00"), replanned.recurringExpenses[0].apportionedShare)
     }
 
@@ -228,7 +228,7 @@ class RecurringTest {
         val clock = TestClock(LocalDate(2026, 9, 10)); val ids = Ids()
         var d = Recurring.create(world("2,000.00"), recurring("rent", "1,000.00", Cadence.MONTHLY, LocalDate(2026, 9, 20)), clock) { ids.next() }
         val e = d.recurringExpenses[0]
-        val (edited, r) = Recurring.edit(d, e.copy(amount = cents("1,200.00")), clock.today())
+        val (edited, r) = editRecurring(d, e.copy(amount = cents("1,200.00")), clock.today())
         assertNotNull(r)
         assertEquals(cents("200.00"), r.delta)
         assertEquals(LocalDate(2026, 9, 20), r.occurrenceDate)
@@ -241,7 +241,7 @@ class RecurringTest {
     // SPEC:R65
     @Test fun `R65 an edit from 100_00 to 150_00 before the month has swept offers nothing`() {
         val e = recurring("e", "100.00", Cadence.MONTHLY, LocalDate(2026, 9, 20), lastSweptMonth = "2026-08")
-        val (_, r) = Recurring.edit(withExpenses(world(), e), e.copy(amount = cents("150.00")), LocalDate(2026, 9, 10))
+        val (_, r) = editRecurring(withExpenses(world(), e), e.copy(amount = cents("150.00")), LocalDate(2026, 9, 10))
         assertNull(r)
     }
 
@@ -337,7 +337,7 @@ class RecurringTest {
         assertEquals(LocalDate(2026, 9, 14), d.recurringExpenses.single().createdOn)
         assertEquals(LocalDate(2026, 3, 5), d.recurringExpenses.single().firstDueDate)
         // an edit keeps it
-        val (edited, _) = Recurring.edit(d, d.recurringExpenses.single().copy(amount = cents("65.00"), createdOn = null), clock.today)
+        val (edited, _) = editRecurring(d, d.recurringExpenses.single().copy(amount = cents("65.00"), createdOn = null), clock.today)
         assertEquals(LocalDate(2026, 9, 14), edited.recurringExpenses.single().createdOn)
         val loan = com.hazia.tesoriere.engine.Accounts.getLoan(
             world(), cents("9,800.00"), 0.059, 48, com.hazia.tesoriere.model.RateType.FIXED, "", "", "c1", false, clock,
@@ -361,7 +361,7 @@ class RecurringTest {
         assertFalse(Recurring.canSave(world(), good.copy(categoryId = "gone")))         // names no category that exists
         assertEquals(world(), Recurring.create(world(), good.copy(categoryId = ""), clock) { ids.next() })
         val d = Recurring.create(world(), good, clock) { ids.next() }
-        assertEquals(d to null, Recurring.edit(d, d.recurringExpenses[0].copy(categoryId = "gone"), clock.today()))
+        assertEquals(d to null, editRecurring(d, d.recurringExpenses[0].copy(categoryId = "gone"), clock.today()))
     }
 
     // SPEC:R65
@@ -369,8 +369,8 @@ class RecurringTest {
         val clock = TestClock(LocalDate(2026, 9, 14)); val ids = Ids()
         val d = Recurring.create(world(), recurring("e", "60.00", Cadence.MONTHLY, LocalDate(2026, 9, 20), categoryId = "phone"), clock) { ids.next() }
         val gone = recurring("gone", "60.00", Cadence.MONTHLY, LocalDate(2026, 9, 20), categoryId = "phone")
-        assertEquals(d to null, Recurring.edit(d, gone, clock.today()))
-        assertEquals(d, Recurring.applyReconcile(d, Recurring.Reconcile("gone", cents("10.00"), LocalDate(2026, 9, 20)), clock) { ids.next() })
+        assertEquals(d to null, editRecurring(d, gone, clock.today()))
+        assertEquals(d, Recurring.applyReconcile(d, Recurring.Reconcile("gone", listOf(Recurring.Part(LocalDate(2026, 9, 20), cents("10.00"), share = false))), clock) { ids.next() })
         assertEquals(d to 0L, Recurring.sweepOccurrences(d, "gone", LocalDate(2026, 10, 1), clock) { ids.next() })
     }
 
@@ -428,7 +428,7 @@ class RecurringTest {
         val clock = TestClock(LocalDate(2026, 9, 1)); val ids = Ids()
         var d = Recurring.create(world("2,000.00"), recurring("s", "300.00", Cadence.SEMIMONTHLY, LocalDate(2026, 9, 15), dueDate2 = LocalDate(2026, 9, 30), categoryId = "phone"), clock) { ids.next() }
         clock.setDay(LocalDate(2026, 9, 20))
-        d = Recurring.edit(d, d.recurringExpenses[0].copy(categoryId = "net"), clock.today()).first
+        d = editRecurring(d, d.recurringExpenses[0].copy(categoryId = "net"), clock.today()).first
         d = Recurring.delete(d, "s", reverse = true, clock) { ids.next() }
         assertEquals(cents("300.00"), Spent.of(d, "phone", "2026-09"))
         assertEquals(0L, Spent.of(d, "net", "2026-09"))
@@ -456,7 +456,7 @@ class RecurringTest {
         val clock = TestClock(LocalDate(2026, 9, 1)); val ids = Ids()
         var d = Recurring.create(world(), recurring("e", "60.00", Cadence.MONTHLY, LocalDate(2026, 9, 5), categoryId = "phone"), clock) { ids.next() }
         clock.setDay(LocalDate(2026, 9, 10))
-        val (moved, r) = Recurring.edit(d, d.recurringExpenses[0].copy(categoryId = "net"), clock.today())
+        val (moved, r) = editRecurring(d, d.recurringExpenses[0].copy(categoryId = "net"), clock.today())
         assertNull(r)                                                                          // the month's sweep is unchanged
         d = Recurring.sweepOccurrences(moved, "e", LocalDate(2026, 10, 1), clock) { ids.next() }.first
         assertEquals(cents("60.00"), Spent.of(d, "phone", "2026-09"))

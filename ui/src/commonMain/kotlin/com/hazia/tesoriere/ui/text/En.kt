@@ -496,8 +496,8 @@ object En : Strings {
     override val notSavedYet = "What you changed here is not saved yet."
     override val keepEditing = "Keep editing"
     override fun changeMonthToo(month: String) = "Change $month too?"
-    override fun monthDifference(month: String, name: String, amount: String, more: Boolean, day: String) =
-        "$month is already counted with the old details. With the new ones, $name takes $amount ${if (more) "more" else "less"} from Savings, on $day."
+    override fun monthDifference(month: String, name: String, amount: String, more: Boolean, days: List<String>) =
+        "$month is already counted with the old details. With the new ones, $name takes $amount ${if (more) "more" else "less"} from Savings, on ${joined(days, "and")}."
     override fun returnToSavings(amount: String) = "Return $amount to Savings"
     override fun leaveAsItIs(month: String) = "Leave $month as it is"
 

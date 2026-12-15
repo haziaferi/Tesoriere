@@ -443,7 +443,7 @@ class StatementImportTest {
         assertEquals(listOf(LocalDate(2026, 3, 10)), d.transactions.filter { it.key == "rec:tel" }.map { it.date })
         c.setDay(LocalDate(2026, 3, 15))
         val moved = d.recurringExpenses.single().let { it.copy(dueDate = LocalDate(2026, 4, 12)) }
-        val (edited, _) = com.hazia.tesoriere.engine.Recurring.edit(d, moved, c.today)          // the difference is declined
+        val (edited, _) = com.hazia.tesoriere.editRecurring(d, moved, c.today)          // the difference is declined
         assertEquals(LocalDate(2026, 4, 12), edited.recurringExpenses.single().firstDueDate)
         val rows = listOf(
             BankRow(LocalDate(2026, 3, 11), -2990, "TIM S.P.A.", null),
@@ -486,7 +486,7 @@ class StatementImportTest {
             d, Fixture.recurring("tel", "29.90", Cadence.MONTHLY, firstDue = LocalDate(2026, 3, 10), categoryId = "home", name = "Telefono"), c, ids::next,
         )
         c.setDay(LocalDate(2026, 3, 5))
-        val (edited, offer) = com.hazia.tesoriere.engine.Recurring.edit(d, d.recurringExpenses.single().copy(amount = cents("34.90")), c.today)
+        val (edited, offer) = com.hazia.tesoriere.editRecurring(d, d.recurringExpenses.single().copy(amount = cents("34.90")), c.today)
         assertEquals(cents("5.00"), offer?.delta)                                       // declined: not applied
         val review = StatementImport.review(edited, listOf(BankRow(LocalDate(2026, 3, 10), -2990, "TIM S.P.A.", null)), c.today)
         assertEquals(RowStatus.RECURRING, review.single().status)

@@ -326,7 +326,7 @@ internal class EditorSteps(private val ui: AppUi, private val d: ProfileData, pr
                 val more = c.delta > 0
                 val amount = m(if (more) c.delta else -c.delta)
                 ConfirmDialog(
-                    s.changeMonthToo(month), s.monthDifference(month, e.name, amount, more, DateText.dayMonth(c.occurrenceDate, ui.lang)),
+                    s.changeMonthToo(month), s.monthDifference(month, e.name, amount, more, c.dates.map { DateText.dayMonth(it, ui.lang) }),
                     if (more) s.takeFromSavings(amount) else s.returnToSavings(amount), s.leaveAsItIs(month),
                     { write({}) { model.applyDifference(c, it) } }, none, enabled = !editors.writing, failed = editors.writeFailed,
                 )

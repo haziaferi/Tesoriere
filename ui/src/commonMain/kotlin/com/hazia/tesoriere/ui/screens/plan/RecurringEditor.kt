@@ -55,7 +55,7 @@ internal fun dueDay(d: LocalDate, today: LocalDate, s: Strings, lang: Lang): Str
  * days a month come to, and the next two due dates. Null while what it names is not filled in.
  */
 fun recurringNote(form: RecurringForm, d: ProfileData, today: LocalDate, s: Strings, lang: Lang): String? {
-    val e = form.preview(d.profileId, today)
+    val e = form.preview(d, today)
     val share = e.apportionedShare
     if (with(Recurring) { e.cadence.apportioned }) {
         val category = d.categories.firstOrNull { it.id == form.categoryId }?.name
