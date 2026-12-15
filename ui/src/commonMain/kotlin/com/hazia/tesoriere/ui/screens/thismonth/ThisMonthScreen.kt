@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.engine.monthStart
+import com.hazia.tesoriere.ui.components.SaveFailedRow
 import com.hazia.tesoriere.ui.components.EntryRow
 import com.hazia.tesoriere.receipts.Refusal
 import com.hazia.tesoriere.ui.components.MoneyPanel
@@ -79,7 +80,7 @@ data class ThisMonthActions(
  * with [panelAction] it carries the screen's one action.
  */
 @Composable
-fun ThisMonthScreen(s: ThisMonthState, phone: Boolean, lang: Lang, on: ThisMonthActions, panel: (@Composable () -> Unit)? = null, panelAction: Boolean = false) {
+fun ThisMonthScreen(s: ThisMonthState, phone: Boolean, lang: Lang, on: ThisMonthActions, panel: (@Composable () -> Unit)? = null, panelAction: Boolean = false, failed: Boolean = false) {
     val w = LocalStrings.current
     val month = DateText.month(s.month, lang)
     val add: @Composable () -> Unit = { PrimaryAction(w.addPayment, true, onClick = on.add) }
@@ -88,6 +89,7 @@ fun ThisMonthScreen(s: ThisMonthState, phone: Boolean, lang: Lang, on: ThisMonth
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 Savings(s, lang, on)
                 Inbox(s, lang, on)
+                if (failed) SaveFailedRow()
                 SpentAgainstPlan(s, lang, on.category)
             }
         }
@@ -98,6 +100,7 @@ fun ThisMonthScreen(s: ThisMonthState, phone: Boolean, lang: Lang, on: ThisMonth
                 Column((if (panel == null) Modifier.width(400.dp) else Modifier.weight(1f)).fillMaxHeight().verticalScroll(rememberScrollState())) {
                     Savings(s, lang, on)
                     Inbox(s, lang, on)
+                    if (failed) SaveFailedRow()
                     Recent(s.recent, lang, on.entry)
                 }
                 Column(Modifier.weight(1f).fillMaxHeight().background(LocalPalette.current.surface).verticalScroll(rememberScrollState())) {

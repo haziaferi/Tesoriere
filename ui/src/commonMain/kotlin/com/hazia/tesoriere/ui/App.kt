@@ -266,9 +266,9 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             panel, failed = model.settingFailed,
         )
     }
-    // what Settings says of a change not stored goes as it is left
+    // what Settings, or This month, says of a change not stored goes as it is left
     val inSettings = stack.any { it == Screen.Settings }
-    LaunchedEffect(inSettings) { model.settingFailed = false }
+    LaunchedEffect(inSettings, place) { model.settingFailed = false }
     // a payment whose move to the Trash could not be written: its detail says so until the next try
     var trashFailed by remember { mutableStateOf<String?>(null) }
     var trashing by remember { mutableStateOf(false) }
@@ -310,7 +310,7 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
                 add = { away(addPayment) }, settings = { nav.go(Screen.Settings) }, category = { away { nav.go(Screen.CategoryDetail(it)) } }, nav = places,
                 setSavings = { if (screen != Screen.SetSavings) steps.savings() }, entry = openPayment,
                 choose = model::chooseReceiptFolder, refused = { away { nav.go(Screen.ReceiptsRefused) } }, busy = statementReading),
-            panel, panelAction,
+            panel, panelAction, failed = model.settingFailed,
         )
     }
     val plan = @Composable { panel: (@Composable () -> Unit)?, open: String? ->

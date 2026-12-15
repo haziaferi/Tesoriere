@@ -32,5 +32,7 @@ fun sourceGone(d: ProfileData, id: String, draft: PaymentDraft?): SourceGone? {
     if (draft != null && draft.total == old.total && draft.source == old.source) return null
     if (notice == PaymentNotice.SOURCE_ACCOUNT_DELETED) return SourceGone(goal = false, toSavings = 0)
     val after = if (draft == null) Payments.remove(d, id, SystemClock, "check") else Payments.edit(d, id, draft, SystemClock, "check")
-    return ((after.savings.amount ?: 0) - (d.savings.amount ?: 0)).takeIf { it != 0L }?.let { SourceGone(goal = true, toSavings = it) }
+    // what a Goal the payment moves to falls short of is the next question's (goalShort), so it is not taken off here
+    val short = draft?.let { goalShort(d, it, id) }?.fromSavings ?: 0
+    return ((after.savings.amount ?: 0) - (d.savings.amount ?: 0) + short).takeIf { it != 0L }?.let { SourceGone(goal = true, toSavings = it) }
 }

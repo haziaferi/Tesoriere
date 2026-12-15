@@ -488,13 +488,13 @@ class AppModel(
 
     private fun write(op: suspend (ProfileRepository, String) -> Update): Job = writeThen(op, null)
 
-    /** A change made in Settings was not stored: Settings says so until the next one, or until it is left. */
+    /** A change made in Settings, or the receipt folder picked from This month, was not stored: said there until the next one, or until the screen is left. */
     var settingFailed: Boolean by mutableStateOf(false)
 
     /** [write] for a change made in Settings, kept as it is picked. */
-    private fun writeSetting(op: suspend (ProfileRepository, String) -> Update): Job {
+    private fun writeSetting(saved: (() -> Unit)? = null, op: suspend (ProfileRepository, String) -> Update): Job {
         settingFailed = false
-        return writeThen(op, null) { stored -> settingFailed = !stored }
+        return writeThen(op, saved) { stored -> settingFailed = !stored }
     }
 
     /** Chatelaine category [chatelaineId] linked to category [categoryId] from Settings (SPEC R34). */
@@ -646,9 +646,11 @@ class AppModel(
             _state.update { compose(it.profile, it.app, change(it.choices), it.notices, it.loading, it.trashed, it.device, it.storeError, it.unread) }
             return
         }
-        writeSetting { r, id ->
+        var stored: LookChoices? = null
+        // the look stored is shown though the store could not be read after it
+        writeSetting({ stored?.let { look -> _state.update { if (it.choices == look) it else compose(it.profile, it.app, look, it.notices, it.loading, it.trashed, it.device, it.storeError, it.unread) } } }) { r, id ->
             r.updateWithApp(id) { app, d ->
-                val c = change(choicesOf(app, now.choices))
+                val c = change(choicesOf(app, now.choices)).also { stored = it }
                 app.copy(lookTheme = c.theme, lookAccent = c.accent, lookLanguage = c.language) to d
             }
         }

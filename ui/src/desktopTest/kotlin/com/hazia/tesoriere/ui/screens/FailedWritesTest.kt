@@ -43,7 +43,8 @@ class FailedWritesTest {
     @Volatile private var full = false
 
     /** Reading the store fails while [unreadable]: what the model shows of it is worked out from the device's language. */
-    private class Device : Platform by TestPlatform() {
+    private class Device(private val folder: String? = null) : Platform by TestPlatform() {
+        override suspend fun pickFolder() = folder
         @Volatile var unreadable = false
         override val deviceLanguage: String get() = if (unreadable && Thread.currentThread().stackTrace.any { it.methodName == "show" }) error("unreadable") else "en"
     }
@@ -171,6 +172,34 @@ class FailedWritesTest {
             assertTrue(model.state.value.profile!!.payments.none { it.id == "ikea" })
             assertFalse(model.state.value.storeError)
             assertTrue(repo.load("p-1")!!.payments.none { it.id == "ikea" })
+        }
+    }
+
+    // SPEC:R141 SPEC:R28
+    @Test
+    fun `a receipt folder picked from This month and not stored says so there`() {
+        val nav = Nav(Screen.AtPlace(Place.THIS_MONTH))
+        app(true, nav, device = { Device("no-such-folder") }) { _, _, db ->
+            db.refuse()
+            onNodeWithText("Choose").performClick()
+            waitUntil(timeoutMillis = 5_000) { failedLine() }
+            nav.toPlace(Place.PLAN); waitForIdle()
+            nav.toPlace(Place.THIS_MONTH); waitForIdle()
+            assertFalse(failedLine())
+        }
+    }
+
+    // SPEC:R141 SPEC:R07
+    @Test
+    fun `a look stored is shown though the store could not be read after it`() {
+        lateinit var device: Device
+        app(true, Nav(Screen.AtPlace(Place.PLAN)), device = { Device().also { device = it } }) { model, repo, _ ->
+            device.unreadable = true
+            model.setAccent(Accent.entries.last())
+            model.awaitWrites()
+            assertEquals(Accent.entries.last(), model.state.value.look.accent)
+            assertFalse(model.settingFailed)
+            assertEquals(Accent.entries.last(), repo.appState()!!.lookAccent)
         }
     }
 }

@@ -21,6 +21,7 @@ import com.hazia.tesoriere.model.Cadence
 import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.model.Transaction
 import com.hazia.tesoriere.payments.Part
+import com.hazia.tesoriere.payments.PaymentDraft
 import com.hazia.tesoriere.payments.PaymentSource
 import com.hazia.tesoriere.ui.MOCKUP_BANDS
 import com.hazia.tesoriere.ui.TesoriereApp
@@ -33,6 +34,8 @@ import com.hazia.tesoriere.ui.state.Nav
 import com.hazia.tesoriere.ui.state.Screen
 import com.hazia.tesoriere.ui.state.TestPlatform
 import com.hazia.tesoriere.ui.state.freshStore
+import com.hazia.tesoriere.ui.state.goalShort
+import com.hazia.tesoriere.ui.state.sourceGone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -461,4 +464,16 @@ class EditorStepsTest {
             until { nav.current == Screen.PaymentDetail("gino") }
             assertEquals("gifts", model.data.payments.first { it.id == "gino" }.parts.single().categoryId)
         }
+
+    // SPEC:R54
+    @Test
+    fun `a payment moved from a deleted goal to one that is short says each amount once`() {
+        val old = d.payments.first { it.id == "gino" }.copy(source = PaymentSource.Goal("old"))
+        val p = d.copy(payments = listOf(old), goals = d.goals.map { if (it.id == "holiday") it.copy(saved = cents("20.00")) else it.copy(saved = 0) })
+        fun to(goal: String) = PaymentDraft(old.date, old.total, PaymentSource.Goal(goal), old.payee, old.parts)
+        for ((goal, rest) in listOf("holiday" to cents("22.00"), "laptop" to cents("42.00"))) {
+            assertEquals(cents("42.00"), sourceGone(p, "gino", to(goal))!!.toSavings)
+            assertEquals(rest, goalShort(p, to(goal), "gino")!!.fromSavings)
+        }
+    }
 }
