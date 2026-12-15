@@ -103,6 +103,25 @@ EXPECTED = {"alike": (1, 0, 0, 0), "sizes": (0, 1, 0, 0), "clean": (0, 0, 0, 0),
             "fixed": (0, 0, 1, 0), "escaping": (0, 0, 1, 0), "held": (0, 0, 0, 0), "transformed": (0, 0, 0, 0),
             "translated": (0, 0, 0, 0)}
 
+# declarations that make a box hold the fixed elements inside it, and some that look as if they might
+HOLDING = ["", "transform:translateX(0)", "translate:0 0", "rotate:0deg", "scale:1", "filter:blur(0)", "backdrop-filter:blur(0)",
+           "perspective:10px", "container-type:size", "container-type:inline-size", "content-visibility:auto",
+           "content-visibility:hidden", "contain:paint", "contain:layout", "contain:size", "contain:style", "contain:content",
+           "contain:strict", "will-change:transform", "will-change:translate", "will-change:rotate", "will-change:scale",
+           "will-change:perspective", "will-change:filter", "will-change:backdrop-filter", "will-change:contain",
+           "will-change:opacity"]
+
+
+def holding_mismatches(rs, folder):
+    """The declarations of HOLDING where the probe and the browser disagree on whether the box holds a fixed element."""
+    page = folder / "holding.html"
+    page.write_text(PAGE % "".join('<div style="margin-left:50px;height:20px;%s"><i style="position:fixed;left:0">x</i></div>' % d
+                                   for d in HOLDING), encoding="utf-8")
+    pairs = rs.hb.evaluate(page, "(()=>{" + rs.HOLDS + "return [...document.querySelectorAll('div')].map("
+                           "d=>[d.firstChild.getBoundingClientRect().left>=50,holdsFixed(getComputedStyle(d))])})()", *rs.PHONE)
+    assert len(pairs) == len(HOLDING)
+    return [d or "none" for d, (browser, probe) in zip(HOLDING, pairs) if browser != probe]
+
 
 def selftest():
     import render_screens as rs
@@ -119,6 +138,9 @@ def selftest():
             good = got == EXPECTED[key]
             ok &= good
             print(("ok  " if good else "FAIL"), key, got, "expected", EXPECTED[key])
+        wrong = holding_mismatches(rs, root)
+        ok &= not wrong
+        print("FAIL" if wrong else "ok  ", "holding", "the browser disagrees on " + ", ".join(wrong) if wrong else "as the browser")
     finally:
         shutil.rmtree(root, ignore_errors=True)
     print("selftest passed" if ok else "selftest FAILED")

@@ -173,7 +173,7 @@ private fun PaymentFields(d: ProfileData, entry: EntryDraft, today: LocalDate, e
     Column(rule) { Labelled(s.date) { Field(dateValue(s, entry.date, today, lang), Modifier.testTag("date")) { on.pick(Picker.DATE, null) } } }
     Column(rule) { Labelled(s.payee) { Field(entry.payee, Modifier.testTag("payee")) { on.pick(Picker.PAYEE, null) } } }
     Column(rule) { Labelled(s.from) { Field(sourceName(d, entry.source, s), Modifier.testTag("source")) { on.pick(Picker.SOURCE, null) } } }
-    // a payment from a bank row names none here: how its row reads waits for the receipt and statement screens (PR E)
+    // a payment from a bank row shows no line here: no mockup says how its row reads
     if (editing == null || d.payments.firstOrNull { it.id == editing }?.bankKeys == null) {
         Column(rule) { Labelled(s.bankRow) { Txt(s.noneEnteredByHand) } }
     }

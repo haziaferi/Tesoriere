@@ -32,12 +32,15 @@ import borrowed_axes as ba  # noqa: E402
 
 PHONE, WINDOWS, WIDE = (412, 915), (1280, 800), (1920, 1080)
 
+# whether an ancestor holds a fixed element, from its computed style; check_screens.py --selftest compares it with the browser
+HOLDS = r"""const set=v=>v!==undefined&&v!=='none'&&v!=='';
+const holdsFixed=s=>set(s.transform)||set(s.translate)||set(s.rotate)||set(s.scale)||set(s.filter)||set(s.backdropFilter)||set(s.perspective)
+ ||/paint|layout|strict|content/.test(s.contain)||['auto','hidden'].includes(s.contentVisibility)
+ ||/transform|translate|rotate|scale|perspective|filter|contain/.test(s.willChange);"""
+
 PROBE = r"""(()=>{const out=[],rows=[...document.querySelectorAll('[data-row]')];
 const roles=['button','checkbox','tab','switch','link','menuitem','option'];
-const set=v=>v!==undefined&&v!=='none'&&v!=='';
-const holdsFixed=s=>set(s.transform)||set(s.translate)||set(s.rotate)||set(s.scale)||set(s.filter)||set(s.backdropFilter)||set(s.perspective)
- ||/paint|layout|strict|content/.test(s.contain)||/size/.test(s.containerType||'')||s.contentVisibility==='auto'
- ||/transform|translate|rotate|scale|perspective|filter/.test(s.willChange);
+""" + HOLDS + r"""
 const clip=el=>{let c=[0,0,innerWidth,innerHeight],mode=getComputedStyle(el).position;for(let a=el.parentElement;a;a=a.parentElement){const s=getComputedStyle(a);
  if(s.display==='contents')continue;const chain=mode==='fixed'?holdsFixed(s):mode==='absolute'?(s.position!=='static'||holdsFixed(s)):true;if(!chain)continue;
  if(s.overflowX!=='visible'||s.overflowY!=='visible'){const q=a.getBoundingClientRect();c=[Math.max(c[0],q.left),Math.max(c[1],q.top),Math.min(c[2],q.right),Math.min(c[3],q.bottom)]}

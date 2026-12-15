@@ -59,7 +59,7 @@ class NothingTwiceTest {
                 r.record()
             }
             model.awaitWrites()
-            assertFalse(r.writing, "the write is over for the review once awaitWrites returns (PR E review, L2)")
+            assertFalse(r.writing, "the write is over for the review once awaitWrites returns")
             val n = v.file.receiptId
             model.settled { s -> com.hazia.tesoriere.receipts.Receipts.recorded(s.profile!!, n) }
         }
@@ -79,7 +79,7 @@ class NothingTwiceTest {
                 if (m.row(text).box!!.difference != 0L) m.fileDifference(k, "groceries")
                 m.askPair(k)
                 model.awaitWrites()
-                assertFalse(m.writing, "the write is over for the import once awaitWrites returns (PR E review, L2)")
+                assertFalse(m.writing, "the write is over for the import once awaitWrites returns")
             }
             model.settled { s -> s.profile!!.payments.count { it.bankKeys != null } == 3 }
             m.file(m.key("ATM"), "transport")
