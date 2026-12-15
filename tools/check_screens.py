@@ -1,8 +1,8 @@
 """SPEC R16's gates over rendered design-pass mockups (probes written by render_screens.py).
 
-Ported 2026-12-01 from Chatelaine's tools/check_screens.py (its SPEC R96). Changed for Tesoriere (R16): text contrast
-at borrowed_axes.TEXT_FLOOR (7:1, 4.5:1 for large text), and the 40 dp target floor on the Windows probes as well as
-the phone's; and R14's not-stock score per screen, reported and never a gate. No valence colour and no grading word
+Ported from Chatelaine's tools/check_screens.py (its SPEC R96). Changed for Tesoriere (R16): text contrast at
+borrowed_axes.TEXT_FLOOR (7:1, 4.5:1 for large text), and the 40 dp target floor on the Windows probes as well as the
+phone's; and R14's not-stock score per screen, reported and never a gate. No valence colour and no grading word
 (R10, R11) are checked by hand.
 
     python tools/check_screens.py RENDERS_DIR
@@ -92,9 +92,16 @@ FIXTURES = {
     # the same line with the box itself positioned stays clipped by it, out of view and not measured
     "held": '<div style="position:relative;height:100px;overflow:hidden"><p style="margin:0">In box</p>'
             '<span style="position:absolute;top:400px;left:0;color:#ccc">Held line</span></div>',
+    # a fixed line inside a transformed scrolling box is held by it, out of view and not measured
+    "transformed": '<div style="transform:translateX(0);height:100px;overflow:hidden"><p style="margin:0">In box</p>'
+                   '<span style="position:fixed;top:400px;left:0;color:#ccc">Held fixed line</span></div>',
+    # the same with the box moved by the translate property alone, which also holds a fixed line
+    "translated": '<div style="translate:0 0;height:100px;overflow:hidden"><p style="margin:0">In box</p>'
+                  '<span style="position:fixed;top:400px;left:0;color:#ccc">Held fixed line</span></div>',
 }
 EXPECTED = {"alike": (1, 0, 0, 0), "sizes": (0, 1, 0, 0), "clean": (0, 0, 0, 0), "clipped": (0, 0, 0, 0), "partly": (0, 0, 1, 0),
-            "fixed": (0, 0, 1, 0), "escaping": (0, 0, 1, 0), "held": (0, 0, 0, 0)}
+            "fixed": (0, 0, 1, 0), "escaping": (0, 0, 1, 0), "held": (0, 0, 0, 0), "transformed": (0, 0, 0, 0),
+            "translated": (0, 0, 0, 0)}
 
 
 def selftest():

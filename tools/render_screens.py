@@ -14,8 +14,9 @@ Markup the probe reads: data-purpose="<family>/<action>" on what the user acts o
 data-ctx on regions (a bar, a dialog), class "list" on the scrolling list, role="button" (or checkbox, tab,
 switch, link) on anything tapped that is not a native control, and data-drawn on every drawn shape that carries the
 look (not the page itself). Each element also gets "clip", the viewport cut by every ancestor whose overflow is not
-visible and that holds it: a fixed element is held only by an ancestor with a transform, filter or containment, an
-absolute one only from its positioned ancestor up, as the browser clips them. With text of its own it also gets
+visible and that holds it: a fixed element is held only by an ancestor with a transform (or translate, rotate,
+scale), a filter, a perspective or containment, an absolute one only from its positioned ancestor up, as the browser
+clips them; an ancestor drawn as display:contents has no box and clips nothing. With text of its own it also gets
 "tbox", the box of that text, so the contrast check measures only text in view.
 
 One browser stays open for the whole run (~/.claude/tools/headless_browser.py).
@@ -33,9 +34,12 @@ PHONE, WINDOWS, WIDE = (412, 915), (1280, 800), (1920, 1080)
 
 PROBE = r"""(()=>{const out=[],rows=[...document.querySelectorAll('[data-row]')];
 const roles=['button','checkbox','tab','switch','link','menuitem','option'];
-const holdsFixed=s=>s.transform!=='none'||s.filter!=='none'||s.perspective!=='none'||/paint|layout|strict|content/.test(s.contain)||/transform|perspective|filter/.test(s.willChange);
+const set=v=>v!==undefined&&v!=='none'&&v!=='';
+const holdsFixed=s=>set(s.transform)||set(s.translate)||set(s.rotate)||set(s.scale)||set(s.filter)||set(s.backdropFilter)||set(s.perspective)
+ ||/paint|layout|strict|content/.test(s.contain)||/size/.test(s.containerType||'')||s.contentVisibility==='auto'
+ ||/transform|translate|rotate|scale|perspective|filter/.test(s.willChange);
 const clip=el=>{let c=[0,0,innerWidth,innerHeight],mode=getComputedStyle(el).position;for(let a=el.parentElement;a;a=a.parentElement){const s=getComputedStyle(a);
- const chain=mode==='fixed'?holdsFixed(s):mode==='absolute'?(s.position!=='static'||holdsFixed(s)):true;if(!chain)continue;
+ if(s.display==='contents')continue;const chain=mode==='fixed'?holdsFixed(s):mode==='absolute'?(s.position!=='static'||holdsFixed(s)):true;if(!chain)continue;
  if(s.overflowX!=='visible'||s.overflowY!=='visible'){const q=a.getBoundingClientRect();c=[Math.max(c[0],q.left),Math.max(c[1],q.top),Math.min(c[2],q.right),Math.min(c[3],q.bottom)]}
  mode=s.position}return c};
 const tbox=el=>{let b=null;const rg=document.createRange();for(const n of el.childNodes){if(n.nodeType!==3||!n.textContent.trim())continue;
