@@ -531,8 +531,8 @@ class AppModel(
     fun setLanguage(c: LanguageChoice) = choose { it.copy(language = c) }
 
     /**
-     * A look or language choice, for the whole device: stored in the app state
-     * with the open Profile; on first run, before there is one, held here until it is created.
+     * A look or language choice, for the whole device: stored in the app state with the open
+     * Profile; on first run, before there is one, held here until it is created.
      */
     private fun choose(change: (LookChoices) -> LookChoices) {
         val now = _state.value

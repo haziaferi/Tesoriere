@@ -361,7 +361,7 @@ class TrashTest {
         assertNull(Receipts.problem(Fixture.receiptApp, back, next))
     }
 
-    // ---- the owner's answers --------------------------------------------------------------------
+    // ---- deleting and restoring a Goal, a card or a category (R122, R123, R124) -----------------
 
     // SPEC:R122 SPEC:R54
     @Test fun `R122 a deleted Goal's 30_00 payment re-filed restores the Goal, and removed refuses it with WRITTEN_SINCE`() {

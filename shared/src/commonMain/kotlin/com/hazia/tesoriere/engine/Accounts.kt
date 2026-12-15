@@ -33,9 +33,9 @@ import kotlin.math.roundToLong
  * - A payment off an Account takes its money from Savings, a Goal or nowhere ([PayoffFrom]), where
  *   Sci-Fin had a Savings pair on or off; from a Goal it logs a `spend:` row, at most what the
  *   Goal holds (SPEC R51, R89).
- * - A card can be one whose charges are not logged (SPEC R109): the
- *   `savings` or `spend:` row of a payoff is then filed under its payoff category, written so
- *   with the row; changing a card to a Loan clears the switch (SPEC R94).
+ * - A card can be one whose charges are not logged (SPEC R109): the `savings` or `spend:` row of
+ *   a payoff is then filed under its payoff category, written so with the row; changing a card to
+ *   a Loan clears the switch (SPEC R94).
  * - Every recurring expense has a category (SPEC R67): getLoan and commitFixedPayment take one and
  *   refuse a category that does not exist.
  * - Money stays in Long cents (SPEC R20). Rates are Double; each product of money and a rate is

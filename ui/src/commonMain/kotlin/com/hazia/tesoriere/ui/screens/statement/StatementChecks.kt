@@ -86,7 +86,7 @@ internal fun ChecksHead(c: Checks, lang: Lang, enabled: Boolean, onPick: (String
             }
         }
     }
-    // the account the statement is of, with Change, whenever it has one and the question is not asked (gap scan 23)
+    // the account the statement is of, with Change, whenever it has one and the question is not asked
     val account = c.account?.takeIf { !c.askAccount } ?: return
     Row(Modifier.fillMaxWidth().ruleBelow().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Txt(s.bankAccount + " " + account, TesoriereType.small, modifier = Modifier.weight(1f))
@@ -185,9 +185,9 @@ internal fun AddedRowItem(r: RowView, v: StatementView, lang: Lang, onCategory: 
  * `statement-missing-in-first`): the Money out | Money in switch, set to the direction of what is left (O2); the amount
  * as Add payment's field, prefilled with what is left, with the line under it saying what is missing here and what the
  * amount leaves (K1), any amount allowed (N1); the day, long, the break's own to start with, picked from the row
- * before's day to the break's (gap scan 19); the payee, picked as Add payment's is; the category; and Add this row,
- * off until an amount, a payee and a category are given. Money in goes to Savings as an `INCOMING` row does, which
- * offers no field: no category is asked for it, and the line says where it goes.
+ * before's day to the break's; the payee, picked as Add payment's is; the category; and Add this row, off until an
+ * amount, a payee and a category are given. Money in goes to Savings as an `INCOMING` row does, which offers no
+ * field: no category is asked for it, and the line says where it goes.
  */
 @Composable
 internal fun MissingRow(

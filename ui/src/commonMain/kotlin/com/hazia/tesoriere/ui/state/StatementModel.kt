@@ -134,7 +134,7 @@ data class StatementView(
  * Where a file's balances break (SPEC R150) after [at], the row under [rowKey]: the file's figure, the
  * rows' one, and what accounts for it, the rows added by hand (SPEC R152), the newest on top, and the
  * money set aside as File incomplete with its note (SPEC R154); [open] while they do not cover it. A
- * row added there is dated from [from], the row before's day, to the break row's own (gap scan 19).
+ * row added there is dated from [from], the row before's day, to the break row's own.
  * [left] is what is left to add, signed as a row would be; [addedSum] the rows added, signed; and
  * [asideAmount] the money set aside, signed. [id] is the break itself, its row's place in the file;
  * [key], its steps' key, is the row's key, or, for the closing line's break on a row that breaks
@@ -298,8 +298,8 @@ class StatementModel(
     /**
      * Adds a row the file lacks at the break [at] (SPEC R152), beside any added there before:
      * ticked, of either sign and any amount, past the break too; an outflow filed
-     * under [categoryId]; money in goes to Savings as any row of money in, under no category
-     * (gap scan 19), so [categoryId] is then not asked.
+     * under [categoryId]; money in goes to Savings as any row of money in, under no category,
+     * so [categoryId] is then not asked.
      */
     fun addMissing(at: BreakId, day: LocalDate, amount: Money, payee: String, categoryId: String?) {
         if (writing || done || payee.isBlank() || amount == 0L) return
@@ -386,8 +386,9 @@ class StatementModel(
      * The review built again on [d] when it was built from other data: a receipt recorded or paired
      * since gets its row suggested. It changes only that: every other row stays as it was, its
      * status, tick, category and the keys held when the review was built, so a twin of a row paired
-     * here is not read as recorded, and a category the user filed is never replaced by a payee rule's. Nothing while a write runs; the screens call it
-     * when the Profile shown changes, and Record and Pair before they act.
+     * here is not read as recorded, and a category the user filed is never replaced by a payee
+     * rule's. Nothing while a write runs; the screens call it when the Profile shown changes, and
+     * Record and Pair before they act.
      */
     fun refresh(d: ProfileData) {
         if (done || writing || step != StatementStep.REVIEW || d === builtFrom) return
@@ -694,7 +695,8 @@ class StatementModel(
     fun confirm() {
         if (writing || done) return
         val d = data() ?: return
-        // Record acts on the review as the Profile shown has it: a receipt recorded meanwhile is suggested, not recorded twice
+        // Record acts on the review as the Profile shown has it: a receipt recorded meanwhile is
+        // suggested, not recorded twice
         refresh(d)
         val v = view(d) ?: return
         if (!v.canRecord) return

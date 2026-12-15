@@ -260,9 +260,9 @@ object AutoCopy {
     /**
      * The backup a copy writes, from the export (SPEC R130, R148): its plain text when the export
      * gave a whole file; the same text as [CopyText.Lacking] when the file lacks records, copied all
-     * the same: RECORDS_UNREADABLE when the export named records the store
-     * cannot read, else RECORDS_LEFT_OUT when it left any out; a record repaired is carried, so
-     * it lacks nothing. NOT_MADE when the export gave a code in place of a file or found no Profile.
+     * the same: RECORDS_UNREADABLE when the export named records the store cannot read, else
+     * RECORDS_LEFT_OUT when it left any out; a record repaired is carried, so it lacks nothing.
+     * NOT_MADE when the export gave a code in place of a file or found no Profile.
      */
     fun outcome(export: Export): CopyText = when (export) {
         is Export.Ok -> when {

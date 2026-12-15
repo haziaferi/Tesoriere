@@ -39,9 +39,9 @@ private fun reference(phone: Boolean, kind: FrameKind): Pinned {
  * clickable is under 40 dp and no text is cut; at 200 % text on the phone nothing is cut and the
  * bar and the action's spot keep their place, while a strip's text follows the text size and the
  * strip grows upwards with it, standing on the action's spot, as the header grows with the text.
- * [texts] must show in each language. With [dockGrows], the action's
- * spot holds more than the action, such as the split editor's note, and grows upwards: its foot
- * stays, and the strip, at its own height, stands on it.
+ * [texts] must show in each language. With [dockGrows], the action's spot holds more than the
+ * action, such as the split editor's note, and grows upwards: its foot stays, and the strip, at
+ * its own height, stands on it.
  */
 @OptIn(ExperimentalTestApi::class)
 fun checkScreen(
