@@ -21,7 +21,6 @@ import com.hazia.tesoriere.ui.components.PickRow
 import com.hazia.tesoriere.ui.components.PickerFrame
 import com.hazia.tesoriere.ui.components.PrimaryAction
 import com.hazia.tesoriere.ui.components.QuietButton
-import com.hazia.tesoriere.ui.components.SaveFailedRow
 import com.hazia.tesoriere.ui.components.TextEntry
 import com.hazia.tesoriere.ui.components.ruleAbove
 import com.hazia.tesoriere.ui.state.CategoryForm
@@ -74,8 +73,7 @@ internal fun SideBySide(first: @Composable () -> Unit, second: @Composable () ->
 fun CategoryEditor(form: CategoryForm, spent: Money, month: LocalDate, phone: Boolean, lang: Lang, onForm: (CategoryForm) -> Unit, on: EditorActions) {
     val s = LocalStrings.current
     val line = if (form.id == null) null else s.spentIn(DateText.monthName(month.month.ordinal + 1, lang), MoneyText.format(spent, lang))
-    PickerFrame(if (form.id == null) s.newCategory else s.category, line, phone, on.close, { SaveNamed(form.name, form.canSave, on) }, EDITOR_PANEL) {
-        if (on.failed) SaveFailedRow()
+    PickerFrame(if (form.id == null) s.newCategory else s.category, line, phone, on.close, { SaveNamed(form.name, form.canSave, on) }, EDITOR_PANEL, on.failed) {
         Labelled(s.name) { TextEntry(form.name, { onForm(form.copy(name = it)) }, password = false, tag = "name") }
         Labelled(s.planPerMonth) { AmountEntry(form.planText, lang, { onForm(form.copy(planText = it)) }, Modifier.fillMaxWidth().testTag("plan"), plain = true) }
         TrashRow(on)
@@ -94,7 +92,8 @@ fun soleExpense(d: ProfileData, id: String, today: LocalDate): Pair<String, Mone
 
 /**
  * The category that takes the place of [id] before it goes to the Trash (SPEC R123, mockups
- * `trash-category`, `trash-category-many`): a tap picks, the button moves.
+ * `trash-category`, `trash-category-many`): a tap picks, the button moves. With no other category
+ * it says one is needed first (mockup `trash-category-only`).
  */
 @Composable
 fun ReplaceCategory(d: ProfileData, id: String, picked: String?, today: LocalDate, phone: Boolean, lang: Lang, onPick: (String) -> Unit, on: EditorActions) {
@@ -104,10 +103,9 @@ fun ReplaceCategory(d: ProfileData, id: String, picked: String?, today: LocalDat
     val others = d.categories.filter { it.id != id }
     PickerFrame(
         s.anotherCategory, Named.of { n -> s.beforeTrash(n(name), sole?.let { n(it.first) }) }, phone, on.close,
-        { PrimaryAction(s.moveNamedToTrash(name), others.any { it.id == picked } && !on.busy, Modifier.testTag("trash"), on.save) }, EDITOR_PANEL,
+        { PrimaryAction(s.moveNamedToTrash(name), others.any { it.id == picked } && !on.busy, Modifier.testTag("trash"), on.save) }, EDITOR_PANEL, on.failed,
     ) {
-        if (on.failed) SaveFailedRow()
-        NoteRow(s.categoryTrashNote(name, sole?.first, sole?.let { MoneyText.format(it.second, lang) }))
+        NoteRow(if (others.isEmpty()) s.onlyCategory(name) else s.categoryTrashNote(name, sole?.first, sole?.let { MoneyText.format(it.second, lang) }))
         others.forEach { c ->
             PickRow(c.name, spentLine(s, Spent.of(d, c.id, today.ymKey()), c.planned, today, lang), c.id == picked) { onPick(c.id) }
         }

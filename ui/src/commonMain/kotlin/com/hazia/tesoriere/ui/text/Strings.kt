@@ -504,6 +504,13 @@ interface Strings {
     /** Before [category] goes; [item] when one expense alone files under it. */
     fun beforeTrash(category: String, item: String?): String
     fun categoryTrashNote(category: String, item: String?, monthly: String?): String
+
+    /** A category in use and the only one: it needs another to take its place before it goes to the Trash. */
+    fun onlyCategory(category: String): String
+
+    /** Why Save is off on a payment: its parts come to [parts], not to its [amount]. */
+    fun partsNotTheAmount(parts: String, amount: String): String
+    val pickACategoryToSave: String
     fun moveNamedToTrash(name: String): String
     fun spentOfIn(spent: String, plan: String, month: String): String
 

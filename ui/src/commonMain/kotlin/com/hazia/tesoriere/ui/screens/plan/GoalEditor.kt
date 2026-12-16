@@ -13,7 +13,6 @@ import com.hazia.tesoriere.ui.components.Field
 import com.hazia.tesoriere.ui.components.Labelled
 import com.hazia.tesoriere.ui.components.PickRow
 import com.hazia.tesoriere.ui.components.PickerFrame
-import com.hazia.tesoriere.ui.components.SaveFailedRow
 import com.hazia.tesoriere.ui.components.Seg
 import com.hazia.tesoriere.ui.components.TextEntry
 import com.hazia.tesoriere.ui.components.Txt
@@ -47,8 +46,7 @@ fun GoalEditor(form: GoalForm, today: LocalDate, phone: Boolean, lang: Lang, onF
     val saved = @Composable {
         Labelled(s.savedSoFar) { AmountEntry(form.savedText, lang, { onForm(form.copy(savedText = it)) }, Modifier.fillMaxWidth().testTag("saved"), plain = true) }
     }
-    PickerFrame(s.goal, s.moneySetAsideOutOfSavings, phone, on.close, { SaveNamed(form.name, form.canSave, on) }, EDITOR_PANEL) {
-        if (on.failed) SaveFailedRow()
+    PickerFrame(s.goal, s.moneySetAsideOutOfSavings, phone, on.close, { SaveNamed(form.name, form.canSave, on) }, EDITOR_PANEL, on.failed) {
         Labelled(s.name) { TextEntry(form.name, { onForm(form.copy(name = it)) }, password = false, tag = "name") }
         if (phone) { target(); saved() } else SideBySide(target, saved)
         if (form.hasTarget) {

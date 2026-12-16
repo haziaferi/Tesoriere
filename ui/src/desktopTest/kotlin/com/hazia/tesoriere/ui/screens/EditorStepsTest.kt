@@ -1,18 +1,31 @@
 package com.hazia.tesoriere.ui.screens
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
 import com.hazia.tesoriere.cents
 import com.hazia.tesoriere.data.ProfileRepository
 import com.hazia.tesoriere.model.Account
@@ -25,6 +38,7 @@ import com.hazia.tesoriere.payments.PaymentDraft
 import com.hazia.tesoriere.payments.PaymentSource
 import com.hazia.tesoriere.ui.MOCKUP_BANDS
 import com.hazia.tesoriere.ui.TesoriereApp
+import com.hazia.tesoriere.ui.closeApp
 import com.hazia.tesoriere.ui.frame.LocalSystemBands
 import com.hazia.tesoriere.ui.frame.Place
 import com.hazia.tesoriere.ui.pcTest
@@ -36,16 +50,16 @@ import com.hazia.tesoriere.ui.state.TestPlatform
 import com.hazia.tesoriere.ui.state.freshStore
 import com.hazia.tesoriere.ui.state.goalShort
 import com.hazia.tesoriere.ui.state.sourceGone
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.datetime.LocalDate
 
 /** What the editors of Plan, Savings and a payment do in the app: save, ask before losing changes, move to the Trash (SPEC R16, R52, R55, R58–R66, R123). */
 @OptIn(ExperimentalTestApi::class, ExperimentalTime::class)
@@ -475,5 +489,152 @@ class EditorStepsTest {
             assertEquals(cents("42.00"), sourceGone(p, "gino", to(goal))!!.toSavings)
             assertEquals(rest, goalShort(p, to(goal), "gino")!!.fromSavings)
         }
+    }
+
+    /** Taps [node] twice as it was first drawn, the second time once the first one's write has [landed]: the tap that beats the next frame. */
+    private suspend fun ComposeUiTest.twice(model: AppModel, node: SemanticsNodeInteraction, landed: () -> Boolean) {
+        val tap = node.fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        runOnUiThread { tap() }
+        model.awaitWrites()
+        assertTrue(landed(), "the first tap is stored")
+        runOnUiThread { tap() }
+        waitForIdle()
+        model.awaitWrites()
+        waitForIdle()
+    }
+
+    // SPEC:R59 SPEC:R21 SPEC:R65
+    @Test
+    fun `a second tap before the screen changes stores nothing twice`() {
+        app(true, Place.PLAN) { model, nav, _ ->
+            onAllNodes(hasText("Add"))[0].performScrollTo().performClick(); waitForIdle()
+            fill("name", "Pets")
+            twice(model, onNodeWithTag("save")) { model.data.categories.any { it.name == "Pets" } }
+            assertEquals(1, model.data.categories.count { it.name == "Pets" })
+            assertEquals(plan, nav.current)
+        }
+        app(true, Place.THIS_MONTH) { model, nav, _ ->
+            val before = model.data.payments.size
+            tap("Add payment")
+            fill("amount", "5")
+            tag("category")
+            row("Gifts")
+            twice(model, onNodeWithTag("save")) { model.data.payments.size == before + 1 }
+            assertEquals(before + 1, model.data.payments.size)
+            assertEquals(Screen.AtPlace(Place.THIS_MONTH), nav.current)
+        }
+        app(true, Place.PLAN) { model, _, _ ->
+            onAllNodes(hasText("Add"))[2].performScrollTo().performClick(); waitForIdle()
+            fill("name", "Gym"); fill("amount", "30")
+            tag("category"); tap("Health"); tap("Save Gym")
+            until { model.data.recurringExpenses.any { it.name == "Gym" } }
+            row("Gym"); fill("amount", "40"); tap("Save Gym")
+            until { shown("Change December too?") }
+            val before = model.data.savings.amount!!
+            twice(model, onNodeWithText("Take €10.00 from Savings")) { model.data.savings.amount == before - cents("10.00") }
+            assertEquals(before - cents("10.00"), model.data.savings.amount)
+        }
+    }
+
+    // SPEC:R16
+    @Test
+    fun `a form stored while another screen stood over it is left as it shows again`() = app(true, Place.PLAN) { model, nav, _ ->
+        row("Groceries")
+        fill("name", "Food")
+        nav.go(Screen.Settings); waitForIdle()
+        model.editors.category.finish()
+        nav.back()
+        until { nav.current == plan }
+    }
+
+    // SPEC:R16
+    @Test
+    fun `closing the window asks while a form holds changes, and only then`() = app(false, Place.PLAN) { model, nav, _ ->
+        var closed = 0
+        fun close() { closeApp(model, nav) { closed++ }; waitForIdle() }
+        close()
+        assertEquals(1, closed)
+        row("Groceries")
+        close()
+        assertEquals(2, closed, "a form with nothing changed is no reason to ask")
+        fill("name", "Food")
+        close()
+        assertEquals(2, closed)
+        tap("Keep editing")
+        assertEquals(Screen.CategoryEditor("groceries"), nav.current)
+        // a save that was not stored leaves its changes, so it asks too
+        failing = true
+        model.editors.category.form = model.editors.category.form.copy(planText = "")
+        close()
+        tap("Close and lose the changes")
+        assertEquals(3, closed)
+    }
+
+    // SPEC:R16
+    @Test
+    fun `a question takes the focus from the field typed into, and Tab stays in it`() = app(false, Place.PLAN) { _, _, _ ->
+        row("Groceries")
+        fill("name", "Food")
+        onNodeWithTag("name").performClick()
+        onNodeWithTag("name").assertIsFocused()
+        onAllNodes(hasTestTag("close")).onLast().performClick(); waitForIdle()
+        assertTrue(shown("Close without saving?"))
+        onNodeWithTag("name").assertIsNotFocused()
+        val reached = mutableSetOf<String>()
+        repeat(12) {
+            onAllNodes(isRoot()).onLast().performKeyInput { pressKey(Key.Tab) }
+            waitForIdle()
+            onAllNodes(isFocused()).fetchSemanticsNodes().forEach { n -> n.config.getOrNull(SemanticsProperties.Text)?.let { reached += it.joinToString("") { l -> l.text } } }
+            onNodeWithTag("name").assertIsNotFocused()
+        }
+        assertEquals(setOf("Keep editing", "Close and lose the changes"), reached)
+    }
+
+    // SPEC:R16 SPEC:R141
+    @Test
+    fun `a question whose write failed still holds the focus`() = app(false, Place.PLAN) { _, _, _ ->
+        row("Holiday")
+        onNodeWithTag("trash").performScrollTo(); tag("trash")
+        failing = true
+        onAllNodes(isRoot()).onLast().performKeyInput { pressKey(Key.Tab) }; waitForIdle()
+        onAllNodes(isRoot()).onLast().performKeyInput { pressKey(Key.Enter) }
+        until { has("save-failed") }
+        repeat(8) {
+            onAllNodes(isRoot()).onLast().performKeyInput { pressKey(Key.Tab) }
+            waitForIdle()
+            val on = onAllNodes(isFocused()).fetchSemanticsNodes().mapNotNull { n -> n.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text } }
+            assertTrue(on.single() in listOf("Move it, return €400.00", "Move it with its €400.00", "Keep Holiday"), "Tab reached $on")
+        }
+    }
+
+    // SPEC:R16
+    @Test
+    fun `on the PC a payment being changed stays the one shown`() = app(false, Place.LEDGER) { _, nav, _ ->
+        val newest = d.payments.maxBy { it.date }
+        onNodeWithTag("edit").performClick(); waitForIdle()
+        assertEquals(Screen.AddPayment, nav.current)
+        assertEquals(newest.date, d.payments.first { it.id == nav.picked.value }.date)
+    }
+
+    // SPEC:R16 SPEC:R23
+    @Test
+    fun `an amount changed under a split says why Save waits, and under one category it follows`() = app(true, Place.LEDGER) { _, _, _ ->
+        row("Trattoria Da Gino")
+        tag("edit")
+        onNodeWithText("Split across categories").performScrollTo().performClick()
+        waitForIdle()
+        tag("close")
+        fill("amount", "50")
+        assertTrue(!has("save-off"), "one part is no split")
+        onNodeWithTag("save").assertIsEnabled()
+        tag("close")
+        tap("Close and lose the changes")
+        tag("close")
+        row("Ikea San Giuliano")
+        tag("edit")
+        assertTrue(shown("Pick a category to save."), "one of its parts has none")
+        fill("amount", "100")
+        assertTrue(shown("The split comes to €90.75, not €100.00. Change its parts to save."))
+        onNodeWithTag("save").assertIsNotEnabled()
     }
 }

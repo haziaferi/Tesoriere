@@ -68,11 +68,11 @@ class CloseTest {
     // the process must not end in the middle of a save
     @Test
     fun `closing the window during a save keeps the payment`() = held { h ->
-        var hidden = false
+        var asked = false
         val ended = CompletableDeferred<Unit>()
-        closeAfterWrites(h.model, h.scope, hide = { hidden = true }, exit = { ended.complete(Unit) })
-        assertTrue(hidden, "the window goes at once")
+        closeAfterWrites(h.model, h.scope, leave = { asked = true; it() }, exit = { ended.complete(Unit) })
         delay(300)
+        assertFalse(asked, "whether anything would be lost is known once the save has ended")
         assertFalse(ended.isCompleted, "the process waits for the save")
 
         h.release.countDown()
@@ -84,7 +84,7 @@ class CloseTest {
     @Test
     fun `closing the window during a save that hangs ends the process after the wait`() = held { h ->
         val ended = CompletableDeferred<Unit>()
-        closeAfterWrites(h.model, h.scope, hide = {}, exit = { ended.complete(Unit) }, wait = 500.milliseconds)
+        closeAfterWrites(h.model, h.scope, leave = {}, exit = { ended.complete(Unit) }, wait = 500.milliseconds)
         withTimeout(3_000) { ended.await() }
     }
 }

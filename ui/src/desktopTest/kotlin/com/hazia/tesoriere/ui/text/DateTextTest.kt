@@ -16,7 +16,7 @@ class DateTextTest {
         assertEquals("12 Dec", DateText.dayShort(d12, Lang.EN))
         assertEquals("dicembre 2026", DateText.month("2026-12", Lang.IT))
         assertEquals("December 2026", DateText.month("2026-12", Lang.EN))
-        assertEquals("1 gennaio", DateText.dayMonth(LocalDate(2027, 1, 1), Lang.IT))
+        assertEquals("1° gennaio", DateText.dayMonth(LocalDate(2027, 1, 1), Lang.IT))
         assertEquals("agosto", DateText.monthName(8, Lang.IT))
     }
 
@@ -38,9 +38,9 @@ class DateTextTest {
         assertEquals("28 December 2025–14 January 2026", DateText.range(LocalDate(2025, 12, 28), d(1, 14), Lang.EN))
         assertEquals("28 dicembre 2025–14 gennaio 2026", DateText.range(LocalDate(2025, 12, 28), d(1, 14), Lang.IT))
         assertEquals("14 December", DateText.range(d(12, 14), d(12, 14), Lang.EN))
-        // a row's day: the first of a month is 1° in Italian, as the mockups' rows write it
-        assertEquals("1° dic", DateText.rowDay(d(12, 1), Lang.IT))
-        assertEquals("1 Dec", DateText.rowDay(d(12, 1), Lang.EN))
-        assertEquals("14 dic", DateText.rowDay(d(12, 14), Lang.IT))
+        // the first of a month is 1° in Italian, short or long
+        assertEquals("1° dic", DateText.dayShort(d(12, 1), Lang.IT))
+        assertEquals("1 Dec", DateText.dayShort(d(12, 1), Lang.EN))
+        assertEquals("14 dic", DateText.dayShort(d(12, 14), Lang.IT))
     }
 }

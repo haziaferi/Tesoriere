@@ -311,7 +311,7 @@ internal fun reasonName(s: Strings, r: SetAsideReason): String = when (r) {
 
 /** A bank row's own line: `FARMACIA CENTRALE · 9 Dec · −€12.00` (mockups `statement-pick-category`, `pair-by-hand`). */
 internal fun rowLine(s: Strings, r: RowView, lang: Lang): Named = Named.of { n ->
-    s.dot(s.dot(n(r.row.description), DateText.rowDay(r.row.date, lang)), MoneyText.format(r.row.amount, lang, signed = true))
+    s.dot(s.dot(n(r.row.description), DateText.dayShort(r.row.date, lang)), MoneyText.format(r.row.amount, lang, signed = true))
 }
 
 /**
@@ -331,7 +331,7 @@ private fun BankRowItem(r: RowView, v: StatementView, lang: Lang, on: StatementA
             Column(Modifier.weight(1f).padding(top = 8.dp)) {
                 Line2({ Txt(r.row.description, TesoriereType.strong) }, { Txt(MoneyText.format(r.row.amount, lang, signed = true), align = TextAlign.End) })
                 Line2(
-                    { Txt(s.dot(DateText.rowDay(r.row.date, lang), status(s, r.look)), TesoriereType.small, p.secondary) },
+                    { Txt(s.dot(DateText.dayShort(r.row.date, lang), status(s, r.look)), TesoriereType.small, p.secondary) },
                     { if (r.pairByHand) QuietButton(s.pairByHand, enabled, Modifier.testTag("pair-by-hand")) { on.pairByHand(r.key) } },
                 )
                 if (r.field) {

@@ -29,7 +29,6 @@ import com.hazia.tesoriere.ui.components.Field
 import com.hazia.tesoriere.ui.components.Labelled
 import com.hazia.tesoriere.ui.components.PickRow
 import com.hazia.tesoriere.ui.components.PickerFrame
-import com.hazia.tesoriere.ui.components.SaveFailedRow
 import com.hazia.tesoriere.ui.components.TextEntry
 import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.state.CadenceChoice
@@ -96,8 +95,7 @@ fun RecurringEditor(
             { Labelled(s.secondDay) { Field(s.dayNumber(form.days.second), Modifier.testTag("second-day")) { onPick(EditorStepKind.SECOND_DAY) } } },
         )
     }
-    PickerFrame(s.recurringExpense, s.knownInAdvance, phone, on.close, { SaveNamed(form.name, form.canSave(d), on) }, EDITOR_PANEL) {
-        if (on.failed) SaveFailedRow()
+    PickerFrame(s.recurringExpense, s.knownInAdvance, phone, on.close, { SaveNamed(form.name, form.canSave(d), on) }, EDITOR_PANEL, on.failed) {
         Labelled(s.name) { TextEntry(form.name, { onForm(form.copy(name = it)) }, password = false, tag = "name") }
         when {
             twice -> { amount(); every(); days() }

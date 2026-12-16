@@ -12,7 +12,6 @@ import com.hazia.tesoriere.ui.components.AmountEntry
 import com.hazia.tesoriere.ui.components.Labelled
 import com.hazia.tesoriere.ui.components.PickerFrame
 import com.hazia.tesoriere.ui.components.PrimaryAction
-import com.hazia.tesoriere.ui.components.SaveFailedRow
 import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.LocalStrings
@@ -31,12 +30,11 @@ fun SetSavings(text: String, onText: (String) -> Unit, phone: Boolean, lang: Lan
     val s = LocalStrings.current
     val amount = StatementImport.amount(text)
     val correction = if (now == null || amount == null) 0 else amount - now
-    PickerFrame(s.savings, if (now == null) s.notSetYet else s.savingsNow(MoneyText.format(now, lang)), phone, onClose, width = 400.dp, action = {
+    PickerFrame(s.savings, if (now == null) s.notSetYet else s.savingsNow(MoneyText.format(now, lang)), phone, onClose, width = 400.dp, failed = failed, action = {
         PrimaryAction(if (amount == null) s.setSavings else s.setSavingsTo(MoneyText.format(amount, lang)), amount != null && !saving, Modifier.testTag("set-savings")) {
             amount?.let(onSet)
         }
     }) {
-        if (failed) SaveFailedRow()
         Labelled(s.savings) { AmountEntry(text, lang, onText, Modifier.fillMaxWidth().testTag("amount"), large = true) }
         Txt(if (correction == 0L) s.setSavingsNote else s.savingsCorrection(MoneyText.format(correction, lang, signed = true)), TesoriereType.small, LocalPalette.current.secondary, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
     }

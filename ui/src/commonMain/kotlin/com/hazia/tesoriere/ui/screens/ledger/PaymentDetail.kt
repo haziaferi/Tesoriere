@@ -43,7 +43,7 @@ fun PaymentDetail(d: ProfileData, p: Payment, today: LocalDate, lang: Lang, on: 
     val s = LocalStrings.current
     val day = DateText.dayMonth(p.date, lang).let { if (p.date.year == today.year) it else s.dayAndYear(it, p.date.year) }
     val payee = p.payee
-    PickerFrame(s.payment, if (payee.isNullOrBlank()) day else Named.of { s.dot(it(payee), day) }, true, onClose) {
+    PickerFrame(s.payment, if (payee.isNullOrBlank()) day else Named.of { s.dot(it(payee), day) }, true, onClose, failed = on.failed == p.id) {
         PaymentBody(d, p, today, lang, on, facts = true)
     }
 }
@@ -53,7 +53,6 @@ fun PaymentDetail(d: ProfileData, p: Payment, today: LocalDate, lang: Lang, on: 
 fun PaymentBody(d: ProfileData, p: Payment, today: LocalDate, lang: Lang, on: PaymentActions, facts: Boolean = false) {
     val s = LocalStrings.current
     val day = DateText.dayLong(p.date, lang, today.year)
-    if (on.failed == p.id) SaveFailedRow()
     MoneyPanel(if (p.source == PaymentSource.Savings) s.dot(day, s.fromSavingsSource) else day, MoneyText.format(p.total, lang), null,
         Modifier.padding(horizontal = 16.dp), title = p.payee)
     SectionHead(s.parts)
@@ -75,6 +74,8 @@ fun PaymentBody(d: ProfileData, p: Payment, today: LocalDate, lang: Lang, on: Pa
         SecondaryButton(s.split) { on.split(p.id) }
         SecondaryButton(s.edit, Modifier.testTag("edit")) { on.edit(p.id) }
     }
+    // on the phone the strip says it
+    if (!facts && on.failed == p.id) SaveFailedRow()
     QuietButton(s.moveToTrash, Modifier.padding(horizontal = 8.dp).testTag("trash")) { on.trash(p.id) }
 }
 

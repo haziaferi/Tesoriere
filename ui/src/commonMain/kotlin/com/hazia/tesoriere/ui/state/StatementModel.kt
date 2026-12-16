@@ -563,6 +563,9 @@ class StatementModel(
     /** Whether the review holds typed work that Close would lose (SPEC R16). */
     private val typedWork: Boolean get() = addedByHand > 0 || notesTyped > 0 || accountTyped != null || incompleteTyped != 0L
 
+    /** Whether the import is open with typed work in it (SPEC R16). */
+    val hasChanges: Boolean get() = !done && typedWork
+
     /** Close and lose the changes (SPEC R16, R33). */
     fun discardAndClose() {
         if (writing) return

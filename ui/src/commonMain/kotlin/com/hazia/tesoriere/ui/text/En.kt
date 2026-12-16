@@ -482,6 +482,9 @@ object En : Strings {
     override val anotherCategory = "Another category"
     override fun beforeTrash(category: String, item: String?) =
         if (item == null) "Before $category goes to the Trash" else "For $item, before $category goes to the Trash"
+    override fun onlyCategory(category: String) = "$category is in use and it is your only category. Add another one in Plan first, to take its place."
+    override fun partsNotTheAmount(parts: String, amount: String) = "The split comes to $parts, not $amount. Change its parts to save."
+    override val pickACategoryToSave = "Pick a category to save."
     override fun categoryTrashNote(category: String, item: String?, monthly: String?) =
         (if (item != null && monthly != null) "$item, $monthly a month, goes into the category you pick from now on."
         else "Everything that files under $category goes into the category you pick from now on.") +

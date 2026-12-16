@@ -4,12 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import com.hazia.tesoriere.engine.Recurring
 import com.hazia.tesoriere.engine.ymKey
+import com.hazia.tesoriere.model.AccountType
 import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.payments.Spent
 import com.hazia.tesoriere.ui.components.CategoryChoice
 import com.hazia.tesoriere.ui.components.CategoryPicker
 import com.hazia.tesoriere.ui.components.ConfirmDialog
 import com.hazia.tesoriere.ui.components.DatePicker
+import com.hazia.tesoriere.ui.screens.entry.sourceGoneBody
 import com.hazia.tesoriere.ui.screens.plan.CadencePicker
 import com.hazia.tesoriere.ui.screens.plan.CategoryEditor
 import com.hazia.tesoriere.ui.screens.plan.DueDayPicker
@@ -24,9 +26,6 @@ import com.hazia.tesoriere.ui.state.AppModel
 import com.hazia.tesoriere.ui.state.AppUi
 import com.hazia.tesoriere.ui.state.CategoryForm
 import com.hazia.tesoriere.ui.state.EditorAsk
-import com.hazia.tesoriere.ui.state.sourceGone
-import com.hazia.tesoriere.ui.screens.entry.sourceGoneBody
-import com.hazia.tesoriere.model.AccountType
 import com.hazia.tesoriere.ui.state.EditorStepKind
 import com.hazia.tesoriere.ui.state.Form
 import com.hazia.tesoriere.ui.state.FormFlow
@@ -36,6 +35,7 @@ import com.hazia.tesoriere.ui.state.RecurringForm
 import com.hazia.tesoriere.ui.state.SavingsForm
 import com.hazia.tesoriere.ui.state.Screen
 import com.hazia.tesoriere.ui.state.filed
+import com.hazia.tesoriere.ui.state.sourceGone
 import com.hazia.tesoriere.ui.state.typedAmount
 import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.LocalStrings
@@ -81,6 +81,16 @@ internal fun leave(model: AppModel, nav: Nav, keep: Int, then: () -> Unit) {
 /** Close on the screen shown: one screen back, asking first when it holds changes. */
 internal fun close(model: AppModel, nav: Nav) = leave(model, nav, nav.stack.value.size - 1) { nav.back() }
 
+/**
+ * The window closing (SPEC R16): [exit] at once when nothing typed would be lost, else the question
+ * Close asks, over whatever is open: a form, a receipt's review or a statement's. Run once the writes have ended; a form whose save was not
+ * stored still holds its changes, so it asks too.
+ */
+fun closeApp(model: AppModel, nav: Nav, exit: () -> Unit) {
+    val changed = nav.stack.value.any { formOf(model, nav, it)?.first == true } || model.review.value?.hasChanges == true || model.statement.value?.hasChanges == true
+    if (changed) model.editors.ask = EditorAsk.Unsaved(exit) else exit()
+}
+
 /** The system's back gesture on a form: it leaves as Close does, and a question shown goes first, leaving all as it was. */
 internal fun formBack(model: AppModel, nav: Nav, s: Screen): Boolean {
     val e = model.editors
@@ -96,11 +106,11 @@ internal fun formBack(model: AppModel, nav: Nav, s: Screen): Boolean {
 
 /** A form's Save: left once it is stored, through [stored]; a write that fails keeps what was typed and says so (SPEC R141). */
 internal fun <T : Form> AppModel.save(flow: FormFlow<T>, stored: () -> Unit, write: (() -> Unit) -> Job) {
-    if (flow.saving) return
+    if (flow.saving || flow.done) return
     flow.saving = true
     flow.failed = false
     var landed = false
-    write { landed = true; stored() }.invokeOnCompletion { flow.saving = false; if (!landed) flow.failed = true }
+    write { landed = true; flow.finish(); stored() }.invokeOnCompletion { flow.saving = false; if (!landed) flow.failed = true }
 }
 
 /** The ways into the editors, and what they do. */
@@ -179,6 +189,9 @@ internal class EditorSteps(private val ui: AppUi, private val d: ProfileData, pr
         op { ok = true; editors.ask = null; landed() }.invokeOnCompletion { editors.writing = false; if (!ok) editors.writeFailed = true }
     }
 
+    /** [act] for a button of the question [ask]: only while it is the one shown, so a second tap does nothing. */
+    private fun answer(ask: EditorAsk, act: () -> Unit): () -> Unit = { if (editors.ask === ask) act() }
+
     fun trashGoal(id: String, returnSaved: Boolean) = write(::leaveEditors) { model.trashGoal(id, returnSaved, it) }
     fun trashRecurring(id: String, reverse: Boolean) = write(::leaveEditors) { model.trashRecurring(id, reverse, it) }
     private fun trashCategory(id: String, replacement: String?) = write(::leaveEditors) { model.trashCategory(id, replacement, it) }
@@ -190,6 +203,14 @@ internal class EditorSteps(private val ui: AppUi, private val d: ProfileData, pr
     /** The editor or step [screen] shows: a task screen on the phone, a panel on the PC. What it edits gone meanwhile, it goes back. */
     @Composable
     fun Panel(screen: Screen, phone: Boolean) {
+        val flow = when (screen) {
+            is Screen.CategoryEditor -> editors.category
+            is Screen.GoalEditor -> editors.goal
+            is Screen.RecurringEditor -> editors.recurring
+            else -> null
+        }
+        // stored while Settings stood over it: left as it shows again
+        if (flow?.done == true) LaunchedEffect(screen) { if (nav.current == screen) nav.back() }
         when (screen) {
             is Screen.CategoryEditor -> if (screen.id != null && d.categories.none { it.id == screen.id }) Gone() else Category(screen, phone)
             is Screen.GoalEditor -> if (screen.id != null && d.goals.none { it.id == screen.id }) Gone() else Goal(screen, phone)
@@ -288,11 +309,11 @@ internal class EditorSteps(private val ui: AppUi, private val d: ProfileData, pr
         val none: () -> Unit = { editors.ask = null; editors.writeFailed = false }
         when (val ask = editors.ask) {
             null -> Unit
-            is EditorAsk.Unsaved -> ConfirmDialog(s.closeWithoutSaving, s.notSavedYet, s.keepEditing, s.closeAndLose, none, { none(); ask.leave() })
+            is EditorAsk.Unsaved -> ConfirmDialog(s.closeWithoutSaving, s.notSavedYet, s.keepEditing, s.closeAndLose, none, answer(ask) { none(); ask.leave() })
             is EditorAsk.TrashGoal -> {
                 val g = d.goals.firstOrNull { it.id == ask.id } ?: return LaunchedEffect(ask) { none() }
-                ConfirmDialog(s.moveToTrashAsk(g.name), s.goalTrashBody(m(g.saved)), s.moveAndReturn(m(g.saved)), s.keepItem(g.name), { trashGoal(g.id, true) }, none,
-                    middle = s.moveWithIts(m(g.saved)) to { trashGoal(g.id, false) }, enabled = !editors.writing, failed = editors.writeFailed)
+                ConfirmDialog(s.moveToTrashAsk(g.name), s.goalTrashBody(m(g.saved)), s.moveAndReturn(m(g.saved)), s.keepItem(g.name), answer(ask) { trashGoal(g.id, true) }, none,
+                    middle = s.moveWithIts(m(g.saved)) to answer(ask) { trashGoal(g.id, false) }, enabled = !editors.writing, failed = editors.writeFailed)
             }
             is EditorAsk.TrashRecurring -> {
                 val e = d.recurringExpenses.firstOrNull { it.id == ask.id } ?: return LaunchedEffect(ask) { none() }
@@ -303,7 +324,7 @@ internal class EditorSteps(private val ui: AppUi, private val d: ProfileData, pr
                 }
                 if (held <= 0) {
                     if (linked == null) return LaunchedEffect(ask) { none() }
-                    return ConfirmDialog(s.moveToTrashAsk(e.name), linked, s.moveToTrash, s.keepItem(e.name), { trashRecurring(e.id, false) }, none,
+                    return ConfirmDialog(s.moveToTrashAsk(e.name), linked, s.moveToTrash, s.keepItem(e.name), answer(ask) { trashRecurring(e.id, false) }, none,
                         enabled = !editors.writing, failed = editors.writeFailed)
                 }
                 val back = m(held)
@@ -312,13 +333,13 @@ internal class EditorSteps(private val ui: AppUi, private val d: ProfileData, pr
                 ConfirmDialog(
                     s.moveToTrashAsk(e.name),
                     s.recurringTrashBody(back, DateText.dayMonth(e.dueDate, ui.lang), m(-held), s.categoryList(filed, false), month) + (linked?.let { " $it" } ?: ""),
-                    s.moveAndReturn(back), s.keepItem(e.name), { trashRecurring(e.id, true) }, none,
-                    middle = s.moveLeaveSpent(back) to { trashRecurring(e.id, false) }, enabled = !editors.writing, failed = editors.writeFailed,
+                    s.moveAndReturn(back), s.keepItem(e.name), answer(ask) { trashRecurring(e.id, true) }, none,
+                    middle = s.moveLeaveSpent(back) to answer(ask) { trashRecurring(e.id, false) }, enabled = !editors.writing, failed = editors.writeFailed,
                 )
             }
             is EditorAsk.TrashPayment -> {
                 val gone = sourceGone(d, ask.id, null) ?: return LaunchedEffect(ask) { none() }
-                ConfirmDialog(if (gone.goal) s.goalGone else s.accountGone, sourceGoneBody(gone, s, ui.lang), s.moveToTrash, s.keepThePayment, { none(); trashPayment(ask.id) }, none)
+                ConfirmDialog(if (gone.goal) s.goalGone else s.accountGone, sourceGoneBody(gone, s, ui.lang), s.moveToTrash, s.keepThePayment, answer(ask) { none(); trashPayment(ask.id) }, none)
             }
             is EditorAsk.MonthDifference -> {
                 val c = ask.change
@@ -328,7 +349,7 @@ internal class EditorSteps(private val ui: AppUi, private val d: ProfileData, pr
                 ConfirmDialog(
                     s.changeMonthToo(month), s.monthDifference(month, e.name, amount, more, c.dates.map { DateText.dayMonth(it, ui.lang) }),
                     if (more) s.takeFromSavings(amount) else s.returnToSavings(amount), s.leaveAsItIs(month),
-                    { write({}) { model.applyDifference(c, it) } }, none, enabled = !editors.writing, failed = editors.writeFailed,
+                    answer(ask) { write({}) { model.applyDifference(c, it) } }, none, enabled = !editors.writing, failed = editors.writeFailed,
                 )
             }
         }

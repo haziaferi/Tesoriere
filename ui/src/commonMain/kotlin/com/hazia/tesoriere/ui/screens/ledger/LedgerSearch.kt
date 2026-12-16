@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -23,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.statements.StatementImport
 import com.hazia.tesoriere.ui.components.EntryRow
+import com.hazia.tesoriere.ui.components.LocalFieldLabel
 import com.hazia.tesoriere.ui.components.QuietButton
 import com.hazia.tesoriere.ui.components.SectionHead
 import com.hazia.tesoriere.ui.components.TextEntry
@@ -73,7 +75,9 @@ fun LedgerSearch(
         // ready to type when it opens; back from a payment the keyboard stays away
         LaunchedEffect(Unit) { if (query.isEmpty()) focus.requestFocus() }
         Column(Modifier.fillMaxSize()) {
-            Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).focusRequester(focus)) { TextEntry(query, onQuery, password = false, tag = "search-text") }
+            Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).focusRequester(focus)) {
+                CompositionLocalProvider(LocalFieldLabel provides s.search) { TextEntry(query, onQuery, password = false, tag = "search-text") }
+            }
             if (query.isNotBlank()) SectionHead(s.foundInEveryMonth(found.size))
             LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
                 items(found, key = { it.id }) { l ->

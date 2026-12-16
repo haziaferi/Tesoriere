@@ -11,12 +11,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.engine.ymKey
 import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.ui.components.EntryRow
 import com.hazia.tesoriere.ui.components.PrimaryAction
+import com.hazia.tesoriere.ui.components.QuietButton
 import com.hazia.tesoriere.ui.components.SectionHead
+import com.hazia.tesoriere.ui.frame.HeaderAction
 import com.hazia.tesoriere.ui.frame.PcFrame
 import com.hazia.tesoriere.ui.frame.PhoneFrame
 import com.hazia.tesoriere.ui.frame.Place
@@ -28,9 +33,6 @@ import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.text.MoneyText
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import kotlinx.datetime.LocalDate
-import androidx.compose.ui.platform.testTag
-import com.hazia.tesoriere.ui.components.QuietButton
-import com.hazia.tesoriere.ui.frame.HeaderAction
 
 /**
  * What the Ledger's buttons do: [add] a payment, [open] one (on the PC, it fills the detail
@@ -83,7 +85,7 @@ private fun Entries(d: ProfileData, lines: List<LedgerLine>, selected: String?, 
             items(rows, key = { it.id }) { line ->
                 EntryRow(
                     ledgerTitle(line, s), ledgerDetail(line.detail, d, s), MoneyText.format(line.amount, lang, signed = true),
-                    if (line.id == selected) Modifier.background(p.selected) else Modifier,
+                    if (line.id == selected) Modifier.semantics { this.selected = true }.background(p.selected) else Modifier,
                     if (line.isPayment) ({ open(line.id) }) else null,
                 )
             }

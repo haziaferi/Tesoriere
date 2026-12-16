@@ -54,6 +54,13 @@ class StringsTest {
 
     // SPEC:R07 SPEC:R16
     @Test
+    fun `why a button waits reads as the mockups`() {
+        both(En.onlyCategory("Household"), It.onlyCategory("Casa"))
+        both(En.partsNotTheAmount(m(5000, Lang.EN), m(4200, Lang.EN)), It.partsNotTheAmount(m(5000, Lang.IT), m(4200, Lang.IT)))
+    }
+
+    // SPEC:R07 SPEC:R16
+    @Test
     fun `strings with figures on This month and the receipt read as the mockups`() {
         both(En.receiptsWaiting(3), It.receiptsWaiting(3))
         both(En.fromChatelaineLast("12 December"), It.fromChatelaineLast("12 dicembre"))

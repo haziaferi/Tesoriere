@@ -36,6 +36,7 @@ import com.hazia.tesoriere.ui.screens.MockupData
 import com.hazia.tesoriere.ui.screens.PlaceNav
 import com.hazia.tesoriere.ui.show
 import com.hazia.tesoriere.ui.state.AppModel
+import com.hazia.tesoriere.ui.state.EntryDraft
 import com.hazia.tesoriere.ui.state.EntryFlow
 import com.hazia.tesoriere.ui.state.Nav
 import com.hazia.tesoriere.ui.state.Picker
@@ -43,17 +44,20 @@ import com.hazia.tesoriere.ui.state.Screen
 import com.hazia.tesoriere.ui.state.TestPlatform
 import com.hazia.tesoriere.ui.state.freshStore
 import com.hazia.tesoriere.ui.state.splitStart
+import com.hazia.tesoriere.ui.state.withAmount
+import com.hazia.tesoriere.ui.text.En
+import com.hazia.tesoriere.ui.text.It
 import com.hazia.tesoriere.ui.text.Lang
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class AddPaymentScreenTest {
@@ -342,6 +346,32 @@ class AddPaymentScreenTest {
         val p = pinned()
         assertTrue(p.strip!!.bottom - p.strip.top > 64.dp, "the strip grows: ${p.strip}")
         assertEquals(p.dock!!.top, p.strip.bottom)
+    }
+
+    // SPEC:R16 SPEC:R23 (mockups edit-payment-split, edit-payment-category-gone)
+    @Test
+    fun `what keeps Save off is said under the category, unless an empty field shows it`() {
+        val e = EntryDraft("42", "", MockupData.today, null, PaymentSource.Savings, emptyList())
+        val split = e.copy(parts = listOf(Part("eating", cents("30.00")), Part("gifts", cents("20.00"))))
+        val why = { x: EntryDraft, l: Lang -> saveOff(MockupData.profile, x, if (l == Lang.EN) En else It, l) }
+        assertEquals(null, why(e, Lang.EN), "the category's empty field says it")
+        assertEquals(null, why(e.copy(categoryId = "gifts"), Lang.EN))
+        assertEquals("The split comes to €50.00, not €42.00. Change its parts to save.", why(split, Lang.EN))
+        assertEquals("Le parti fanno €50,00, non €42,00. Cambiale per salvare.", why(split, Lang.IT))
+        assertEquals("Pick a category to save.", why(e.copy(categoryId = "gone"), Lang.EN))
+        assertEquals(null, why(split.copy(amountText = "50", parts = listOf(Part("gifts", cents("50.00")), Part("gone", 0))), Lang.EN), "a part of nothing is not saved")
+        assertEquals("Pick a category to save.", why(split.copy(amountText = "50", parts = listOf(Part("gifts", cents("30.00")), Part(null, cents("20.00")))), Lang.EN))
+    }
+
+    // SPEC:R23
+    @Test
+    fun `an amount retyped is followed by its one category, and leaves a split as it is`() {
+        val e = EntryDraft("42", "", MockupData.today, null, PaymentSource.Savings, listOf(Part("gifts", cents("42.00"))))
+        assertEquals(listOf<Any?>("gifts", emptyList<Part>()), e.withAmount("50").let { listOf(it.categoryId, it.parts) })
+        val early = e.copy(amountText = "", parts = listOf(Part("gifts", 0)))
+        assertEquals(listOf<Any?>("gifts", emptyList<Part>()), early.withAmount("20").let { listOf(it.categoryId, it.parts) }, "the split looked at before any amount")
+        val begun = e.copy(parts = listOf(Part("gifts", cents("30.00"))))
+        assertEquals(begun.parts, begun.withAmount("50").parts, "a split begun keeps its part")
     }
 }
 
