@@ -26,6 +26,7 @@ import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.statements.SetAsideReason
 import com.hazia.tesoriere.statements.StatementImport
 import com.hazia.tesoriere.ui.components.AmountEntry
+import com.hazia.tesoriere.ui.components.Captioned
 import com.hazia.tesoriere.ui.components.CategoryChoice
 import com.hazia.tesoriere.ui.components.CategoryPicker
 import com.hazia.tesoriere.ui.components.DatePicker
@@ -170,7 +171,7 @@ internal fun AddedRowItem(r: RowView, v: StatementView, lang: Lang, onCategory: 
             Column(Modifier.weight(1f).padding(top = 8.dp)) {
                 Line2({ Txt(r.row.description, TesoriereType.strong) }, { Txt(MoneyText.format(r.row.amount, lang, signed = true)) })
                 Line2(
-                    { Txt(s.dot(s.dot(DateText.rowDay(r.row.date, lang), s.statusAddedByHand), s.toRecordLower), TesoriereType.small, p.secondary) },
+                    { Txt(s.dot(s.dot(DateText.dayShort(r.row.date, lang), s.statusAddedByHand), s.toRecordLower), TesoriereType.small, p.secondary) },
                     { QuietButton(s.remove, enabled, Modifier.testTag("added-remove").semantics { contentDescription = s.removeAdded(MoneyText.format(abs(r.row.amount), lang)) }, onRemove) },
                 )
                 if (r.row.amount < 0) {
@@ -231,15 +232,13 @@ internal fun MissingRow(
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Seg(listOf(s.moneyOut, s.moneyIn), if (inflow) 1 else 0, tags = listOf("missing-out", "missing-in")) { inflow = it == 1 }
             Column {
-                Txt(s.amount, TesoriereType.small, p.secondary)
-                AmountEntry(text, lang, { text = it }, Modifier.fillMaxWidth().testTag("missing-amount"), large = true, sign = if (inflow) 1 else -1)
+                Captioned(s.amount) { AmountEntry(text, lang, { text = it }, Modifier.fillMaxWidth().testTag("missing-amount"), large = true, sign = if (inflow) 1 else -1) }
                 Txt(missingHereLine(s, b.left, amount, lang), TesoriereType.small, p.secondary, modifier = Modifier.padding(top = 4.dp).testTag("missing-line"))
             }
-            Column { Txt(s.day, TesoriereType.small, p.secondary); Field(DateText.dayLong(day, lang, today.year), Modifier.testTag("missing-day")) { sub = "day" } }
-            Column { Txt(s.payee, TesoriereType.small, p.secondary); Field(payee, Modifier.testTag("missing-payee")) { sub = "payee" } }
+            Column { Captioned(s.day) { Field(DateText.dayLong(day, lang, today.year), Modifier.testTag("missing-day")) { sub = "day" } } }
+            Column { Captioned(s.payee) { Field(payee, Modifier.testTag("missing-payee")) { sub = "payee" } } }
             if (!inflow) Column {
-                Txt(s.fileUnderTitle, TesoriereType.small, p.secondary)
-                Field(category?.let { id -> choices.firstOrNull { it.id == id }?.name } ?: s.fileUnder, Modifier.testTag("missing-category")) { sub = "category" }
+                Captioned(s.fileUnderTitle) { Field(category?.let { id -> choices.firstOrNull { it.id == id }?.name } ?: s.fileUnder, Modifier.testTag("missing-category")) { sub = "category" } }
             }
             else Txt(s.statusMoneyIn, TesoriereType.small, p.secondary)
             Txt(s.addedNote, TesoriereType.small, p.secondary)
@@ -279,8 +278,7 @@ internal fun FileIncomplete(m: StatementModel, b: BreakView, phone: Boolean, lan
     }, width) {
         NoteRow(s.incompleteExplain(amount))
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Txt(s.note, TesoriereType.small, LocalPalette.current.secondary)
-            TextEntry(note, { note = it }, password = false, tag = "note")
+            Captioned(s.note) { TextEntry(note, { note = it }, password = false, tag = "note") }
         }
     }
 }
@@ -294,8 +292,7 @@ internal fun NewAccount(m: StatementModel, phone: Boolean, width: Dp, close: () 
         PrimaryAction(s.useThisName, name.isNotBlank(), Modifier.testTag("account-save")) { m.nameAccount(name); close() }
     }, width) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Txt(s.name, TesoriereType.small, LocalPalette.current.secondary)
-            TextEntry(name, { name = it }, password = false, tag = "account-name")
+            Captioned(s.name) { TextEntry(name, { name = it }, password = false, tag = "account-name") }
         }
         NoteRow(s.newAccountExplain)
     }
@@ -324,8 +321,7 @@ internal fun Reasons(m: StatementModel, r: RowView, phone: Boolean, lang: Lang, 
         if (other) {
             PickRow(s.reasonOther, s.reasonOtherSub, true) {}
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Txt(s.note, TesoriereType.small, LocalPalette.current.secondary)
-                TextEntry(note, { note = it }, password = false, tag = "note")
+                Captioned(s.note) { TextEntry(note, { note = it }, password = false, tag = "note") }
             }
             return@PickerFrame
         }

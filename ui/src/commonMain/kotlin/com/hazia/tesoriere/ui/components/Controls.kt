@@ -51,7 +51,7 @@ fun Field(value: String, modifier: Modifier = Modifier, enabled: Boolean = true,
     val shape = TesoriereShapes.field
     Row(
         modifier.fillMaxWidth().heightIn(min = Dims.control).clickable(source, LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
-            .clip(shape).background(p.surface)
+            .fieldName(value).clip(shape).background(p.surface)
             .drawBehind { val w = 2.dp.toPx(); drawRect(p.ink, Offset(0f, size.height - w), size.copy(height = w)) }
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

@@ -283,10 +283,11 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             .invokeOnCompletion { trashing = false; if (!landed) trashFailed = id }
         Unit
     }
+    // on the PC the payment changed stays the one shown, wherever its new day puts it
     val onPayment = PaymentActions(
-        split = { id -> d.payments.firstOrNull { it.id == id }?.let { entry.split(it, ui.lang); nav.go(Screen.Split(id)) } },
+        split = { id -> d.payments.firstOrNull { it.id == id }?.let { if (!phone) nav.picked.value = id; entry.split(it, ui.lang); nav.go(Screen.Split(id)) } },
         trash = { id -> if (sourceGone(d, id, null) == null) trashPayment(id) else model.editors.ask = EditorAsk.TrashPayment(id) },
-        edit = { id -> d.payments.firstOrNull { it.id == id }?.let { entry.edit(it, ui.lang); nav.go(Screen.AddPayment) } },
+        edit = { id -> d.payments.firstOrNull { it.id == id }?.let { if (!phone) nav.picked.value = id; entry.edit(it, ui.lang); nav.go(Screen.AddPayment) } },
         failed = trashFailed,
     )
     val ledger = @Composable { open: String? ->
@@ -330,7 +331,11 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
             onClose = { downTo(stack.dropLastWhile { it.isEditor() }.size - 1) {} }, nav = places, onEdit = { steps.category(id) }, panel = panel)
     }
     // the payment's form and its pickers, with a category made from the picker beside the form on the PC
+    // a payment changed goes back to where it was picked, a new one to the place
+    val leaveEntry = { if (nav.current.isEntry()) { if (entry.editing == null) nav.toPlace(place) else while (nav.current.isEntry()) if (!nav.back()) break } }
     val entryScreens = @Composable { under: List<Screen>, over: (@Composable () -> Unit)? ->
+        // stored while Settings stood over it: left as it shows again
+        if (entry.done) LaunchedEffect(screen) { leaveEntry() }
         // no payment open, as after the process was ended: back to the place, never a payment of nothing
         if (!entry.started) LaunchedEffect(Unit) { nav.toPlace(place) } else EntryScreens(
             d, under, entry, ui.today, place, phone, ui.lang,
@@ -341,16 +346,16 @@ private fun Screens(ui: AppUi, d: ProfileData, stack: List<Screen>, phone: Boole
                 // the form is left once the payment is stored: a write that fails keeps it, what was typed,
                 // and a line saying so until the next Save (mockup add-payment-save-failed)
                 save = save@{ draft ->
-                    if (entry.saving) return@save
+                    if (entry.saving || entry.done) return@save
                     entry.saving = true
                     entry.saveFailed = false
                     var landed = false
                     val editing = entry.editing
                     val stored = {
                         landed = true
+                        entry.finish()
                         if (model.editors.ask is EditorAsk.Unsaved) model.editors.ask = null
-                        // a payment changed goes back to where it was picked, a new one to the place
-                        if (nav.current.isEntry()) { if (editing == null) nav.toPlace(place) else while (nav.current.isEntry()) if (!nav.back()) break }
+                        leaveEntry()
                     }
                     val job = editing?.let { model.editPayment(it, draft, stored) } ?: model.recordPayment(draft, stored)
                     job.invokeOnCompletion { entry.saving = false; if (!landed) entry.saveFailed = true }
@@ -487,6 +492,7 @@ private fun Screen.isEntry() = this == Screen.AddPayment || this is Screen.Split
 @Composable
 private fun SetSavingsStep(ui: AppUi, d: ProfileData, phone: Boolean, model: AppModel, nav: Nav) {
     val flow = model.editors.savings
+    if (flow.done) LaunchedEffect(Unit) { if (nav.current == Screen.SetSavings) nav.back() }
     SetSavings(flow.form.text, { flow.form = SavingsForm(it) }, phone, ui.lang, saving = flow.saving, failed = flow.failed, now = d.savings.amount,
         onClose = { close(model, nav) }, onSet = { amount ->
             model.save(flow, {

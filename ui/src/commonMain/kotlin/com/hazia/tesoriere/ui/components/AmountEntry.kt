@@ -53,7 +53,7 @@ fun AmountEntry(text: String, lang: Lang, onText: (String) -> Unit, modifier: Mo
         BasicTextField(
             shown,
             { if (focused) onText(it) },
-            modifier.heightIn(min = Dims.control).onFocusChanged { focused = it.isFocused }
+            modifier.heightIn(min = Dims.control).fieldName(shown).onFocusChanged { focused = it.isFocused }
                 .then(if (large) Modifier else Modifier.clip(TesoriereShapes.field).background(p.surface))
                 .drawBehind { val w = 2.dp.toPx(); drawRect(if (focused) p.accent else p.ink, Offset(0f, size.height - w), size.copy(height = w)) },
             textStyle = style,

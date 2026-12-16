@@ -35,24 +35,23 @@ object DateText {
         return if (d.year == currentYear) base else "$base ${d.year}"
     }
 
-    /** `1 January`, `1 gennaio`. */
-    fun dayMonth(d: LocalDate, lang: Lang): String = "${d.day} ${monthName(d.month.ordinal + 1, lang)}"
+    /** The day's number; Italian writes the first of a month `1°` (SPEC R16). */
+    private fun number(d: LocalDate, lang: Lang): String = if (lang == Lang.IT && d.day == 1) "1°" else "${d.day}"
 
-    /** `12 Dec`, `12 dic`. */
+    /** `1 January`, `1° gennaio`. */
+    fun dayMonth(d: LocalDate, lang: Lang): String = "${number(d, lang)} ${monthName(d.month.ordinal + 1, lang)}"
+
+    /** `12 Dec`, `12 dic`, `1° dic`. */
     fun dayShort(d: LocalDate, lang: Lang): String =
-        "${d.day} ${(if (lang == Lang.EN) shortEn else shortIt)[d.month.ordinal]}"
-
-    /** A statement row's day (mockups `statement-*`): `1 Dec`, and in Italian the first of a month `1° dic`. */
-    fun rowDay(d: LocalDate, lang: Lang): String =
-        if (lang == Lang.IT && d.day == 1) "1°" + dayShort(d, lang).removePrefix("1") else dayShort(d, lang)
+        "${number(d, lang)} ${(if (lang == Lang.EN) shortEn else shortIt)[d.month.ordinal]}"
 
     /**
      * A statement's days (SPEC R16 Statement import): `1–14 December`; across months
      * `28 November–14 December`; across years each end with its year; one day alone `14 December`.
-     * Italian writes the first of a month `1°`. The forms past one month are the builder's.
+     * The forms past one month are the builder's.
      */
     fun range(from: LocalDate, to: LocalDate, lang: Lang): String {
-        fun day(d: LocalDate) = if (lang == Lang.IT && d.day == 1) "1°" else "${d.day}"
+        fun day(d: LocalDate) = number(d, lang)
         fun month(d: LocalDate) = monthName(d.month.ordinal + 1, lang)
         return when {
             from == to -> "${day(to)} ${month(to)}"

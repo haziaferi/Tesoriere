@@ -285,6 +285,9 @@ class ReceiptReviewModel(
         return CloseOutcome.CLOSED
     }
 
+    /** Whether the review holds changes Close would lose (SPEC R33). */
+    val hasChanges: Boolean get() = !done && current()?.let(Receipts::hasChanges) == true
+
     /** Close, and lose the changes. */
     fun discardAndClose() {
         if (writing) return

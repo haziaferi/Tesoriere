@@ -54,6 +54,12 @@ fun EntryDraft.amount(): Money? = StatementImport.amount(amountText)
 fun EntryDraft.splitStart(): EntryDraft =
     if (parts.isNotEmpty()) this else copy(parts = listOfNotNull(categoryId?.let { Part(it, amount() ?: 0) }))
 
+/** The amount retyped: the one category holding all of it follows, also after a look at the split editor before any amount; a split keeps its parts. */
+fun EntryDraft.withAmount(text: String): EntryDraft {
+    val whole = parts.singleOrNull()?.takeIf { !it.difference && it.categoryId != null && it.amount == (amount() ?: 0L) }
+    return if (whole == null) copy(amountText = text) else copy(amountText = text, categoryId = whole.categoryId, parts = emptyList())
+}
+
 /** [id] filed as the category of split part [part], one past the last taking what is left to file when something is, or of the whole payment when it is null. */
 fun EntryDraft.filed(part: Int?, id: String): EntryDraft = when {
     part == null -> copy(categoryId = id)
@@ -84,8 +90,14 @@ class EntryFlow {
     /** The last Save was not stored: the form says so until the next Save (mockup `add-payment-save-failed`). */
     var saveFailed: Boolean by mutableStateOf(false)
 
+    /** The payment is stored: the form is finished, and a second tap on Save finds nothing to do until one is opened again. */
+    var done: Boolean by mutableStateOf(false)
+        private set
+
     /** Whether the payment holds something not saved yet. */
-    val changed: Boolean get() = started && entry.key() != opened.key()
+    val changed: Boolean get() = started && !done && entry.key() != opened.key()
+
+    fun finish() { done = true }
 
     fun start(today: LocalDate) = open(newEntry(today), null)
 
@@ -100,6 +112,7 @@ class EntryFlow {
         opened = e
         editing = id
         started = true
+        done = false
         saving = false
         saveFailed = false
     }

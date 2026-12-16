@@ -2,9 +2,11 @@ package com.hazia.tesoriere.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,12 +19,25 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.dialog
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -58,11 +73,19 @@ fun Monogram(size: Dp = 40.dp, modifier: Modifier = Modifier) {
     }
 }
 
+/** The least height a question's text keeps above its buttons, its title and about three lines at any text size. */
+private val READING_ROOM = 120.sp
+
+/** The questions shown, the newest last: the only one that holds the focus. */
+private val questions = mutableStateListOf<Any>()
+
 /**
  * A question over the screen, on the scrim (SPEC R16 Receipt review, R33): its title, the body,
  * then the way to stay as the primary action and the way to leave as a quiet button. [middle] is a
  * second way through, outlined between them (mockup `trash-goal`). The text scrolls when it does not
- * fit, the buttons always in view; they wait while not [enabled], and [failed] says the last write was not stored.
+ * fit, the buttons in view; where they would leave it less than [READING_ROOM] all scrolls together.
+ * The buttons wait while not [enabled], and [failed] says the last write was not stored. It takes the
+ * focus and keeps it: the keyboard of the field typed into goes, and Tab stays in the question.
  */
 @Composable
 fun ConfirmDialog(
@@ -70,23 +93,36 @@ fun ConfirmDialog(
     middle: Pair<String, () -> Unit>? = null, enabled: Boolean = true, failed: Boolean = false,
 ) {
     val p = LocalPalette.current
-    Box(
+    val focus = remember { FocusRequester() }
+    val me = remember { Any() }
+    DisposableEffect(me) { questions += me; onDispose { questions -= me } }
+    val newest = questions.lastOrNull() === me
+    // taken again once its buttons come back: a button that goes off while a write runs lets the focus go
+    LaunchedEffect(newest, enabled) { if (newest) focus.requestFocus() }
+    var buttons by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
+    BoxWithConstraints(
         Modifier.fillMaxSize().background(p.scrim)
             // the scrim takes touches so nothing under it reacts, and is no control of its own
             .pointerInput(Unit) { detectTapGestures {} }
+            // named, so TalkBack says the question and finds nothing under it
+            .semantics { paneTitle = title }
             .padding(24.dp),
         contentAlignment = Alignment.Center,
     ) {
+        val together = maxHeight - 48.dp - buttons < with(density) { READING_ROOM.toDp() }
         Column(
             Modifier.widthIn(max = 400.dp).fillMaxWidth().clip(TesoriereShapes.cut).background(p.surface)
-                .border(1.dp, p.edge, TesoriereShapes.cut).semantics { dialog() }.padding(24.dp),
+                .border(1.dp, p.edge, TesoriereShapes.cut).semantics { dialog() }
+                .focusRequester(focus).focusProperties { onExit = { if (questions.lastOrNull() === me) cancelFocusChange() } }.focusable()
+                .then(if (together) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(24.dp),
         ) {
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            Column(if (together) Modifier else Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 Txt(title, TesoriereType.title)
                 Txt(body, modifier = Modifier.padding(top = 8.dp))
                 if (failed) SaveFailedLine(Modifier.padding(top = 8.dp))
             }
-            Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.onSizeChanged { buttons = with(density) { it.height.toDp() } }.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 PrimaryAction(stay, enabled, onClick = onStay)
                 middle?.let { (label, act) -> SecondaryButton(label, enabled, Modifier.fillMaxWidth(), act) }
                 // its label lines up with the buttons over it

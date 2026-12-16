@@ -2319,16 +2319,18 @@ SCROLL_TO_BREAK = {"statement-part", "statement-over", "statement-over-out"}
 
 # sixth set (Task 17b): what the second set left open ----------------------------------------------------------------
 
-def edit_payment():
-    """Edit on a payment: Add payment's form, filled in."""
+def edit_payment(category=None, why=None):
+    """Edit on a payment: Add payment's form, filled in. [why], under the [category], says why Save is off."""
     title, line = t("Edit the payment", "Modifica il pagamento"), t("Trattoria Da Gino · 10 December", "Trattoria Da Gino · 10 dicembre")
     rows = [(t("Payee", "Beneficiario"), "Trattoria Da Gino", "entry/payee"), (t("Date", "Data"), t("Thursday 10 December", "giovedì 10 dicembre"), "entry/date"),
-            (t("Category", "Categoria"), t("Eating out", "Ristoranti"), "entry/category"), (t("From", "Da"), t("Savings", "Risparmi"), "entry/source")]
+            (t("Category", "Categoria"), category or t("Eating out", "Ristoranti"), "entry/category"), (t("From", "Da"), t("Savings", "Risparmi"), "entry/source")]
+    note = lambda c: f'<div class="small" data-ctx="save-off" style="margin-top:8px">{why}</div>' if why and c == "entry/category" else ""
     fields = (f'<div class="row"><div class="small">{t("Amount", "Importo")}</div>'
               f'<div class="fig" data-text-scale="fixed" style="border-bottom:2px solid var(--ink);padding-bottom:4px">{eur(42)}</div></div>'
-              + "".join(f'<div class="row"><div class="small">{a}</div><button class="field" data-purpose="{c}"><span>{b}</span><span class="caret">▾</span></button></div>' for a, b, c in rows)
+              + "".join(f'<div class="row"><div class="small">{a}</div><button class="field" data-purpose="{c}"><span>{b}</span><span class="caret">▾</span></button>{note(c)}</div>' for a, b, c in rows)
               + f'<div class="row"><button class="secondary" data-purpose="entry/split">{t("Split across categories", "Dividi tra più categorie")}</button></div>')
-    save = f'<button class="primary cut" data-purpose="entry/save">{t("Save payment, €42.00", "Salva pagamento, €42,00")}</button>'
+    off = 'class="primary off" aria-disabled="true"' if why else 'class="primary cut"'
+    save = f'<button {off} data-purpose="entry/save">{t("Save payment, €42.00", "Salva pagamento, €42,00")}</button>'
     phone = phone_frame(phone_head(title, line, left=CLOSE("close/entry")), fields, save,
                         strip=f'<div class="small">{t("Eating out this month, with this payment: €58.50 of €50.00", "Ristoranti questo mese, con questo pagamento: €58,50 di €50,00")}</div>')
     top = f'<div class="head" style="gap:16px"><button class="quiet" data-purpose="close/entry">{t("Close", "Chiudi")}</button>{save}</div>'
@@ -2338,6 +2340,35 @@ def edit_payment():
           f'<div class="row line2"><span>{t("Spent, with this payment", "Speso, con questo pagamento")}</span>'
           f'<span class="num">{eur(58.50)} <span class="small">{t("of", "di")} {eur(50)}</span></span></div><div class="row">{bar(58.50, 50)}</div></div></div></main>')
     return phone, pc
+
+
+def edit_payment_split():
+    """The amount changed under a split: its parts no longer come to it, and Save waits for them."""
+    return edit_payment(t("Eating out and Gifts", "Ristoranti e Regali"),
+                        t("The split comes to €50.00, not €42.00. Change its parts to save.", "Le parti fanno €50,00, non €42,00. Cambiale per salvare."))
+
+
+def edit_payment_category_gone():
+    """The payment's category went to the Trash since: one has to be picked before Save."""
+    return edit_payment(t("Uncategorised", "Senza categoria"), t("Pick a category to save.", "Scegli una categoria per salvare."))
+
+
+def trash_category_only():
+    """The only category there is, in use: nothing can take its place until another is added."""
+    note = (f'<div class="row rule-b small">{t("Household is in use and it is your only category. Add another one in Plan first, to take its place.", "Casa è in uso ed è la tua unica categoria. Prima aggiungine un’altra in Piano, che ne prenda il posto.")}</div>')
+    act = f'<button class="primary off" aria-disabled="true" data-purpose="trash/confirm">{t("Move Household to the Trash", "Sposta Casa nel Cestino")}</button>'
+    return task(t("Another category", "Un’altra categoria"), t("Before Household goes to the Trash", "Prima di spostare Casa nel Cestino"), note, act, rail="plan")
+
+
+def only_household(caller):
+    """[caller] while Household is the only category there is."""
+    def make(panel):
+        kept, CATS[:] = CATS[:], [c for c in CATS if c[0] == "Household"]
+        try:
+            return caller(panel)
+        finally:
+            CATS[:] = kept
+    return make
 
 
 def edit_recurring_twice():
@@ -2692,6 +2723,9 @@ SCREENS = {"this-month": this_month, "receipt-review": receipt_review,
            "trash-recurring-linked": trash_linked(False), "trash-recurring-linked-due": trash_linked(True),
            "trash-payment-goal-gone": source_gone("goal"), "trash-payment-refund": source_gone("refund"),
            "trash-payment-account-gone": source_gone("account"), "edit-payment-goal-gone": source_gone("edit"),
+           # ninth set (Task 17b): why a button waits, asked for by the last check before the merge
+           "edit-payment-split": edit_payment_split, "edit-payment-category-gone": edit_payment_category_gone,
+           "trash-category-only": beside(trash_category_only, only_household(on_row(pc_plan, "Household", "Casa"))),
            # fifth set: a save that did not land
            "add-payment-save-failed": lambda: add_payment(failed=True), "split-editor-save-failed": lambda: split_editor(failed=True),
            # fifth set (Task 17c)

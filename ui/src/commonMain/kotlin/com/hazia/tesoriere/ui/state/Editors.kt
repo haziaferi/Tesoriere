@@ -40,15 +40,22 @@ class FormFlow<T : Form>(empty: T) {
     /** The last Save was not stored: the form says so until the next one. */
     var failed: Boolean by mutableStateOf(false)
 
-    val changed: Boolean get() = started && form.key != start.key
+    /** Its Save is stored: the form is finished, and a second tap on Save finds nothing to do until it is opened again. */
+    var done: Boolean by mutableStateOf(false)
+        private set
+
+    val changed: Boolean get() = started && !done && form.key != start.key
 
     fun open(with: T) {
         start = with
         form = with
         started = true
+        done = false
         saving = false
         failed = false
     }
+
+    fun finish() { done = true }
 }
 
 /** An amount typed, as a key: its cents, or the text when it is no amount, blank being [blank]. */

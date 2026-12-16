@@ -34,6 +34,7 @@ import com.hazia.tesoriere.ui.components.CategoryBar
 import com.hazia.tesoriere.ui.components.ConfirmDialog
 import com.hazia.tesoriere.ui.components.Field
 import com.hazia.tesoriere.ui.components.Labelled
+import com.hazia.tesoriere.ui.components.LetKeyboardGo
 import com.hazia.tesoriere.ui.components.Line2
 import com.hazia.tesoriere.ui.components.PrimaryAction
 import com.hazia.tesoriere.ui.components.QuietButton
@@ -52,9 +53,11 @@ import com.hazia.tesoriere.ui.screens.ledger.categoryName
 import com.hazia.tesoriere.ui.state.EntryDraft
 import com.hazia.tesoriere.ui.state.GoalShort
 import com.hazia.tesoriere.ui.state.Picker
-import com.hazia.tesoriere.ui.state.goalShort
 import com.hazia.tesoriere.ui.state.SourceGone
+import com.hazia.tesoriere.ui.state.amount
+import com.hazia.tesoriere.ui.state.goalShort
 import com.hazia.tesoriere.ui.state.sourceGone
+import com.hazia.tesoriere.ui.state.withAmount
 import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.LocalStrings
@@ -109,6 +112,7 @@ fun AddPaymentScreen(
         p.payee?.takeIf { it.isNotBlank() }?.let { payee -> Named.of { s.dot(it(payee), day) } } ?: day
     }
     SaveAsking(d, entry, editing, lang, on.save) { trySave ->
+        if (phone) LetKeyboardGo(failed)
         val save: @Composable () -> Unit = { PrimaryAction(saveLabel(s, entry, lang), entry.canSave(d, editing), Modifier.testTag("save"), trySave) }
         if (phone) {
             PhoneFrame(
@@ -184,15 +188,28 @@ internal fun SaveAsking(d: ProfileData, entry: EntryDraft, editing: String?, lan
 @Composable
 private fun EntryFields(d: ProfileData, entry: EntryDraft, today: LocalDate, lang: Lang, on: EntryActions) {
     val s = LocalStrings.current
-    Labelled(s.amount) { AmountEntry(entry.amountText, lang, { on.change(entry.copy(amountText = it)) }, Modifier.fillMaxWidth().testTag("amount"), large = true) }
+    Labelled(s.amount) { AmountEntry(entry.amountText, lang, { on.change(entry.withAmount(it)) }, Modifier.fillMaxWidth().testTag("amount"), large = true) }
     Labelled(s.payee) { Field(entry.payee, Modifier.testTag("payee")) { on.pick(Picker.PAYEE, null) } }
     Labelled(s.date) { Field(dateValue(s, entry.date, today, lang), Modifier.testTag("date")) { on.pick(Picker.DATE, null) } }
     Labelled(s.category) {
         // once split, the category is the split's: the field opens the split editor
         Field(categoryValue(d, entry, s), Modifier.testTag("category")) { if (entry.parts.isNotEmpty()) on.split() else on.pick(Picker.CATEGORY, null) }
     }
+    saveOff(d, entry, s, lang)?.let { Txt(it, TesoriereType.small, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp).testTag("save-off")) }
     Labelled(s.from) { Field(sourceName(d, entry.source, s), Modifier.testTag("source")) { on.pick(Picker.SOURCE, null) } }
     ButtonRow(s.splitAcrossCategories, rule = false, onClick = on.split)
+}
+
+/**
+ * Why Save is off when no empty field shows it: the split's parts no longer come to the amount
+ * (mockup `edit-payment-split`), or something in it has no category, as after one went to the Trash (mockup `edit-payment-category-gone`).
+ */
+internal fun saveOff(d: ProfileData, entry: EntryDraft, s: Strings, lang: Lang): String? {
+    val total = entry.amount()?.takeIf { it != 0L } ?: return null
+    val filed = entry.parts.sumOf { it.amount }
+    if (entry.parts.isNotEmpty() && filed != total) return s.partsNotTheAmount(MoneyText.format(filed, lang), MoneyText.format(total, lang))
+    val used = if (entry.parts.isEmpty()) listOfNotNull(entry.categoryId) else entry.parts.filter { it.amount != 0L }.map { it.categoryId }
+    return if (used.all { id -> d.categories.any { it.id == id } }) null else s.pickACategoryToSave
 }
 
 /** The PC's column beside the form: the category this month, spent with this payment against its plan, and the bar. */

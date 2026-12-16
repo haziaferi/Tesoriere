@@ -2,17 +2,29 @@ package com.hazia.tesoriere.ui.screens
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.cents
 import com.hazia.tesoriere.model.GoalMode
 import com.hazia.tesoriere.payments.BankKeys
 import com.hazia.tesoriere.ui.FrameKind
+import com.hazia.tesoriere.ui.boundsOf
 import com.hazia.tesoriere.ui.checkScreen
 import com.hazia.tesoriere.ui.components.ConfirmDialog
 import com.hazia.tesoriere.ui.frame.Place
+import com.hazia.tesoriere.ui.pcTest
 import com.hazia.tesoriere.ui.phoneTest
 import com.hazia.tesoriere.ui.screens.ledger.PaymentActions
 import com.hazia.tesoriere.ui.screens.ledger.PaymentDetail
@@ -41,10 +53,11 @@ import com.hazia.tesoriere.ui.state.RecurringForm
 import com.hazia.tesoriere.ui.text.En
 import com.hazia.tesoriere.ui.text.It
 import com.hazia.tesoriere.ui.text.Lang
-import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
 
 /** Every editor, picker and dialog of the second set held to R16's frame checks, beside Plan on the PC. */
 @OptIn(ExperimentalTestApi::class)
@@ -143,5 +156,53 @@ class EditorScreensTest {
             onNodeWithTag("edit").assertExists()
             assertEquals(p.id == "gino", onAllNodes(hasText("Date")).fetchSemanticsNodes().isNotEmpty(), p.id)
         }
+    }
+
+    // SPEC:R16 SPEC:R141 (mockup set-savings-save-failed)
+    @Test
+    fun `a failed save is said right above the button, however far the form is scrolled`() {
+        for (phone in listOf(true, false)) (if (phone) ::phoneTest else ::pcTest) {
+            show { Box { RecurringEditor(RecurringForm.of(rent, Lang.EN), d, today, phone, Lang.EN, {}, {}, on.copy(failed = true)) } }
+            onNodeWithTag("trash").performScrollTo()
+            val gap = boundsOf("save")!!.top - boundsOf("save-failed")!!.bottom
+            assertTrue(gap in 0.dp..40.dp, "phone $phone: $gap")
+        }
+    }
+
+    // SPEC:R16
+    @Test
+    fun `on a small phone at twice the text size a question of three choices still has room to be read`() {
+        for (lang in Lang.entries) runDesktopComposeUiTest(360, 640) {
+            val s = if (lang == Lang.EN) En else It
+            show(fontScale = 2f, lang = lang) {
+                ConfirmDialog(s.moveToTrashAsk("Holiday"), s.goalTrashBody("€400.00"), s.moveAndReturn("€400.00"), s.keepItem("Holiday"), {}, {}, middle = s.moveWithIts("€400.00") to {})
+            }
+            waitForIdle()
+            val body = onNodeWithText(s.goalTrashBody("€400.00")).fetchSemanticsNode().boundsInRoot
+            assertTrue(body.height >= 100f, "$lang ${body.height}")
+            onNodeWithText(s.keepItem("Holiday")).performScrollTo().assertIsDisplayed()
+        }
+    }
+
+    // SPEC:R16
+    @Test
+    fun `a screen reader gets each field's name with what it holds, and the choice in force`() = phoneTest {
+        var picking by mutableStateOf(false)
+        show {
+            if (picking) ReplaceCategory(d, "transport", "household", today, true, Lang.EN, {}, on)
+            else RecurringEditor(RecurringForm.of(rent, Lang.EN), d, today, true, Lang.EN, {}, {}, on)
+        }
+        onNodeWithTag("name").assertContentDescriptionEquals("Name, Rent")
+        onNodeWithTag("category").assertContentDescriptionEquals("Category, " + d.categories.first { it.id == rent.categoryId }.name)
+        picking = true
+        waitForIdle()
+        onNode(hasText("Household") and hasClickAction()).assertIsSelected()
+    }
+
+    // SPEC:R123 (mockup trash-category-only)
+    @Test
+    fun `the only category in use says another is needed first`() {
+        val only = d.copy(categories = d.categories.filter { it.id == "household" })
+        beside(listOf(En.onlyCategory("Household")), listOf(It.onlyCategory("Household"))) { phone, lang -> ReplaceCategory(only, "household", null, today, phone, lang, {}, on) }
     }
 }

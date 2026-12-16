@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -19,6 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -28,13 +31,13 @@ import com.hazia.tesoriere.ui.frame.PhoneFrame
 import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereType
-import androidx.compose.foundation.layout.heightIn
 
 /**
  * Where a picker or a payment's step stands (SPEC R16): on the phone a task screen in the one
  * frame, Close at the top left, the list, and the action's spot, empty when a tap picks and closes;
  * on the PC a panel [width] wide beside the screen it came from, its title and Close at the top and
- * its action, when it has one, at the foot.
+ * its action, when it has one, at the foot. [failed] says the last save was not stored, right above
+ * the action's spot (mockup `set-savings-save-failed`).
  */
 @Composable
 fun PickerFrame(
@@ -44,12 +47,15 @@ fun PickerFrame(
     onClose: () -> Unit,
     action: (@Composable () -> Unit)? = null,
     width: Dp = 420.dp,
+    failed: Boolean = false,
     body: @Composable ColumnScope.() -> Unit,
 ) {
     val s = LocalStrings.current
     val p = LocalPalette.current
     if (phone) {
-        PhoneFrame(title, line, HeaderAction(s.close, "close", onClose), emptyList(), null, {}, null, action) {
+        // the strip gives way to the keyboard, so the keyboard goes when the strip has this to say
+        LetKeyboardGo(failed)
+        PhoneFrame(title, line, HeaderAction(s.close, "close", onClose), emptyList(), null, {}, if (failed) ({ SaveFailedLine(Modifier.weight(1f)) }) else null, action) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), content = body)
         }
         return
@@ -68,7 +74,8 @@ fun PickerFrame(
         }
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), content = body)
         if (action != null) {
-            Box(Modifier.fillMaxWidth().ruleAbove().padding(16.dp)) {
+            Column(Modifier.fillMaxWidth().ruleAbove().padding(16.dp)) {
+                if (failed) SaveFailedLine(Modifier.padding(bottom = 12.dp))
                 CompositionLocalProvider(LocalPrimaryWidth provides Modifier.fillMaxWidth()) { action() }
             }
         }
@@ -80,7 +87,7 @@ fun PickerFrame(
 fun PickRow(label: String, sub: String?, current: Boolean, end: String? = null, onClick: () -> Unit) {
     val p = LocalPalette.current
     val ink = p.ink
-    TapRow(onClick, if (current) Modifier.background(p.selected).drawBehind { drawRect(ink, size = size.copy(width = 3.dp.toPx())) } else Modifier) {
+    TapRow(onClick, if (current) Modifier.semantics { selected = true }.background(p.selected).drawBehind { drawRect(ink, size = size.copy(width = 3.dp.toPx())) } else Modifier) {
         Line2({ Txt(label, TesoriereType.strong) }, { if (end != null) Txt(end, TesoriereType.strong, align = TextAlign.End) })
         if (sub != null) Txt(sub, TesoriereType.small, p.secondary)
     }

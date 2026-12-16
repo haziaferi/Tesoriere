@@ -10,14 +10,19 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -50,9 +55,32 @@ fun SaveFailedRow() =
 @Composable
 fun Labelled(label: String, field: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Txt(label, TesoriereType.small, LocalPalette.current.secondary)
-        field()
+        Captioned(label, field)
     }
+}
+
+/** [label] over its [field], the field named by it for a screen reader. */
+@Composable
+fun Captioned(label: String, field: @Composable () -> Unit) {
+    Txt(label, TesoriereType.small, LocalPalette.current.secondary)
+    CompositionLocalProvider(LocalFieldLabel provides label, content = field)
+}
+
+/** The label of the field inside it, which a screen reader says with the field; null where a field has none. */
+val LocalFieldLabel = compositionLocalOf<String?> { null }
+
+/** The field named by its label and its [value], which a name alone would hide; a password passes none. */
+@Composable
+internal fun Modifier.fieldName(value: String? = null): Modifier {
+    val label = LocalFieldLabel.current ?: return this
+    return semantics { contentDescription = if (value.isNullOrEmpty()) label else "$label, $value" }
+}
+
+/** Takes the focus from the field typed into once [on], so the keyboard goes and shows what it covered. */
+@Composable
+internal fun LetKeyboardGo(on: Boolean) {
+    val focus = LocalFocusManager.current
+    LaunchedEffect(on) { if (on) focus.clearFocus() }
 }
 
 /** A field typed into, as the payee's: the surface with an ink underline, 48 dp high. */
@@ -61,7 +89,7 @@ fun TextEntry(value: String, onValue: (String) -> Unit, password: Boolean, tag: 
     val p = LocalPalette.current
     BasicTextField(
         value, onValue,
-        Modifier.fillMaxWidth().heightIn(min = Dims.control).testTag(tag).clip(TesoriereShapes.field).background(p.surface)
+        Modifier.fillMaxWidth().heightIn(min = Dims.control).testTag(tag).fieldName(value.takeUnless { password }).clip(TesoriereShapes.field).background(p.surface)
             .drawBehind { val w = 2.dp.toPx(); drawRect(p.ink, Offset(0f, size.height - w), size.copy(height = w)) },
         textStyle = TesoriereType.body.copy(color = p.ink),
         keyboardOptions = if (password) KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Done)

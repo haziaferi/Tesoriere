@@ -136,7 +136,7 @@ class DetailStepsTest {
         val found = ledgerSearch(d, "studio", En)
         checkScreen(FrameKind(null), { l ->
             if (l == Lang.EN) listOf("Search", "Payee, category or amount", "3 found, in every month", "Studio Rossi", "1 Nov")
-            else listOf("Cerca", "Beneficiario, categoria o importo", "3 trovati, in tutti i mesi", "1 nov")
+            else listOf("Cerca", "Beneficiario, categoria o importo", "3 trovati, in tutti i mesi", "1° nov")
         }) { phone, lang -> LedgerSearch(d, "studio", {}, found, "nov", today, phone, lang, {}, pay, {}, PlaceNav.NONE) }
     }
 

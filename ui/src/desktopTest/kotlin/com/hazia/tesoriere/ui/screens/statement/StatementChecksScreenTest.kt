@@ -516,6 +516,7 @@ Data;Descrizione;Importo;Saldo
         val typed = statement(withTim(Lang.EN), november, "estratto-novembre.csv", ::nAdded)
         assertEquals(com.hazia.tesoriere.ui.state.CloseOutcome.ASK, typed.close())
         assertFalse(typed.done)
+        assertTrue(typed.hasChanges)
         typed.stay()
         assertFalse(typed.done)
         typed.close()

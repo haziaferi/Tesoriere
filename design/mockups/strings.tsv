@@ -165,6 +165,28 @@ phone-edit-goal	▾	▾
 phone-edit-goal	€100.00 a month, until August 2027. If you change what is saved so far, the difference comes out of Savings or goes back to it.	€100,00 al mese, fino ad agosto 2027. Se cambi quanto hai messo da parte finora, la differenza esce dai Risparmi o ci torna.
 phone-edit-goal	Move to the Trash	Sposta nel Cestino
 phone-edit-goal	Save Holiday	Salva Vacanze
+phone-edit-payment-category-gone	12:30	12:30
+phone-edit-payment-category-gone	Close	Chiudi
+phone-edit-payment-category-gone	Edit the payment	Modifica il pagamento
+phone-edit-payment-category-gone	Trattoria Da Gino · 10 December	Trattoria Da Gino · 10 dicembre
+phone-edit-payment-category-gone	Amount	Importo
+phone-edit-payment-category-gone	€42.00	€42,00
+phone-edit-payment-category-gone	Payee	Beneficiario
+phone-edit-payment-category-gone	Trattoria Da Gino	Trattoria Da Gino
+phone-edit-payment-category-gone	▾	▾
+phone-edit-payment-category-gone	Date	Data
+phone-edit-payment-category-gone	Thursday 10 December	giovedì 10 dicembre
+phone-edit-payment-category-gone	▾	▾
+phone-edit-payment-category-gone	Category	Categoria
+phone-edit-payment-category-gone	Uncategorised	Senza categoria
+phone-edit-payment-category-gone	▾	▾
+phone-edit-payment-category-gone	Pick a category to save.	Scegli una categoria per salvare.
+phone-edit-payment-category-gone	From	Da
+phone-edit-payment-category-gone	Savings	Risparmi
+phone-edit-payment-category-gone	▾	▾
+phone-edit-payment-category-gone	Split across categories	Dividi tra più categorie
+phone-edit-payment-category-gone	Eating out this month, with this payment: €58.50 of €50.00	Ristoranti questo mese, con questo pagamento: €58,50 di €50,00
+phone-edit-payment-category-gone	Save payment, €42.00	Salva pagamento, €42,00
 phone-edit-payment-goal-gone	12:30	12:30
 phone-edit-payment-goal-gone	Close	Chiudi
 phone-edit-payment-goal-gone	Edit the payment	Modifica il pagamento
@@ -190,6 +212,28 @@ phone-edit-payment-goal-gone	The goal it came from was deleted	L’obiettivo da 
 phone-edit-payment-goal-gone	€30.00 goes back to Savings instead.	€30,00 tornano invece nei Risparmi.
 phone-edit-payment-goal-gone	Save payment, €42.00	Salva pagamento, €42,00
 phone-edit-payment-goal-gone	Change the payment	Modifica il pagamento
+phone-edit-payment-split	12:30	12:30
+phone-edit-payment-split	Close	Chiudi
+phone-edit-payment-split	Edit the payment	Modifica il pagamento
+phone-edit-payment-split	Trattoria Da Gino · 10 December	Trattoria Da Gino · 10 dicembre
+phone-edit-payment-split	Amount	Importo
+phone-edit-payment-split	€42.00	€42,00
+phone-edit-payment-split	Payee	Beneficiario
+phone-edit-payment-split	Trattoria Da Gino	Trattoria Da Gino
+phone-edit-payment-split	▾	▾
+phone-edit-payment-split	Date	Data
+phone-edit-payment-split	Thursday 10 December	giovedì 10 dicembre
+phone-edit-payment-split	▾	▾
+phone-edit-payment-split	Category	Categoria
+phone-edit-payment-split	Eating out and Gifts	Ristoranti e Regali
+phone-edit-payment-split	▾	▾
+phone-edit-payment-split	The split comes to €50.00, not €42.00. Change its parts to save.	Le parti fanno €50,00, non €42,00. Cambiale per salvare.
+phone-edit-payment-split	From	Da
+phone-edit-payment-split	Savings	Risparmi
+phone-edit-payment-split	▾	▾
+phone-edit-payment-split	Split across categories	Dividi tra più categorie
+phone-edit-payment-split	Eating out this month, with this payment: €58.50 of €50.00	Ristoranti questo mese, con questo pagamento: €58,50 di €50,00
+phone-edit-payment-split	Save payment, €42.00	Salva pagamento, €42,00
 phone-edit-payment	12:30	12:30
 phone-edit-payment	Close	Chiudi
 phone-edit-payment	Edit the payment	Modifica il pagamento
@@ -3921,6 +3965,12 @@ phone-trash-category-many	€12.00 of €40.00 in December	€12,00 di €40,00 
 phone-trash-category-many	Gifts	Regali
 phone-trash-category-many	€0.00 of €30.00 in December	€0,00 di €30,00 a dicembre
 phone-trash-category-many	Move Household to the Trash	Sposta Casa nel Cestino
+phone-trash-category-only	12:30	12:30
+phone-trash-category-only	Close	Chiudi
+phone-trash-category-only	Another category	Un’altra categoria
+phone-trash-category-only	Before Household goes to the Trash	Prima di spostare Casa nel Cestino
+phone-trash-category-only	Household is in use and it is your only category. Add another one in Plan first, to take its place.	Casa è in uso ed è la tua unica categoria. Prima aggiungine un’altra in Piano, che ne prenda il posto.
+phone-trash-category-only	Move Household to the Trash	Sposta Casa nel Cestino
 phone-trash-category	12:30	12:30
 phone-trash-category	Close	Chiudi
 phone-trash-category	Another category	Un’altra categoria
@@ -4733,6 +4783,36 @@ windows-edit-goal	▾	▾
 windows-edit-goal	€100.00 a month, until August 2027. If you change what is saved so far, the difference comes out of Savings or goes back to it.	€100,00 al mese, fino ad agosto 2027. Se cambi quanto hai messo da parte finora, la differenza esce dai Risparmi o ci torna.
 windows-edit-goal	Move to the Trash	Sposta nel Cestino
 windows-edit-goal	Save Holiday	Salva Vacanze
+windows-edit-payment-category-gone	T	T
+windows-edit-payment-category-gone	This month	Questo mese
+windows-edit-payment-category-gone	Ledger	Registro
+windows-edit-payment-category-gone	Plan	Piano
+windows-edit-payment-category-gone	Reports	Resoconti
+windows-edit-payment-category-gone	Settings	Impostazioni
+windows-edit-payment-category-gone	Edit the payment	Modifica il pagamento
+windows-edit-payment-category-gone	Trattoria Da Gino · 10 December	Trattoria Da Gino · 10 dicembre
+windows-edit-payment-category-gone	Close	Chiudi
+windows-edit-payment-category-gone	Save payment, €42.00	Salva pagamento, €42,00
+windows-edit-payment-category-gone	Amount	Importo
+windows-edit-payment-category-gone	€42.00	€42,00
+windows-edit-payment-category-gone	Payee	Beneficiario
+windows-edit-payment-category-gone	Trattoria Da Gino	Trattoria Da Gino
+windows-edit-payment-category-gone	▾	▾
+windows-edit-payment-category-gone	Date	Data
+windows-edit-payment-category-gone	Thursday 10 December	giovedì 10 dicembre
+windows-edit-payment-category-gone	▾	▾
+windows-edit-payment-category-gone	Category	Categoria
+windows-edit-payment-category-gone	Uncategorised	Senza categoria
+windows-edit-payment-category-gone	▾	▾
+windows-edit-payment-category-gone	Pick a category to save.	Scegli una categoria per salvare.
+windows-edit-payment-category-gone	From	Da
+windows-edit-payment-category-gone	Savings	Risparmi
+windows-edit-payment-category-gone	▾	▾
+windows-edit-payment-category-gone	Split across categories	Dividi tra più categorie
+windows-edit-payment-category-gone	Eating out this month	Ristoranti questo mese
+windows-edit-payment-category-gone	Spent, with this payment	Speso, con questo pagamento
+windows-edit-payment-category-gone	€58.50	€58,50
+windows-edit-payment-category-gone	of €50.00	di €50,00
 windows-edit-payment-goal-gone	T	T
 windows-edit-payment-goal-gone	This month	Questo mese
 windows-edit-payment-goal-gone	Ledger	Registro
@@ -4766,6 +4846,36 @@ windows-edit-payment-goal-gone	The goal it came from was deleted	L’obiettivo d
 windows-edit-payment-goal-gone	€30.00 goes back to Savings instead.	€30,00 tornano invece nei Risparmi.
 windows-edit-payment-goal-gone	Save payment, €42.00	Salva pagamento, €42,00
 windows-edit-payment-goal-gone	Change the payment	Modifica il pagamento
+windows-edit-payment-split	T	T
+windows-edit-payment-split	This month	Questo mese
+windows-edit-payment-split	Ledger	Registro
+windows-edit-payment-split	Plan	Piano
+windows-edit-payment-split	Reports	Resoconti
+windows-edit-payment-split	Settings	Impostazioni
+windows-edit-payment-split	Edit the payment	Modifica il pagamento
+windows-edit-payment-split	Trattoria Da Gino · 10 December	Trattoria Da Gino · 10 dicembre
+windows-edit-payment-split	Close	Chiudi
+windows-edit-payment-split	Save payment, €42.00	Salva pagamento, €42,00
+windows-edit-payment-split	Amount	Importo
+windows-edit-payment-split	€42.00	€42,00
+windows-edit-payment-split	Payee	Beneficiario
+windows-edit-payment-split	Trattoria Da Gino	Trattoria Da Gino
+windows-edit-payment-split	▾	▾
+windows-edit-payment-split	Date	Data
+windows-edit-payment-split	Thursday 10 December	giovedì 10 dicembre
+windows-edit-payment-split	▾	▾
+windows-edit-payment-split	Category	Categoria
+windows-edit-payment-split	Eating out and Gifts	Ristoranti e Regali
+windows-edit-payment-split	▾	▾
+windows-edit-payment-split	The split comes to €50.00, not €42.00. Change its parts to save.	Le parti fanno €50,00, non €42,00. Cambiale per salvare.
+windows-edit-payment-split	From	Da
+windows-edit-payment-split	Savings	Risparmi
+windows-edit-payment-split	▾	▾
+windows-edit-payment-split	Split across categories	Dividi tra più categorie
+windows-edit-payment-split	Eating out this month	Ristoranti questo mese
+windows-edit-payment-split	Spent, with this payment	Speso, con questo pagamento
+windows-edit-payment-split	€58.50	€58,50
+windows-edit-payment-split	of €50.00	di €50,00
 windows-edit-payment	T	T
 windows-edit-payment	This month	Questo mese
 windows-edit-payment	Ledger	Registro
@@ -11480,6 +11590,46 @@ windows-trash-category-many	€12.00 of €40.00 in December	€12,00 di €40,0
 windows-trash-category-many	Gifts	Regali
 windows-trash-category-many	€0.00 of €30.00 in December	€0,00 di €30,00 a dicembre
 windows-trash-category-many	Move Household to the Trash	Sposta Casa nel Cestino
+windows-trash-category-only	T	T
+windows-trash-category-only	This month	Questo mese
+windows-trash-category-only	Ledger	Registro
+windows-trash-category-only	Plan	Piano
+windows-trash-category-only	Reports	Resoconti
+windows-trash-category-only	Settings	Impostazioni
+windows-trash-category-only	Plan	Piano
+windows-trash-category-only	December 2026	dicembre 2026
+windows-trash-category-only	Categories	Categorie
+windows-trash-category-only	Add	Aggiungi
+windows-trash-category-only	Household	Casa
+windows-trash-category-only	€80.00	€80,00
+windows-trash-category-only	/month	/mese
+windows-trash-category-only	›	›
+windows-trash-category-only	Goals	Obiettivi
+windows-trash-category-only	Add	Aggiungi
+windows-trash-category-only	Holiday	Vacanze
+windows-trash-category-only	€400.00	€400,00
+windows-trash-category-only	of €1,200.00	di €1.200,00
+windows-trash-category-only	€100.00 a month, until August	€100,00 al mese, fino ad agosto
+windows-trash-category-only	New laptop	Portatile nuovo
+windows-trash-category-only	€210.00	€210,00
+windows-trash-category-only	of €900.00	di €900,00
+windows-trash-category-only	€60.00 a month, until December 2027	€60,00 al mese, fino a dicembre 2027
+windows-trash-category-only	Recurring expenses	Spese ricorrenti
+windows-trash-category-only	Add	Aggiungi
+windows-trash-category-only	Rent	Affitto
+windows-trash-category-only	due 1 January · monthly	scade il 1° gennaio · mensile
+windows-trash-category-only	€650.00	€650,00
+windows-trash-category-only	Phone	Telefono
+windows-trash-category-only	due 18 December · monthly	scade il 18 dicembre · mensile
+windows-trash-category-only	€12.00	€12,00
+windows-trash-category-only	Car insurance	Assicurazione auto
+windows-trash-category-only	due 3 March · yearly, €38.50 a month	scade il 3 marzo · annuale, €38,50 al mese
+windows-trash-category-only	€462.00	€462,00
+windows-trash-category-only	Another category	Un’altra categoria
+windows-trash-category-only	Before Household goes to the Trash	Prima di spostare Casa nel Cestino
+windows-trash-category-only	Close	Chiudi
+windows-trash-category-only	Household is in use and it is your only category. Add another one in Plan first, to take its place.	Casa è in uso ed è la tua unica categoria. Prima aggiungine un’altra in Piano, che ne prenda il posto.
+windows-trash-category-only	Move Household to the Trash	Sposta Casa nel Cestino
 windows-trash-category	T	T
 windows-trash-category	This month	Questo mese
 windows-trash-category	Ledger	Registro
