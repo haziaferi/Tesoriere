@@ -524,8 +524,8 @@ object It : Strings {
     override val notSavedYet = "Quello che hai modificato qui non è ancora salvato."
     override val keepEditing = "Continua a modificare"
     override fun changeMonthToo(month: String) = "Cambiare anche $month?"
-    override fun monthDifference(month: String, name: String, amount: String, more: Boolean, day: String) =
-        "${month.replaceFirstChar { it.uppercase() }} è già contato con i dati di prima. Con quelli nuovi, $name prende $amount in ${if (more) "più" else "meno"} dai Risparmi, ${il(day)}."
+    override fun monthDifference(month: String, name: String, amount: String, more: Boolean, days: List<String>) =
+        "${month.replaceFirstChar { it.uppercase() }} è già contato con i dati di prima. Con quelli nuovi, $name prende $amount in ${if (more) "più" else "meno"} dai Risparmi, ${joined(days.map(::il), "e")}."
     override fun returnToSavings(amount: String) = "Riporta $amount nei Risparmi"
     override fun leaveAsItIs(month: String) = "Lascia $month com’è"
 

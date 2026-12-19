@@ -200,15 +200,20 @@ data class RecurringForm(
     }
 
     /** [expense] with its schedule worked out as the engine will on Save, for the note under the form. */
-    fun preview(profileId: String, today: LocalDate): RecurringExpense {
-        val e = expense(profileId, today)
+    fun preview(d: ProfileData, today: LocalDate): RecurringExpense {
+        val e = expense(d.profileId, today)
         val planned = when {
             scheduleKept -> e
             stored != null -> Recurring.replanned(stored, e, today)
             else -> Recurring.derivePlan(e, today)
         }
-        val sameShare = scheduleKept && stored?.amount == e.amount
-        return planned.copy(apportionedShare = if (sameShare) stored.apportionedShare else Recurring.apportionedShareFor(planned, today))
+        return planned.copy(
+            apportionedShare = when {
+                stored == null -> Recurring.apportionedShareFor(planned, today)
+                scheduleKept && stored.amount == e.amount -> stored.apportionedShare
+                else -> Recurring.shareAfterEdit(d, stored, planned, today)
+            },
+        )
     }
 
     companion object {

@@ -201,6 +201,10 @@ object Recurring {
         return if (prev < e.firstDueDate) null else prev
     }
 
+    /** The last due date before [today], or null when none has passed. */
+    private fun lastPassed(e: RecurringExpense, today: LocalDate): LocalDate? =
+        dueDatesBetween(e, e.firstDueDate, today.minusDays(1)).lastOrNull()
+
     /** A due date entered in the past moves forward until it lands today or later (SPEC R61). */
     fun normalisedNextDue(e: RecurringExpense, today: LocalDate): LocalDate {
         var d = e.dueDate
@@ -307,7 +311,7 @@ object Recurring {
      * dates this month has passed still count.
      */
     fun replanned(before: RecurringExpense, edited: RecurringExpense, today: LocalDate): RecurringExpense {
-        if (!scheduleChanged(before, edited)) return edited
+        if (!scheduleChanged(before, edited)) return edited.copy(firstDueDate = before.firstDueDate, dueDateAnchorDay = before.dueDateAnchorDay, intervalDays = before.intervalDays)
         val was = semimonthlyDays(before)
         val days = semimonthlyDays(edited)
         if (was != null && days != null && before.firstDueDate <= today && (was intersect days).size == 1) {
@@ -323,96 +327,220 @@ object Recurring {
     private fun semimonthlyDays(e: RecurringExpense): Set<Int>? =
         e.dueDate2?.takeIf { e.cadence == Cadence.SEMIMONTHLY }?.let { setOf(e.firstDueDate.day, it.day) }?.takeIf { it.size == 2 }
 
-    /** What an edit may leave to settle: the difference this month's sweep would have under the new settings. */
-    data class Reconcile(val expenseId: String, val delta: Money, val occurrenceDate: LocalDate, val share: Boolean = false)
+    /** How a `rec:` row is filed: its category, and whether it is an Account payoff (SPEC R67). */
+    data class Filing(val categoryId: String?, val accountPayoff: Boolean)
 
     /**
-     * Edit-and-reconcile (SPEC R65): the new settings are stored; if this month has swept and its
-     * scheduled amount moved, the difference is offered (never applied here) with the date of the
-     * due date it adjusts. An edit that moves the due dates or the end date counts only what is due
-     * from [today] on: a date already paid is never offered back. The share is worked out again only
-     * when the plan changed (SPEC R62). A changed category applies to rows written from here on (SPEC R67). A draft [canSave] refuses,
-     * or an expense that does not exist, gives [d] back unchanged with nothing to settle.
+     * Part of a difference: [amount] taken for [date], or returned from it when below zero. Money
+     * already taken stays [filed] as it was; null is as the expense files a row now.
      */
-    fun edit(d: ProfileData, edited: RecurringExpense, today: LocalDate): Pair<ProfileData, Reconcile?> {
-        if (!canSave(d, edited)) return d to null
-        val before = d.recurringExpenses.firstOrNull { it.id == edited.id } ?: return d to null
-        // an edit never moves the creation day (SPEC R60), nor what the sweeps and the end of a term wrote since the form was opened
-        var e = replanned(before, edited.copy(profileId = d.profileId, createdOn = before.createdOn, lastSweptMonth = before.lastSweptMonth, finishedAt = before.finishedAt), today)
-        e = if (e.cadence.apportioned) {
-            if (planChanged(before, e)) e.copy(apportionedShare = apportionedShareFor(e, today)) else e.copy(apportionedShare = before.apportionedShare)
-        } else e.copy(apportionedShare = null)
-        val next = d.copy(recurringExpenses = d.recurringExpenses.map { if (it.id == e.id) e else it })
-        if (before.lastSweptMonth != today.ymKey()) return next to null
-        val datesMoved = scheduleChanged(before, e) || before.endDate != e.endDate
-        // nothing of this month was taken, so a new amount has nothing to correct
-        if (!datesMoved && monthRows(d, before, today).isEmpty()) return next to null
-        val held = if (datesMoved) aheadBefore(d, before, today) else 0
-        val delta = if (datesMoved) aheadAfter(before, e, held, today) - held
-            else sweepAmountForMonth(e, today.year, today.month.number) - sweepAmountForMonth(before, today.year, today.month.number)
-        if (delta == 0L) return next to null
-        // money given back for a date the edit took away is dated to that date, so a deletion does not offer it again (SPEC R66)
-        val date = if (datesMoved) datesAhead(e, today).firstOrNull() ?: datesAhead(before, today).firstOrNull() ?: today.firstOfMonth()
-            else reconcileOccurrenceDate(e, today)
-        // a return for a due date is no share, though the expense sets aside shares from now on
-        return next to Reconcile(e.id, delta, date, share = e.cadence.apportioned && (before.cadence.apportioned || delta > 0))
+    data class Part(val date: LocalDate, val amount: Money, val share: Boolean, val filed: Filing? = null)
+
+    /** What an edit may leave to settle: the difference between what this month took and what the new settings need, by date. */
+    data class Reconcile(val expenseId: String, val parts: List<Part>) {
+        val delta: Money get() = parts.sumOf { it.amount }
+        val occurrenceDate: LocalDate get() = parts.first().date
+
+        /** The dates it adjusts, in calendar order. */
+        val dates: List<LocalDate> get() = parts.map { it.date }.distinct().sorted()
     }
 
-    /** Whether ledger row [t] of [e] is a share. A Sci-Fin backup's rows carry no mark and its expenses no creation day: there, a row dated the 1st. */
-    private fun isShare(e: RecurringExpense, t: Transaction): Boolean = t.share || (e.createdOn == null && t.date.day == 1)
+    /**
+     * Edit-and-reconcile (SPEC R65): the new settings are stored; if this month has swept and they
+     * need more or less than the ledger holds, the difference is offered, never applied here. An
+     * edit that moves the due dates or the end date counts only what is due from today on: a date
+     * already paid is never offered back. What the month took for a date the edit moved goes with
+     * it at once, in rows that leave Savings as it was. The share is worked out again only when the
+     * plan changed (SPEC R62). A changed category applies to rows written from here on (SPEC R67).
+     * A draft [canSave] refuses, or an expense that does not exist, gives [d] back unchanged with
+     * nothing to settle.
+     */
+    fun edit(d: ProfileData, edited: RecurringExpense, clock: Clock, ids: () -> String): Pair<ProfileData, Reconcile?> {
+        if (!canSave(d, edited)) return d to null
+        val before = d.recurringExpenses.firstOrNull { it.id == edited.id } ?: return d to null
+        val today = clock.today()
+        // an edit never moves the creation day (SPEC R60), nor what the sweeps and the end of a term wrote since the form was opened
+        var e = replanned(before, edited.copy(profileId = d.profileId, createdOn = before.createdOn, lastSweptMonth = before.lastSweptMonth, finishedAt = before.finishedAt), today)
+        // one of two days a month may move while the other is the next due date: only the first due date tells
+        val restarted = scheduleChanged(before, e) || before.firstDueDate != e.firstDueDate
+        // the day one from a Sci-Fin backup reads as created on, kept now that its first due date moves
+        if (restarted) e = e.copy(createdOn = createdOn(before))
+        e = e.copy(apportionedShare = if (planChanged(before, e)) shareAfterEdit(d, before, e, today) else before.apportionedShare.takeIf { e.cadence.apportioned })
+        val stored = d.copy(recurringExpenses = d.recurringExpenses.map { if (it.id == e.id) e else it })
+        val next = if (restarted) closeShares(stored, before, e, clock, ids) else stored
+        if (before.lastSweptMonth != today.ymKey() || e.finishedAt != null) return next to null
+        val datesMoved = restarted || before.endDate != e.endDate
+        if (!datesMoved && !e.cadence.apportioned) return next to amountDifference(d, before, e, today)
+        if (!datesMoved && !planChanged(before, e)) return next to null
+        val (moves, offer) = settle(d, before, e, today, datesMoved)
+        val carried = moves.fold(next) { n, part -> write(n, e, part, clock, ids) }
+        return carried to offer.takeIf { it.isNotEmpty() }?.let { Reconcile(e.id, it) }
+    }
 
-    /** What [e] took this month that its plan reads: its shares, and what is dated [today] or later, for a bimonthly or yearly expense; else every row. */
-    private fun monthRows(d: ProfileData, e: RecurringExpense, today: LocalDate): List<Transaction> =
-        d.transactions.filter {
-            it.key == TransactionKey.RecurringKey(e.id).stored && it.date.ymKey() == today.ymKey() &&
-                (!e.cadence.apportioned || isShare(e, it) || it.date >= today)
+    /**
+     * The difference of an edit of only the amount, over the whole month (SPEC R65), each due date
+     * on its own: never a return of money not taken for it, nor more of what it holds already.
+     * Those from [today] on come first, then those passed, the latest first.
+     */
+    private fun amountDifference(d: ProfileData, before: RecurringExpense, e: RecurringExpense, today: LocalDate): Reconcile? {
+        val step = e.amount - before.amount
+        val (ahead, passed) = occurrenceDatesInMonth(e, today.year, today.month.number).orEmpty().partition { it >= today }
+        val rows = dueDateRows(d, e)
+        val parts = (ahead + passed.reversed()).flatMap { day ->
+            val taken = rows.filter { it.date == day }
+            val held = taken.sumOf { it.amount }
+            val missing = e.amount - held
+            val amount = if (step > 0) minOf(step, missing.coerceAtLeast(0)) else maxOf(step, missing.coerceAtMost(0))
+            // nothing was taken for this date, so a new amount has nothing to correct
+            if (held <= 0 || amount == 0L) emptyList()
+            else if (amount > 0) listOf(Part(day, amount, share = false))
+            else split(byFiling(taken), -amount).first.map { (filed, of) -> Part(day, -of, share = false, filed) }
         }
+        return if (parts.isEmpty()) null else Reconcile(e.id, parts)
+    }
+
+    /**
+     * Whether ledger row [t] of [e] is a share. A Sci-Fin backup's rows carry no mark and its
+     * expenses no creation day: there, a row dated the 1st of one bimonthly or yearly.
+     */
+    private fun isShare(e: RecurringExpense, t: Transaction): Boolean =
+        t.share || (e.cadence.apportioned && e.createdOn == null && t.date.day == 1)
+
+    private val Transaction.filing: Filing get() = Filing(categoryId, accountPayoff)
+
+    /** What [rows] hold under each filing that holds anything, in the order they were logged. */
+    private fun byFiling(rows: List<Transaction>): List<Pair<Filing, Money>> =
+        rows.groupBy { it.filing }.map { (filed, of) -> filed to of.sumOf { it.amount } }.filter { it.second > 0 }
+
+    /**
+     * What is set aside toward the next bill of a bimonthly or yearly expense; for another cadence,
+     * the shares of an earlier one still held, their return declined.
+     */
+    private fun heldShares(d: ProfileData, e: RecurringExpense, today: LocalDate): Money =
+        (if (e.cadence.apportioned) reversalAmount(d, e, today) else sweepRows(d, e).filter { it.share }.sumOf { it.amount }).coerceAtLeast(0)
+
+    /**
+     * The shares of [before], bimonthly or yearly, as its chain starts again from another date and
+     * loses the dates of its past bills: those that paid a bill are written on its day as the bill
+     * they paid, so no later edit or delete takes them for money held (SPEC R65, R66). Those a
+     * Sci-Fin backup left unmarked and still held are marked. No row moves Savings on balance, nor
+     * what a category spent.
+     */
+    private fun closeShares(d: ProfileData, before: RecurringExpense, e: RecurringExpense, clock: Clock, ids: () -> String): ProfileData {
+        if (!before.cadence.apportioned) return d
+        val bills = dueDatesBetween(before, before.firstDueDate, clock.today().minusDays(1))
+        val parts = ArrayList<Part>()
+        val shares = sweepRows(d, before).filter { isShare(before, it) }.groupBy { row -> bills.firstOrNull { it >= row.date } }
+        for ((bill, rows) in shares) {
+            if (bill == null) {
+                for (t in rows) if (!t.share) { parts.add(Part(t.date, -t.amount, share = false, t.filing)); parts.add(Part(t.date, t.amount, share = true, t.filing)) }
+            } else for ((filed, paid) in rows.filter { it.share }.groupBy { it.filing }) {
+                val spent = paid.sumOf { it.amount }
+                if (spent != 0L) { parts.add(Part(bill, -spent, share = true, filed)); parts.add(Part(bill, spent, share = false, filed)) }
+            }
+        }
+        return parts.fold(d) { n, part -> write(n, e, part, clock, ids) }
+    }
+
+    /**
+     * The share of [e], an edit of [before] (SPEC R62): what is still missing for the next bill,
+     * once what is already set aside for it is counted. Null for a cadence of a month or less.
+     */
+    fun shareAfterEdit(d: ProfileData, before: RecurringExpense, e: RecurringExpense, today: LocalDate): Money? =
+        apportionedShareFor(e.copy(amount = (e.amount - heldShares(d, before, today)).coerceAtLeast(0)), today)
 
     /** This month's due dates from [today] on; none for a bimonthly or yearly expense, which sets aside shares. */
     private fun datesAhead(e: RecurringExpense, today: LocalDate): List<LocalDate> =
         occurrenceDatesInMonth(e, today.year, today.month.number).orEmpty().filter { it >= today }
 
     /**
-     * What the ledger holds this month for a date from [today] on, never more than it took: a plan
-     * that never swept holds nothing. A share whose bill fell due this month was for that bill.
+     * What the ledger holds for [before] from [today] on, set against what [e] needs, date by date;
+     * the money set aside in shares has no date of its own (null). Money held where it is no longer
+     * needed first covers the dates that lack it: the first list, which moves nothing in Savings.
+     * The second is the rest, to offer: taken for a date still short, or returned, but never money
+     * the plan before did not need either, whose return was declined when it was offered.
      */
-    private fun aheadBefore(d: ProfileData, before: RecurringExpense, today: LocalDate): Money {
-        if (before.finishedAt != null) return 0
-        val taken = monthRows(d, before, today).sumOf { it.amount }.coerceAtLeast(0)
-        if (!before.cadence.apportioned) return minOf(taken, before.amount * datesAhead(before, today).size)
-        val lastBill = if (before.dueDate < today) before.dueDate else previousOccurrence(before)
-        return if (lastBill != null && lastBill >= today.firstOfMonth()) 0 else taken
+    private fun settle(d: ProfileData, before: RecurringExpense, e: RecurringExpense, today: LocalDate, datesMoved: Boolean): Pair<List<Part>, List<Part>> {
+        val billThisMonth = e.cadence.apportioned && e.dueDate.ymKey() == today.ymKey()
+        val aheadRows = reversedRows(d, before, today)
+        // shares of an earlier cadence, their return declined, pay for what lacks money before any more is asked for
+        val kept = if (before.cadence.apportioned) 0 else heldShares(d, before, today)
+        val slotted = (aheadRows + if (kept > 0) sweepRows(d, before).filter { it.share } else emptyList()).groupBy { t ->
+            // money already taken for the very day of the bill is set aside for it as it is
+            t.date.takeIf { !isShare(before, t) && !(billThisMonth && it == e.dueDate) }
+        }
+        val held: Map<LocalDate?, Money> = slotted.mapValues { (_, rows) -> rows.sumOf { it.amount } }
+        val total = held.values.sum()
+        val needs: Map<LocalDate?, Money> = when {
+            !e.cadence.apportioned -> datesAhead(e, today).associateWith { e.amount }
+            // the coming 1sts cannot set it aside in time; one never set aside at all is left as it was by a new amount alone
+            billThisMonth -> mapOf(null to if (datesMoved || total > 0) e.amount else 0)
+            // what is set aside stays, and the coming 1sts add the rest (SPEC R62)
+            before.cadence.apportioned -> mapOf(null to minOf(e.amount, total.coerceAtLeast(0)))
+            else -> mapOf(null to minOf(e.amount, kept))
+        }
+        val neededBefore = if (before.cadence.apportioned) minOf(before.amount, aheadRows.filter { isShare(before, it) || it.date == before.dueDate }.sumOf { it.amount })
+            else before.amount * datesAhead(before, today).size + minOf(kept, needs[null] ?: 0)
+
+        val slots = (held.keys + needs.keys).sortedWith(nullsLast(naturalOrder()))
+        val spare = ArrayList<Pair<LocalDate?, Money>>(); val short = ArrayList<Pair<LocalDate?, Money>>()
+        for (slot in slots) {
+            val over = (held[slot] ?: 0) - (needs[slot] ?: 0)
+            if (over > 0) spare.add(slot to over) else if (over < 0) short.add(slot to -over)
+        }
+        val carry = minOf(spare.sumOf { it.second }, short.sumOf { it.second })
+        val (given, left) = split(spare, carry)
+        val (covered, missing) = split(short, carry)
+        val returnable = (minOf(total, neededBefore) - needs.values.sum()).coerceAtLeast(0)
+
+        // a share is dated the day it is set aside or given back, so no bill passing later parts the two
+        fun part(slot: LocalDate?, amount: Money, filed: Filing?) = Part(slot ?: today, amount, share = slot == null, filed)
+        // money taken leaves a date, and reaches another, under the category it was filed in
+        val filings = slotted.mapValuesTo(HashMap()) { (_, rows) -> byFiling(rows) }
+        fun leave(slots: List<Pair<LocalDate?, Money>>): List<Part> = slots.flatMap { (slot, amount) ->
+            val (taken, rest) = split(filings[slot].orEmpty(), amount)
+            filings[slot] = rest
+            taken.map { (filed, of) -> part(slot, -of, filed) }
+        }
+        val leaving = leave(given)
+        var moving = leaving.map { it.filed to -it.amount }
+        val reaching = covered.flatMap { (slot, amount) ->
+            val (taken, rest) = split(moving, amount)
+            moving = rest
+            taken.map { (filed, of) -> part(slot, of, filed) }
+        }
+        return (leaving + reaching) to (missing.map { (slot, amount) -> part(slot, amount, null) } + leave(split(left, returnable).first))
+    }
+
+    /** The first [amount] of [parts], in their order, and what is left of them. */
+    private fun <K> split(parts: List<Pair<K, Money>>, amount: Money): Pair<List<Pair<K, Money>>, List<Pair<K, Money>>> {
+        val first = ArrayList<Pair<K, Money>>(); val rest = ArrayList<Pair<K, Money>>()
+        var wanted = amount
+        for ((key, sum) in parts) {
+            val take = minOf(sum, wanted)
+            if (take > 0) first.add(key to take)
+            if (sum > take) rest.add(key to sum - take)
+            wanted -= take
+        }
+        return first to rest
+    }
+
+    private fun write(d: ProfileData, e: RecurringExpense, part: Part, clock: Clock, ids: () -> String): ProfileData {
+        val now = row(d, e, part.amount, StoredLabels.EDIT_RECONCILIATION, part.date).copy(share = part.share)
+        val m = part.filed?.let { now.copy(categoryId = it.categoryId, accountPayoff = it.accountPayoff) } ?: now
+        return Ledger.logAndMove(d, m, clock, ids()).first
     }
 
     /**
-     * What this month takes for the edited plan from [today] on. A share worked out today is set
-     * aside by the 1sts still to come (SPEC R62), so it counts here only when its bill falls due
-     * this month, or in place of a share this month already [held].
-     */
-    private fun aheadAfter(before: RecurringExpense, e: RecurringExpense, held: Money, today: LocalDate): Money {
-        if (e.finishedAt != null) return 0
-        if (!e.cadence.apportioned) return e.amount * datesAhead(e, today).size
-        val inPlaceOfAShare = before.cadence.apportioned && held > 0
-        return if (inPlaceOfAShare || e.dueDate.ymKey() == today.ymKey()) sweepAmountForMonth(e, today.year, today.month.number) else 0
-    }
-
-    /** The month's earliest due date not yet passed, else its last; bimonthly and yearly stay on the 1st (SPEC R65). */
-    fun reconcileOccurrenceDate(e: RecurringExpense, today: LocalDate): LocalDate {
-        val dates = occurrenceDatesInMonth(e, today.year, today.month.number)
-        if (dates.isNullOrEmpty()) return today.firstOfMonth()
-        return dates.firstOrNull { it >= today } ?: dates.last()
-    }
-
-    /**
-     * Applies an accepted difference: one `rec:` row for it, dated to the due date it adjusts and
-     * filed under the expense's category. On an expense linked to a Loan the tracked debt follows
+     * Applies an accepted difference: a `rec:` row for each date it adjusts, money taken filed
+     * under the expense's category, money returned as it was filed when taken. On an expense linked to a Loan the tracked debt follows
      * the Savings movement, with its own `acct:` row on the same date: a further 200.00 taken
      * lowers the debt by 200.00 (SPEC R65). An expense deleted since the difference was offered
      * gives [d] back unchanged.
      */
     fun applyReconcile(d: ProfileData, r: Reconcile, clock: Clock, ids: () -> String): ProfileData {
         val e = d.recurringExpenses.firstOrNull { it.id == r.expenseId } ?: return d
-        var next = Ledger.logAndMove(d, row(d, e, r.delta, StoredLabels.EDIT_RECONCILIATION, r.occurrenceDate).copy(share = r.share), clock, ids()).first
+        var next = r.parts.fold(d) { n, part -> write(n, e, part, clock, ids) }
         next.accounts.firstOrNull { it.id == e.linkedAccountId && it.type == AccountType.LOAN }?.let { loan ->
             next = Accounts.balanceEdit(next, loan.id, loan.balance - r.delta, StoredLabels.EDIT_RECONCILIATION, clock, ids(), r.occurrenceDate)
         }
@@ -436,12 +564,12 @@ object Recurring {
         if (e.finishedAt != null) return emptyList()
         val rows = d.transactions.filter { it.key == TransactionKey.RecurringKey(e.id).stored }
         if (e.cadence.apportioned) {
-            val prev = previousOccurrence(e)
-            // the bills it paid before it set aside shares are not shares to give back
+            // the shares up to the last bill paid it, and the bills it paid before it set aside shares are not shares to give back
+            val prev = lastPassed(e, today)
             return rows.filter { (prev == null || it.date > prev) && (isShare(e, it) || it.date >= today) }
         }
         // A due date has passed from the start of the next day: due today is still ahead (SPEC R61).
-        return rows.filter { it.date >= today }
+        return rows.filter { it.date >= today && !it.share }
     }
 
     /**

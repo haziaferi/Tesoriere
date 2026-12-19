@@ -522,7 +522,7 @@ interface Strings {
     val notSavedYet: String
     val keepEditing: String
     fun changeMonthToo(month: String): String
-    fun monthDifference(month: String, name: String, amount: String, more: Boolean, day: String): String
+    fun monthDifference(month: String, name: String, amount: String, more: Boolean, days: List<String>): String
     fun returnToSavings(amount: String): String
     fun leaveAsItIs(month: String): String
 
