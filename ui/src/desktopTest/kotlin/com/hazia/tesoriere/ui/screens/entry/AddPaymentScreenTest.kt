@@ -357,7 +357,7 @@ class AddPaymentScreenTest {
         assertEquals(null, why(e, Lang.EN), "the category's empty field says it")
         assertEquals(null, why(e.copy(categoryId = "gifts"), Lang.EN))
         assertEquals("The split comes to €50.00, not €42.00. Change its parts to save.", why(split, Lang.EN))
-        assertEquals("Le parti fanno €50,00, non €42,00. Cambiale per salvare.", why(split, Lang.IT))
+        assertEquals("La somma fa €50,00, non €42,00. Correggi le sue parti per salvare.", why(split, Lang.IT))
         assertEquals("Pick a category to save.", why(e.copy(categoryId = "gone"), Lang.EN))
         assertEquals(null, why(split.copy(amountText = "50", parts = listOf(Part("gifts", cents("50.00")), Part("gone", 0))), Lang.EN), "a part of nothing is not saved")
         assertEquals("Pick a category to save.", why(split.copy(amountText = "50", parts = listOf(Part("gifts", cents("30.00")), Part(null, cents("20.00")))), Lang.EN))

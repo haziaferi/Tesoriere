@@ -227,7 +227,7 @@ phone-edit-payment-split	▾	▾
 phone-edit-payment-split	Category	Categoria
 phone-edit-payment-split	Eating out and Gifts	Ristoranti e Regali
 phone-edit-payment-split	▾	▾
-phone-edit-payment-split	The split comes to €50.00, not €42.00. Change its parts to save.	Le parti fanno €50,00, non €42,00. Cambiale per salvare.
+phone-edit-payment-split	The split comes to €50.00, not €42.00. Change its parts to save.	La somma fa €50,00, non €42,00. Correggi le sue parti per salvare.
 phone-edit-payment-split	From	Da
 phone-edit-payment-split	Savings	Risparmi
 phone-edit-payment-split	▾	▾
@@ -3969,7 +3969,7 @@ phone-trash-category-only	12:30	12:30
 phone-trash-category-only	Close	Chiudi
 phone-trash-category-only	Another category	Un’altra categoria
 phone-trash-category-only	Before Household goes to the Trash	Prima di spostare Casa nel Cestino
-phone-trash-category-only	Household is in use and it is your only category. Add another one in Plan first, to take its place.	Casa è in uso ed è la tua unica categoria. Prima aggiungine un’altra in Piano, che ne prenda il posto.
+phone-trash-category-only	Household is in use and it is your only category. Add another one in Plan first, to take its place.	Casa è l’unica categoria presente ed è in uso. Prima di poterla eliminare devi almeno aggiungerne un’altra, da Piano.
 phone-trash-category-only	Move Household to the Trash	Sposta Casa nel Cestino
 phone-trash-category	12:30	12:30
 phone-trash-category	Close	Chiudi
@@ -4867,7 +4867,7 @@ windows-edit-payment-split	▾	▾
 windows-edit-payment-split	Category	Categoria
 windows-edit-payment-split	Eating out and Gifts	Ristoranti e Regali
 windows-edit-payment-split	▾	▾
-windows-edit-payment-split	The split comes to €50.00, not €42.00. Change its parts to save.	Le parti fanno €50,00, non €42,00. Cambiale per salvare.
+windows-edit-payment-split	The split comes to €50.00, not €42.00. Change its parts to save.	La somma fa €50,00, non €42,00. Correggi le sue parti per salvare.
 windows-edit-payment-split	From	Da
 windows-edit-payment-split	Savings	Risparmi
 windows-edit-payment-split	▾	▾
@@ -11628,7 +11628,7 @@ windows-trash-category-only	€462.00	€462,00
 windows-trash-category-only	Another category	Un’altra categoria
 windows-trash-category-only	Before Household goes to the Trash	Prima di spostare Casa nel Cestino
 windows-trash-category-only	Close	Chiudi
-windows-trash-category-only	Household is in use and it is your only category. Add another one in Plan first, to take its place.	Casa è in uso ed è la tua unica categoria. Prima aggiungine un’altra in Piano, che ne prenda il posto.
+windows-trash-category-only	Household is in use and it is your only category. Add another one in Plan first, to take its place.	Casa è l’unica categoria presente ed è in uso. Prima di poterla eliminare devi almeno aggiungerne un’altra, da Piano.
 windows-trash-category-only	Move Household to the Trash	Sposta Casa nel Cestino
 windows-trash-category	T	T
 windows-trash-category	This month	Questo mese
