@@ -506,8 +506,8 @@ object It : Strings {
     override val anotherCategory = "Un’altra categoria"
     override fun beforeTrash(category: String, item: String?) =
         if (item == null) "Prima di spostare $category nel Cestino" else "Per $item, prima di spostare $category nel Cestino"
-    override fun onlyCategory(category: String) = "$category è in uso ed è la tua unica categoria. Prima aggiungine un’altra in Piano, che ne prenda il posto."
-    override fun partsNotTheAmount(parts: String, amount: String) = "Le parti fanno $parts, non $amount. Cambiale per salvare."
+    override fun onlyCategory(category: String) = "$category è l’unica categoria presente ed è in uso. Prima di poterla eliminare devi almeno aggiungerne un’altra, da Piano."
+    override fun partsNotTheAmount(parts: String, amount: String) = "La somma fa $parts, non $amount. Correggi le sue parti per salvare."
     override val pickACategoryToSave = "Scegli una categoria per salvare."
     override fun categoryTrashNote(category: String, item: String?, monthly: String?) =
         (if (item != null && monthly != null) "$item, $monthly al mese, va da ora in poi nella categoria che scegli."

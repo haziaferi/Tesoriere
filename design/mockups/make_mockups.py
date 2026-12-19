@@ -2345,7 +2345,7 @@ def edit_payment(category=None, why=None):
 def edit_payment_split():
     """The amount changed under a split: its parts no longer come to it, and Save waits for them."""
     return edit_payment(t("Eating out and Gifts", "Ristoranti e Regali"),
-                        t("The split comes to €50.00, not €42.00. Change its parts to save.", "Le parti fanno €50,00, non €42,00. Cambiale per salvare."))
+                        t("The split comes to €50.00, not €42.00. Change its parts to save.", "La somma fa €50,00, non €42,00. Correggi le sue parti per salvare."))
 
 
 def edit_payment_category_gone():
@@ -2355,7 +2355,7 @@ def edit_payment_category_gone():
 
 def trash_category_only():
     """The only category there is, in use: nothing can take its place until another is added."""
-    note = (f'<div class="row rule-b small">{t("Household is in use and it is your only category. Add another one in Plan first, to take its place.", "Casa è in uso ed è la tua unica categoria. Prima aggiungine un’altra in Piano, che ne prenda il posto.")}</div>')
+    note = (f'<div class="row rule-b small">{t("Household is in use and it is your only category. Add another one in Plan first, to take its place.", "Casa è l’unica categoria presente ed è in uso. Prima di poterla eliminare devi almeno aggiungerne un’altra, da Piano.")}</div>')
     act = f'<button class="primary off" aria-disabled="true" data-purpose="trash/confirm">{t("Move Household to the Trash", "Sposta Casa nel Cestino")}</button>'
     return task(t("Another category", "Un’altra categoria"), t("Before Household goes to the Trash", "Prima di spostare Casa nel Cestino"), note, act, rail="plan")
 
