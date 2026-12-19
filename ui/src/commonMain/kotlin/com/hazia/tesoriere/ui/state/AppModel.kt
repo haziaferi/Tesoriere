@@ -2,16 +2,22 @@ package com.hazia.tesoriere.ui.state
 
 import com.hazia.tesoriere.data.ProfileRepository
 import com.hazia.tesoriere.data.Update
+import com.hazia.tesoriere.engine.CategoryEditing
 import com.hazia.tesoriere.engine.Clock
+import com.hazia.tesoriere.engine.GoalDraft
+import com.hazia.tesoriere.engine.GoalEditing
 import com.hazia.tesoriere.engine.LockState
 import com.hazia.tesoriere.engine.NewMonth
+import com.hazia.tesoriere.engine.Recurring
 import com.hazia.tesoriere.engine.SciFinRead
 import com.hazia.tesoriere.engine.Trash
+import com.hazia.tesoriere.engine.TrashPayload
 import com.hazia.tesoriere.model.Accent
 import com.hazia.tesoriere.model.AppState
 import com.hazia.tesoriere.model.CopySchedule
 import com.hazia.tesoriere.model.LanguageChoice
 import com.hazia.tesoriere.model.ProfileData
+import com.hazia.tesoriere.model.RecurringExpense
 import com.hazia.tesoriere.model.ThemeChoice
 import com.hazia.tesoriere.pairing.Pairing
 import com.hazia.tesoriere.payments.PaymentDraft
@@ -39,6 +45,12 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
 import kotlin.concurrent.Volatile
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.hazia.tesoriere.engine.Writes
+import com.hazia.tesoriere.model.Money
+import com.hazia.tesoriere.data.ProfileProblem
 
 /** The colours in force: dark or light, and the accent (SPEC R16 Themes, R149). */
 data class Look(val dark: Boolean, val accent: Accent)
@@ -48,7 +60,10 @@ data class LookChoices(
     val theme: ThemeChoice = ThemeChoice.DEVICE,
     val accent: Accent = Accent.STEEL,
     val language: LanguageChoice = LanguageChoice.DEVICE,
-)
+) {
+    /** [app] with these choices, made before any Profile existed. */
+    fun into(app: AppState): AppState = app.copy(lookTheme = theme, lookAccent = accent, lookLanguage = language)
+}
 
 /**
  * Everything the screens show, immutable: the open Profile (null on first run), the app's state,
@@ -75,9 +90,11 @@ data class AppUi(
     val deviceLang: Lang = Lang.EN,
     /**
      * The last read or write of the store failed (SPEC R141, R145): nothing was written, and the screens
-     * show what is stored. A code: how it reads waits for the second set of mockups (Task 5).
+     * show what is stored. The form, question or step that asked for the write says so itself.
      */
     val storeError: Boolean = false,
+    /** The store opened but has not been read: there may be a Profile in it, so first run is not shown (SPEC R144). */
+    val unread: Boolean = false,
 )
 
 /** The automatic copy's schedule (SPEC R18), whether the app lock is set, and the open Profile's items in the Trash. */
@@ -106,6 +123,9 @@ class AppModel(
      * Activity, so a rotation or a theme or language change keeps it.
      */
     val entry = EntryFlow()
+
+    /** The editors of Plan and Savings, held here for the same reason. */
+    val editors = Editors()
     private val _state = MutableStateFlow(compose(null, null, LookChoices(), notices, loading = true))
     val state: StateFlow<AppUi> = _state.asStateFlow()
 
@@ -139,11 +159,11 @@ class AppModel(
      * Here and in the writes below, [finished] runs inside the write's job as it ends, so the write is
      * over for its model before [awaitWrites] returns.
      */
-    internal fun confirmReceipt(r: ReceiptReview, finished: () -> Unit = {}): Job =
+    internal fun confirmReceipt(r: ReceiptReview, finished: (Boolean) -> Unit = {}): Job =
         writeThen({ repo, id -> repo.updateWithApp(id) { app, d -> app to Receipts.confirm(app, d, r, clock, ids()) } }, null, finished)
 
     /** Pairs [r] with bank payment [paymentId] (SPEC R38, R119) through the repository's updateWithApp with [Pairing.pairReceiptWithPayment]. */
-    internal fun pairReceipt(paymentId: String, r: ReceiptReview, differenceCategoryId: String?, finished: () -> Unit = {}): Job = writeThen({ repo, id ->
+    internal fun pairReceipt(paymentId: String, r: ReceiptReview, differenceCategoryId: String?, finished: (Boolean) -> Unit = {}): Job = writeThen({ repo, id ->
         repo.updateWithApp(id) { app, d -> app to Pairing.pairReceiptWithPayment(app, d, paymentId, r, differenceCategoryId, clock, ids()) }
     }, null, finished)
 
@@ -163,7 +183,7 @@ class AppModel(
      * Should either be refused, nothing is written. [paired] is told the review the engine gives back.
      */
     internal fun confirmReceiptAndPairBank(
-        r: ReceiptReview, row: ReviewRow, review: List<ReviewRow>, differenceCategoryId: String?, finished: () -> Unit = {},
+        r: ReceiptReview, row: ReviewRow, review: List<ReviewRow>, differenceCategoryId: String?, finished: (Boolean) -> Unit = {},
         paired: (List<ReviewRow>) -> Unit,
     ): Job {
         var named: List<ReviewRow>? = null
@@ -185,7 +205,7 @@ class AppModel(
      */
     internal fun pairBankRow(
         paymentId: String, row: ReviewRow, review: List<ReviewRow>, differenceCategoryId: String?, replacementCategoryId: String?,
-        finished: () -> Unit = {}, paired: (List<ReviewRow>) -> Unit,
+        finished: (Boolean) -> Unit = {}, paired: (List<ReviewRow>) -> Unit,
     ): Job {
         var named: List<ReviewRow>? = null
         return writeThen({ repo, id ->
@@ -199,7 +219,7 @@ class AppModel(
 
     /** Records the ticked [rows] of an import review (SPEC R107) through [StatementImport.confirm]; [recorded] runs once they are stored. */
     internal fun recordStatement(
-        rows: List<ReviewRow>, finished: () -> Unit = {},
+        rows: List<ReviewRow>, finished: (Boolean) -> Unit = {},
         breaks: List<com.hazia.tesoriere.statements.BalanceBreak> = emptyList(),
         statement: com.hazia.tesoriere.statements.Statement? = null, account: String? = null,
         recorded: () -> Unit,
@@ -252,6 +272,9 @@ class AppModel(
         }
     }
 
+    /** The user answered [n]: the next notice, or the app, shows. */
+    fun dismiss(n: StartNotice) = _state.update { it.copy(notices = it.notices - n) }
+
     /** The import let go: a write it started still lands, but nothing of it applies to an import. */
     fun endStatement() {
         statementGen++
@@ -262,7 +285,7 @@ class AppModel(
     init {
         // the open, with its month catch-up write, is counted among the writes the window's close waits for
         track { open() }
-        scope.launch { platform.deviceDark.collect { _ -> _state.update { compose(it.profile, it.app, it.choices, it.notices, it.loading, it.trashed, it.device, it.storeError) } } }
+        scope.launch { platform.deviceDark.collect { _ -> _state.update { compose(it.profile, it.app, it.choices, it.notices, it.loading, it.trashed, it.device, it.storeError, it.unread) } } }
     }
 
     private fun compose(
@@ -270,6 +293,7 @@ class AppModel(
         trashed: Map<String, String> = emptyMap(),
         device: DeviceState = DeviceState(),
         storeError: Boolean = false,
+        unread: Boolean = false,
     ): AppUi {
         val dark = when (choices.theme) {
             ThemeChoice.DEVICE -> platform.deviceDark.value
@@ -278,7 +302,7 @@ class AppModel(
         }
         val lang = resolve(choices.language, platform.deviceLanguage)
         return AppUi(profile, app, Look(dark, choices.accent), strings(lang), lang, notices, choices, repo != null, loading, clock.today(), trashed, device,
-            resolve(LanguageChoice.DEVICE, platform.deviceLanguage), storeError)
+            resolve(LanguageChoice.DEVICE, platform.deviceLanguage), storeError, unread)
     }
 
     private fun choicesOf(app: AppState?, fallback: LookChoices) =
@@ -321,7 +345,7 @@ class AppModel(
             try {
                 val ref = platform.pickFolder() ?: return@launch
                 val before = heldFolder()
-                write { r, id -> r.updateWithApp(id) { app, d -> Receipts.chooseFolder(app, d, ref) } }.join()
+                writeSetting { r, id -> r.updateWithApp(id) { app, d -> Receipts.chooseFolder(app, d, ref) } }.join()
                 val now = heldFolder()
                 when {
                     now == ref -> if (before != null && before != ref) platform.releaseFolder(before)
@@ -345,9 +369,8 @@ class AppModel(
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            val stored = runCatching { r.open() to r.appState() }.getOrNull()
-            if (stored != null) runCatching { show(stored.first, stored.second) }
-            _state.update { it.copy(loading = false, storeError = true) }
+            val read = runCatching { show(r.open(), r.appState()) }.isSuccess
+            _state.update { it.copy(loading = false, storeError = true, unread = !read && it.profile == null) }
         }
     }
 
@@ -365,6 +388,11 @@ class AppModel(
         // SPEC R70: each open processes the months since the last one processed
         val d = opened?.let { o -> (r.update(o.profileId) { NewMonth.runCatchUp(it, clock, ids).first } as? Update.Saved)?.data ?: o }
         show(d, r.appState(), full = true)
+    }
+
+    /** Opens the Profile again after a store that could not be read; [tried] runs once it was, or was not. */
+    fun openAgain(tried: () -> Unit) {
+        track { open() }.invokeOnCompletion { tried() }
     }
 
     /** Reads the store again, and the day: after a write made elsewhere, or when the app comes back to the front. */
@@ -397,6 +425,54 @@ class AppModel(
     /** Replaces payment [id] with [draft] (SPEC R24, R54), as [recordPayment] records one. */
     fun editPayment(id: String, draft: PaymentDraft, saved: () -> Unit = {}): Job = update({ Payments.edit(it, id, draft, clock, ids()) }, saved)
 
+    /** Savings set to [amount] (SPEC R49, R52); [saved] runs once it is stored. */
+    fun setSavings(amount: Money, saved: () -> Unit): Job = update({ Writes.savingsDirectEdit(it, amount, null, clock, ids()) }, saved)
+
+    /** Payment [id] moved to the Trash (SPEC R41, R121, R125); [saved] runs once it is stored. */
+    fun trashPayment(id: String, saved: () -> Unit): Job =
+        toTrash("payment", { d -> d.payments.firstOrNull { it.id == id }?.let { it.payee ?: "" } }, saved) { Trash.deletePayment(it, id, clock, ids) }
+
+    /** Goal [id] moved to the Trash (SPEC R58), its money returned to Savings when [returnSaved], else gone with it. */
+    fun trashGoal(id: String, returnSaved: Boolean, saved: () -> Unit): Job =
+        toTrash("goal", { d -> d.goals.firstOrNull { it.id == id }?.name }, saved) { Trash.deleteGoal(it, id, returnSaved, clock, ids) }
+
+    /** Recurring expense [id] moved to the Trash (SPEC R66), what it set aside for a date not passed returned to Savings when [reverse]. */
+    fun trashRecurring(id: String, reverse: Boolean, saved: () -> Unit): Job =
+        toTrash("recurring", { d -> d.recurringExpenses.firstOrNull { it.id == id }?.name }, saved) { Trash.deleteExpense(it, id, reverse, clock, ids) }
+
+    /** Category [id] moved to the Trash (SPEC R123), [replacement] taking its place where something files under it. */
+    fun trashCategory(id: String, replacement: String?, saved: () -> Unit): Job =
+        toTrash("category", { d -> d.categories.firstOrNull { it.id == id }?.name }, saved) { Trash.deleteCategory(it, id, replacement) }
+
+    /** A delete and its Trash item of [kind] in one write (SPEC R121, R141); [saved] only when something was deleted. */
+    private fun toTrash(kind: String, name: (ProfileData) -> String?, saved: () -> Unit, step: (ProfileData) -> Pair<ProfileData, TrashPayload>?): Job = writeThen({ r, profile ->
+        var after: ProfileData? = null
+        val item = r.deleteToTrash(profile, kind, _state.value.profile?.let(name) ?: "") { d -> step(d)?.also { after = it.first } }
+        val left = after
+        // the delete has landed: what it left is shown without reading the store again, which could fail
+        if (item == null || left == null) Update.Refused(ProfileProblem.NO_SUCH_PROFILE) else Update.Saved(left)
+    }, saved)
+
+    /** Category [draft] stored, new or changed (SPEC R59); [saved] is told its id. */
+    fun saveCategory(draft: CategoryEditing.Draft, saved: (String) -> Unit): Job {
+        val id = draft.id ?: ids()
+        return update({ CategoryEditing.save(it, draft, clock) { id } }) { saved(id) }
+    }
+
+    /** Goal [draft] stored, new or changed (SPEC R52, R55), a change of its saved money moving Savings. */
+    fun saveGoal(draft: GoalDraft, saved: () -> Unit): Job = update({ GoalEditing.save(it, draft, clock, ids) }, saved)
+
+    /** Recurring expense [e] stored, made when [new] (SPEC R64) or changed (R65); [saved] is told the difference left to settle for the month, if any. */
+    fun saveRecurring(e: RecurringExpense, new: Boolean, saved: (Recurring.Reconcile?) -> Unit): Job {
+        var left: Recurring.Reconcile? = null
+        return update({ d ->
+            if (new) Recurring.create(d, e, clock, ids) else Recurring.edit(d, e, clock.today()).also { left = it.second }.first
+        }) { saved(left) }
+    }
+
+    /** The month's difference an edit left, accepted (SPEC R65). */
+    fun applyDifference(change: Recurring.Reconcile, saved: () -> Unit): Job = update({ Recurring.applyReconcile(it, change, clock, ids) }, saved)
+
     /** Returns once every write started so far is stored or refused: the window's close waits for it. */
     suspend fun awaitWrites() {
         pending.first { jobs -> jobs.none { it.isActive } }
@@ -412,38 +488,73 @@ class AppModel(
 
     private fun write(op: suspend (ProfileRepository, String) -> Update): Job = writeThen(op, null)
 
+    /** A change made in Settings, or the receipt folder picked from This month, was not stored: said there until the next one, or until the screen is left. */
+    var settingFailed: Boolean by mutableStateOf(false)
+
+    /** [write] for a change made in Settings, kept as it is picked. */
+    private fun writeSetting(saved: (() -> Unit)? = null, op: suspend (ProfileRepository, String) -> Update): Job {
+        settingFailed = false
+        return writeThen(op, saved) { stored -> settingFailed = !stored }
+    }
+
+    /** Chatelaine category [chatelaineId] linked to category [categoryId] from Settings (SPEC R34). */
+    fun changeLink(chatelaineId: String, categoryId: String): Job =
+        writeSetting { r, id -> r.update(id) { Receipts.changeLink(it, chatelaineId, categoryId) } }
+
     /**
      * [op] written alone, as [write]; [saved], when given, runs once a Saved write is shown, and
-     * [finished] last, inside the job, however the write ended.
+     * [finished] last, inside the job, however the write ended, told whether it was stored.
      */
-    private fun writeThen(op: suspend (ProfileRepository, String) -> Update, saved: (() -> Unit)?, finished: () -> Unit = {}): Job = track {
+    private fun writeThen(op: suspend (ProfileRepository, String) -> Update, saved: (() -> Unit)?, finished: (Boolean) -> Unit = {}): Job = track {
+        var stored = false
         try {
             guarded { r ->
                 val id = _state.value.profile?.profileId ?: return@guarded
                 when (val u = op(r, id)) {
-                    is Update.Saved -> { show(u.data, r.appState(), written = true); saved?.invoke() }
+                    is Update.Saved -> { stored = true; landed(r, u.data); saved?.invoke() }
                     is Update.Refused -> show(r.open(), r.appState())
                 }
             }
         } finally {
-            finished()
+            finished(stored)
+        }
+    }
+
+    /**
+     * Shows [data], just stored. Should the store fail to be read again the write has landed all the
+     * same: what was written is shown, and the form is not told it failed, which would record it twice.
+     */
+    private suspend fun landed(r: ProfileRepository, data: ProfileData) {
+        try {
+            show(data, r.appState(), written = true)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            _state.update { it.copy(profile = data, loading = false, storeError = false) }
         }
     }
 
     /** The new month started by hand while the app stayed open across the 1st (SPEC R70). */
-    fun startMonth() = update { NewMonth.runCatchUp(it, clock, ids).first }
+    fun startMonth(saved: () -> Unit = {}): Job = update({ NewMonth.runCatchUp(it, clock, ids).first }, saved)
+
+    /** Start empty was not stored: first run says so until the next try. */
+    var startFailed: Boolean by mutableStateOf(false)
+        private set
 
     /**
      * Start empty on first run (SPEC R16 First run, R49): the first Profile, named in the language in
      * use at that moment, with Savings unset; the look and language picked before it are kept.
      */
-    fun startEmpty() = if (_reading.value) Unit else addProfiles({}) { r ->
-        // on first run only: a second tap, or one after an import, finds a Profile and does nothing
-        if (r.profiles().isNotEmpty()) return@addProfiles false
-        val held = _state.value.choices
-        val d = r.createProfile(_state.value.strings.firstProfileName, ids())
-        keep(r, d.profileId, held)
-        true
+    fun startEmpty() {
+        if (_reading.value) return
+        startFailed = false
+        addProfiles({ added -> startFailed = !added && _state.value.profile == null }) { r ->
+            // on first run only: a second tap, or one after an import, finds a Profile and does nothing
+            if (r.profiles().isNotEmpty()) return@addProfiles false
+            val held = _state.value.choices
+            r.createProfile(_state.value.strings.firstProfileName, ids(), look = held::into)
+            true
+        }
     }
 
     /**
@@ -457,7 +568,7 @@ class AppModel(
         addProfiles(done) { r ->
             val held = _state.value.choices
             // the Profiles and, on first run, the look picked before them are one write
-            val added = r.addSciFin(read, firstRun = first) { app -> app.copy(lookTheme = held.theme, lookAccent = held.accent, lookLanguage = held.language) }
+            val added = r.addSciFin(read, firstRun = first, look = held::into)
             added.isNotEmpty()
         }
     }
@@ -503,11 +614,6 @@ class AppModel(
     /** A new id from the app's source, for a record made before it is written. */
     fun newId(): String = ids()
 
-    /** [held], the choices made before any Profile existed, written into the app state. */
-    private suspend fun keep(r: ProfileRepository, profileId: String, held: LookChoices) {
-        r.updateWithApp(profileId) { app, d -> app.copy(lookTheme = held.theme, lookAccent = held.accent, lookLanguage = held.language) to d }
-    }
-
     /**
      * A write that adds Profiles, one at a time: while one is under way another is ignored. Then the
      * store is shown as it is, and [done] told whether [block] added them; a store that fails adds
@@ -537,12 +643,16 @@ class AppModel(
     private fun choose(change: (LookChoices) -> LookChoices) {
         val now = _state.value
         if (now.profile == null) {
-            _state.update { compose(it.profile, it.app, change(it.choices), it.notices, it.loading, it.trashed, it.device, it.storeError) }
+            _state.update { compose(it.profile, it.app, change(it.choices), it.notices, it.loading, it.trashed, it.device, it.storeError, it.unread) }
             return
         }
-        updateWithApp { app, d ->
-            val c = change(choicesOf(app, now.choices))
-            app.copy(lookTheme = c.theme, lookAccent = c.accent, lookLanguage = c.language) to d
+        var stored: LookChoices? = null
+        // the look stored is shown though the store could not be read after it
+        writeSetting({ stored?.let { look -> _state.update { if (it.choices == look) it else compose(it.profile, it.app, look, it.notices, it.loading, it.trashed, it.device, it.storeError, it.unread) } } }) { r, id ->
+            r.updateWithApp(id) { app, d ->
+                val c = change(choicesOf(app, now.choices)).also { stored = it }
+                app.copy(lookTheme = c.theme, lookAccent = c.accent, lookLanguage = c.language) to d
+            }
         }
     }
 }

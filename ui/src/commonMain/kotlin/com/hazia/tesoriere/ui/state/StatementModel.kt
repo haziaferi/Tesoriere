@@ -128,6 +128,8 @@ data class StatementView(
     /** Of the money out, what moves into Goals (SPEC R107), and the Goals' names by id. */
     val movedIntoGoals: Money = 0,
     val goals: Map<String, String> = emptyMap(),
+    /** The last Record or Pair was not stored (SPEC R141). */
+    val failed: Boolean = false,
 )
 
 /**
@@ -236,6 +238,10 @@ class StatementModel(
 
     /** A write of Pair or Record runs: every action is off, and Close is BUSY. */
     var writing by mutableStateOf(false)
+        private set
+
+    /** The last Record or Pair was not stored: the review says so until the next. */
+    var failed by mutableStateOf(false)
         private set
 
     /** Closed or recorded: the screens leave the import. */
@@ -557,6 +563,9 @@ class StatementModel(
     /** Whether the review holds typed work that Close would lose (SPEC R16). */
     private val typedWork: Boolean get() = addedByHand > 0 || notesTyped > 0 || accountTyped != null || incompleteTyped != 0L
 
+    /** Whether the import is open with typed work in it (SPEC R16). */
+    val hasChanges: Boolean get() = !done && typedWork
+
     /** Close and lose the changes (SPEC R16, R33). */
     fun discardAndClose() {
         if (writing) return
@@ -577,6 +586,7 @@ class StatementModel(
         if (Pairing.bankPairProblem(d, pid, r, diff, rows, repl) != null) return
         val mine = ++generation
         writing = true
+        failed = false
         val job = model.pairBankRow(pid, r, rows, diff, repl, finished(mine)) { named ->
             if (mine == generation) {
                 rows = named
@@ -589,10 +599,10 @@ class StatementModel(
     }
 
     /** The step that ends write [mine] for the import: run inside its job, so it is over before [AppModel.awaitWrites] returns. */
-    private fun finished(mine: Int): () -> Unit = { if (mine == generation) writing = false }
+    private fun finished(mine: Int): (Boolean) -> Unit = { stored -> if (mine == generation) { writing = false; failed = !stored } }
 
     private fun settle(job: Job, mine: Int) {
-        job.invokeOnCompletion { finished(mine)() }
+        job.invokeOnCompletion { if (mine == generation) writing = false }
     }
 
     // --- Pair by hand (SPEC R40) ---
@@ -703,6 +713,7 @@ class StatementModel(
         val eff = effective(v.rows) + addedRows
         val mine = ++generation
         writing = true
+        failed = false
         settle(model.recordStatement(eff, finished(mine), breaks, statement, accountOf(d)) { if (mine == generation) end() }, mine)
     }
 
@@ -753,7 +764,7 @@ class StatementModel(
         val rs = rebuilt(d)
         val h = held
         val w = writing
-        val c = listOf(added, namedAccount, noteDismissed, changing)
+        val c = listOf(added, namedAccount, noteDismissed, changing, failed)
         memo?.let { m -> if (m.d === d && m.rows === rs && m.held === h && m.writing == w && m.checks == c) return m.view }
         return work(d, rs).also { memo = Memo(d, rs, h, w, c, it) }
     }
@@ -784,6 +795,7 @@ class StatementModel(
             checks = checks,
             movedIntoGoals = sum.movedIntoGoals,
             goals = d.goals.associate { it.id to it.name },
+            failed = failed,
         )
     }
 

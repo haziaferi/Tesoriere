@@ -50,6 +50,7 @@ import com.hazia.tesoriere.ui.components.MoneyPanel
 import com.hazia.tesoriere.ui.components.PickerFrame
 import com.hazia.tesoriere.ui.components.PrimaryAction
 import com.hazia.tesoriere.ui.components.QuietButton
+import com.hazia.tesoriere.ui.components.SaveFailedLine
 import com.hazia.tesoriere.ui.components.SecondaryButton
 import com.hazia.tesoriere.ui.components.SectionHead
 import com.hazia.tesoriere.ui.components.SourcePicker
@@ -202,7 +203,7 @@ fun ReceiptReviewScreen(
             { Box(Modifier.weight(1f)) { source() } },
             {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (note != null) Txt(note, TesoriereType.small, modifier = Modifier.testTag("record-note"))
+                    if (v.failed) SaveFailedLine() else if (note != null) Txt(note, TesoriereType.small, modifier = Modifier.testTag("record-note"))
                     record()
                 }
             },
@@ -234,7 +235,7 @@ fun ReceiptReviewScreen(
                     source()
                     Records(v, lang)
                 }
-                if (note != null) Txt(note, TesoriereType.small, modifier = Modifier.padding(bottom = 8.dp).testTag("record-note"))
+                if (v.failed) SaveFailedLine(Modifier.padding(bottom = 8.dp)) else if (note != null) Txt(note, TesoriereType.small, modifier = Modifier.padding(bottom = 8.dp).testTag("record-note"))
             }
         }
     }

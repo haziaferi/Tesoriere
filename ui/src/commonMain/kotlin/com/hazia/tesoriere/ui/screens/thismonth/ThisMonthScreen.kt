@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -16,13 +17,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.engine.monthStart
+import com.hazia.tesoriere.ui.components.SaveFailedRow
 import com.hazia.tesoriere.ui.components.EntryRow
 import com.hazia.tesoriere.receipts.Refusal
 import com.hazia.tesoriere.ui.components.MoneyPanel
 import com.hazia.tesoriere.ui.components.PickerFrame
 import com.hazia.tesoriere.ui.components.PrimaryAction
+import com.hazia.tesoriere.ui.components.QuietButton
 import com.hazia.tesoriere.ui.components.SecondaryButton
 import com.hazia.tesoriere.ui.components.SectionHead
 import com.hazia.tesoriere.ui.components.SpentRow
@@ -42,6 +46,9 @@ import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.text.MoneyText
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereType
+import androidx.compose.ui.draw.clip
+import com.hazia.tesoriere.ui.screens.ledger.entryDay
+import com.hazia.tesoriere.ui.theme.TesoriereShapes
 
 /**
  * What This month's buttons do: review the receipts, import a statement, add a payment, open
@@ -57,6 +64,10 @@ data class ThisMonthActions(
     val nav: PlaceNav,
     val choose: () -> Unit = {},
     val refused: () -> Unit = {},
+    /** Savings given its first figure, or changed (SPEC R49, R52). */
+    val setSavings: () -> Unit = {},
+    /** One of the latest entries, a payment, opened in the Ledger (the PC's column). */
+    val entry: (String) -> Unit = {},
     /** A statement is being read: Review and Import are off meanwhile, so no receipt is recorded under its review. */
     val busy: Boolean = false,
 )
@@ -65,32 +76,35 @@ data class ThisMonthActions(
  * This month (SPEC R16, mockup `this-month`). On the phone, one column: Savings, the receipts and
  * the statement, then spent against plan; Settings in the header. On the PC, Savings, the inbox
  * and the latest entries on the left, spent against plan on the right; a [panel], the files not
- * taken, stands beside them (mockup `receipts-refused`).
+ * taken or Savings' first figure, stands beside them (mockups `receipts-refused`, `set-savings`);
+ * with [panelAction] it carries the screen's one action.
  */
 @Composable
-fun ThisMonthScreen(s: ThisMonthState, phone: Boolean, lang: Lang, on: ThisMonthActions, panel: (@Composable () -> Unit)? = null) {
+fun ThisMonthScreen(s: ThisMonthState, phone: Boolean, lang: Lang, on: ThisMonthActions, panel: (@Composable () -> Unit)? = null, panelAction: Boolean = false, failed: Boolean = false) {
     val w = LocalStrings.current
     val month = DateText.month(s.month, lang)
     val add: @Composable () -> Unit = { PrimaryAction(w.addPayment, true, onClick = on.add) }
     if (phone) {
         PhoneFrame(w.thisMonth, month, null, listOf(HeaderAction(w.settings, "settings", on.settings)), Place.THIS_MONTH, on.nav.onPlace, null, add) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                Savings(s, lang)
+                Savings(s, lang, on)
                 Inbox(s, lang, on)
-                Spent(s, lang, on)
+                if (failed) SaveFailedRow()
+                SpentAgainstPlan(s, lang, on.category)
             }
         }
     } else {
-        PcFrame(w.thisMonth, month, { add() }, Place.THIS_MONTH, on.nav.onPlace, on.nav.onSettings) {
+        PcFrame(w.thisMonth, month, { if (!panelAction) add() }, Place.THIS_MONTH, on.nav.onPlace, on.nav.onSettings) {
             PcCols {
                 // with the panel beside them the two columns share what is left (mockup `receipts-refused`)
                 Column((if (panel == null) Modifier.width(400.dp) else Modifier.weight(1f)).fillMaxHeight().verticalScroll(rememberScrollState())) {
-                    Savings(s, lang)
+                    Savings(s, lang, on)
                     Inbox(s, lang, on)
-                    Recent(s.recent, lang)
+                    if (failed) SaveFailedRow()
+                    Recent(s.recent, lang, on.entry)
                 }
                 Column(Modifier.weight(1f).fillMaxHeight().background(LocalPalette.current.surface).verticalScroll(rememberScrollState())) {
-                    Spent(s, lang, on)
+                    SpentAgainstPlan(s, lang, on.category)
                 }
                 panel?.invoke()
             }
@@ -99,12 +113,23 @@ fun ThisMonthScreen(s: ThisMonthState, phone: Boolean, lang: Lang, on: ThisMonth
 }
 
 @Composable
-private fun Savings(s: ThisMonthState, lang: Lang) {
+private fun Savings(s: ThisMonthState, lang: Lang, on: ThisMonthActions) {
     val w = LocalStrings.current
     val m = { c: Long -> MoneyText.format(c, lang) }
-    // Savings unset (SPEC R49) shows no figure: how it reads waits for the second set of mockups (Task 5)
-    MoneyPanel(w.savings, s.savings?.let(m) ?: "", w.savingsLine(m(s.heldInGoals), s.goalCount, s.coverageDays).ifEmpty { null },
-        Modifier.padding(16.dp))
+    // unset is not zero (SPEC R49): no figure, and the way to give it one (mockup `this-month-empty`)
+    if (s.savings == null) {
+        val p = LocalPalette.current
+        Column(Modifier.padding(16.dp).fillMaxWidth().clip(TesoriereShapes.cut).background(p.surface).padding(16.dp)) {
+            Txt(w.savings, TesoriereType.small, p.secondary)
+            Txt(w.notSetYet, TesoriereType.title)
+            SecondaryButton(w.setSavings, Modifier.padding(top = 12.dp), on.setSavings)
+        }
+        return
+    }
+    MoneyPanel(w.savings, m(s.savings), w.savingsLine(m(s.heldInGoals), s.goalCount, s.coverageDays).ifEmpty { null },
+        Modifier.padding(16.dp)) {
+        QuietButton(w.changeSavings, Modifier.padding(top = 4.dp).offset(x = (-8).dp).testTag("change-savings"), on.setSavings)
+    }
 }
 
 @Composable
@@ -165,25 +190,25 @@ fun ReceiptsRefused(refused: List<Pair<String, Refusal>>, phone: Boolean, onClos
     }
 }
 
+/** The month's categories, each opening its detail; with none yet, where to add them. */
 @Composable
-private fun Spent(s: ThisMonthState, lang: Lang, on: ThisMonthActions) {
+internal fun SpentAgainstPlan(s: ThisMonthState, lang: Lang, onCategory: (String) -> Unit) {
     val w = LocalStrings.current
+    if (s.categories.isEmpty()) {
+        SectionHead(w.spentAgainstPlan)
+        Txt(w.noCategoriesYet, TesoriereType.small, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        return
+    }
     SectionHead(w.spentAgainstPlan, w.amountOf(MoneyText.format(s.spentTotal, lang), MoneyText.format(s.plannedTotal, lang)))
-    s.categories.forEach { c -> SpentRow(c.name, c.spent, c.planned, lang) { on.category(c.id) } }
+    s.categories.forEach { c -> SpentRow(c.name, c.spent, c.planned, lang) { onCategory(c.id) } }
 }
 
 @Composable
-private fun Recent(lines: List<LedgerLine>, lang: Lang) {
+private fun Recent(lines: List<LedgerLine>, lang: Lang, onEntry: (String) -> Unit) {
     val w = LocalStrings.current
     SectionHead(w.latestInLedger)
     lines.forEach { l ->
-        val day = DateText.dayShort(l.date, lang)
-        val line = when {
-            l.detail.receipt && l.detail.bank -> w.dot(day, w.receiptAndBank)
-            l.detail.receipt -> w.dot(day, w.receiptWord)
-            else -> day
-        }
-        // the entry's own screen on the PC is the Ledger's detail; opening it from here waits for Task 5's entry detail
-        EntryRow(ledgerTitle(l, w), line, MoneyText.format(l.amount, lang, signed = true)) {}
+        EntryRow(ledgerTitle(l, w), entryDay(l, l.date, w, lang), MoneyText.format(l.amount, lang, signed = true),
+            onClick = if (l.isPayment) ({ onEntry(l.id) }) else null)
     }
 }

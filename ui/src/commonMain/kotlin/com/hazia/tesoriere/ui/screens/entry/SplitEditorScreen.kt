@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,9 +29,14 @@ import com.hazia.tesoriere.statements.StatementImport
 import com.hazia.tesoriere.ui.components.AmountEntry
 import com.hazia.tesoriere.ui.components.ButtonRow
 import com.hazia.tesoriere.ui.components.Field
+import com.hazia.tesoriere.ui.components.Labelled
+import com.hazia.tesoriere.ui.components.LetKeyboardGo
+import com.hazia.tesoriere.ui.components.LocalFieldLabel
 import com.hazia.tesoriere.ui.components.MoneyPanel
 import com.hazia.tesoriere.ui.components.PrimaryAction
 import com.hazia.tesoriere.ui.components.QuietButton
+import com.hazia.tesoriere.ui.components.SaveFailedLine
+import com.hazia.tesoriere.ui.components.SaveFailedRow
 import com.hazia.tesoriere.ui.components.SectionHead
 import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.components.ruleBelow
@@ -81,6 +87,7 @@ fun SplitEditorScreen(
     // the note asks for what is in no category; parts above the total are not that, and Save stays off all the same (SPEC R23)
     val note = if (left > 0L) s.splitNote(MoneyText.format(left, lang)) else null
     SaveAsking(d, entry, editing, lang, on.save) { trySave ->
+        if (phone) LetKeyboardGo(failed)
         val save: @Composable () -> Unit = {
             PrimaryAction(s.savePayment(MoneyText.format(total, lang)), entry.canSave(d, editing), Modifier.testTag("save"), trySave)
         }
@@ -146,7 +153,9 @@ private fun Parts(d: ProfileData, entry: EntryDraft, total: Long, left: Long, la
             Modifier.fillMaxWidth().ruleBelow().padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            Field(categoryName(d, part.categoryId, s), Modifier.weight(1f).testTag("part-category-$i")) { on.pick(Picker.CATEGORY, i) }
+            CompositionLocalProvider(LocalFieldLabel provides s.category) {
+                Field(categoryName(d, part.categoryId, s), Modifier.weight(1f).testTag("part-category-$i")) { on.pick(Picker.CATEGORY, i) }
+            }
             PartAmount(part, lang, Modifier.width(128.dp).testTag("part-amount-$i")) { cents ->
                 on.change(entry.copy(parts = entry.parts.mapIndexed { n, p -> if (n == i) p.copy(amount = cents) else p }))
             }
@@ -162,7 +171,9 @@ private fun PartAmount(part: Part, lang: Lang, modifier: Modifier, onCents: (Lon
     var text by remember { mutableStateOf(typedAmount(part.amount, lang)) }
     // the amount changed elsewhere, as a new part taking what is left: show it
     LaunchedEffect(part.amount) { if ((StatementImport.amount(text) ?: 0L) != part.amount) text = typedAmount(part.amount, lang) }
-    AmountEntry(text, lang, { text = it; onCents(StatementImport.amount(it) ?: 0L) }, modifier)
+    CompositionLocalProvider(LocalFieldLabel provides LocalStrings.current.amount) {
+        AmountEntry(text, lang, { text = it; onCents(StatementImport.amount(it) ?: 0L) }, modifier)
+    }
 }
 
 /** The PC's fields of the payment beside its parts (the mockups' `pay_fields`): date, payee, source, and the bank row. */

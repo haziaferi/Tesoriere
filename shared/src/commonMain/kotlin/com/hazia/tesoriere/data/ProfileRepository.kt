@@ -237,16 +237,17 @@ class ProfileRepository(private val db: TesoriereDatabase, private val clock: Cl
     /**
      * A fresh Profile named [name], trimmed, with id [id], created today and opened (SPEC R140);
      * Profiles are switched on when the device then holds more than one. An id already on the
-     * device gives that Profile back unchanged.
+     * device gives that Profile back unchanged. [look] sets what was picked before the first Profile
+     * existed, in the same write (SPEC R141).
      */
-    suspend fun createProfile(name: String, id: String): ProfileData = write { dao ->
+    suspend fun createProfile(name: String, id: String, look: (AppState) -> AppState = { it }): ProfileData = write { dao ->
         dao.load(id)?.let { return@write it }
         val d = ProfileData.fresh(id, name.trim(), createdOn = clock.today())
         // a fresh Profile holds no record, so no id of it can be another Profile's
         dao.save(d)
         val app = dao.appState()
         val many = dao.profiles().size > 1
-        dao.upsertAppState((app ?: AppState(activeProfileId = id)).copy(activeProfileId = id, profilesEnabled = app?.profilesEnabled == true || many))
+        dao.upsertAppState(look((app ?: AppState(activeProfileId = id)).copy(activeProfileId = id, profilesEnabled = app?.profilesEnabled == true || many)))
         d
     }
 

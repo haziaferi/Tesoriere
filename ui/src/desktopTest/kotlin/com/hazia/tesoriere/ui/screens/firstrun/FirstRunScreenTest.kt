@@ -22,6 +22,7 @@ import com.hazia.tesoriere.ui.overflowingText
 import com.hazia.tesoriere.ui.pcTest
 import com.hazia.tesoriere.ui.phoneTest
 import com.hazia.tesoriere.ui.pinned
+import com.hazia.tesoriere.ui.screens.settings.LanguagePicker
 import com.hazia.tesoriere.ui.show
 import com.hazia.tesoriere.ui.state.AppModel
 import com.hazia.tesoriere.ui.state.Nav
@@ -95,7 +96,7 @@ class FirstRunScreenTest {
                 else assertEquals(Pinned(null, null, null, null, null), p, "on the PC first run stays in view, with the panel beside it")
             }
         }) { phone, lang ->
-            val picker = @Composable { FirstRunLanguagePicker(LanguageChoice.DEVICE, lang, phone, onPick = {}, onClose = {}) }
+            val picker = @Composable { LanguagePicker(LanguageChoice.DEVICE, lang, phone, onPick = {}, onClose = {}) }
             if (phone) picker() else FirstRunScreen(lang, LanguageChoice.DEVICE, none, phone, panel = picker)
         }
 
@@ -204,6 +205,15 @@ class FirstRunScreenTest {
         assertEquals(LanguageChoice.IT, repo.appState()?.lookLanguage)
         assertEquals(Accent.MAUVE, repo.appState()?.lookAccent)
         assertEquals("Principale", repo.profiles().single().name, "named in the language in use at that moment")
+    }
+
+    // SPEC:R141 SPEC:R16
+    @Test
+    fun `a first Profile whose look cannot be written is not there either`() = runBlocking {
+        val (repo, _) = freshStore()
+        assertTrue(runCatching { repo.createProfile("Main", "p-1") { error("disk full") } }.isFailure)
+        assertTrue(repo.profiles().isEmpty())
+        assertEquals(null, repo.appState())
     }
 
     // SPEC:R16 SPEC:R149 SPEC:R07 SPEC:R19

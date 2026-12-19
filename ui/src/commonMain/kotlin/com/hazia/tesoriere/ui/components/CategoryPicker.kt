@@ -15,7 +15,7 @@ data class CategoryChoice(val id: String, val name: String, val spent: Money, va
 /**
  * The category picker (SPEC R16, mockup `pick-category`): New category at the top, then each
  * category with `€212.40 of €300.00 this month`, the current one selected; a tap picks and closes.
- * New category opens the category editor, which comes with phase 2's Task 17b. The receipt review's
+ * New category opens the category editor. The receipt review's
  * pickers (mockups `move-line`, `link-category`, `file-difference`) give their own [title] and a
  * [note] over the list, and no New category ([onNew] null): a review keeps nothing until it is recorded.
  */

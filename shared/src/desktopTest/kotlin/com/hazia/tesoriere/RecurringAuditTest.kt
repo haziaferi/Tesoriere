@@ -39,6 +39,10 @@ class RecurringAuditTest {
     private fun world(vararg e: RecurringExpense, accounts: List<Account> = emptyList()) =
         profile(savings = "5,000.00", categories = listOf(category("c1"))).copy(recurringExpenses = e.toList(), accounts = accounts)
 
+    /** [e] with the rows its sweep wrote for [today]'s month. */
+    private fun swept(e: RecurringExpense, today: LocalDate) =
+        Ids("s").let { ids -> Recurring.sweepOccurrences(world(e), e.id, today, TestClock(today)) { ids.next() }.first }
+
     private fun loan(id: String, balance: String, linked: String, rateType: RateType) =
         Account(id, Fixture.PROFILE, "Car loan", null, AccountType.LOAN, balance = cents(balance), linkedRecurringExpenseId = linked, rateType = rateType, interestRate = 0.05)
 
@@ -147,7 +151,7 @@ class RecurringAuditTest {
     @Test fun `R65 a swept 260_00 Loan payment edited to 300_00 leaves the Loan at 3,960_00 with a -40_00 row on 20 September`() {
         val clock = TestClock(LocalDate(2026, 9, 10)); val ids = Ids()
         val e = monthly("pay", "260.00", 20, due = LocalDate(2026, 9, 20), linked = "loan", swept = "2026-09")
-        val w = world(e, accounts = listOf(loan("loan", "4,000.00", "pay", RateType.VARIABLE)))
+        val w = swept(e, clock.today()).copy(accounts = listOf(loan("loan", "4,000.00", "pay", RateType.VARIABLE)))
         val (edited, r) = Recurring.edit(w, e.copy(amount = cents("300.00")), clock.today())
         val d = Recurring.applyReconcile(edited, r!!, clock) { ids.next() }
         assertEquals(cents("3,960.00"), d.accounts.single().balance)
@@ -211,5 +215,112 @@ class RecurringAuditTest {
         assertTrue(d.recurringExpenses.isEmpty())
         assertEquals(AccountType.CREDIT to cents("4,100.00"), d.accounts.single().let { it.type to it.balance })
         assertEquals(cents("5,000.00"), d.savingsAmount)
+    }
+
+    // SPEC:R65
+    @Test fun `R65 a twice-a-month expense with either day moved after this month's sweep keeps the other day and offers nothing back`() {
+        val today = LocalDate(2026, 12, 10)
+        val entered = recurring("s", "300.00", Cadence.SEMIMONTHLY, LocalDate(2026, 1, 1), dueDate2 = LocalDate(2026, 1, 15))
+        val e = Recurring.derivePlan(entered, today).copy(lastSweptMonth = "2026-12")
+        assertEquals(listOf(LocalDate(2026, 12, 1), LocalDate(2026, 12, 15)), Recurring.occurrenceDatesInMonth(e, 2026, 12))
+        // the 15th to the 20th
+        val (a, none) = Recurring.edit(swept(e, today), e.copy(dueDate = LocalDate(2027, 1, 1), dueDate2 = LocalDate(2026, 12, 20)), today)
+        assertNull(none)
+        assertEquals(listOf(LocalDate(2026, 12, 1), LocalDate(2026, 12, 20)), Recurring.occurrenceDatesInMonth(a.recurringExpenses.single(), 2026, 12))
+    }
+
+    // SPEC:R65 SPEC:R70
+    @Test fun `R65 an edit keeps the month swept and the end of a term written since the form was opened`() {
+        val stored = monthly("gym", "40.00", 15, due = LocalDate(2026, 12, 15), swept = "2026-12").copy(finishedAt = LocalDate(2026, 12, 1))
+        val typed = stored.copy(name = "Gym", lastSweptMonth = "2026-11", finishedAt = null)
+        val after = Recurring.edit(world(stored), typed, LocalDate(2026, 12, 10)).first.recurringExpenses.single()
+        assertEquals(Triple("Gym", "2026-12", LocalDate(2026, 12, 1)), Triple(after.name, after.lastSweptMonth, after.finishedAt))
+    }
+
+    // SPEC:R65
+    @Test fun `R65 a rent paid on the 1st is not offered back when its next date moves`() {
+        val today = LocalDate(2026, 12, 10)
+        val e = monthly("rent", "1,000.00", 1, due = LocalDate(2027, 1, 1), swept = "2026-12")
+        assertNull(Recurring.edit(swept(e, today), e.copy(dueDate = LocalDate(2027, 1, 5)), today).second)
+        // on a further date this month, the rent is due again and is asked for
+        val again = Recurring.edit(swept(e, today), e.copy(dueDate = LocalDate(2026, 12, 20)), today).second!!
+        assertEquals(cents("1,000.00") to LocalDate(2026, 12, 20), again.delta to again.occurrenceDate)
+        // an end date before the date paid gives nothing back either, and a new amount alone still asks
+        assertNull(Recurring.edit(swept(e, today), e.copy(endDate = LocalDate(2026, 11, 30)), today).second)
+        assertEquals(cents("200.00"), Recurring.edit(swept(e, today), e.copy(amount = cents("1,200.00")), today).second!!.delta)
+    }
+
+    // SPEC:R65 SPEC:R66
+    @Test fun `R65 the 300_00 of a 15th moved to the 5th on the 10th is offered back once, dated the 15th`() {
+        val ids = Ids(); val later = TestClock(LocalDate(2026, 12, 10))
+        val draft = recurring("s", "300.00", Cadence.SEMIMONTHLY, LocalDate(2026, 12, 1), dueDate2 = LocalDate(2026, 12, 15))
+        var d = Recurring.advanceDueDates(Recurring.create(world(), draft, TestClock(LocalDate(2026, 12, 1))) { ids.next() }, later.today())
+        assertEquals(cents("4,400.00"), d.savingsAmount)
+        val (edited, r) = Recurring.edit(d, Recurring.withSemimonthlyFields(d.recurringExpenses.single(), LocalDate(2027, 1, 1), LocalDate(2027, 1, 5)), later.today())
+        assertEquals(cents("-300.00") to LocalDate(2026, 12, 15), r!!.delta to r.occurrenceDate)
+        d = Recurring.applyReconcile(edited, r, later) { ids.next() }
+        assertEquals(cents("4,700.00"), d.savingsAmount)
+        assertEquals(0L, Recurring.reversalAmount(d, d.recurringExpenses.single(), later.today()))
+    }
+
+    // SPEC:R65
+    @Test fun `R65 a twice-a-month expense in its first month with a paid day moved offers nothing back`() {
+        val today = LocalDate(2026, 12, 20)
+        val entered = recurring("s", "300.00", Cadence.SEMIMONTHLY, LocalDate(2026, 12, 15), dueDate2 = LocalDate(2027, 1, 1))
+        val e = Recurring.derivePlan(entered, today).copy(lastSweptMonth = "2026-12")
+        assertNull(Recurring.edit(swept(e, today), Recurring.withSemimonthlyFields(e, LocalDate(2027, 1, 1), LocalDate(2027, 1, 10)), today).second)
+    }
+
+    // SPEC:R65 SPEC:R62
+    @Test fun `R65 a share moves no money for a bill already paid, nor for one the coming months set aside`() {
+        val today = LocalDate(2026, 12, 10)
+        // the year's bill fell due on 5 December; the next one is moved
+        val paid = recurring("y", "1,200.00", Cadence.YEARLY, LocalDate(2025, 12, 5), dueDate = LocalDate(2027, 12, 5), share = "100.00", lastSweptMonth = "2026-12")
+        assertNull(Recurring.edit(swept(paid, today), paid.copy(dueDate = LocalDate(2027, 11, 5)), today).second)
+        // a rent paid on the 1st becomes yearly
+        val rent = monthly("rent", "1,200.00", 1, due = LocalDate(2027, 1, 1), swept = "2026-12")
+        assertNull(Recurring.edit(swept(rent, today), rent.copy(cadence = Cadence.YEARLY, dueDate = LocalDate(2027, 12, 1)), today).second)
+        // one still to pay this month keeps its money when it becomes bimonthly on the same date
+        val due = monthly("gas", "80.00", 20, due = LocalDate(2026, 12, 20), swept = "2026-12")
+        assertNull(Recurring.edit(swept(due, today), due.copy(cadence = Cadence.BIMONTHLY), today).second)
+        // a share held for a bill to come counts toward the monthly date that replaces it
+        val held = recurring("i", "600.00", Cadence.YEARLY, LocalDate(2026, 6, 20), dueDate = LocalDate(2027, 6, 20), share = "50.00", lastSweptMonth = "2026-12")
+        val r = Recurring.edit(swept(held, today), held.copy(cadence = Cadence.MONTHLY, dueDate = LocalDate(2026, 12, 20)), today).second!!
+        assertEquals(cents("550.00") to LocalDate(2026, 12, 20), r.delta to r.occurrenceDate)
+    }
+
+    // SPEC:R65 SPEC:R62 SPEC:R66
+    @Test fun `R65 a paid rent made bimonthly and then monthly again, or deleted, gives back nothing that was not set aside`() {
+        val today = LocalDate(2026, 12, 10)
+        val rent = monthly("rent", "1,200.00", 1, due = LocalDate(2027, 1, 1), swept = "2026-12").copy(createdOn = LocalDate(2026, 1, 1))
+        val (two, none) = Recurring.edit(swept(rent, today), rent.copy(cadence = Cadence.BIMONTHLY, dueDate = LocalDate(2027, 2, 1)), today)
+        assertNull(none)
+        val b = two.recurringExpenses.single()
+        assertEquals(cents("600.00"), b.apportionedShare)
+        assertNull(Recurring.edit(two, b.copy(amount = cents("2,400.00")), today).second)
+        assertNull(Recurring.edit(two, b.copy(cadence = Cadence.MONTHLY, dueDate = LocalDate(2027, 1, 1)), today).second)
+        assertEquals(0L, Recurring.reversalAmount(two, b, today))
+    }
+
+    // SPEC:R65 SPEC:R66
+    @Test fun `R66 rent money returned as the rent becomes yearly does not lower what its shares give back later`() {
+        val today = LocalDate(2026, 12, 10); val ids = Ids()
+        val rent = monthly("rent", "1,200.00", 20, due = LocalDate(2026, 12, 20), swept = "2026-12").copy(createdOn = LocalDate(2026, 1, 1))
+        val (yearly, r) = Recurring.edit(swept(rent, today), rent.copy(cadence = Cadence.YEARLY, dueDate = LocalDate(2027, 12, 1)), today)
+        assertEquals(cents("-1,200.00") to LocalDate(2026, 12, 20), r!!.delta to r.occurrenceDate)
+        var d = Recurring.applyReconcile(yearly, r, TestClock(today)) { ids.next() }
+        assertEquals(0L, Recurring.reversalAmount(d, d.recurringExpenses.single(), today))
+        val january = LocalDate(2027, 1, 4)
+        d = Recurring.sweepOccurrences(d, "rent", january, TestClock(january)) { ids.next() }.first
+        assertEquals(cents("100.00"), Recurring.reversalAmount(d, d.recurringExpenses.single(), january))
+    }
+
+    // SPEC:R65
+    @Test fun `R65 an expense that never swept this month offers nothing back`() {
+        val today = LocalDate(2026, 12, 10); val ids = Ids()
+        val d = Recurring.create(world(), recurring("w", "100.00", Cadence.BIWEEKLY, LocalDate(2026, 12, 3)), TestClock(today)) { ids.next() }
+        val e = d.recurringExpenses.single()
+        assertNull(Recurring.edit(d, e.copy(dueDate = LocalDate(2027, 1, 20)), today).second)
+        assertNull(Recurring.edit(d, e.copy(amount = cents("120.00")), today).second)
     }
 }

@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import com.hazia.tesoriere.ui.TesoriereApp
 import com.hazia.tesoriere.ui.frame.LocalSystemBands
 import com.hazia.tesoriere.ui.frame.SystemBands
+import com.hazia.tesoriere.ui.state.StartHost
 
 /**
  * The Android host (SPEC R16): drawn edge to edge, with the status and navigation bars' bands
@@ -49,6 +50,9 @@ class MainActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this) {
             if (!app.nav.systemBack()) finish()
         }
+        // Close leaves the process up: opened again by hand, a store that was not opened is tried once more
+        if (savedInstanceState == null && app.model.value?.state?.value?.storeOpen == false) app.open {}
+        val host = StartHost(retry = app::open, close = ::finish, answered = app::answered)
         setContent {
             val model by app.model.collectAsState()
             val density = LocalDensity.current
@@ -64,7 +68,7 @@ class MainActivity : ComponentActivity() {
                 )
             }
             CompositionLocalProvider(LocalSystemBands provides bands) {
-                model?.let { TesoriereApp(it, app.nav) }
+                model?.let { TesoriereApp(it, app.nav, host) }
             }
         }
     }

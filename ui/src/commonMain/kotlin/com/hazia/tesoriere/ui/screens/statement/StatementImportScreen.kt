@@ -44,6 +44,7 @@ import com.hazia.tesoriere.ui.components.Line2
 import com.hazia.tesoriere.ui.components.PrimaryAction
 import com.hazia.tesoriere.ui.components.PromptDialog
 import com.hazia.tesoriere.ui.components.QuietButton
+import com.hazia.tesoriere.ui.components.SaveFailedLine
 import com.hazia.tesoriere.ui.components.SecondaryButton
 import com.hazia.tesoriere.ui.components.SectionHead
 import com.hazia.tesoriere.ui.components.Tick
@@ -242,7 +243,7 @@ fun StatementImportScreen(
             { Txt(strip, TesoriereType.small, modifier = Modifier.weight(1f).testTag("strip-text")) },
             {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (note != null) Txt(note, TesoriereType.small, modifier = Modifier.testTag("record-note"))
+                    if (v.failed) SaveFailedLine() else if (note != null) Txt(note, TesoriereType.small, modifier = Modifier.testTag("record-note"))
                     record()
                 }
             },
@@ -282,7 +283,7 @@ private fun Summary(v: StatementView, lang: Lang, note: String?) {
         if (v.pairsWaiting > 0) FigureRow(s.pairsWaiting, "${v.pairsWaiting}")
         if (v.paired > 0) FigureRow(s.paired, "${v.paired}")
         if (v.recordedAlready > 0) FigureRow(s.recordedAlready, "${v.recordedAlready}")
-        if (note != null) Txt(note, TesoriereType.small, modifier = Modifier.padding(16.dp).testTag("record-note"))
+        if (v.failed) SaveFailedLine(Modifier.padding(16.dp)) else if (note != null) Txt(note, TesoriereType.small, modifier = Modifier.padding(16.dp).testTag("record-note"))
     }
 }
 
@@ -310,7 +311,7 @@ internal fun reasonName(s: Strings, r: SetAsideReason): String = when (r) {
 
 /** A bank row's own line: `FARMACIA CENTRALE · 9 Dec · −€12.00` (mockups `statement-pick-category`, `pair-by-hand`). */
 internal fun rowLine(s: Strings, r: RowView, lang: Lang): Named = Named.of { n ->
-    s.dot(s.dot(n(r.row.description), DateText.rowDay(r.row.date, lang)), MoneyText.format(r.row.amount, lang, signed = true))
+    s.dot(s.dot(n(r.row.description), DateText.dayShort(r.row.date, lang)), MoneyText.format(r.row.amount, lang, signed = true))
 }
 
 /**
@@ -330,7 +331,7 @@ private fun BankRowItem(r: RowView, v: StatementView, lang: Lang, on: StatementA
             Column(Modifier.weight(1f).padding(top = 8.dp)) {
                 Line2({ Txt(r.row.description, TesoriereType.strong) }, { Txt(MoneyText.format(r.row.amount, lang, signed = true), align = TextAlign.End) })
                 Line2(
-                    { Txt(s.dot(DateText.rowDay(r.row.date, lang), status(s, r.look)), TesoriereType.small, p.secondary) },
+                    { Txt(s.dot(DateText.dayShort(r.row.date, lang), status(s, r.look)), TesoriereType.small, p.secondary) },
                     { if (r.pairByHand) QuietButton(s.pairByHand, enabled, Modifier.testTag("pair-by-hand")) { on.pairByHand(r.key) } },
                 )
                 if (r.field) {

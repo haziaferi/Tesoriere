@@ -9,28 +9,32 @@ import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.payments.Part
 import com.hazia.tesoriere.receipts.ReceiptProblem
 import com.hazia.tesoriere.receipts.Receipts
+import com.hazia.tesoriere.ui.closeApp
 import com.hazia.tesoriere.ui.screens.MockupData
 import com.hazia.tesoriere.ui.state.AppModel
 import com.hazia.tesoriere.ui.state.Asking
 import com.hazia.tesoriere.ui.state.CloseOutcome
+import com.hazia.tesoriere.ui.state.EditorAsk
+import com.hazia.tesoriere.ui.state.Nav
 import com.hazia.tesoriere.ui.state.ReceiptReviewModel
 import com.hazia.tesoriere.ui.state.TestPlatform
 import com.hazia.tesoriere.ui.state.freshStore
 import com.hazia.tesoriere.ui.state.settled
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.runBlocking
-import kotlinx.datetime.LocalDate
 import java.io.File
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
 
 /**
  * The receipt review's model over a real store (SPEC R16, R31-R35, R113-R115, R118, R119). Every
@@ -67,6 +71,7 @@ class ReceiptReviewModelTest {
     private fun withModel(
         folder: String = "no-such-folder", seed: (ProfileData) -> ProfileData = { it },
         dispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default,
+        failing: () -> Boolean = { false },
         block: suspend CoroutineScope.(AppModel, ProfileRepository) -> Unit,
     ) =
         runBlocking {
@@ -76,7 +81,7 @@ class ReceiptReviewModelTest {
                 repo.createProfile("Main", "p-1")
                 repo.updateWithApp("p-1") { app, d -> Receipts.chooseFolder(app, seed(d.copy(categories = categories)), folder) }
                 var n = 0
-                val model = AppModel(repo, clock, { "m-${++n}" }, TestPlatform(), scope)
+                val model = AppModel(repo, clock, { if (failing()) error("disk full") else "m-${++n}" }, TestPlatform(), scope)
                 model.settled { it.profile != null }
                 scope.block(model, repo)
             } finally {
@@ -187,6 +192,14 @@ class ReceiptReviewModelTest {
         r.stay()
         assertNull(r.asking)
         assertEquals("household", r.current()!!.lineCategories[3], "staying keeps the change")
+        // the window's own close asks once and then goes, the review left as it is until then
+        var closed = 0
+        closeApp(model, Nav()) { closed++ }
+        assertEquals(0, closed)
+        assertFalse(r.done)
+        (model.editors.ask as EditorAsk.Unsaved).leave()
+        assertEquals(1, closed)
+        model.editors.ask = null
         r.discardAndClose()
         assertTrue(r.done)
         model.awaitWrites()
@@ -352,6 +365,25 @@ class ReceiptReviewModelTest {
             }
         } finally {
             pool.shutdownNow()
+        }
+    }
+
+    // SPEC:R141
+    @Test
+    fun `a receipt whose Record is not stored stays open and says so, and the next one records it`() {
+        var failing = false
+        withModel(failing = { failing }) { model, repo ->
+            val r = model.open(coop())
+            r.addAsNew("ch-pet")
+            failing = true
+            r.confirm()
+            model.awaitWrites()
+            assertTrue(r.view()!!.failed)
+            failing = false
+            r.confirm()
+            model.awaitWrites()
+            assertEquals(1, repo.load("p-1")!!.payments.size)
+            assertNull(r.current())
         }
     }
 }

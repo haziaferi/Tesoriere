@@ -28,9 +28,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.model.LanguageChoice
 import com.hazia.tesoriere.ui.components.Monogram
-import com.hazia.tesoriere.ui.components.PickRow
-import com.hazia.tesoriere.ui.components.PickerFrame
 import com.hazia.tesoriere.ui.components.QuietButton
+import com.hazia.tesoriere.ui.components.SaveFailedLine
 import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.frame.FixedTextSize
 import com.hazia.tesoriere.ui.frame.LocalSystemBands
@@ -55,6 +54,8 @@ fun FirstRunScreen(
     lang: Lang, languageChoice: LanguageChoice, on: FirstRunActions, phone: Boolean, panel: (@Composable () -> Unit)? = null,
     /** False while the first Profile is written or a file is read: the two ways in and Change do nothing. */
     enabled: Boolean = true,
+    /** The last Start empty was not stored (SPEC R141). */
+    failed: Boolean = false,
 ) {
     val p = LocalPalette.current
     val bands = LocalSystemBands.current
@@ -65,14 +66,14 @@ fun FirstRunScreen(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = tall)
                     .padding(start = 16.dp + bands.start, end = 16.dp + bands.end, top = 24.dp + bands.top, bottom = 24.dp + bands.bottom),
                 verticalArrangement = Arrangement.Bottom,
-            ) { Body(lang, languageChoice, on, enabled) }
+            ) { Body(lang, languageChoice, on, enabled, failed) }
         }
         return
     }
     Row(Modifier.fillMaxSize().background(p.page).padding(top = bands.top, bottom = bands.bottom, start = bands.start, end = bands.end)) {
         Box(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
             Column(Modifier.padding(top = 96.dp, bottom = 32.dp, start = 16.dp, end = 16.dp).widthIn(max = 480.dp).fillMaxWidth()) {
-                Body(lang, languageChoice, on, enabled)
+                Body(lang, languageChoice, on, enabled, failed)
             }
         }
         panel?.invoke()
@@ -80,13 +81,14 @@ fun FirstRunScreen(
 }
 
 @Composable
-private fun Body(lang: Lang, languageChoice: LanguageChoice, on: FirstRunActions, enabled: Boolean) {
+private fun Body(lang: Lang, languageChoice: LanguageChoice, on: FirstRunActions, enabled: Boolean, failed: Boolean) {
     val s = LocalStrings.current
     val p = LocalPalette.current
     Monogram(72.dp)
     FixedTextSize { Txt(s.appName, TesoriereType.figure, modifier = Modifier.padding(top = 24.dp)) }
     Txt(s.tagline, modifier = Modifier.padding(top = 8.dp))
     Column(Modifier.padding(top = 32.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (failed) SaveFailedLine()
         Choice(s.startEmpty, s.startEmptyLine, enabled, on.startEmpty)
         Choice(s.importSciFin, s.importSciFinLine, enabled, on.import)
     }
@@ -109,20 +111,5 @@ private fun Choice(title: String, line: String, enabled: Boolean, onClick: () ->
     ) {
         Txt(title, TesoriereType.strong)
         Txt(line, TesoriereType.small, p.secondary)
-    }
-}
-
-/**
- * First run's language picker (SPEC R16 First run, mockup `first-run-language`): as the device,
- * naming the device's language, English and Italiano, the current one selected; a tap picks and
- * closes. On the phone a task screen, on the PC a panel beside first run.
- */
-@Composable
-fun FirstRunLanguagePicker(choice: LanguageChoice, deviceLang: Lang, phone: Boolean, onPick: (LanguageChoice) -> Unit, onClose: () -> Unit) {
-    val s = LocalStrings.current
-    PickerFrame(s.language, s.languagePickerLine, phone, onClose) {
-        PickRow(s.asTheDeviceIs(deviceLang), null, choice == LanguageChoice.DEVICE) { onPick(LanguageChoice.DEVICE) }
-        PickRow(s.english, null, choice == LanguageChoice.EN) { onPick(LanguageChoice.EN) }
-        PickRow(s.italiano, null, choice == LanguageChoice.IT) { onPick(LanguageChoice.IT) }
     }
 }

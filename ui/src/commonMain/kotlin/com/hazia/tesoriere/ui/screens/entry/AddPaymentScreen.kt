@@ -33,9 +33,13 @@ import com.hazia.tesoriere.ui.components.ButtonRow
 import com.hazia.tesoriere.ui.components.CategoryBar
 import com.hazia.tesoriere.ui.components.ConfirmDialog
 import com.hazia.tesoriere.ui.components.Field
+import com.hazia.tesoriere.ui.components.Labelled
+import com.hazia.tesoriere.ui.components.LetKeyboardGo
 import com.hazia.tesoriere.ui.components.Line2
 import com.hazia.tesoriere.ui.components.PrimaryAction
 import com.hazia.tesoriere.ui.components.QuietButton
+import com.hazia.tesoriere.ui.components.SaveFailedLine
+import com.hazia.tesoriere.ui.components.SaveFailedRow
 import com.hazia.tesoriere.ui.components.SectionHead
 import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.components.ruleBelow
@@ -49,11 +53,16 @@ import com.hazia.tesoriere.ui.screens.ledger.categoryName
 import com.hazia.tesoriere.ui.state.EntryDraft
 import com.hazia.tesoriere.ui.state.GoalShort
 import com.hazia.tesoriere.ui.state.Picker
+import com.hazia.tesoriere.ui.state.SourceGone
+import com.hazia.tesoriere.ui.state.amount
 import com.hazia.tesoriere.ui.state.goalShort
+import com.hazia.tesoriere.ui.state.sourceGone
+import com.hazia.tesoriere.ui.state.withAmount
 import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.LocalStrings
 import com.hazia.tesoriere.ui.text.MoneyText
+import com.hazia.tesoriere.ui.text.Named
 import com.hazia.tesoriere.ui.text.Strings
 import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereType
@@ -95,11 +104,19 @@ fun AddPaymentScreen(
 ) {
     val s = LocalStrings.current
     val spent = spentWithThisPayment(d, entry, editing)
+    // a payment changed names the one recorded, whatever is typed over it (mockup `edit-payment`)
+    val old = editing?.let { id -> d.payments.firstOrNull { it.id == id } }
+    val title = if (editing == null) s.newPayment else s.editThePayment
+    val which: CharSequence? = old?.let { p ->
+        val day = DateText.dayMonth(p.date, lang).let { if (p.date.year == today.year) it else s.dayAndYear(it, p.date.year) }
+        p.payee?.takeIf { it.isNotBlank() }?.let { payee -> Named.of { s.dot(it(payee), day) } } ?: day
+    }
     SaveAsking(d, entry, editing, lang, on.save) { trySave ->
+        if (phone) LetKeyboardGo(failed)
         val save: @Composable () -> Unit = { PrimaryAction(saveLabel(s, entry, lang), entry.canSave(d, editing), Modifier.testTag("save"), trySave) }
         if (phone) {
             PhoneFrame(
-                s.newPayment, s.loggedByHandInto(DateText.monthName(entry.date.month.ordinal + 1, lang)),
+                title, which ?: s.loggedByHandInto(DateText.monthName(entry.date.month.ordinal + 1, lang)),
                 HeaderAction(s.close, "close", on.close), emptyList(), null, {},
                 // the strip's text follows the text size, the strip growing upwards with it (SPEC R16 Text size)
                 { if (failed) SaveFailedLine(Modifier.weight(1f)) else if (spent != null) Txt(s.categoryWithPayment(spent.name, MoneyText.format(spent.spent, lang), MoneyText.format(spent.plan, lang)), TesoriereType.small, modifier = Modifier.weight(1f)) },
@@ -108,7 +125,7 @@ fun AddPaymentScreen(
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { EntryFields(d, entry, today, lang, on) }
             }
         } else {
-            PcFrame(s.newPayment, null, {
+            PcFrame(title, which, {
                 QuietButton(s.close, Modifier.testTag("close"), on.close)
                 if (!panelAction) save()
             }, place, on.nav.onPlace, on.nav.onSettings) {
@@ -125,35 +142,37 @@ fun AddPaymentScreen(
     }
 }
 
-/**
- * A Save that was not stored, in the phone's strip (mockup `add-payment-save-failed`); a screen
- * reader says it as it appears, the tap on Save having changed nothing else on the screen.
- */
-@Composable
-internal fun SaveFailedLine(modifier: Modifier = Modifier) =
-    Txt(LocalStrings.current.saveFailed, TesoriereType.small,
-        modifier = modifier.testTag("save-failed").semantics { liveRegion = LiveRegionMode.Polite })
-
-/** The same, as a row at the top of the PC's form. */
-@Composable
-internal fun SaveFailedRow() =
-    SaveFailedLine(Modifier.fillMaxWidth().ruleBelow().padding(horizontal = 16.dp, vertical = 12.dp))
+/** What changing or removing a payment whose Goal or Account was deleted moves instead (SPEC R54). */
+internal fun sourceGoneBody(gone: SourceGone, s: Strings, lang: Lang): String =
+    if (gone.goal) s.savingsInstead(MoneyText.format(kotlin.math.abs(gone.toSavings), lang), gone.toSavings > 0) else s.accountGoneBody
 
 /**
  * [content] with its Save: a payment whose source Goal holds less than it asks first, as a dialog
- * over the screen, and saves on Take from Savings (SPEC R54, mockup `goal-short`).
+ * over the screen, and saves on Take from Savings (SPEC R54, mockup `goal-short`); so does a change
+ * to one whose Goal or Account was deleted since (mockup `edit-payment-goal-gone`).
  */
 @Composable
 internal fun SaveAsking(d: ProfileData, entry: EntryDraft, editing: String?, lang: Lang, save: (PaymentDraft) -> Unit, content: @Composable (trySave: () -> Unit) -> Unit) {
     val s = LocalStrings.current
     var asking by remember { mutableStateOf<Pair<PaymentDraft, GoalShort>?>(null) }
+    var gone by remember { mutableStateOf<Pair<PaymentDraft, SourceGone>?>(null) }
     Box(Modifier.fillMaxSize()) {
         content {
             val draft = entry.toPaymentDraft()
             if (draft != null) {
                 val short = goalShort(d, draft, editing)
-                if (short == null) save(draft) else asking = draft to short
+                val lost = editing?.let { sourceGone(d, it, draft) }
+                if (lost != null) gone = draft to lost else if (short == null) save(draft) else asking = draft to short
             }
+        }
+        gone?.let { (draft, lost) ->
+            ConfirmDialog(if (lost.goal) s.goalGone else s.accountGone, sourceGoneBody(lost, s, lang), saveLabel(s, entry, lang), s.changeThePayment,
+                onStay = {
+                    gone = null
+                    // moved to a Goal that is short of it: that is asked too
+                    val short = goalShort(d, draft, editing)
+                    if (short == null) save(draft) else asking = draft to short
+                }, onLeave = { gone = null })
         }
         asking?.let { (draft, short) ->
             val rest = MoneyText.format(short.fromSavings, lang)
@@ -169,24 +188,28 @@ internal fun SaveAsking(d: ProfileData, entry: EntryDraft, editing: String?, lan
 @Composable
 private fun EntryFields(d: ProfileData, entry: EntryDraft, today: LocalDate, lang: Lang, on: EntryActions) {
     val s = LocalStrings.current
-    Labelled(s.amount) { AmountEntry(entry.amountText, lang, { on.change(entry.copy(amountText = it)) }, Modifier.fillMaxWidth().testTag("amount"), large = true) }
+    Labelled(s.amount) { AmountEntry(entry.amountText, lang, { on.change(entry.withAmount(it)) }, Modifier.fillMaxWidth().testTag("amount"), large = true) }
     Labelled(s.payee) { Field(entry.payee, Modifier.testTag("payee")) { on.pick(Picker.PAYEE, null) } }
     Labelled(s.date) { Field(dateValue(s, entry.date, today, lang), Modifier.testTag("date")) { on.pick(Picker.DATE, null) } }
     Labelled(s.category) {
         // once split, the category is the split's: the field opens the split editor
         Field(categoryValue(d, entry, s), Modifier.testTag("category")) { if (entry.parts.isNotEmpty()) on.split() else on.pick(Picker.CATEGORY, null) }
     }
+    saveOff(d, entry, s, lang)?.let { Txt(it, TesoriereType.small, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp).testTag("save-off")) }
     Labelled(s.from) { Field(sourceName(d, entry.source, s), Modifier.testTag("source")) { on.pick(Picker.SOURCE, null) } }
     ButtonRow(s.splitAcrossCategories, rule = false, onClick = on.split)
 }
 
-/** A field with its small label above it (the mockups' `row` holding a `small` and a `field`). */
-@Composable
-internal fun Labelled(label: String, field: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Txt(label, TesoriereType.small, LocalPalette.current.secondary)
-        field()
-    }
+/**
+ * Why Save is off when no empty field shows it: the split's parts no longer come to the amount
+ * (mockup `edit-payment-split`), or something in it has no category, as after one went to the Trash (mockup `edit-payment-category-gone`).
+ */
+internal fun saveOff(d: ProfileData, entry: EntryDraft, s: Strings, lang: Lang): String? {
+    val total = entry.amount()?.takeIf { it != 0L } ?: return null
+    val filed = entry.parts.sumOf { it.amount }
+    if (entry.parts.isNotEmpty() && filed != total) return s.partsNotTheAmount(MoneyText.format(filed, lang), MoneyText.format(total, lang))
+    val used = if (entry.parts.isEmpty()) listOfNotNull(entry.categoryId) else entry.parts.filter { it.amount != 0L }.map { it.categoryId }
+    return if (used.all { id -> d.categories.any { it.id == id } }) null else s.pickACategoryToSave
 }
 
 /** The PC's column beside the form: the category this month, spent with this payment against its plan, and the bar. */

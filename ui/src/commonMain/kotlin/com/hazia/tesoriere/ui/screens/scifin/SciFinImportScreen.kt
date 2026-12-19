@@ -37,6 +37,7 @@ import com.hazia.tesoriere.engine.SciFinRead
 import com.hazia.tesoriere.engine.SciFinRefusal
 import com.hazia.tesoriere.model.Cadence
 import com.hazia.tesoriere.ui.components.ButtonRow
+import com.hazia.tesoriere.ui.components.Captioned
 import com.hazia.tesoriere.ui.components.Field
 import com.hazia.tesoriere.ui.components.Line2
 import com.hazia.tesoriere.ui.components.PickRow
@@ -46,6 +47,7 @@ import com.hazia.tesoriere.ui.components.PromptDialog
 import com.hazia.tesoriere.ui.components.QuietButton
 import com.hazia.tesoriere.ui.components.SecondaryButton
 import com.hazia.tesoriere.ui.components.SectionHead
+import com.hazia.tesoriere.ui.components.TextEntry
 import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.components.ruleBelow
 import com.hazia.tesoriere.ui.frame.Dims
@@ -131,8 +133,7 @@ private fun Password(flow: SciFinFlow, wrong: Boolean, phone: Boolean, lang: Lan
     val open = @Composable { PrimaryAction(s.openTheBackup, canOpen, Modifier.testTag("open")) { tryIt() } }
     val body: @Composable ColumnScope.() -> Unit = {
         Column(Modifier.fillMaxWidth().padding(horizontal = if (phone) 16.dp else 0.dp, vertical = 12.dp)) {
-            Txt(s.passwordOfBackup, TesoriereType.small, p.secondary)
-            TextEntry(typed, { typed = it }, password = true, tag = "password", onDone = tryIt)
+            Captioned(s.passwordOfBackup) { TextEntry(typed, { typed = it }, password = true, tag = "password", onDone = tryIt) }
             if (wrong) Txt(s.wrongPassword, TesoriereType.small, modifier = Modifier.padding(top = 8.dp).testTag("wrong-password"))
         }
     }
@@ -308,28 +309,8 @@ fun SciFinNewCategory(ask: SciFinAsk, phone: Boolean, lang: Lang, onAdd: (String
     val add = @Composable { PrimaryAction(if (name.isEmpty()) s.add else s.addNamed(name), name.isNotEmpty(), Modifier.testTag("add-category")) { onAdd(name) } }
     PickerFrame(s.newCategory, Named.of { s.forItem(it(ask.name)) }, phone, onClose, add, width = 400.dp) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Txt(s.name, TesoriereType.small, p.secondary)
-            TextEntry(typed, { typed = it }, password = false, tag = "category-name")
+            Captioned(s.name) { TextEntry(typed, { typed = it }, password = false, tag = "category-name") }
         }
         Txt(s.createdInProfile(ask.profileName, MoneyText.format(0, lang)), TesoriereType.small, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
     }
-}
-
-/** A field typed into, as the payee's: the surface with an ink underline, 48 dp high. */
-@Composable
-internal fun TextEntry(value: String, onValue: (String) -> Unit, password: Boolean, tag: String, onDone: () -> Unit = {}) {
-    val p = LocalPalette.current
-    BasicTextField(
-        value, onValue,
-        Modifier.fillMaxWidth().heightIn(min = Dims.control).testTag(tag).clip(TesoriereShapes.field).background(p.surface)
-            .drawBehind { val w = 2.dp.toPx(); drawRect(p.ink, Offset(0f, size.height - w), size.copy(height = w)) },
-        textStyle = TesoriereType.body.copy(color = p.ink),
-        keyboardOptions = if (password) KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Done)
-        else KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { onDone() }),
-        singleLine = true,
-        visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
-        cursorBrush = SolidColor(p.ink),
-        decorationBox = { inner -> Box(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), contentAlignment = Alignment.CenterStart) { inner() } },
-    )
 }

@@ -13,6 +13,42 @@ sealed interface Screen {
     /** First run's language picker (SPEC R16 First run): on the phone a task screen, on the PC a panel beside first run. */
     data object FirstRunLanguage : Screen
     data object Settings : Screen
+
+    /** A step one of Settings' rows opens: a task screen on the phone, a panel beside Settings on the PC. [chatelaineId] is the link changed. */
+    data class SettingsStep(val what: SettingsStepKind, val chatelaineId: String = "") : Screen
+
+    /** Start month's question over Plan (SPEC R70, mockup `new-month`). */
+    data object NewMonth : Screen
+
+    /** A category's editor (mockups `edit-category`, `new-category`), null [id] making a new one: a task screen on the phone, a panel beside the screen it came from on the PC, as the editors below. */
+    data class CategoryEditor(val id: String?) : Screen
+
+    /** A goal's editor (mockups `edit-goal`, `new-goal`). */
+    data class GoalEditor(val id: String?) : Screen
+
+    /** A recurring expense's editor (mockups `edit-recurring`, `new-recurring`). */
+    data class RecurringEditor(val id: String?) : Screen
+
+    /** A picker one of an editor's fields opens. */
+    data class EditorStep(val what: EditorStepKind) : Screen
+
+    /** The category to take the place of [id] before it goes to the Trash (SPEC R123, mockup `trash-category`). */
+    data class ReplaceCategory(val id: String) : Screen
+
+    /** The reports' month picker (mockup `pick-month`): a task screen on the phone, a panel beside Reports on the PC. */
+    data object ReportsMonth : Screen
+
+    /** Savings' first figure or a change of it (SPEC R49, R52; mockups `set-savings`, `change-savings`): a task screen on the phone, a panel beside This month on the PC. */
+    data object SetSavings : Screen
+
+    /** A category's month (mockup `category-detail`). */
+    data class CategoryDetail(val id: String) : Screen
+
+    /** A payment's detail (mockup `entry-detail`): a task screen on the phone; on the PC the Ledger with it picked. */
+    data class PaymentDetail(val id: String) : Screen
+
+    /** The Ledger's search, over every month (mockup `ledger-search`). */
+    data object LedgerSearch : Screen
     data object AddPayment : Screen
     data class Split(val paymentId: String?) : Screen
 
@@ -49,6 +85,12 @@ sealed interface Screen {
     data class SciFinNew(val id: String, val card: Boolean) : Screen
 }
 
+/** Settings' steps (mockups `pick-theme`, `pick-language`, `category-links`), and the category a link files into (SPEC R34). */
+enum class SettingsStepKind { THEME, LANGUAGE, LINKS, LINK }
+
+/** The pickers of Plan's editors (mockups `pick-goal-month`, `pick-cadence`, `pick-due-day`): a goal's month; an expense's cadence, next due date, two days and category. */
+enum class EditorStepKind { GOAL_MONTH, CADENCE, DUE, FIRST_DAY, SECOND_DAY, CATEGORY }
+
 /** The pickers a payment's fields open (SPEC R16 Pickers on the phone). */
 enum class Picker { CATEGORY, SOURCE, DATE, PAYEE }
 
@@ -72,6 +114,15 @@ class Nav(start: Screen = Screen.AtPlace(Place.THIS_MONTH)) {
     val stack: StateFlow<List<Screen>> = _stack.asStateFlow()
     val current: Screen get() = _stack.value.last()
 
+    /** The month the reports show, `2026-12`; null is this month, whichever it is. */
+    val reportsMonth = MutableStateFlow<String?>(null)
+
+    /** What the Ledger's search holds, kept while a payment it found is open over it. */
+    val search = MutableStateFlow("")
+
+    /** The payment picked in the PC's Ledger or its search; null is the newest. Choosing a place lets it go. */
+    val picked = MutableStateFlow<String?>(null)
+
     /** Opens [s] over the screen shown; a place replaces the stack. */
     fun go(s: Screen) {
         if (s is Screen.AtPlace) toPlace(s.place) else _stack.value = _stack.value + s
@@ -85,6 +136,11 @@ class Nav(start: Screen = Screen.AtPlace(Place.THIS_MONTH)) {
         val st = _stack.value
         val top = st.last()
         _stack.value = if (top::class == s::class) st.dropLast(1) + s else st + s
+    }
+
+    /** Opens [s] from one of Settings' own rows: a step already open beside them is replaced, and one under it too. */
+    fun settingsStep(s: Screen.SettingsStep) {
+        _stack.value = _stack.value.dropLastWhile { it is Screen.SettingsStep } + s
     }
 
     /**
@@ -105,6 +161,7 @@ class Nav(start: Screen = Screen.AtPlace(Place.THIS_MONTH)) {
     }
 
     fun toPlace(p: Place) {
+        picked.value = null
         _stack.value = listOf(Screen.AtPlace(p))
     }
 

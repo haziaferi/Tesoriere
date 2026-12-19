@@ -55,10 +55,10 @@ class PlanStateTest {
         val car = Fixture.recurring("car", "462.00", Cadence.YEARLY, LocalDate(2026, 3, 3), LocalDate(2027, 3, 3), name = "Car insurance")
         val line = planState(d.copy(recurringExpenses = listOf(car)), today).recurring.single()
         assertEquals(cents("38.50"), line.monthlyShare)
-        assertEquals("due 3 March · yearly, €38.50 a month", recurringLine(line, En, Lang.EN))
-        assertEquals("scade il 3 marzo · annuale, €38,50 al mese", recurringLine(line, It, Lang.IT))
+        assertEquals("due 3 March · yearly, €38.50 a month", recurringLine(line, today, En, Lang.EN))
+        assertEquals("scade il 3 marzo · annuale, €38,50 al mese", recurringLine(line, today, It, Lang.IT))
         val rent = planState(d, today).recurring.first { it.name == "Rent" }
-        assertEquals("due 1 January · monthly", recurringLine(rent, En, Lang.EN))
+        assertEquals("due 1 January · monthly", recurringLine(rent, today, En, Lang.EN))
         assertEquals(MoneyText.format(cents("650.00"), Lang.EN), MoneyText.format(rent.amount, Lang.EN))
     }
 

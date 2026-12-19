@@ -15,18 +15,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.engine.LockState
 import com.hazia.tesoriere.model.Accent
 import com.hazia.tesoriere.model.LanguageChoice
 import com.hazia.tesoriere.model.ThemeChoice
 import com.hazia.tesoriere.receipts.PickupMode
-import com.hazia.tesoriere.ui.components.Line2
+import com.hazia.tesoriere.ui.components.SaveFailedRow
 import com.hazia.tesoriere.ui.components.SectionHead
 import com.hazia.tesoriere.ui.components.Seg
 import com.hazia.tesoriere.ui.components.SettingRow
-import com.hazia.tesoriere.ui.components.TapRow
 import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.components.ruleBelow
 import com.hazia.tesoriere.ui.frame.PcFrame
@@ -43,9 +41,8 @@ import com.hazia.tesoriere.ui.theme.TesoriereType
 enum class DataRow { BACKUP, LOCK, PROFILES, TRASH, SCIENCE, SCIFIN }
 
 /**
- * What Settings' rows do: [accent] switches at once; the theme, language and folder steps, the
- * links on the phone and a link's change wait for the second set of mockups (Task 5); [data] rows
- * wait for phase 2b.
+ * What Settings' rows do: [accent] switches at once; theme, language, links and [link] open a step,
+ * the folder the system's picker; [data] rows but the import wait for phase 2b.
  */
 data class SettingsActions(
     val theme: () -> Unit,
@@ -61,36 +58,36 @@ data class SettingsActions(
 /**
  * Settings (SPEC R16, mockup `settings`): Look and language, Chatelaine receipts, Your data. No
  * Back button (R16): the phone's header has no left button, and Android's back gesture leaves. On
- * the PC the category links stand in their own column.
+ * the PC the category links stand in their own column, and a step opens as [panel] in its place.
  */
 @Composable
-fun SettingsScreen(s: SettingsState, phone: Boolean, lang: Lang, on: SettingsActions) {
+fun SettingsScreen(s: SettingsState, phone: Boolean, lang: Lang, on: SettingsActions, panel: (@Composable () -> Unit)? = null, failed: Boolean = false) {
     val w = LocalStrings.current
     if (phone) {
         PhoneFrame(w.settings, null, null, emptyList(), null, on.nav.onPlace, {}, null) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { Rows(s, lang, on, linksOpen = false) }
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { if (failed) SaveFailedRow(); Rows(s, lang, on, linksOpen = false) }
         }
     } else {
         PcFrame(w.settings, null, {}, null, on.nav.onPlace, on.nav.onSettings) {
             val surface = LocalPalette.current.surface
             PcCols {
+                if (panel != null) {
+                    Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) { if (failed) SaveFailedRow(); Rows(s, lang, on, linksOpen = false) }
+                    panel()
+                    return@PcCols
+                }
                 // with no receipts section, no links column: one column at most 560 dp wide (mockup `settings-other-profile`)
                 if (!s.receipts) {
                     Column(Modifier.widthIn(max = 560.dp).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) {
+                        if (failed) SaveFailedRow()
                         Rows(s, lang, on, linksOpen = false)
                     }
                     return@PcCols
                 }
-                Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) { Rows(s, lang, on, linksOpen = true) }
+                Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) { if (failed) SaveFailedRow(); Rows(s, lang, on, linksOpen = true) }
                 Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) {
                     SectionHead(w.categoryLinksHeader)
-                    s.links.forEach { l ->
-                        TapRow({ on.link(l.chatelaineId) }) {
-                            Line2({ Txt(l.chatelaineName) }, {
-                                Txt("→ ${l.categoryName ?: w.uncategorised} ›", TesoriereType.small, LocalPalette.current.secondary, align = TextAlign.End)
-                            })
-                        }
-                    }
+                    s.links.forEach { LinkRow(it, on.link) }
                 }
             }
         }
@@ -100,12 +97,22 @@ fun SettingsScreen(s: SettingsState, phone: Boolean, lang: Lang, on: SettingsAct
 @Composable
 private fun Rows(s: SettingsState, lang: Lang, on: SettingsActions, linksOpen: Boolean) {
     val w = LocalStrings.current
-    // a value with no words in the mockups yet (a theme or language chosen by hand, another pick-up,
-    // a schedule other than weekly, a lock or Profiles switched on) shows empty until Task 5 words it
+    // a value with no words in the mockups yet (another pick-up, a schedule other than weekly, a lock
+    // or Profiles switched on) shows empty
     SectionHead(w.lookAndLanguage)
-    SettingRow(w.theme, if (s.choices.theme == ThemeChoice.DEVICE) w.asTheDevice else "", onClick = on.theme)
+    val theme = when (s.choices.theme) {
+        ThemeChoice.DEVICE -> w.asTheDevice
+        ThemeChoice.LIGHT -> w.light
+        ThemeChoice.DARK -> w.dark
+    }
+    SettingRow(w.theme, theme, onClick = on.theme)
     AccentRow(s.choices.accent, on.accent)
-    SettingRow(w.language, if (s.choices.language == LanguageChoice.DEVICE) w.languageValue(s.deviceLang) else "", onClick = on.language)
+    val language = when (s.choices.language) {
+        LanguageChoice.DEVICE -> w.languageValue(s.deviceLang)
+        LanguageChoice.EN -> w.english
+        LanguageChoice.IT -> w.italiano
+    }
+    SettingRow(w.language, language, onClick = on.language)
 
     if (s.receipts) {
         SectionHead(w.chatelaineReceipts)

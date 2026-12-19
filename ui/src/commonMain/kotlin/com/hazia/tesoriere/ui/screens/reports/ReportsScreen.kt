@@ -38,16 +38,17 @@ import com.hazia.tesoriere.ui.theme.LocalPalette
 import com.hazia.tesoriere.ui.theme.TesoriereType
 import kotlinx.datetime.LocalDate
 
-/** What Reports' buttons do: change the month (the month picker waits for Task 5). */
+/** What Reports' buttons do: change the month, through the month picker. */
 data class ReportsActions(val changeMonth: () -> Unit, val nav: PlaceNav)
 
 /**
  * Reports (SPEC R16, mockup `reports`): coverage and age of money, the month's spending as labelled
  * bars in the one bar colour with no legend (R16 Charts, R10), and income against expenses by
- * month. The phone has no action: its spot stays, empty.
+ * month. The phone has no action: its spot stays, empty. On the PC the month picker opens as [panel],
+ * and Change month steps aside while it is open.
  */
 @Composable
-fun ReportsScreen(s: ReportsState, today: LocalDate, phone: Boolean, lang: Lang, on: ReportsActions) {
+fun ReportsScreen(s: ReportsState, today: LocalDate, phone: Boolean, lang: Lang, on: ReportsActions, panel: (@Composable () -> Unit)? = null) {
     val w = LocalStrings.current
     val month = DateText.month(s.ym, lang)
     if (phone) {
@@ -59,13 +60,14 @@ fun ReportsScreen(s: ReportsState, today: LocalDate, phone: Boolean, lang: Lang,
             }
         }
     } else {
-        PcFrame(w.reports, month, { QuietButton(w.changeMonth, onClick = on.changeMonth) }, Place.REPORTS, on.nav.onPlace, on.nav.onSettings) {
+        PcFrame(w.reports, month, { if (panel == null) QuietButton(w.changeMonth, onClick = on.changeMonth) }, Place.REPORTS, on.nav.onPlace, on.nav.onSettings) {
             PcCols {
                 Column(Modifier.weight(1f).background(LocalPalette.current.surface).verticalScroll(rememberScrollState())) { Spending(s, lang) }
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
                     Figures(s)
                     IncomeExpenses(s, today, lang)
                 }
+                panel?.invoke()
             }
         }
     }
@@ -75,8 +77,8 @@ fun ReportsScreen(s: ReportsState, today: LocalDate, phone: Boolean, lang: Lang,
 private fun Figures(s: ReportsState) {
     val w = LocalStrings.current
     Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        // coverage with no answer (R98: Savings unset, too little history) shows no figure: its words wait for Task 5
-        Figure(w.coverage, s.coverageDays?.let(w::days) ?: "", w.ofSavingsAtRecentSpending, Modifier.weight(1f))
+        // no answer while Savings is unset or there is too little history (R98)
+        Figure(w.coverage, s.coverageDays?.let(w::days) ?: w.notYet, if (s.coverageDays == null) w.coverageNotYet else w.ofSavingsAtRecentSpending, Modifier.weight(1f))
         Figure(w.ageOfMoney, w.days(s.ageOfMoney), w.ageOfMoneyLine(s.ageOfMoneyThreeMonthsAgo), Modifier.weight(1f))
     }
 }

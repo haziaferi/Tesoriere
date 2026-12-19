@@ -3,10 +3,13 @@ package com.hazia.tesoriere.android
 import android.app.Application
 import com.hazia.tesoriere.data.ProfileRepository
 import com.hazia.tesoriere.data.StoreOpening
+import com.hazia.tesoriere.data.clearTesoriereDamageNotice
+import com.hazia.tesoriere.data.clearTesoriereUnreadableNotices
 import com.hazia.tesoriere.data.openTesoriereDatabase
 import com.hazia.tesoriere.engine.SystemClock
 import com.hazia.tesoriere.ui.state.AppModel
 import com.hazia.tesoriere.ui.state.Nav
+import com.hazia.tesoriere.ui.state.StartNotice
 import com.hazia.tesoriere.ui.state.startNotices
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -34,13 +37,37 @@ class TesoriereApplication : Application() {
     val nav = Nav()
     val platform by lazy { AndroidPlatform(this) }
 
+    private var opening = false
+
+    /** Lets go of a notice the user answered (SPEC R144). */
+    fun answered(n: StartNotice) {
+        scope.launch(Dispatchers.IO) {
+            when (n) {
+                is StartNotice.MovedAside -> clearTesoriereDamageNotice(this@TesoriereApplication, n.notice.keptAs)
+                is StartNotice.UnreadableNotices -> clearTesoriereUnreadableNotices(this@TesoriereApplication)
+                else -> Unit
+            }
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
+        open {}
+    }
+
+    /** Opens the store, at start and on a notice's Try again, one opening at a time; [tried] runs once it opened or not. */
+    fun open(tried: () -> Unit) {
+        if (opening) return
+        opening = true
         scope.launch {
-            val opening = kotlinx.coroutines.withContext(Dispatchers.IO) { openTesoriereDatabase(this@TesoriereApplication) }
-            val ids = { UUID.randomUUID().toString() }
-            val repo = (opening as? StoreOpening.Opened)?.let { ProfileRepository(it.store, SystemClock, ids) }
-            _model.value = AppModel(repo, SystemClock, ids, platform, scope, startNotices(opening))
+            try { openStore() } finally { opening = false; tried() }
         }
+    }
+
+    private suspend fun openStore() {
+        val opening = kotlinx.coroutines.withContext(Dispatchers.IO) { openTesoriereDatabase(this@TesoriereApplication) }
+        val ids = { UUID.randomUUID().toString() }
+        val repo = (opening as? StoreOpening.Opened)?.let { ProfileRepository(it.store, SystemClock, ids) }
+        _model.value = AppModel(repo, SystemClock, ids, platform, scope, startNotices(opening))
     }
 }

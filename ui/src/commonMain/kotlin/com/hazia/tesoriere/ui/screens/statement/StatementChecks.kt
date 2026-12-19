@@ -1,15 +1,24 @@
 package com.hazia.tesoriere.ui.screens.statement
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.model.Money
@@ -17,49 +26,43 @@ import com.hazia.tesoriere.model.ProfileData
 import com.hazia.tesoriere.statements.SetAsideReason
 import com.hazia.tesoriere.statements.StatementImport
 import com.hazia.tesoriere.ui.components.AmountEntry
-import com.hazia.tesoriere.ui.components.Seg
-import com.hazia.tesoriere.ui.state.typedAmount
-import com.hazia.tesoriere.ui.text.Strings
-import com.hazia.tesoriere.ui.components.NoteRow
-import com.hazia.tesoriere.ui.components.PayeePicker
-import com.hazia.tesoriere.ui.screens.entry.payeesUsed
-import com.hazia.tesoriere.ui.screens.ledger.categoryName
-import com.hazia.tesoriere.ui.components.PickRow
-import com.hazia.tesoriere.ui.components.PickerFrame
-import com.hazia.tesoriere.ui.components.PrimaryAction
-import com.hazia.tesoriere.ui.components.Txt
-import com.hazia.tesoriere.ui.screens.scifin.TextEntry
-import com.hazia.tesoriere.ui.state.RowView
-import com.hazia.tesoriere.ui.state.StatementModel
-import com.hazia.tesoriere.ui.text.Lang
-import com.hazia.tesoriere.ui.text.LocalStrings
-import com.hazia.tesoriere.ui.text.MoneyText
-import com.hazia.tesoriere.ui.theme.LocalPalette
-import com.hazia.tesoriere.ui.theme.TesoriereType
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.ui.Alignment
+import com.hazia.tesoriere.ui.components.Captioned
 import com.hazia.tesoriere.ui.components.CategoryChoice
 import com.hazia.tesoriere.ui.components.CategoryPicker
 import com.hazia.tesoriere.ui.components.DatePicker
 import com.hazia.tesoriere.ui.components.Field
 import com.hazia.tesoriere.ui.components.Line2
+import com.hazia.tesoriere.ui.components.NoteRow
+import com.hazia.tesoriere.ui.components.PayeePicker
+import com.hazia.tesoriere.ui.components.PickRow
+import com.hazia.tesoriere.ui.components.PickerFrame
+import com.hazia.tesoriere.ui.components.PrimaryAction
 import com.hazia.tesoriere.ui.components.QuietButton
 import com.hazia.tesoriere.ui.components.SecondaryButton
+import com.hazia.tesoriere.ui.components.Seg
+import com.hazia.tesoriere.ui.components.TextEntry
 import com.hazia.tesoriere.ui.components.Tick
+import com.hazia.tesoriere.ui.components.Txt
 import com.hazia.tesoriere.ui.components.ruleBelow
 import com.hazia.tesoriere.ui.frame.Dims
+import com.hazia.tesoriere.ui.screens.entry.payeesUsed
+import com.hazia.tesoriere.ui.screens.ledger.categoryName
 import com.hazia.tesoriere.ui.state.BreakView
 import com.hazia.tesoriere.ui.state.Checks
+import com.hazia.tesoriere.ui.state.RowView
+import com.hazia.tesoriere.ui.state.StatementModel
 import com.hazia.tesoriere.ui.state.StatementView
+import com.hazia.tesoriere.ui.state.typedAmount
 import com.hazia.tesoriere.ui.text.DateText
+import com.hazia.tesoriere.ui.text.Lang
+import com.hazia.tesoriere.ui.text.LocalStrings
+import com.hazia.tesoriere.ui.text.MoneyText
 import com.hazia.tesoriere.ui.text.Named
-import kotlinx.datetime.LocalDate
+import com.hazia.tesoriere.ui.text.Strings
+import com.hazia.tesoriere.ui.theme.LocalPalette
+import com.hazia.tesoriere.ui.theme.TesoriereType
 import kotlin.math.abs
+import kotlinx.datetime.LocalDate
 
 /**
  * What the statement's checks put above its rows (SPEC R150, R151; mockups `statement-no-balance`,
@@ -118,7 +121,7 @@ internal fun BreakBox(b: BreakView, lang: Lang, enabled: Boolean, onAdd: () -> U
     if (b.aside != null) {
         Column(Modifier.padding(start = 48.dp, end = 16.dp, bottom = 12.dp).edged(p.edge).testTag("break-aside")) {
             Txt(s.missingAside(MoneyText.format(abs(b.asideAmount), lang), b.aside), TesoriereType.small, modifier = Modifier.padding(start = 12.dp, top = 8.dp, end = 8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { QuietButton(s.remove, enabled, Modifier.testTag("break-remove"), onUndo) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { QuietButton(s.remove, enabled, Modifier.testTag("break-remove").semantics { contentDescription = s.removeNote(MoneyText.format(abs(b.asideAmount), lang)) }, onUndo) }
         }
         return
     }
@@ -168,8 +171,8 @@ internal fun AddedRowItem(r: RowView, v: StatementView, lang: Lang, onCategory: 
             Column(Modifier.weight(1f).padding(top = 8.dp)) {
                 Line2({ Txt(r.row.description, TesoriereType.strong) }, { Txt(MoneyText.format(r.row.amount, lang, signed = true)) })
                 Line2(
-                    { Txt(s.dot(s.dot(DateText.rowDay(r.row.date, lang), s.statusAddedByHand), s.toRecordLower), TesoriereType.small, p.secondary) },
-                    { QuietButton(s.remove, enabled, Modifier.testTag("added-remove"), onRemove) },
+                    { Txt(s.dot(s.dot(DateText.dayShort(r.row.date, lang), s.statusAddedByHand), s.toRecordLower), TesoriereType.small, p.secondary) },
+                    { QuietButton(s.remove, enabled, Modifier.testTag("added-remove").semantics { contentDescription = s.removeAdded(MoneyText.format(abs(r.row.amount), lang)) }, onRemove) },
                 )
                 if (r.row.amount < 0) {
                     Field(r.categoryId?.let { v.names[it] } ?: s.fileUnder, Modifier.padding(top = 8.dp).testTag("added-category"), enabled, onCategory)
@@ -229,15 +232,13 @@ internal fun MissingRow(
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Seg(listOf(s.moneyOut, s.moneyIn), if (inflow) 1 else 0, tags = listOf("missing-out", "missing-in")) { inflow = it == 1 }
             Column {
-                Txt(s.amount, TesoriereType.small, p.secondary)
-                AmountEntry(text, lang, { text = it }, Modifier.fillMaxWidth().testTag("missing-amount"), large = true, sign = if (inflow) 1 else -1)
+                Captioned(s.amount) { AmountEntry(text, lang, { text = it }, Modifier.fillMaxWidth().testTag("missing-amount"), large = true, sign = if (inflow) 1 else -1) }
                 Txt(missingHereLine(s, b.left, amount, lang), TesoriereType.small, p.secondary, modifier = Modifier.padding(top = 4.dp).testTag("missing-line"))
             }
-            Column { Txt(s.day, TesoriereType.small, p.secondary); Field(DateText.dayLong(day, lang, today.year), Modifier.testTag("missing-day")) { sub = "day" } }
-            Column { Txt(s.payee, TesoriereType.small, p.secondary); Field(payee, Modifier.testTag("missing-payee")) { sub = "payee" } }
+            Column { Captioned(s.day) { Field(DateText.dayLong(day, lang, today.year), Modifier.testTag("missing-day")) { sub = "day" } } }
+            Column { Captioned(s.payee) { Field(payee, Modifier.testTag("missing-payee")) { sub = "payee" } } }
             if (!inflow) Column {
-                Txt(s.fileUnderTitle, TesoriereType.small, p.secondary)
-                Field(category?.let { id -> choices.firstOrNull { it.id == id }?.name } ?: s.fileUnder, Modifier.testTag("missing-category")) { sub = "category" }
+                Captioned(s.fileUnderTitle) { Field(category?.let { id -> choices.firstOrNull { it.id == id }?.name } ?: s.fileUnder, Modifier.testTag("missing-category")) { sub = "category" } }
             }
             else Txt(s.statusMoneyIn, TesoriereType.small, p.secondary)
             Txt(s.addedNote, TesoriereType.small, p.secondary)
@@ -277,8 +278,7 @@ internal fun FileIncomplete(m: StatementModel, b: BreakView, phone: Boolean, lan
     }, width) {
         NoteRow(s.incompleteExplain(amount))
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Txt(s.note, TesoriereType.small, LocalPalette.current.secondary)
-            TextEntry(note, { note = it }, password = false, tag = "note")
+            Captioned(s.note) { TextEntry(note, { note = it }, password = false, tag = "note") }
         }
     }
 }
@@ -292,8 +292,7 @@ internal fun NewAccount(m: StatementModel, phone: Boolean, width: Dp, close: () 
         PrimaryAction(s.useThisName, name.isNotBlank(), Modifier.testTag("account-save")) { m.nameAccount(name); close() }
     }, width) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Txt(s.name, TesoriereType.small, LocalPalette.current.secondary)
-            TextEntry(name, { name = it }, password = false, tag = "account-name")
+            Captioned(s.name) { TextEntry(name, { name = it }, password = false, tag = "account-name") }
         }
         NoteRow(s.newAccountExplain)
     }
@@ -322,8 +321,7 @@ internal fun Reasons(m: StatementModel, r: RowView, phone: Boolean, lang: Lang, 
         if (other) {
             PickRow(s.reasonOther, s.reasonOtherSub, true) {}
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Txt(s.note, TesoriereType.small, LocalPalette.current.secondary)
-                TextEntry(note, { note = it }, password = false, tag = "note")
+                Captioned(s.note) { TextEntry(note, { note = it }, password = false, tag = "note") }
             }
             return@PickerFrame
         }

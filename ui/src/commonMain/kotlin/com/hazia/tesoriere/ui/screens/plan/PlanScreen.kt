@@ -15,6 +15,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
@@ -55,10 +57,14 @@ data class PlanActions(
 /**
  * Plan (SPEC R16, mockup `plan`): categories with their plans, goals with their bars, recurring
  * expenses with their next due date; Start month as the action while a month is to be started
- * (SPEC R70). On the PC, categories on the left, goals and recurring expenses on the right.
+ * (SPEC R70). On the PC, categories on the left, goals and recurring expenses on the right; an
+ * editor stands beside them as [panel], carrying the screen's one action, with the row it changes,
+ * [open], marked.
  */
 @Composable
-fun PlanScreen(s: PlanState, today: LocalDate, phone: Boolean, lang: Lang, on: PlanActions) {
+fun PlanScreen(
+    s: PlanState, today: LocalDate, phone: Boolean, lang: Lang, on: PlanActions, panel: (@Composable () -> Unit)? = null, open: String? = null,
+) {
     val w = LocalStrings.current
     val month = DateText.month(today.ymKey(), lang)
     val start: (@Composable () -> Unit)? = s.nextMonth?.let { ym ->
@@ -70,22 +76,27 @@ fun PlanScreen(s: PlanState, today: LocalDate, phone: Boolean, lang: Lang, on: P
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 Categories(s, lang, on)
                 Goals(s, today, lang, on)
-                Recurring(s, lang, on)
+                Recurring(s, today, lang, on)
             }
         }
     } else {
-        PcFrame(w.plan, month, { start?.invoke() }, Place.PLAN, on.nav.onPlace, on.nav.onSettings) {
+        PcFrame(w.plan, month, { if (panel == null) start?.invoke() }, Place.PLAN, on.nav.onPlace, on.nav.onSettings) {
             val surface = LocalPalette.current.surface
             PcCols {
-                Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) { Categories(s, lang, on) }
+                Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) { Categories(s, lang, on, open) }
                 Column(Modifier.weight(1f).fillMaxHeight().background(surface).verticalScroll(rememberScrollState())) {
-                    Goals(s, today, lang, on)
-                    Recurring(s, lang, on)
+                    Goals(s, today, lang, on, open)
+                    Recurring(s, today, lang, on, open)
                 }
+                panel?.invoke()
             }
         }
     }
 }
+
+/** The row whose editor is open beside the list. */
+@Composable
+private fun Modifier.marked(on: Boolean): Modifier = if (on) background(LocalPalette.current.selected).semantics { selected = true } else this
 
 /** A section's head with its Add button (the mockups' `sec` with a quiet button). */
 @Composable
@@ -98,12 +109,12 @@ private fun AddHead(title: String, onAdd: () -> Unit) {
 }
 
 @Composable
-private fun Categories(s: PlanState, lang: Lang, on: PlanActions) {
+private fun Categories(s: PlanState, lang: Lang, on: PlanActions, open: String? = null) {
     val w = LocalStrings.current
     val p = LocalPalette.current
     AddHead(w.categories, on.addCategory)
     s.categories.forEach { c ->
-        TapRow({ on.category(c.id) }, Modifier.heightIn(min = 48.dp)) {
+        TapRow({ on.category(c.id) }, Modifier.heightIn(min = 48.dp).marked(c.id == open)) {
             Line2(
                 { Txt(c.name, TesoriereType.strong) },
                 {
@@ -120,12 +131,12 @@ private fun Categories(s: PlanState, lang: Lang, on: PlanActions) {
 }
 
 @Composable
-private fun Goals(s: PlanState, today: LocalDate, lang: Lang, on: PlanActions) {
+private fun Goals(s: PlanState, today: LocalDate, lang: Lang, on: PlanActions, open: String? = null) {
     val w = LocalStrings.current
     val p = LocalPalette.current
     AddHead(w.goals, on.addGoal)
     s.goals.forEach { g ->
-        TapRow({ on.goal(g.id) }) {
+        TapRow({ on.goal(g.id) }, Modifier.marked(g.id == open)) {
             Line2(
                 { Txt(g.name, TesoriereType.strong) },
                 {
@@ -145,17 +156,17 @@ private fun Goals(s: PlanState, today: LocalDate, lang: Lang, on: PlanActions) {
 }
 
 @Composable
-private fun Recurring(s: PlanState, lang: Lang, on: PlanActions) {
+private fun Recurring(s: PlanState, today: LocalDate, lang: Lang, on: PlanActions, open: String? = null) {
     val w = LocalStrings.current
     val p = LocalPalette.current
     AddHead(w.recurringExpenses, on.addRecurring)
     s.recurring.forEach { r ->
-        TapRow({ on.recurring(r.id) }) {
+        TapRow({ on.recurring(r.id) }, Modifier.marked(r.id == open)) {
             Line2(
                 {
                     Column {
                         Txt(r.name, TesoriereType.strong)
-                        recurringLine(r, w, lang)?.let { Txt(it, TesoriereType.small, p.secondary) }
+                        Txt(recurringLine(r, today, w, lang), TesoriereType.small, p.secondary)
                     }
                 },
                 { Txt(MoneyText.format(r.amount, lang), TesoriereType.body, align = TextAlign.End) },

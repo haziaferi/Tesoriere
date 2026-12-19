@@ -33,7 +33,7 @@ class StartUpTest {
         val older = moved.copy(keptAs = "tesoriere-2026-11-30-pc.db", movedOn = LocalDate(2026, 11, 30))
         val notOpened = StoreOpening.NotOpened(StoreProblem.NEWER_SCHEMA, 2, DamageNotices(listOf(older, moved), 1))
         assertEquals(
-            listOf(StartNotice.MovedAside(older), StartNotice.MovedAside(moved), StartNotice.UnreadableNotices(1), StartNotice.NotOpened(StoreProblem.NEWER_SCHEMA)),
+            listOf(StartNotice.MovedAside(older), StartNotice.MovedAside(moved), StartNotice.UnreadableNotices(1), StartNotice.NotOpened(StoreProblem.NEWER_SCHEMA, 2)),
             startNotices(notOpened),
         )
     }

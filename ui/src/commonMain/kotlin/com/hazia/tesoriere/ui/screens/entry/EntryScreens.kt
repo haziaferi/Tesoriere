@@ -6,7 +6,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.hazia.tesoriere.engine.ymKey
 import com.hazia.tesoriere.model.ProfileData
-import com.hazia.tesoriere.payments.Part
 import com.hazia.tesoriere.payments.Spent
 import com.hazia.tesoriere.ui.components.CategoryChoice
 import com.hazia.tesoriere.ui.components.CategoryPicker
@@ -20,6 +19,7 @@ import com.hazia.tesoriere.ui.state.EntryFlow
 import com.hazia.tesoriere.ui.state.Picker
 import com.hazia.tesoriere.ui.state.Screen
 import com.hazia.tesoriere.ui.state.amount
+import com.hazia.tesoriere.ui.state.filed
 import com.hazia.tesoriere.ui.text.DateText
 import com.hazia.tesoriere.ui.text.Lang
 import com.hazia.tesoriere.ui.text.LocalStrings
@@ -45,12 +45,7 @@ fun EntryPicker(pick: Screen.Pick, d: ProfileData, flow: EntryFlow, today: Local
                 d.categories.map { CategoryChoice(it.id, it.name, Spent.of(d, it.id, ym), it.planned) },
                 if (i != null) part?.categoryId else e.categoryId, line, phone, lang,
                 onPick = { id ->
-                    flow.entry = when {
-                        i == null -> e.copy(categoryId = id)
-                        part != null -> e.copy(parts = e.parts.mapIndexed { n, p -> if (n == i) p.copy(categoryId = id) else p })
-                        // a new part takes what is left to file, when something is
-                        else -> e.copy(parts = e.parts + Part(id, maxOf(0L, splitRemainder(e.amount() ?: 0, e.parts))))
-                    }
+                    flow.entry = e.filed(i, id)
                     close()
                 },
                 onNew = newCategory, onClose = close, width = width,
@@ -81,7 +76,8 @@ fun EntryPicker(pick: Screen.Pick, d: ProfileData, flow: EntryFlow, today: Local
 /**
  * Add payment, the split editor and their pickers, from the top of [stack] (SPEC R16): on the
  * phone a picker is a task screen of its own; on the PC it opens as a panel beside the screen it
- * came from, which stays in view. [place] is the place they were opened over.
+ * came from, which stays in view. [place] is the place they were opened over, [newCategory] what the
+ * category picker's New category opens, and [over] that editor, in the picker's place on the PC.
  */
 @Composable
 fun EntryScreens(
@@ -94,17 +90,18 @@ fun EntryScreens(
     lang: Lang,
     on: EntryActions,
     back: () -> Unit,
+    newCategory: () -> Unit = {},
+    over: (@Composable () -> Unit)? = null,
 ) {
     val top = stack.last()
     val pick = top as? Screen.Pick
     // the form is the last screen that is not a picker, even if pickers ever stack
     val under = stack.lastOrNull { it !is Screen.Pick } ?: top
     val width = if (under is Screen.Split) 380.dp else 420.dp
-    // New category opens the category editor, which comes with phase 2's Task 17b
-    val picker: @Composable (Boolean) -> Unit = { ph -> pick?.let { EntryPicker(it, d, flow, today, ph, lang, back, newCategory = {}, width) } }
+    val picker: @Composable (Boolean) -> Unit = { ph -> pick?.let { EntryPicker(it, d, flow, today, ph, lang, back, newCategory, width) } }
     if (pick != null && phone) return picker(true)
-    val panel: (@Composable () -> Unit)? = if (pick != null) ({ picker(false) }) else null
-    val panelAction = pick?.what == Picker.PAYEE
+    val panel: (@Composable () -> Unit)? = over ?: if (pick != null) ({ picker(false) }) else null
+    val panelAction = over != null || pick?.what == Picker.PAYEE
     when (under) {
         Screen.AddPayment -> AddPaymentScreen(d, flow.entry, flow.editing, today, place, phone, lang, on, panel, panelAction, flow.saveFailed)
         is Screen.Split -> SplitEditorScreen(d, flow.entry, flow.editing, today, place, phone, lang, on, panel, panelAction, flow.saveFailed)
