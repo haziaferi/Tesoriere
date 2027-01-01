@@ -171,6 +171,65 @@ class AppModelTest {
         }
     }
 
+    /** [clock], whose day the month catch-up and the show after it cannot have for the next [failures] tries: an open that fails with nothing written. */
+    private class FailingClock(private val clock: com.hazia.tesoriere.engine.Clock) : com.hazia.tesoriere.engine.Clock by clock {
+        @Volatile var failures = 0
+        override fun today(): kotlinx.datetime.LocalDate {
+            if (failures > 0 && Thread.currentThread().stackTrace.any { it.methodName == "runCatchUp" || it.methodName == "show" }) { failures--; error("unreadable") }
+            return clock.today()
+        }
+    }
+
+    /** A model on this one thread whose open meets [failures] failures, its Profile last processed in December and opened on 1 January. */
+    private fun openFailing(failures: Int, block: suspend (AppModel, FailingClock) -> Unit) = runBlocking {
+        val (repo, day) = freshStore()
+        repo.createProfile("Main", "p-1")
+        day.setDay(kotlinx.datetime.LocalDate(2027, 1, 1))
+        val clock = FailingClock(day)
+        val scope = CoroutineScope(coroutineContext + SupervisorJob())
+        try {
+            val model = AppModel(repo, clock, { "x" }, TestPlatform(), scope)
+            clock.failures = failures
+            model.awaitWrites()
+            block(model, clock)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    // SPEC:R70 SPEC:R144
+    @Test
+    fun `a Profile first read on the return to the app has its missed months processed`() = openFailing(Int.MAX_VALUE) { model, clock ->
+        assertTrue(model.state.value.unread)
+        assertNull(model.state.value.profile)
+        clock.failures = 0
+        model.reload()
+        assertEquals("2027-01", model.settled { it.profile != null }.profile?.settings?.lastMonthProcessed)
+    }
+
+    // SPEC:R70 SPEC:R141
+    @Test
+    fun `a Profile shown after an open that failed once has its missed months processed`() = openFailing(1) { model, _ ->
+        assertTrue(model.state.value.storeError)
+        assertEquals("2027-01", model.state.value.profile?.settings?.lastMonthProcessed)
+    }
+
+    // SPEC:R70
+    @Test
+    fun `a return to an app left open across the 1st leaves the new month to the user`() = withScope {
+        val (repo, clock) = freshStore()
+        repo.createProfile("Main", "p-1")
+        val model = AppModel(repo, clock, { "x" }, TestPlatform(), this)
+        model.settled { it.profile != null }
+        clock.setDay(kotlinx.datetime.LocalDate(2027, 1, 1))
+        model.reload()
+        model.awaitWrites()
+        assertEquals(2027, model.state.value.today.year, "the day is read again")
+        assertEquals("2026-12", model.state.value.profile?.settings?.lastMonthProcessed)
+        model.startMonth().join()
+        assertEquals("2027-01", model.state.value.profile?.settings?.lastMonthProcessed)
+    }
+
     // SPEC:R144 SPEC:R145
     @Test
     fun `a store not opened still opens the app, with its notice and no data`() = withScope {
