@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The monogram in one colour, its T left open, for themed icons. Written by tools/build_icon.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#ff000000"
+        android:fillType="evenOdd"
+        android:pathData="M31,31L67.8,31L77,40.2L77,77L31,77zM44.34,42.5L63.66,42.5L63.66,47.56L56.53,47.56L56.53,65.5L51.47,65.5L51.47,47.56L44.34,47.56z" />
+</vector>
