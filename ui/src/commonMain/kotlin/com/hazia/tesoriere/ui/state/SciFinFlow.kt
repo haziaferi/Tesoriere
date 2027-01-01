@@ -120,6 +120,10 @@ class SciFinFlow {
     /** Whether a file is open: with none, no import screen shows. */
     val started: Boolean get() = step != null
 
+    /** Stands for the file open, another one for each file, so two opened in turn are told apart; null with none. */
+    var opened: Any? by mutableStateOf(null)
+        private set
+
     /**
      * [file] read as text (UTF-8, or Windows-1252) and its first step, worked out off the calling
      * thread; a file over [com.hazia.tesoriere.ui.state.MAX_OPENED_BYTES] is no backup.
@@ -138,6 +142,7 @@ class SciFinFlow {
             text = t
             envelopeExportedAt = day
             cards = null
+            opened = Any()
             step = first
         } finally {
             if (mine == generation) busy = false
@@ -172,6 +177,7 @@ class SciFinFlow {
         text = ""
         envelopeExportedAt = null
         cards = null
+        opened = null
         step = null
     }
 

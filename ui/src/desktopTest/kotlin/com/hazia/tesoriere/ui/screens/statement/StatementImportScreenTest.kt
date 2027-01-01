@@ -61,10 +61,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.LocalDate
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -416,5 +419,19 @@ class StatementImportScreenTest {
         assertTrue(model.state.value.profile!!.payments.isEmpty())
         nav.go(Screen.StatementImport)
         waitUntil(timeoutMillis = 5_000) { nav.current == Screen.AtPlace(Place.THIS_MONTH) }
+    }
+
+    // SPEC:R16 SPEC:R26 (the stack is then the one drawn last, so nothing drawn says the import was ever open)
+    @Test
+    fun `the back gesture before the import is drawn once lets the statement go too`() = appOn { model, nav, _ ->
+        waitForIdle()
+        model.openStatement { nav.go(Screen.StatementImport) }
+        // no frame is drawn while this thread waits
+        runBlocking { withTimeout(5_000) { model.statementReading.first { !it } } }
+        assertEquals(Screen.StatementImport, nav.current)
+        assertNotNull(model.statement.value)
+        assertTrue(nav.systemBack())
+        assertEquals(Screen.AtPlace(Place.THIS_MONTH), nav.current)
+        waitUntil(timeoutMillis = 5_000) { model.statement.value == null }
     }
 }
