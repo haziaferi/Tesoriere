@@ -369,7 +369,7 @@ class AppModel(
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            val read = runCatching { show(r.open(), r.appState()) }.isSuccess
+            val read = runCatching { show(runCatching { opened(r) }.getOrElse { r.open() }, r.appState()) }.isSuccess
             _state.update { it.copy(loading = false, storeError = true, unread = !read && it.profile == null) }
         }
     }
@@ -383,11 +383,18 @@ class AppModel(
         return writes.withLock { runCatching { r.appState()?.receiptProfileId?.let { r.load(it) }?.receiptSettings?.folder }.getOrNull() }
     }
 
-    private suspend fun open() = guarded { r ->
-        val opened = r.open()
-        // SPEC R70: each open processes the months since the last one processed
-        val d = opened?.let { o -> (r.update(o.profileId) { NewMonth.runCatchUp(it, clock, ids).first } as? Update.Saved)?.data ?: o }
-        show(d, r.appState(), full = true)
+    private suspend fun open() = guarded { r -> show(opened(r), r.appState(), full = true) }
+
+    /**
+     * The open Profile as stored. One not on the screens yet is being opened, however it came to be
+     * the open one (a launch, an import on first run), so its months since the last one processed are
+     * processed first (SPEC R70); one on them already is read as it is, its new month started by hand
+     * ([startMonth]).
+     */
+    private suspend fun opened(r: ProfileRepository): ProfileData? {
+        val stored = r.open() ?: return null
+        if (stored.profileId == _state.value.profile?.profileId) return stored
+        return (r.update(stored.profileId) { NewMonth.runCatchUp(it, clock, ids).first } as? Update.Saved)?.data ?: stored
     }
 
     /** Opens the Profile again after a store that could not be read; [tried] runs once it was, or was not. */
@@ -397,7 +404,7 @@ class AppModel(
 
     /** Reads the store again, and the day: after a write made elsewhere, or when the app comes back to the front. */
     fun reload() {
-        scope.launch { guarded { r -> show(r.open(), r.appState(), full = true) } }
+        track { open() }
     }
 
     /**
@@ -512,7 +519,7 @@ class AppModel(
                 val id = _state.value.profile?.profileId ?: return@guarded
                 when (val u = op(r, id)) {
                     is Update.Saved -> { stored = true; landed(r, u.data); saved?.invoke() }
-                    is Update.Refused -> show(r.open(), r.appState())
+                    is Update.Refused -> show(opened(r), r.appState())
                 }
             }
         } finally {
@@ -616,15 +623,17 @@ class AppModel(
 
     /**
      * A write that adds Profiles, one at a time: while one is under way another is ignored. Then the
-     * store is shown as it is, and [done] told whether [block] added them; a store that fails adds
-     * nothing (SPEC R141).
+     * open Profile is shown, its missed months processed in a write of their own when it has only now
+     * become the open one ([opened]), so what was added is stored as the import's review showed it
+     * (SPEC R19, R70). [done] is told whether [block] added them, whatever fails after it; a store
+     * that fails in [block] adds nothing (SPEC R141).
      */
     private fun addProfiles(done: (Boolean) -> Unit, block: suspend (ProfileRepository) -> Boolean) {
         if (!_adding.compareAndSet(false, true)) return
         track {
             var ok = false
             try {
-                guarded { r -> ok = block(r); show(r.open(), r.appState(), written = ok) }
+                guarded { r -> ok = block(r); show(opened(r), r.appState(), written = ok) }
             } finally {
                 _adding.value = false
             }

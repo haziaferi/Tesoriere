@@ -3,6 +3,7 @@ package com.hazia.tesoriere.ui.screens.scifin
 import com.hazia.tesoriere.engine.SciFinImport
 import com.hazia.tesoriere.engine.SciFinProfileCounts
 import com.hazia.tesoriere.engine.SciFinRefusal
+import com.hazia.tesoriere.engine.savingsAmount
 import com.hazia.tesoriere.ui.state.AppModel
 import com.hazia.tesoriere.ui.state.MAX_OPENED_BYTES
 import com.hazia.tesoriere.ui.state.OpenedFile
@@ -304,6 +305,76 @@ class SciFinImportStateTest {
         retry.awaitWrites()
         assertEquals(listOf("Casa Prova"), repo.profiles().map { it.name })
         assertEquals(com.hazia.tesoriere.model.Accent.MAUVE, repo.appState()?.lookAccent)
+    }
+
+    // SPEC:R70 SPEC:R19 SPEC:R74
+    @Test
+    fun `a first-run import of a March backup on 1 January opens with its ten missed rents processed`() = withScope {
+        val (repo, clock) = freshStore(LocalDate(2027, 1, 1))
+        var n = 0
+        val model = AppModel(repo, clock, { "new-${++n}" }, TestPlatform(), this)
+        model.settled { true }
+        val read = confirmed(file("schema-10.json"))
+        assertEquals(125_000L, read.review.profiles.single().savings)
+        var done: Boolean? = null
+        model.addSciFin(read) { done = it }
+        model.awaitWrites()
+        assertEquals(true, done)
+
+        val shown = model.state.value.profile!!
+        assertEquals(-825_000L, shown.savingsAmount, "1,250.00 less ten rents of 950.00")
+        val rents = shown.transactions.filter { it.key.startsWith("rec:") && it.date > LocalDate(2026, 3, 31) }.map { it.date }.sorted()
+        assertEquals((4..12).map { LocalDate(2026, it, 1) } + LocalDate(2027, 1, 1), rents)
+        assertEquals("2027-01", shown.settings.lastMonthProcessed)
+        assertTrue(shown.settings.catchUpSummaryPending, "the absence is told")
+        assertEquals(shown, repo.load(shown.profileId), "stored as shown")
+
+        // the next launch finds nothing left to process
+        val again = AppModel(repo, clock, { "again-${++n}" }, TestPlatform(), this).settled { it.profile != null }
+        assertEquals(shown, again.profile)
+    }
+
+    // SPEC:R19 SPEC:R70
+    @Test
+    fun `an import keeps the file's figures until its Profile is opened, and leaves the open one's new month to the user`() = withScope {
+        val (repo, clock) = freshStore()
+        repo.createProfile("Main", "p-1")
+        var n = 0
+        val model = AppModel(repo, clock, { "new-${++n}" }, TestPlatform(), this)
+        model.settled { it.profile != null }
+        clock.setDay(LocalDate(2027, 1, 1))
+        model.addSciFin(confirmed(file("schema-10.json")))
+        model.awaitWrites()
+        val added = repo.load(repo.profiles().single { it.name == "Casa Prova" }.id)!!
+        assertEquals(125_000L, added.savingsAmount, "as the review showed")
+        assertEquals("2026-02", added.settings.lastMonthProcessed)
+        assertEquals("2026-12", model.state.value.profile?.settings?.lastMonthProcessed, "Main was open already: Start January is asked")
+
+        // opened, its months are processed
+        assertEquals(null, repo.switchTo(added.profileId))
+        val opened = AppModel(repo, clock, { "open-${++n}" }, TestPlatform(), this).settled { it.profile != null }.profile!!
+        assertEquals("Casa Prova", opened.profile.name)
+        assertEquals(-825_000L, opened.savingsAmount)
+    }
+
+    // SPEC:R141 SPEC:R70
+    @Test
+    fun `an import that landed is not reported as failed when its missed months cannot be written`() = withScope {
+        val (repo, clock) = freshStore(LocalDate(2027, 1, 1))
+        // an id that cannot be had for the rents' rows stands for the store failing during the catch-up
+        val model = AppModel(repo, clock, { error("disk full") }, TestPlatform(), this)
+        model.settled { true }
+        var done: Boolean? = null
+        model.addSciFin(confirmed(file("schema-10.json"))) { done = it }
+        model.awaitWrites()
+        assertEquals(true, done, "the Profile is there: a second Import would add it twice")
+        assertTrue(model.state.value.storeError)
+        assertFalse(model.state.value.unread)
+        assertEquals(125_000L, model.state.value.profile?.savingsAmount, "shown as stored")
+        assertEquals(listOf("Casa Prova"), repo.profiles().map { it.name })
+        // the next launch processes them
+        var n = 0
+        assertEquals(-825_000L, AppModel(repo, clock, { "new-${++n}" }, TestPlatform(), this).settled { it.profile != null }.profile?.savingsAmount)
     }
 
     /** [f] read, each ask given a new category. */
