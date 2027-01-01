@@ -1,0 +1,13 @@
+Tesoriere tiene il conto dei tuoi risparmi e mostra a cosa servono i soldi di ogni mese.
+
+• Questo mese: i tuoi risparmi e quanto hai speso in ogni categoria, accanto al suo piano.
+• Pagamenti divisi tra più categorie, pagati dai Risparmi o da un obiettivo.
+• Obiettivi che tengono da parte i soldi finché non ti servono.
+• Spese ricorrenti, da ogni settimana a una volta l’anno. Per quelle bimestrali e annuali mette da parte una quota ogni mese.
+• Estratti conto in CSV o OFX: controlli ogni riga prima di registrarla.
+• Scontrini esportati da Chatelaine, con ogni riga nella sua categoria. Uno scontrino e la sua riga in banca diventano un solo pagamento, così niente è contato due volte.
+• Resoconti con cifre semplici: niente voti, niente serie da mantenere, niente rosso e verde.
+
+L’app non ha il permesso di usare la rete: non può inviare i tuoi dati da nessuna parte. Non servono account e non ci sono pubblicità o tracciamento.
+
+In italiano e in inglese. Software libero con licenza GPL-3.0. La versione per Windows è sulla pagina GitHub del progetto.

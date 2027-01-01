@@ -2,6 +2,7 @@ package com.hazia.tesoriere.desktop
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -123,6 +124,7 @@ fun main() {
         val state = rememberWindowState(size = DpSize(1280.dp, 800.dp))
         Window(onCloseRequest = { closeAfterWrites(model, scope, { closeApp(model, nav, it) }, ::exitApplication) }, state = state, title = En.appName) {
             window.minimumSize = Dimension(1024, 700)
+            LaunchedEffect(window) { window.iconImages = windowIcons() }
             platform.owner = window
             // back to the window: the store and the day are read again, so an app left open across
             // the 1st shows the new month (SPEC R70), as Android does on resume, and the receipt

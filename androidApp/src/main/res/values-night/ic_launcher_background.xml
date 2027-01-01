@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R149's ink and page, dark. Written by tools/build_icon.py. -->
+<resources>
+    <color name="ic_launcher_background">#0f141b</color>
+    <color name="ic_launcher_ink">#d8dee7</color>
+</resources>

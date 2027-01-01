@@ -1,0 +1,13 @@
+Tesoriere keeps track of your savings and of what each month's money is for.
+
+• This month: your savings, and what each category has spent beside its plan.
+• Payments split across categories, paid from Savings or from a goal.
+• Goals that hold money aside until you need it.
+• Recurring expenses, from every week to once a year. For those due every two months or once a year, a share is set aside each month.
+• Bank statements in CSV or OFX: you check each row before it is recorded.
+• Shopping receipts exported by Chatelaine, with each line filed under its category. A receipt and its bank row become one payment, so nothing is counted twice.
+• Reports with plain figures: no grades, no streaks, no red and green.
+
+The app has no network permission: it cannot send your data anywhere. There is no account, no advertising and no tracking.
+
+In English and Italian. Free software under the GPL-3.0 licence. A Windows version is on the project's GitHub page.
