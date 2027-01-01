@@ -86,6 +86,8 @@ import com.hazia.tesoriere.ui.screens.ledger.ledgerSearch
 import com.hazia.tesoriere.ui.screens.thismonth.CategoryDetail
 import com.hazia.tesoriere.ui.screens.thismonth.SetSavings
 import com.hazia.tesoriere.ui.screens.thismonth.categoryLines
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 
 /** Below this width the phone's layout is used, at or above it the PC's (SPEC R16: phone and Windows). */
 val PHONE_MAX_WIDTH = 600.dp
@@ -100,15 +102,12 @@ val PHONE_MAX_WIDTH = 600.dp
 fun TesoriereApp(model: AppModel, nav: Nav, host: StartHost = StartHost.NONE) {
     val ui by model.state.collectAsState()
     val stack by nav.stack.collectAsState()
-    // any way out of the import, the back gesture or a place on the rail included, lets the file go;
-    // a file still being read is let go once the read ends
-    val reading by model.reading.collectAsState()
-    LaunchedEffect(stack, reading) { if (stack.none { it.isSciFin() } && !reading) model.sciFin.clear() }
-    // any way out of the receipt review lets it go; the back gesture leaves it through its Close, asking first (SPEC R33)
-    LaunchedEffect(stack) { if (stack.none { it.isReceipt() }) model.endReview() }
-    // any way out of the statement import lets it go; a statement being read is let go once its read ends
-    val statementReading by model.statementReading.collectAsState()
-    LaunchedEffect(stack, statementReading) { if (stack.none { it.isStatement() } && !statementReading) model.endStatement() }
+    val review by model.review.collectAsState()
+    val statement by model.statement.collectAsState()
+    LetGoOnceLeft(nav, { model.sciFin.opened }, { it.isSciFin() }, model.reading) { model.sciFin.clear() }
+    // the back gesture leaves the receipt review through its Close, asking first (SPEC R33)
+    LetGoOnceLeft(nav, { review }, { it.isReceipt() }) { model.endReview() }
+    LetGoOnceLeft(nav, { statement }, { it.isStatement() }, model.statementReading) { model.endStatement() }
     DisposableEffect(nav, model) {
         val hook = { s: Screen -> formBack(model, nav, s) || receiptBack(model, s) }
         nav.onSystemBack = hook
@@ -134,6 +133,23 @@ fun TesoriereApp(model: AppModel, nav: Nav, host: StartHost = StartHost.NONE) {
                 }
             }
         }
+    }
+}
+
+/**
+ * Lets go what [held] gives, a file or a review open over the app, each its own object, once none of [its] screens is on
+ * [nav]'s stack, whichever way they were left: the back gesture and a place on the rail included. While
+ * [reading] it waits, as the screen opens just before the read ends. It follows the stack itself, not the
+ * one drawn: a screen opened and left between two frames is never drawn.
+ */
+@Composable
+private fun LetGoOnceLeft(nav: Nav, held: () -> Any?, its: (Screen) -> Boolean, reading: StateFlow<Boolean>? = null, letGo: () -> Unit) {
+    val open = held()
+    LaunchedEffect(nav, open) {
+        if (open == null) return@LaunchedEffect
+        reading?.first { !it }
+        nav.stack.first { it.none(its) }
+        letGo()
     }
 }
 

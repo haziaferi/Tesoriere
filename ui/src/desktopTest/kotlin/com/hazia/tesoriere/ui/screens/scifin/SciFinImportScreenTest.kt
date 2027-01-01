@@ -50,7 +50,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -508,6 +510,22 @@ class SciFinImportScreenTest {
             onNodeWithText("Start empty").assertExists()
         }
 
+    // SPEC:R16 (the stack is then the one drawn last, so nothing drawn says the import was ever open)
+    @Test
+    fun `the back gesture before the import is drawn once lets the file go too`() =
+        appOn({ SciFinImportStateTest.file("schema-10.json") }) { model, nav, _, _ ->
+            waitForIdle()
+            val from = nav.current
+            model.openSciFin { nav.go(Screen.SciFinImport) }
+            // no frame is drawn while this thread waits
+            runBlocking { withTimeout(5_000) { model.reading.first { !it } } }
+            assertEquals(Screen.SciFinImport, nav.current)
+            assertTrue(model.sciFin.started)
+            assertTrue(nav.systemBack())
+            assertEquals(from, nav.current)
+            waitUntil(timeoutMillis = 5_000) { !model.sciFin.started }
+        }
+
     // SPEC:R16
     @Test
     fun `a place chosen from the review's rail lets the file go`() =
@@ -537,6 +555,28 @@ class SciFinImportScreenTest {
             waitUntil(timeoutMillis = 10_000) { !model.reading.value }
             waitUntil(timeoutMillis = 5_000) { !model.sciFin.started }
             assertEquals(listOf<Screen>(Screen.AtPlace(Place.THIS_MONTH)), nav.stack.value)
+        }
+    }
+
+    // SPEC:R16 (the file left and the one read next are never drawn apart)
+    @Test
+    fun `a second file read before the way back is drawn is let go too`() {
+        val gate = kotlinx.coroutines.CompletableDeferred<OpenedFile?>()
+        var picks = 0
+        appOn({ if (++picks == 1) SciFinImportStateTest.file("schema-11.json") else gate.await() }) { model, nav, _, _ ->
+            onNodeWithText("Import a Sci-Fin backup").performClick()
+            waitForText("Pick another file")
+            model.openSciFin {}
+            waitForIdle()
+            assertTrue(nav.back())
+            // what waits on the stack runs, with the clock not moved on to a frame
+            mainClock.scheduler.runCurrent()
+            assertFalse(model.sciFin.started, "the file left is let go before the next one is read")
+            gate.complete(SciFinImportStateTest.file("schema-10.json"))
+            // no frame is drawn while this thread waits
+            runBlocking { withTimeout(5_000) { model.reading.first { !it } } }
+            assertTrue(model.sciFin.started)
+            waitUntil(timeoutMillis = 5_000) { !model.sciFin.started }
         }
     }
 

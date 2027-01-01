@@ -388,6 +388,16 @@ class ReceiptReviewScreenTest {
         assertTrue(model.state.value.profile!!.payments.isEmpty(), "nothing recorded (SPEC R33)")
     }
 
+    // SPEC:R16 (the stack is then the one drawn last, so nothing drawn says the review was ever open)
+    @Test
+    fun `a place picked before the review is drawn once lets the review go too`() = appOn { model, nav, _ ->
+        waitForIdle()
+        assertTrue(model.startReview())
+        nav.go(Screen.ReceiptReview)
+        nav.toPlace(Place.THIS_MONTH)
+        waitUntil(timeoutMillis = 5_000) { model.review.value == null }
+    }
+
     // SPEC:R16 SPEC:R115 (never a review with no queue)
     @Test
     fun `Record of the last receipt goes back to This month, and a review with no queue shows This month`() = appOn { model, nav, _ ->
